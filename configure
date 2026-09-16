@@ -11,6 +11,8 @@
 #   --sanitize=NAME             Instrument the whole tree with a sanitizer:
 #                                 thread (TSan) or address (ASan). Not the
 #                                 default; intended for stress/debug builds.
+#   --tests, --no-tests         Build the unit tests in src/tests2
+#                                 (default: only for Debug builds)
 
 set -e
 
@@ -25,6 +27,7 @@ SSHDEBUG=0
 BUILDTOOLS_ONLY=0
 BUILDTOOLS_DIR=""
 SANITIZE=""
+BUILD_TESTS=""
 
 for arg in "$@"; do
     case "$arg" in
@@ -54,6 +57,12 @@ for arg in "$@"; do
             ;;
         --sanitize=*)
             SANITIZE="${arg#*=}"
+            ;;
+        --tests)
+            BUILD_TESTS="ON"
+            ;;
+        --no-tests)
+            BUILD_TESTS="OFF"
             ;;
         --help|-h)
             head -n 17 "$0" | grep "^#" | sed 's/^# \?//'
@@ -256,6 +265,10 @@ fi
 if [ -n "$SANITIZE" ]; then
     CMAKE_OPTS="$CMAKE_OPTS -DVITRUVIAN_SANITIZE=$SANITIZE"
     echo "Note: $SANITIZE sanitizer instrumentation enabled for the whole tree."
+fi
+
+if [ -n "$BUILD_TESTS" ]; then
+    CMAKE_OPTS="$CMAKE_OPTS -DBUILD_TESTS=$BUILD_TESTS"
 fi
 
 if [ $CHROOT_BUILD -eq 1 ]; then

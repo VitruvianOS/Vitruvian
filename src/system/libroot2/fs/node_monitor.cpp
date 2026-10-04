@@ -12,6 +12,8 @@
 #include <sys/vfs.h>
 #include <unistd.h>
 
+#include <private/system/node_monitor_private.h>
+
 #include "disk_monitor.h"
 #include "fs_type_filter.h"
 #include "../kernel/nexus/nexus/nexus.h"
@@ -46,6 +48,18 @@ _kern_start_watching(dev_t device, ino_t node, uint32 flags,
 			return B_OK;
 
 		flags &= ~B_WATCH_MOUNT;
+	}
+
+	if (flags & B_WATCH_VOLUME) {
+		status_t err = BKernelPrivate::start_volume_watching(device, port,
+			token);
+		if (err != B_OK)
+			return err;
+
+		if ((flags & ~B_WATCH_VOLUME) == 0)
+			return B_OK;
+
+		flags &= ~B_WATCH_VOLUME;
 	}
 
 	int nodeMonitor = BKernelPrivate::Team::GetNodeMonitorDescriptor();
@@ -83,6 +97,7 @@ status_t
 _kern_stop_watching(dev_t device, ino_t node, port_id port, uint32 token)
 {
 	BKernelPrivate::stop_mount_watching(port, token);
+	BKernelPrivate::stop_volume_watching(device, port, token);
 
 	int nodeMonitor = BKernelPrivate::Team::GetNodeMonitorDescriptor();
 	if (nodeMonitor < 0)

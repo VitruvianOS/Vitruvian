@@ -377,6 +377,10 @@ extern status_t		_kern_start_watching(dev_t device, ino_t node, uint32 flags,
 						port_id port, uint32 token);
 extern status_t		_kern_stop_watching(dev_t device, ino_t node, port_id port,
 						uint32 token);
+extern status_t		_kern_start_watching_volume(dev_t device, uint32 flags,
+						port_id port, uint32 token);
+extern status_t		_kern_stop_watching_volume(dev_t device, port_id port,
+						uint32 token);
 
 // time functions
 extern status_t		_kern_set_real_time_clock(bigtime_t time);

@@ -200,6 +200,12 @@ dispatch_mount_changes(const std::set<dev_t>& prev, const std::set<dev_t>& curr)
 		if (prev.count(d) == 0) {
 			for (const auto& key : mountTargets)
 				send_device_notification(key.port, key.token, B_DEVICE_MOUNTED, d);
+			// Per-volume watchers must see mounts too; otherwise a
+			// BVolume held across unmount never learns it is back.
+			for (const auto& vw : volumeWatchers) {
+				if (vw.device == d)
+					send_device_notification(vw.port, vw.token, B_DEVICE_MOUNTED, d);
+			}
 		}
 	}
 

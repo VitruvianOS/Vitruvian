@@ -16,7 +16,7 @@
 
 #include <syscalls.h>
 
-#include "node_monitor_private.h"
+#include <private/system/node_monitor_private.h>
 
 
 // TODO: Tests!
@@ -28,12 +28,29 @@ watch_volume(dev_t volume, uint32 flags, BMessenger target)
 {
 	if ((flags & (B_WATCH_NAME | B_WATCH_STAT | B_WATCH_ATTR)) == 0)
 		return B_BAD_VALUE;
-
-	flags |= B_WATCH_VOLUME;
+	if (!target.IsValid())
+		return B_BAD_VALUE;
 
 	BMessenger::Private messengerPrivate(target);
 	port_id port = messengerPrivate.Port();
 	int32 token = messengerPrivate.Token();
+
+	// B_WATCH_VOLUME must reach the per-device watcher table. The old
+	// path OR'd the flag in and then called _kern_start_watching, which
+	// only understands B_WATCH_MOUNT, so volume watchers never registered.
+	status_t status = _kern_start_watching_volume(volume, flags, port, token);
+	if (status != B_OK)
+		return status;
+
+	flags &= ~B_WATCH_VOLUME;
+	if (flags == 0)
+		return B_OK;
+
+	// Node-level watches need the volume's root inode; other devices than
+	// the process vref cannot use the generic nexus path.
+	if (volume != get_vref_dev())
+		return B_OK;
+
 	return _kern_start_watching(volume, (ino_t)-1, flags, port, token);
 }
 

@@ -14,6 +14,8 @@ namespace BKernelPrivate {
 
 status_t	start_mount_watching(port_id port, uint32 token);
 status_t	stop_mount_watching(port_id port, uint32 token);
+status_t	start_volume_watching(dev_t device, port_id port, uint32 token);
+status_t	stop_volume_watching(dev_t device, port_id port, uint32 token);
 void		stop_all_watching_for_target(port_id port, uint32 token);
 
 

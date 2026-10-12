@@ -396,6 +396,31 @@ clone_area(const char* name, void** destAddr, uint32 addrSpec,
 }
 
 
+area_id
+create_area_from_fd(const char* name, void** startAddr, uint32 addrSpec,
+	size_t size, uint32 lock, uint32 protection, int fd)
+{
+	// the module takes a foreign descriptor only for the GBM kind, and has
+	// no mapping-less carrier area
+	return _kern_create_gbm_area(name, startAddr, addrSpec, size, lock,
+		protection, fd);
+}
+
+
+area_id
+clone_area_with_fd(const char* name, void** destAddr, uint32 addrSpec,
+	uint32 protection, area_id source, int* _backingFd)
+{
+	area_id area = clone_area(name, destAddr, addrSpec, protection, source);
+	if (area < 0)
+		return area;
+
+	if (_backingFd != NULL)
+		*_backingFd = _kern_area_fd(area);
+	return area;
+}
+
+
 status_t
 delete_area(area_id id)
 {

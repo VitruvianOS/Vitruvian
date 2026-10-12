@@ -105,8 +105,25 @@ typedef struct area_info {
 extern area_id		create_area(const char *name, void **startAddress,
 						uint32 addressSpec, size_t size, uint32 lock,
 						uint32 protection);
+/* Creates an area backed by an already existing file descriptor (for
+   example a dma-buf exported by a buffer object) instead of allocating
+   fresh shared memory. The descriptor stays owned by the caller; the
+   area holds its own reference. The size is rounded up to a page
+   multiple; a size of 0 creates a descriptor-only carrier area with no
+   mapping, used to hand non-mmapable descriptors (sync_file fences)
+   across teams. */
+extern area_id		create_area_from_fd(const char *name,
+						void **startAddress, uint32 addressSpec,
+						size_t size, uint32 lock, uint32 protection,
+						int fd);
 extern area_id		clone_area(const char *name, void **destAddress,
 						uint32 addressSpec, uint32 protection, area_id source);
+/* Like clone_area(), but also returns a duplicate of the area's backing
+   descriptor, so callers that need the raw fd (dma-buf PRIME import,
+   sync_file wait) get it without giving up the shared mapping. */
+extern area_id		clone_area_with_fd(const char *name, void **destAddress,
+						uint32 addressSpec, uint32 protection,
+						area_id source, int* _backingFd);
 extern area_id		find_area(const char *name);
 extern area_id		area_for(void *address);
 extern status_t		delete_area(area_id id);

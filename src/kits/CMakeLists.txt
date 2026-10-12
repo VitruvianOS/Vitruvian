@@ -55,6 +55,7 @@ UsePrivateHeaders(be_bootstrap interface app support)
 
 add_subdirectory(accounts)
 add_subdirectory(app)
+add_subdirectory(accel)
 add_subdirectory(bluetooth)
 add_subdirectory(device)
 add_subdirectory(game)

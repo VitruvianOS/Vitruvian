@@ -6580,6 +6580,18 @@ DrmHWInterface::RevokeLease(int leaseFd)
 }
 
 
+status_t
+DrmHWInterface::ImportDmaBuf(int dmaBufFd, uint32 fourcc, uint32 width,
+	uint32 height, uint32 stride, DrmBuffer** _buffer)
+{
+	if (fFd < 0)
+		return B_NO_INIT;
+
+	return DrmBuffer::ImportDmaBuf(fFd, dmaBufFd, fourcc, width, height,
+		stride, _buffer);
+}
+
+
 // virtio_gpu and vmwgfx keep a host copy of each framebuffer and ignore
 // damage clips whenever the framebuffer changes.
 void

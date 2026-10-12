@@ -28,6 +28,13 @@ public:
 								uint32_t height);
 	virtual					~DrmBuffer();
 
+	// Wraps a dma-buf fd (GL, video decoder, another process) as a
+	// scanout capable DRM framebuffer. No CPU mapping: Bits() is NULL.
+	static	status_t		ImportDmaBuf(int drmFd, int dmaBufFd,
+								uint32_t fourcc, uint32_t width,
+								uint32_t height, uint32_t stride,
+								DrmBuffer** _buffer);
+
 	virtual	status_t			InitCheck() const;
 
 	virtual	color_space			ColorSpace() const;
@@ -48,6 +55,8 @@ private:
 			uint32				fFbId;
 			uint32				fWidth;
 			uint32				fHeight;
+			int					fDrmFd;
+			uint32				fGemHandle;
 
 };
 

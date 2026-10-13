@@ -38,12 +38,17 @@ set(INPUT_SERVER_FILTERS
 ImageInclude("/system/add-ons/input_server/filters" ${INPUT_SERVER_FILTERS})
 
 
-# BGLView prefers mesa_egl and falls back to mesa_surfaceless without a
-# usable render node.
+# BGLView ranks every add-on by its own probe and tries best first;
+# the list here is what the image ships. tegra_egl is arm64 only, and
+# its factory still refuses on non-Tegra boards so other arm64 images
+# behave exactly as before.
 set(OPENGL_RENDERERS
 	mesa_egl
 	mesa_surfaceless
 )
+if(TARGET tegra_egl AND VITRUVIAN_TARGET_ARCH STREQUAL "arm64")
+	list(APPEND OPENGL_RENDERERS tegra_egl)
+endif()
 ImageInclude("/system/add-ons/opengl" ${OPENGL_RENDERERS})
 
 
@@ -53,6 +58,20 @@ set(ACCOUNT_PROVIDER_ADDONS
 	Oauth2Provider
 )
 ImageInclude("/system/add-ons/accounts" ${ACCOUNT_PROVIDER_ADDONS})
+# Buffer layer backends: probed and ranked by the accel roster, area
+# fallback lives inside libaccel and needs no add-on. Both kits and
+# add-ons are gated on their find_package probes, so the image only
+# ships what the tree actually built.
+set(ACCEL_BACKENDS)
+if(TARGET accel_gbm)
+	list(APPEND ACCEL_BACKENDS accel_gbm)
+endif()
+if(TARGET accel_tegra)
+	list(APPEND ACCEL_BACKENDS accel_tegra)
+endif()
+if(ACCEL_BACKENDS)
+	ImageInclude("/system/add-ons/accel" ${ACCEL_BACKENDS})
+endif()
 
 
 set(SYSTEM_LIBS

@@ -39,14 +39,21 @@ ImageInclude("/system/add-ons/input_server/filters" ${INPUT_SERVER_FILTERS})
 
 
 # BGLView ranks every add-on by its own probe and tries best first;
-# the list here is what the image ships. tegra_egl is arm64 only, and
-# its factory still refuses on non-Tegra boards so other arm64 images
-# behave exactly as before.
+# the list here is what the image ships. The Tegra plugins build on
+# every architecture but ship only when the Tegra lane asks for them,
+# so default images (including non-Tegra arm64) stay exactly as they
+# were; their factories would refuse the hardware anyway. The L4T
+# libraries themselves cannot be installed from a non-Jetson chroot
+# (nvidia-l4t-core refuses off-target), so the lane documents them as
+# an on-device step instead of an image package list.
+option(VOS_TEGRA_IMAGE
+	"Ship the NVIDIA Tegra GL renderer and buffer backend" OFF)
+
 set(OPENGL_RENDERERS
 	mesa_egl
 	mesa_surfaceless
 )
-if(TARGET tegra_egl AND VITRUVIAN_TARGET_ARCH STREQUAL "arm64")
+if(VOS_TEGRA_IMAGE AND TARGET tegra_egl)
 	list(APPEND OPENGL_RENDERERS tegra_egl)
 endif()
 ImageInclude("/system/add-ons/opengl" ${OPENGL_RENDERERS})
@@ -66,7 +73,7 @@ set(ACCEL_BACKENDS)
 if(TARGET accel_gbm)
 	list(APPEND ACCEL_BACKENDS accel_gbm)
 endif()
-if(TARGET accel_tegra)
+if(VOS_TEGRA_IMAGE AND TARGET accel_tegra)
 	list(APPEND ACCEL_BACKENDS accel_tegra)
 endif()
 if(ACCEL_BACKENDS)

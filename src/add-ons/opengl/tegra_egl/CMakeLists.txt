@@ -24,4 +24,8 @@ set_target_properties(tegra_egl PROPERTIES
 	SUFFIX ".so"
 )
 
-install(TARGETS tegra_egl DESTINATION /system/add-ons/opengl/)
+# Shipped only when the image asks for the Tegra lane; the build
+# itself happens everywhere so the compile lanes keep covering it.
+if(VOS_TEGRA_IMAGE)
+	install(TARGETS tegra_egl DESTINATION /system/add-ons/opengl/)
+endif()

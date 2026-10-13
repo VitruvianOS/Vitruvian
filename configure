@@ -13,6 +13,8 @@
 #                                 default; intended for stress/debug builds.
 #   --tests, --no-tests         Build the unit tests in src/tests2
 #                                 (default: only for Debug builds)
+#   -DVAR=VALUE                 Extra CMake cache entries are passed through
+#                                 (e.g. -DVOS_TEGRA_IMAGE=ON for the Tegra lane)
 
 set -e
 
@@ -28,9 +30,13 @@ BUILDTOOLS_ONLY=0
 BUILDTOOLS_DIR=""
 SANITIZE=""
 BUILD_TESTS=""
+EXTRA_CMAKE_OPTS=""
 
 for arg in "$@"; do
     case "$arg" in
+        -D*)
+            EXTRA_CMAKE_OPTS="$EXTRA_CMAKE_OPTS $arg"
+            ;;
         --build-buildtools)
             BUILDTOOLS_ONLY=1
             ;;
@@ -287,7 +293,7 @@ if [ -n "$OVERRIDE_TOOLCHAIN" ]; then
     CMAKE_OPTS="$CMAKE_OPTS -DCMAKE_TOOLCHAIN_FILE=$TOOLCHAIN_FILE"
 fi
 
-cmake $CMAKE_OPTS .. -GNinja
+cmake $CMAKE_OPTS $EXTRA_CMAKE_OPTS .. -GNinja
 
 if [ $SSHDEBUG -eq 1 ]; then
     echo "NOTE: images will stage the Vitruvian (SSH Debug) entry: root or vos-live over SSH (password: live), only when booted from that entry."

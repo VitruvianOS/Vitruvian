@@ -25,4 +25,8 @@ set_target_properties(accel_tegra PROPERTIES
 	SUFFIX ".so"
 )
 
-install(TARGETS accel_tegra DESTINATION /system/add-ons/accel/)
+# Shipped only when the image asks for the Tegra lane; the build
+# itself happens everywhere so the compile lanes keep covering it.
+if(VOS_TEGRA_IMAGE)
+	install(TARGETS accel_tegra DESTINATION /system/add-ons/accel/)
+endif()

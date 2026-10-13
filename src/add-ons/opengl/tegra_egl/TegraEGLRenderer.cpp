@@ -88,8 +88,8 @@ TegraEGLRenderer::TegraEGLRenderer(BGLView* view, ulong options,
 		fRingBitmap[i] = NULL;
 		fRingArea[i] = -1;
 	}
-	fVendor[0] = '\0';
-	fGlRenderer[0] = '\0';
+	memset(fVendor, 0, sizeof(fVendor));
+	memset(fGlRenderer, 0, sizeof(fGlRenderer));
 	strcpy(fDisplayPath, "default");
 
 	pthread_mutex_init(&fBitmapLock, NULL);

@@ -12,6 +12,7 @@ AddOn(accel
 		BufferBackend.cpp
 		BufferFence.cpp
 		BufferRoster.cpp
+		NvBufCompat.cpp
 
 	LIBS
 		be

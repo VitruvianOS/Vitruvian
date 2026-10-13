@@ -59,6 +59,13 @@ Application(test_printcups
 	LIBS be printcups ${CUPS_LIBRARIES})
 UsePrivateHeaders(test_printcups print interface support)
 
+# GL smoke for a real Jetson: clear plus triangle, readback, and the
+# winning renderer printed. The host-side selection test lives in
+# tegra/build_and_run.sh and needs no tree build.
+Application(tegra_gl_smoke
+	SOURCES tegra/TegraGLSmoke.cpp
+	LIBS opengl GLU GL)
+
 #Application(test_node_monitor SOURCES test_node_monitor.cpp)
 #Application(test_node_monitor2 SOURCES test_node_monitor2.cpp)
 

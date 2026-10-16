@@ -368,11 +368,6 @@ GamepadDevice::_ControlThread()
 				}
 				emitAnything = true;
 			} else if (iev.type == EV_KEY) {
-				if (iev.code >= BTN_SOUTH && iev.code <= BTN_THUMBR) {
-					int32 index = iev.code - BTN_SOUTH;
-					if (iev.value)
-						buttons |= 1u << index;
-				}
 				if (iev.code == BTN_MODE && iev.value == 1)
 					toggleMode = true;
 				if (iev.code == BTN_THUMBL)
@@ -380,6 +375,12 @@ GamepadDevice::_ControlThread()
 				emitAnything = true;
 			} else if (iev.type == EV_SYN && iev.code == SYN_REPORT)
 				break;
+		}
+
+		// Held buttons come from the device state, not from this batch.
+		for (int code = BTN_SOUTH; code <= BTN_THUMBR; code++) {
+			if (libevdev_get_event_value(fEvdevHandle, EV_KEY, code) != 0)
+				buttons |= 1u << (code - BTN_SOUTH);
 		}
 
 		if (toggleMode)

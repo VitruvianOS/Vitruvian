@@ -25,6 +25,8 @@
 /etc/crypttab
 /etc/mtab
 /etc/ssh/ssh_host_*
+/etc/ssh/sshd_config.d/debug.conf
+/usr/lib/systemd/system-sleep/vos-host-shared
 /home/*/.cache/*
 /var/lib/vos/first-boot-done
 /run/vos/*

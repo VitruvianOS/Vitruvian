@@ -2688,6 +2688,8 @@ _purge_live_debris() {
         "$_pl_t/usr/share/polkit-1/rules.d/49-vitruvian-installer.rules" \
         "$_pl_t/etc/polkit-1/rules.d/49-vos-live.rules"
     rm -rf "$_pl_t/home/vos-live"
+    rm -f "$_pl_t/etc/ssh/sshd_config.d/debug.conf" \
+        "$_pl_t/usr/lib/systemd/system-sleep/vos-host-shared"
     if [ "$_pl_t" = "/" ]; then _pl_in=""; else _pl_in="chroot $_pl_t"; fi
     $_pl_in dpkg --purge vos-live-session >/dev/null 2>&1 || true
     $_pl_in groupdel vos-live 2>/dev/null || true

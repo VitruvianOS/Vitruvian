@@ -937,21 +937,9 @@ _debug_ssh_setup() {
     local _chroot="$1"
     chroot_isolated "$_chroot" /bin/bash -eux <<'SSHEOF'
 export DEBIAN_FRONTEND=noninteractive
-mkdir -p /etc/ssh/sshd_config.d
-cat > /etc/ssh/sshd_config.d/debug.conf <<'EOF'
-PermitRootLogin yes
-PasswordAuthentication yes
-PermitEmptyPasswords no
-EOF
-chmod 0644 /etc/ssh/sshd_config.d/debug.conf
-chown root:root /etc/ssh/sshd_config.d/debug.conf
 mkdir -p /root/.ssh
 chmod 0700 /root/.ssh
 chown root:root /root/.ssh
-# root is locked by _common_chroot_setup; without a password the
-# PermitRootLogin above is dead config.
-echo 'root:live' | chpasswd
-getent passwd vos-live >/dev/null && echo 'vos-live:live' | chpasswd || true
 mkdir -p /etc/systemd/system
 cat > /etc/systemd/system/vos-sshdebug.service <<'EOF'
 [Unit]
@@ -965,9 +953,12 @@ RemainAfterExit=yes
 # vos-install-helper generates host keys on the target at install time, so
 # this is a fallback for keys removed since
 ExecStartPre=/usr/bin/ssh-keygen -A
+# The drop-in and live passwords exist only for this boot; a root password the user set is left alone.
+ExecStartPre=/bin/sh -c 'mkdir -p /etc/ssh/sshd_config.d; printf "PermitRootLogin yes\nPasswordAuthentication yes\nPermitEmptyPasswords no\n" > /etc/ssh/sshd_config.d/debug.conf; if passwd -S root | grep -q "^root L"; then echo root:live | chpasswd; touch /run/vos-sshdebug-rootpw; fi; if getent passwd vos-live >/dev/null; then echo vos-live:live | chpasswd; fi'
 # ssh.service is canonical (sshd.service is its alias); trying the alias
 # too makes unit-name drift a loud failure instead of a silent no-op.
 ExecStart=/bin/sh -c '/usr/bin/systemctl start ssh.service || /usr/bin/systemctl start sshd.service'
+ExecStopPost=/bin/sh -c 'rm -f /etc/ssh/sshd_config.d/debug.conf; if [ -e /run/vos-sshdebug-rootpw ]; then passwd -l root; fi; if getent passwd vos-live >/dev/null; then passwd -l vos-live; fi'
 
 [Install]
 WantedBy=multi-user.target

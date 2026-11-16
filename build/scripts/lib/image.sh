@@ -929,6 +929,9 @@ KEYEOF
     if [ -d "$_sr/var/lib/dbus" ]; then
         sudo ln -s /etc/machine-id "$_sr/var/lib/dbus/machine-id"
     fi
+    # Build-only apt config, re-added per build by chroot_mount_deb_cache.
+    sudo rm -f "$_sr/etc/apt/apt.conf.d/99-keep-debs" \
+        "$_sr/etc/apt/apt.conf.d/90-vos-gzip-indexes"
 }
 
 _debug_ssh_setup() {

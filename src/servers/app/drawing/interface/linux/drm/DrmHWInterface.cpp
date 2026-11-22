@@ -10047,16 +10047,27 @@ DrmHWInterface::GetDisplayPolicy(DisplayPolicy& policy)
 #ifdef HAVE_GBM
 	// Probed once: a device can open gbm and still fail every allocation.
 	static int8 sCanAllocate = -1;
-	if (sCanAllocate < 0 && fFd >= 0) {
+	if (__atomic_load_n(&sCanAllocate, __ATOMIC_ACQUIRE) < 0 && fFd >= 0) {
 		struct gbm_device* device = GbmDevice();
-		struct gbm_bo* bo = device != NULL ? gbm_bo_create(device, 64, 64,
-			GBM_FORMAT_XRGB8888, GBM_BO_USE_RENDERING | GBM_BO_USE_LINEAR)
-			: NULL;
-		if (bo != NULL)
-			gbm_bo_destroy(bo);
-		sCanAllocate = bo != NULL ? 1 : 0;
+		BPrivate::BufferAllocator* allocator = device != NULL
+			? BPrivate::BufferAllocator::For(device) : NULL;
+		// Mesa has one context per device: probe under the allocator lock.
+		if (allocator != NULL)
+			allocator->Lock();
+		if (__atomic_load_n(&sCanAllocate, __ATOMIC_RELAXED) < 0) {
+			struct gbm_bo* bo = device != NULL ? gbm_bo_create(device, 64, 64,
+				GBM_FORMAT_XRGB8888, GBM_BO_USE_RENDERING | GBM_BO_USE_LINEAR)
+				: NULL;
+			if (bo != NULL)
+				gbm_bo_destroy(bo);
+			__atomic_store_n(&sCanAllocate, bo != NULL ? 1 : 0,
+				__ATOMIC_RELEASE);
+		}
+		if (allocator != NULL)
+			allocator->Unlock();
 	}
-	policy.swapChains = fFd >= 0 && sCanAllocate == 1;
+	policy.swapChains = fFd >= 0
+		&& __atomic_load_n(&sCanAllocate, __ATOMIC_ACQUIRE) == 1;
 	if (fFd < 0)
 		policy.swapChainsReason = "no drm device";
 	else if (!policy.swapChains)

@@ -37,6 +37,8 @@
 
 #include <MediaGraphPrivate.h>
 
+#include <FlexibleLabels.h>
+
 #include "DeviceListView.h"
 #include "DeviceMixerView.h"
 #include "HardwareSectionView.h"
@@ -78,6 +80,10 @@ MediaWindow::MediaWindow(BRect frame, int32 initialSection)
 	fContentPane->SetViewUIColor(B_PANEL_BACKGROUND_COLOR);
 	fCards = new BCardLayout();
 	fContentPane->SetLayout(fCards);
+	// Sections are built on first use; a floor keeps the window from
+	// growing as each one is opened.
+	const float scale = be_plain_font->Size() / 12.0f;
+	fContentPane->SetExplicitMinSize(BSize(560 * scale, 400 * scale));
 
 	BLayoutBuilder::Group<>(this, B_HORIZONTAL)
 		.SetInsets(B_USE_WINDOW_SPACING)
@@ -104,6 +110,7 @@ MediaWindow::MediaWindow(BRect frame, int32 initialSection)
 			new BMessage(kMsgRetryWatch), 2000000);
 	}
 
+	MakeLabelsFlexible(this);
 	if (frame == BRect(100, 100, 880, 580))
 		CenterOnScreen();
 }
@@ -171,6 +178,7 @@ MediaWindow::_BuildSidebar()
 	fSidebar->Select(0);
 
 	fStatusLabel = new BStringView("status", "");
+	MakeLabelFlexible(fStatusLabel);
 }
 
 
@@ -271,6 +279,7 @@ MediaWindow::_ShowSection(Section s)
 	// Sections stay as cards: the pane keeps the largest one's minimum.
 	if (section->Parent() == NULL)
 		fCards->AddView(section);
+	MakeLabelsFlexible(section);
 	fCards->SetVisibleItem(fCards->IndexOfView(section));
 
 	fCurrentSection = section;

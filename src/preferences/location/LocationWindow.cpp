@@ -4,6 +4,8 @@
  */
 
 #include "LocationWindow.h"
+#include <WindowFrameSettings.h>
+
 
 #include <Application.h>
 #include <Catalog.h>
@@ -21,7 +23,8 @@ LocationWindow::LocationWindow()
 	:
 	BWindow(BRect(100, 100, 540, 600), B_TRANSLATE("Location"),
 		B_TITLED_WINDOW, B_ASYNCHRONOUS_CONTROLS | B_NOT_ZOOMABLE
-			| B_AUTO_UPDATE_SIZE_LIMITS | B_QUIT_ON_WINDOW_CLOSE),
+			| B_AUTO_UPDATE_SIZE_LIMITS | B_QUIT_ON_WINDOW_CLOSE
+			| B_NOT_RESIZABLE),
 	fProvider(NULL),
 	fSettingsView(NULL)
 {
@@ -41,7 +44,7 @@ LocationWindow::LocationWindow()
 		.Add(fSettingsView)
 	.End();
 
-	CenterOnScreen();
+	RestoreWindowFrame(this, "Location", BSize(0, 0), false);
 
 	if (fSettings.Enabled())
 		fProvider->Start();
@@ -72,6 +75,7 @@ LocationWindow::MessageReceived(BMessage* message)
 bool
 LocationWindow::QuitRequested()
 {
+	SaveWindowFrame(this, "Location");
 	fSettings.SaveSettings();
 	if (fProvider != NULL) {
 		if (fSettingsView != NULL)

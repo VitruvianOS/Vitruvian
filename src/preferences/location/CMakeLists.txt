@@ -9,3 +9,4 @@ Application(Location
 )
 
 DoCatalogs("x-vnd.vos-Location" preferences/location)
+UsePrivateHeaders(Location shared)

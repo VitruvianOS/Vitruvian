@@ -111,6 +111,10 @@ ServicesWindow::MessageReceived(BMessage* message)
 			_PostUnitAction(message->what);
 			break;
 
+		case kMsgReload:
+			fWorker->PostMessage(kMsgReload);
+			break;
+
 		case kMsgUnitsBatch:
 			_HandleUnitsBatch(message);
 			break;

@@ -11,8 +11,8 @@ ExecStartPost=/system/servers/vos-session-boot
 Restart=on-failure
 RestartSec=1s
 TimeoutStopSec=10s
-StandardOutput=append:%h/.local/log/janus.log
-StandardError=append:%h/.local/log/janus.log
+StandardOutput=journal
+StandardError=journal
 
 [Install]
 WantedBy=default.target

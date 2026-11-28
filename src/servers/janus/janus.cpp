@@ -95,6 +95,30 @@ struct CurrentSession {
 
 static CurrentSession       sSession = { -1, "", "", (uid_t)-1, (gid_t)-1, false, "" };
 static BFutexLocker         sSessionLock;
+static bool                 sDebugLogs = false;
+
+
+static bool
+kernel_cmdline_has(const char* option)
+{
+	char cmdline[4096];
+	int fd = open("/proc/cmdline", O_RDONLY | O_CLOEXEC);
+	if (fd < 0)
+		return false;
+	ssize_t n = read(fd, cmdline, sizeof(cmdline) - 1);
+	close(fd);
+	if (n <= 0)
+		return false;
+	cmdline[n] = '\0';
+
+	char* save = NULL;
+	for (char* token = strtok_r(cmdline, " \n", &save); token != NULL;
+			token = strtok_r(NULL, " \n", &save)) {
+		if (strcmp(token, option) == 0)
+			return true;
+	}
+	return false;
+}
 
 static bool  sSystemMode = false;
 static bool  sGreeterMode = false;
@@ -420,13 +444,15 @@ handle_launch_job(BPrivate::KMessage& kmsg, uid_t sender_uid)
 	if (pid == 0) {
 		close(fds[0]);
 
-		char logpath[256];
-		snprintf(logpath, sizeof(logpath), "/var/log/%s.log", name);
-		int logfd = open(logpath, O_WRONLY | O_CREAT | O_APPEND, 0644);
-		if (logfd >= 0) {
-			dup2(logfd, STDOUT_FILENO);
-			dup2(logfd, STDERR_FILENO);
-			close(logfd);
+		if (sDebugLogs) {
+			char logpath[256];
+			snprintf(logpath, sizeof(logpath), "/var/log/%s.log", name);
+			int logfd = open(logpath, O_WRONLY | O_CREAT | O_APPEND, 0644);
+			if (logfd >= 0) {
+				dup2(logfd, STDOUT_FILENO);
+				dup2(logfd, STDERR_FILENO);
+				close(logfd);
+			}
 		}
 
 		char buf[32];
@@ -2076,6 +2102,8 @@ main(int argc, char** argv)
 {
 	setvbuf(stdout, NULL, _IONBF, 0);
 	setvbuf(stderr, NULL, _IONBF, 0);
+
+	sDebugLogs = kernel_cmdline_has("vitruvian.sshdebug");
 
 	signal(SIGTERM, sig_handler);
 	signal(SIGINT,  sig_handler);

@@ -90,6 +90,30 @@ static uid_t sUserUid            = (uid_t)-1;
 static gid_t sUserGid            = (gid_t)-1;
 static bool  sGreeterMode        = false;
 static char  sRuntimeDir[PATH_MAX] = "";
+static bool  sDebugLogs          = false;
+
+
+static bool
+kernel_cmdline_has(const char* option)
+{
+	char cmdline[4096];
+	int fd = open("/proc/cmdline", O_RDONLY | O_CLOEXEC);
+	if (fd < 0)
+		return false;
+	ssize_t n = read(fd, cmdline, sizeof(cmdline) - 1);
+	close(fd);
+	if (n <= 0)
+		return false;
+	cmdline[n] = '\0';
+
+	char* save = NULL;
+	for (char* token = strtok_r(cmdline, " \n", &save); token != NULL;
+			token = strtok_r(NULL, " \n", &save)) {
+		if (strcmp(token, option) == 0)
+			return true;
+	}
+	return false;
+}
 
 
 static const char*
@@ -654,13 +678,15 @@ launch_fanout_server(const KnownServer* ks, port_id replyPort, int32 replyToken,
 	if (pid == 0) {
 		close(fds[0]);
 
-		char logpath[256];
-		snprintf(logpath, sizeof(logpath), "/var/log/%s.log", name);
-		int logfd = open(logpath, O_WRONLY | O_CREAT | O_APPEND, 0644);
-		if (logfd >= 0) {
-			dup2(logfd, STDOUT_FILENO);
-			dup2(logfd, STDERR_FILENO);
-			close(logfd);
+		if (sDebugLogs) {
+			char logpath[256];
+			snprintf(logpath, sizeof(logpath), "/var/log/%s.log", name);
+			int logfd = open(logpath, O_WRONLY | O_CREAT | O_APPEND, 0644);
+			if (logfd >= 0) {
+				dup2(logfd, STDOUT_FILENO);
+				dup2(logfd, STDERR_FILENO);
+				close(logfd);
+			}
 		}
 
 		char buf[32];
@@ -1154,29 +1180,6 @@ drm_card_present()
 		char path[64];
 		snprintf(path, sizeof(path), "/dev/dri/card%d", i);
 		if (access(path, F_OK) == 0 && !drm_card_is_firmware(i))
-			return true;
-	}
-	return false;
-}
-
-
-static bool
-kernel_cmdline_has(const char* option)
-{
-	char cmdline[4096];
-	int fd = open("/proc/cmdline", O_RDONLY | O_CLOEXEC);
-	if (fd < 0)
-		return false;
-	ssize_t n = read(fd, cmdline, sizeof(cmdline) - 1);
-	close(fd);
-	if (n <= 0)
-		return false;
-	cmdline[n] = '\0';
-
-	char* save = NULL;
-	for (char* token = strtok_r(cmdline, " \n", &save); token != NULL;
-			token = strtok_r(NULL, " \n", &save)) {
-		if (strcmp(token, option) == 0)
 			return true;
 	}
 	return false;
@@ -1978,12 +1981,14 @@ x_start_server()
 		return;
 	}
 	if (pid == 0) {
-		int logfd = open("/var/log/Xvitr.log",
-			O_WRONLY | O_CREAT | O_APPEND, 0644);
-		if (logfd >= 0) {
-			dup2(logfd, STDOUT_FILENO);
-			dup2(logfd, STDERR_FILENO);
-			close(logfd);
+		if (sDebugLogs) {
+			int logfd = open("/var/log/Xvitr.log",
+				O_WRONLY | O_CREAT | O_APPEND, 0644);
+			if (logfd >= 0) {
+				dup2(logfd, STDOUT_FILENO);
+				dup2(logfd, STDERR_FILENO);
+				close(logfd);
+			}
 		}
 		fcntl(sXSocket, F_SETFD, 0);
 		apply_session_env("Xvitr");
@@ -2597,6 +2602,8 @@ main(int argc, char** argv)
 {
 	setvbuf(stdout, NULL, _IONBF, 0);
 	setvbuf(stderr, NULL, _IONBF, 0);
+
+	sDebugLogs = kernel_cmdline_has("vitruvian.sshdebug");
 
 	setsid();
 	signal(SIGTERM, sig_handler);

@@ -7,6 +7,9 @@
 
 #include "InstallerWindow.h"
 
+#include <FlexibleLabels.h>
+#include <WindowFrameSettings.h>
+
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -462,8 +465,8 @@ InstallerWindow::InstallerWindow(bool setupMode)
 	setupTabs->SetBorder(B_NO_BORDER);
 	setupTabs->AddTab(accountView);
 	setupTabs->AddTab(advancedView);
-	// Empty notes would still take a row of height.
-	fPasswordStatus->Hide();
+	// The status row stays in the layout so a message appearing never
+	// changes the window's minimum height.
 
 	// Fields fill the box but never shrink below a usable width.
 	float fieldWidth = be_plain_font->StringWidth("M") * 24;
@@ -530,7 +533,16 @@ InstallerWindow::InstallerWindow(bool setupMode)
 	_UpdateAdvancedEnabled();
 	_UpdatePasswordStatus();
 
-	CenterOnScreen();
+	// Buttons in a row share the widest label's width.
+	float buttonWidth = max_c(fQuitButton->PreferredSize().width,
+		fInstallButton->PreferredSize().width);
+	fQuitButton->SetExplicitMinSize(BSize(buttonWidth, B_SIZE_UNSET));
+	fInstallButton->SetExplicitMinSize(BSize(buttonWidth, B_SIZE_UNSET));
+
+	MakeLabelsFlexible(this);
+	ResizeTo(max_c(Bounds().Width(), GetLayout()->PreferredSize().width),
+		max_c(Bounds().Height(), GetLayout()->PreferredSize().height));
+	RestoreWindowFrame(this, fSetupMode ? "InstallerSetup" : "Installer");
 	Show();
 
 	// Subscribe to disk device add/remove so a USB stick plugged in while
@@ -909,6 +921,7 @@ InstallerWindow::QuitRequested()
 			return false;
 		_QuitCopyEngine(false);
 	}
+	SaveWindowFrame(this, fSetupMode ? "InstallerSetup" : "Installer");
 	be_app->PostMessage(B_QUIT_REQUESTED);
 	return true;
 }
@@ -1088,13 +1101,6 @@ InstallerWindow::_UpdatePasswordStatus()
 	}
 
 	fPasswordStatus->SetText(status.String());
-	// Hide() nests; only toggle on a real change.
-	if (status.IsEmpty() != fPasswordStatus->IsHidden()) {
-		if (status.IsEmpty())
-			fPasswordStatus->Hide();
-		else
-			fPasswordStatus->Show();
-	}
 	_UpdateControls();
 }
 

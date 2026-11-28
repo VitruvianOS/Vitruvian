@@ -5,6 +5,8 @@
 
 #include "ExpandVolumeWindow.h"
 
+#include <FlexibleLabels.h>
+
 #include <Alert.h>
 #include <Autolock.h>
 #include <Button.h>
@@ -403,6 +405,15 @@ _ApplyThread(void* data)
 // #pragma mark - window
 
 
+// A long message truncates in the label and stays readable in the tip.
+static void
+_SetNotice(BStringView* view, const char* text)
+{
+	view->SetText(text);
+	view->SetToolTip(text);
+}
+
+
 ExpandVolumeWindow::ExpandVolumeWindow(bool onlyIfExpandable)
 	:
 	BWindow(BRect(0, 0, 460, 320), B_TRANSLATE("Expand Volume"),
@@ -430,6 +441,15 @@ ExpandVolumeWindow::ExpandVolumeWindow(bool onlyIfExpandable)
 	fApplyStartedAt(0)
 {
 	_BuildControls();
+	MakeLabelsFlexible(this);
+	// Sized for the tallest state (message and progress shown) so
+	// switching states never changes the window.
+	fNoticeView->Show();
+	fProgress->Show();
+	ResizeTo(max_c(Bounds().Width(), GetLayout()->PreferredSize().width),
+		max_c(Bounds().Height(), GetLayout()->PreferredSize().height));
+	fNoticeView->Hide();
+	fProgress->Hide();
 	CenterOnScreen(B_MAIN_SCREEN_ID);
 	// Stays hidden until the probe finds something to claim.
 	if (fOnlyIfExpandable)
@@ -590,7 +610,7 @@ ExpandVolumeWindow::_ApplyProbeResult(BMessage* message)
 			"volume only works for filesystems that support it (for "
 			"example btrfs); otherwise the partition manager will refuse "
 			"and nothing will be changed."), fVolumeName.String());
-		fNoticeView->SetText(notice.String());
+		_SetNotice(fNoticeView, notice.String());
 		fNoticeView->Show();
 	}
 }
@@ -618,7 +638,7 @@ ExpandVolumeWindow::_SetStateNoSpace(const BString& reason)
 	fApplyButton->SetEnabled(false);
 	fCloseButton->SetEnabled(true);
 	fProgress->Hide();
-	fNoticeView->SetText(reason.String());
+	_SetNotice(fNoticeView, reason.String());
 	fNoticeView->Show();
 }
 
@@ -671,7 +691,7 @@ ExpandVolumeWindow::_SetStateDone(const BString& summary)
 	fApplyButton->SetEnabled(false);
 	fCloseButton->SetEnabled(true);
 	fProgress->Hide();
-	fNoticeView->SetText(summary.String());
+	_SetNotice(fNoticeView, summary.String());
 	fNoticeView->Show();
 
 	BAlert* alert = new BAlert(B_TRANSLATE("Expand volume"), summary.String(),
@@ -693,7 +713,7 @@ ExpandVolumeWindow::_SetStateError(const BString& detail)
 	fApplyButton->SetEnabled(false);
 	fCloseButton->SetEnabled(true);
 	fProgress->Hide();
-	fNoticeView->SetText(detail.String());
+	_SetNotice(fNoticeView, detail.String());
 	fNoticeView->Show();
 
 	BAlert* alert = new BAlert(B_TRANSLATE("Expand volume"), detail.String(),

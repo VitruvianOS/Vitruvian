@@ -64,7 +64,8 @@ private:
 			BButton*			fRevokeButton;
 			BButton*			fResetPasswordButton;
 
-			BCardLayout*		fCards;
+			BView*				fAdminPanel;
+			BView*				fSelfPanel;
 			BString				fSelfName;
 			BStringView*		fSelfHeader;
 			BTextControl*		fRealName;

@@ -58,7 +58,7 @@ UserPictureView::Draw(BRect updateRect)
 	BRect frame(Bounds());
 	frame.InsetBy(1.0f, 1.0f);
 
-	SetHighUIColor(B_SHINE_COLOR);
+	SetHighUIColor(B_CONTROL_BORDER_COLOR);
 	StrokeRect(Bounds());
 
 	if (fPicture == NULL || !fPicture->IsValid()) {

@@ -5,6 +5,9 @@
 
 #include "UsersWindow.h"
 
+#include <FlexibleLabels.h>
+#include <WindowFrameSettings.h>
+
 #include "PasswordDialog.h"
 #include "UserPictureView.h"
 
@@ -425,6 +428,8 @@ UsersWindow::UsersWindow()
 
 	fStatus = new BStringView("status", "");
 	fStatus->SetHighUIColor(B_FAILURE_COLOR);
+	fStatus->SetTruncation(B_TRUNCATE_END);
+	fStatus->SetExplicitMinSize(BSize(0, B_SIZE_UNSET));
 
 	// BColumnListView keeps column headers drawn even with zero rows;
 	// a bare BListView leaves a blank white area in the layout.
@@ -509,11 +514,13 @@ UsersWindow::UsersWindow()
 			.AddGlue()
 		.End();
 
-	BView* cards = new BView("cards", 0);
-	fCards = new BCardLayout();
-	cards->SetLayout(fCards);
-	fCards->AddView(adminPanel);
-	fCards->AddView(selfPanel);
+	// Only the visible panel counts: a card layout would reserve the
+	// taller one and leave a blank band under the list.
+	fAdminPanel = adminPanel;
+	fSelfPanel = selfPanel;
+	BGroupView* cards = new BGroupView(B_VERTICAL, 0);
+	cards->GroupLayout()->AddView(adminPanel);
+	cards->GroupLayout()->AddView(selfPanel);
 
 	BLayoutBuilder::Group<>(this, B_VERTICAL, B_USE_ITEM_SPACING)
 		.SetInsets(B_USE_WINDOW_INSETS)
@@ -536,7 +543,8 @@ UsersWindow::UsersWindow()
 	}
 	_ShowEditor(false);
 
-	CenterOnScreen();
+	MakeLabelsFlexible(this);
+	RestoreWindowFrame(this, "Users", BSize(620, 520));
 	// Until the password is given the list holds only masked rows.
 	_Reload();
 	_LoadAutologin();
@@ -714,6 +722,7 @@ UsersWindow::MessageReceived(BMessage* message)
 bool
 UsersWindow::QuitRequested()
 {
+	SaveWindowFrame(this, "Users");
 	be_app->PostMessage(B_QUIT_REQUESTED);
 	return true;
 }
@@ -751,8 +760,11 @@ UsersWindow::_Reload()
 			continue;
 		AccountRow* row = new AccountRow(account);
 		fList->AddRow(row);
-		if (selected.Length() > 0 && account->name == selected)
+		// Open on the own row so the profile editor is visible.
+		if (selected.Length() > 0 ? account->name == selected
+				: account->isSelf) {
 			fList->AddToSelection(row);
+		}
 	}
 
 	if (!fAuthenticated) {
@@ -774,9 +786,10 @@ UsersWindow::_UpdateStatus()
 {
 	if (fList->CountRows() > 0) {
 		Account* selected = _SelectedAccount();
-		_ShowEditor(selected != NULL && selected->isSelf
-			&& !selected->isProtected);
-		if (selected != NULL && selected->isProtected) {
+		// The own profile is editable even for a system-range uid such
+		// as the live session account; only the admin actions are not.
+		_ShowEditor(selected != NULL && selected->isSelf);
+		if (selected != NULL && selected->isProtected && !selected->isSelf) {
 			fStatus->SetHighUIColor(B_PANEL_TEXT_COLOR);
 			fStatus->SetText(kProtectedHint);
 			return;
@@ -997,7 +1010,16 @@ UsersWindow::_DeleteConfirmed(bool removeHome)
 void
 UsersWindow::_ShowEditor(bool self)
 {
-	fCards->SetVisibleItem(self ? 1 : 0);
+	// Hide() nests; only toggle on a real change.
+	if (fSelfPanel->IsHidden() != !self) {
+		if (self) {
+			fAdminPanel->Hide();
+			fSelfPanel->Show();
+		} else {
+			fSelfPanel->Hide();
+			fAdminPanel->Show();
+		}
+	}
 	if (self)
 		_LoadSelf();
 }
@@ -1007,7 +1029,7 @@ void
 UsersWindow::_LoadSelf()
 {
 	BString heading;
-	heading.SetToFormat(B_TRANSLATE("Account: %s"), fSelfName.String());
+	heading.SetToFormat(B_TRANSLATE("Your account: %s"), fSelfName.String());
 	fSelfHeader->SetText(heading.String());
 
 	struct passwd* pw = getpwnam(fSelfName.String());

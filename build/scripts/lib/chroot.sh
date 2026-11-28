@@ -220,6 +220,20 @@ deb $DEBIAN_SECURITY_MIRROR $VOS_BASE_SUITE-security main contrib non-free non-f
 EOF
 
     vos_repo_source "$_chroot_dir"
+    # The build makes its own vos packages: never take them from the repo,
+    # whose published set may be mid-update. Debian wins over repo ports, so
+    # no port drags a repo vos in; repo-only packages still resolve.
+    _vos_host="${VOS_REPO_URL#*://}"
+    _vos_host="${_vos_host%%/*}"
+    sudo tee "$_chroot_dir/etc/apt/preferences.d/vos-own-build" >/dev/null <<EOF
+Package: vos vos-dev vos-data dh-vos
+Pin: origin $_vos_host
+Pin-Priority: -1
+
+Package: *
+Pin: origin $_vos_host
+Pin-Priority: 100
+EOF
 
     log_step "Verifying mount points before second-stage..."
     log_info "Checking proc: mountpoint=$(mountpoint -q "$_chroot_dir/proc" 2>/dev/null && echo yes || echo no), stat=$([ -f "$_chroot_dir/proc/1/stat" ] && echo exists || echo missing)"

@@ -12,6 +12,7 @@
 
 #include <Alert.h>
 #include <Button.h>
+#include <Catalog.h>
 #include <LayoutBuilder.h>
 #include <ListView.h>
 #include <PopUpMenu.h>
@@ -28,6 +29,9 @@
 
 #include "AccountsPreflet.h"
 #include "MailAccountWindow.h"
+
+
+#define B_TRANSLATION_CONTEXT "Accounts"
 
 
 enum {
@@ -65,7 +69,8 @@ class HintListView : public BListView {
 public:
 	HintListView(const char* name, const char* hint)
 		:
-		BListView(name, B_SINGLE_SELECTION_LIST),
+		BListView(name, B_SINGLE_SELECTION_LIST, B_WILL_DRAW
+			| B_FRAME_EVENTS | B_FULL_UPDATE_ON_RESIZE | B_NAVIGABLE),
 		fHint(hint)
 	{
 	}
@@ -98,7 +103,7 @@ AccountsWindow::AccountsWindow()
 			| B_QUIT_ON_WINDOW_CLOSE)
 {
 	fList = new HintListView("accounts",
-		"No accounts yet. Use Add to create one.");
+		B_TRANSLATE("No accounts yet. Use Add to create one."));
 	fList->SetSelectionMessage(new BMessage(msg_selection));
 
 	BScrollView* scroll = new BScrollView("scroll", fList, 0, false, true,

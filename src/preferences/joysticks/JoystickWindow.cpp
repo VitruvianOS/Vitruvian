@@ -4,6 +4,8 @@
  */
 
 #include "JoystickWindow.h"
+#include <WindowFrameSettings.h>
+
 
 #include "TestPanel.h"
 
@@ -72,7 +74,7 @@ JoystickWindow::JoystickWindow()
 	:
 	BWindow(BRect(100, 100, 740, 560), B_TRANSLATE("Joysticks"),
 		B_TITLED_WINDOW, B_ASYNCHRONOUS_CONTROLS | B_NOT_ZOOMABLE
-			| B_AUTO_UPDATE_SIZE_LIMITS),
+			| B_AUTO_UPDATE_SIZE_LIMITS | B_NOT_RESIZABLE),
 	fDeviceList(NULL),
 	fStatusView(NULL),
 	fTestPanel(NULL),
@@ -90,7 +92,6 @@ JoystickWindow::JoystickWindow()
 
 	fStatusView = new BStringView("status", "");
 	fStatusView->SetTruncation(B_TRUNCATE_END);
-	fStatusView->SetExplicitMaxSize(BSize(220, B_SIZE_UNSET));
 	fRefreshButton = new BButton(B_TRANSLATE("Refresh"),
 		new BMessage(kMsgRefresh));
 
@@ -114,7 +115,8 @@ JoystickWindow::JoystickWindow()
 		new BMessage(kMsgResetCalibration));
 
 	BScrollView* listScroll = new BScrollView("device_scroll", fDeviceList,
-		0, false, true);
+		0, false, true,
+		B_FANCY_BORDER);
 	listScroll->SetExplicitMinSize(BSize(180, B_SIZE_UNSET));
 
 	BLayoutBuilder::Group<>(this, B_VERTICAL, B_USE_SMALL_SPACING)
@@ -122,7 +124,10 @@ JoystickWindow::JoystickWindow()
 			.AddGroup(B_VERTICAL, B_USE_SMALL_SPACING)
 				.Add(listScroll)
 				.Add(fStatusView)
-				.Add(fRefreshButton)
+				.AddGroup(B_HORIZONTAL)
+					.Add(fRefreshButton)
+					.AddGlue()
+				.End()
 			.End()
 			.Add(fTestPanel)
 		.End()
@@ -134,10 +139,9 @@ JoystickWindow::JoystickWindow()
 				.AddGlue()
 			.End()
 		.End()
-		.SetInsets(B_USE_SMALL_INSETS, B_USE_SMALL_INSETS,
-			B_USE_SMALL_INSETS, B_USE_SMALL_INSETS);
+		.SetInsets(B_USE_WINDOW_INSETS);
 
-	SetSizeLimits(560, 2000, 400, 2000);
+	RestoreWindowFrame(this, "Joysticks", BSize(0, 0), false);
 
 	_ScanDevices();
 	_UpdateCalibrationControls();
@@ -208,6 +212,7 @@ JoystickWindow::MessageReceived(BMessage* message)
 bool
 JoystickWindow::QuitRequested()
 {
+	SaveWindowFrame(this, "Joysticks");
 	watch_joystick_devices(BMessenger(this), false);
 	delete fPollRunner;
 	fPollRunner = NULL;

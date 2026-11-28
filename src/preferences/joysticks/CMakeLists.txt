@@ -16,3 +16,4 @@ target_include_directories(Joysticks PRIVATE
 )
 
 DoCatalogs("x-vnd.vos-Joysticks" preferences/joysticks)
+UsePrivateHeaders(Joysticks shared)

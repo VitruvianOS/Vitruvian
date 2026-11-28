@@ -6,6 +6,8 @@
 
 #include "AccessibilityView.h"
 
+#include <Box.h>
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -189,6 +191,15 @@ send_cursor_scale(float scale, bool override)
 }
 
 
+static BBox*
+_Section(const char* title)
+{
+	BBox* box = new BBox(B_FANCY_BORDER, NULL);
+	box->SetLabel(title);
+	return box;
+}
+
+
 AccessibilityView::AccessibilityView()
 	:
 	BGroupView(B_TRANSLATE("Accessibility")),
@@ -277,33 +288,46 @@ AccessibilityView::AccessibilityView()
 	BStringView* soundsHint = new BStringView("sounds_hint",
 		B_TRANSLATE("Sound file mapping is under Media, Sounds."));
 
+	BBox* displayBox = _Section(B_TRANSLATE("Display"));
+	BLayoutBuilder::Group<>(displayBox, B_VERTICAL, B_USE_SMALL_SPACING)
+		.SetInsets(B_USE_DEFAULT_SPACING)
+		.Add(fHighContrast)
+		.Add(fCursorOverride)
+		.Add(fCursorScale)
+		.Add(fReduceMotion)
+		.Add(fontsHint);
+
+	BBox* keyboardBox = _Section(B_TRANSLATE("Keyboard and mouse"));
+	BLayoutBuilder::Group<>(keyboardBox, B_VERTICAL, B_USE_SMALL_SPACING)
+		.SetInsets(B_USE_DEFAULT_SPACING)
+		.Add(fStickyKeys)
+		.Add(fSlowKeys)
+		.Add(fSlowKeysDelay)
+		.Add(fMouseKeys)
+		.Add(fMouseKeysSpeed);
+
+	BBox* soundBox = _Section(B_TRANSLATE("Alerts and sound"));
+	BLayoutBuilder::Group<>(soundBox, B_VERTICAL, B_USE_SMALL_SPACING)
+		.SetInsets(B_USE_DEFAULT_SPACING)
+		.Add(fVisualAlerts)
+		.Add(fMonoAudio)
+		.Add(soundsHint);
+
+	BBox* colourBox = _Section(B_TRANSLATE("Colour temperature"));
+	BLayoutBuilder::Group<>(colourBox, B_VERTICAL, B_USE_SMALL_SPACING)
+		.SetInsets(B_USE_DEFAULT_SPACING)
+		.Add(fTempSchedule)
+		.Add(fTempDayMenu)
+		.Add(fTempNightMenu)
+		.Add(fTempDayKelvin)
+		.Add(fTempNightKelvin);
+
 	BLayoutBuilder::Group<>(this, B_VERTICAL, B_USE_DEFAULT_SPACING)
-		.AddGroup(B_VERTICAL, B_USE_SMALL_SPACING)
-			.Add(fHighContrast)
-			.Add(fCursorOverride)
-			.Add(fCursorScale)
-			.Add(fReduceMotion)
-			.Add(fontsHint)
-		.End()
-		.AddGroup(B_VERTICAL, B_USE_SMALL_SPACING)
-			.Add(fStickyKeys)
-			.Add(fSlowKeys)
-			.Add(fSlowKeysDelay)
-			.Add(fMouseKeys)
-			.Add(fMouseKeysSpeed)
-		.End()
-		.AddGroup(B_VERTICAL, B_USE_SMALL_SPACING)
-			.Add(fVisualAlerts)
-			.Add(fMonoAudio)
-			.Add(soundsHint)
-		.End()
-		.AddGroup(B_VERTICAL, B_USE_SMALL_SPACING)
-			.Add(fTempSchedule)
-			.Add(fTempDayMenu)
-			.Add(fTempNightMenu)
-			.Add(fTempDayKelvin)
-			.Add(fTempNightKelvin)
-		.End()
+		.SetInsets(B_USE_WINDOW_INSETS)
+		.Add(displayBox)
+		.Add(keyboardBox)
+		.Add(soundBox)
+		.Add(colourBox)
 		.AddGroup(B_HORIZONTAL)
 			.Add(fOpenAppearance)
 			.AddGlue()

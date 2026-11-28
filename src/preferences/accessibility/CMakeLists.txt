@@ -7,5 +7,5 @@ Application(Accessibility
 	RDEF Accessibility.rdef
 )
 
-UsePrivateHeaders(Accessibility app interface preferences)
+UsePrivateHeaders(Accessibility app interface preferences shared)
 DoCatalogs("x-vnd.vos-Accessibility" preferences/accessibility)

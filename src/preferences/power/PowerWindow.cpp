@@ -5,6 +5,8 @@
 
 
 #include "PowerWindow.h"
+#include <WindowFrameSettings.h>
+
 
 #include <Application.h>
 #include <Catalog.h>
@@ -31,7 +33,7 @@ PowerWindow::PowerWindow()
 		.Add(PowerView::Create())
 		.SetInsets(B_USE_WINDOW_SPACING);
 
-	CenterOnScreen();
+	RestoreWindowFrame(this, "Power", BSize(0, 0), false);
 }
 
 
@@ -43,6 +45,7 @@ PowerWindow::~PowerWindow()
 bool
 PowerWindow::QuitRequested()
 {
+	SaveWindowFrame(this, "Power");
 	be_app->PostMessage(B_QUIT_REQUESTED);
 	return true;
 }

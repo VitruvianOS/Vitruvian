@@ -6,6 +6,9 @@
 #include "WebMailStrings.h"
 #include "EmptyStateView.h"
 #include "MainWindow.h"
+#include <FlexibleLabels.h>
+#include <WindowFrameSettings.h>
+
 #include "MailView.h"
 #include "OAuth2.h"
 #include "SettingsWindow.h"
@@ -80,6 +83,8 @@ MainWindow::MainWindow(BRect frame)
 		.End();
 
 	_ReloadAccounts();
+	MakeLabelsFlexible(this);
+	RestoreWindowFrame(this, "WebMail", BSize(900, 620));
 
 	BAccountRoster* roster = BAccountRoster::Default();
 	if (roster != NULL)
@@ -574,6 +579,7 @@ MainWindow::MessageReceived(BMessage* message)
 bool
 MainWindow::QuitRequested()
 {
+	SaveWindowFrame(this, "WebMail");
 	for (int32 i = 0; i < (int32)fViews.size(); i++) {
 		fViews[i]->RemoveSelf();
 		delete fViews[i];

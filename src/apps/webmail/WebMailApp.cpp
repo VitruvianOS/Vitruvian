@@ -74,9 +74,8 @@ WebMailApp::OpenWindow()
 		fWindow->Activate();
 		return;
 	}
-	BRect frame(80, 80, 1180, 820);
+	BRect frame(80, 80, 980, 700);
 	fWindow = new MainWindow(frame);
-	fWindow->CenterOnScreen();
 	fWindow->Show();
 }
 

@@ -29,6 +29,7 @@ target_include_directories(WebMail PRIVATE
 	${PROJECT_SOURCE_DIR}/headers/os
 	${PROJECT_SOURCE_DIR}/headers/os/account
 	${PROJECT_SOURCE_DIR}/headers/private/preferences
+	${PROJECT_SOURCE_DIR}/headers/private/shared
 )
 
 find_package(PkgConfig)

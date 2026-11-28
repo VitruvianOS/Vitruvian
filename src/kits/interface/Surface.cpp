@@ -424,12 +424,30 @@ BSurface::Buffer()
 	if (fBuffer != NULL && fBuffer->Bounds() == bounds)
 		return fBuffer;
 
-	delete fBuffer;
-	fBuffer = new(std::nothrow) BBitmap(bounds, B_RGB32);
-	if (fBuffer != NULL && fBuffer->InitCheck() != B_OK) {
-		delete fBuffer;
-		fBuffer = NULL;
+	BBitmap* buffer = new(std::nothrow) BBitmap(bounds, B_RGB32);
+	if (buffer != NULL && buffer->InitCheck() != B_OK) {
+		delete buffer;
+		buffer = NULL;
 	}
+
+	// Keep the old picture so a resize does not show black until the client
+	// repaints.
+	if (buffer != NULL && fBuffer != NULL) {
+		uint8* dst = (uint8*)buffer->Bits();
+		memset(dst, 0, buffer->BitsLength());
+		const uint8* src = (const uint8*)fBuffer->Bits();
+		int32 width = min_c(fBuffer->Bounds().IntegerWidth(),
+			bounds.IntegerWidth()) + 1;
+		int32 height = min_c(fBuffer->Bounds().IntegerHeight(),
+			bounds.IntegerHeight()) + 1;
+		for (int32 y = 0; y < height; y++) {
+			memcpy(dst + y * buffer->BytesPerRow(),
+				src + y * fBuffer->BytesPerRow(), width * 4);
+		}
+	}
+
+	delete fBuffer;
+	fBuffer = buffer;
 	return fBuffer;
 }
 

@@ -4,6 +4,8 @@
  */
 
 #include "ServicesWindow.h"
+#include <FlexibleLabels.h>
+
 
 #include <Alert.h>
 #include <Application.h>
@@ -34,11 +36,6 @@
 
 
 static const BRect kDefaultFrame(80, 80, 920, 680);
-
-// Cap preferred width of detail/status text so a long unit description
-// or journal line cannot force the window wider than this.
-static const float kMaxDetailWidth = 420;
-
 
 ServicesWindow::ServicesWindow(BRect frame)
 	:
@@ -232,12 +229,9 @@ ServicesWindow::_BuildLayout()
 		B_TRANSLATE("No unit selected"));
 	fDetailTitle->SetFont(be_bold_font);
 	fDetailState = new BStringView("detail state", "");
-	// Preferred width tracks the text; without a cap a long description
-	// widens the whole layout.
-	fDetailTitle->SetExplicitMaxSize(BSize(kMaxDetailWidth,
-		B_SIZE_UNLIMITED));
-	fDetailState->SetExplicitMaxSize(BSize(kMaxDetailWidth,
-		B_SIZE_UNLIMITED));
+	// Long descriptions truncate instead of widening the layout.
+	MakeLabelFlexible(fDetailTitle);
+	MakeLabelFlexible(fDetailState);
 
 	fJournalView = new BTextView("journal",
 		B_WILL_DRAW | B_FRAME_EVENTS);
@@ -249,7 +243,7 @@ ServicesWindow::_BuildLayout()
 		B_SIZE_UNLIMITED));
 
 	fStatusLabel = new BStringView("status", B_TRANSLATE("Ready"));
-	fStatusLabel->SetExplicitMaxSize(BSize(600, B_SIZE_UNLIMITED));
+	MakeLabelFlexible(fStatusLabel);
 
 	BSplitView* split = new BSplitView(B_VERTICAL, B_USE_SMALL_SPACING);
 

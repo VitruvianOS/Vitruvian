@@ -11,6 +11,7 @@
 #include <Catalog.h>
 #include <Application.h>
 #include <LayoutBuilder.h>
+#include <WindowFrameSettings.h>
 
 
 #undef B_TRANSLATION_CONTEXT
@@ -24,13 +25,14 @@ SecurityWindow::SecurityWindow()
 	fFirewallView(NULL)
 {
 	_InitWindow();
-	CenterOnScreen();
+	RestoreWindowFrame(this, "Security");
 }
 
 
 bool
 SecurityWindow::QuitRequested()
 {
+	SaveWindowFrame(this, "Security");
 	be_app->PostMessage(B_QUIT_REQUESTED);
 	return true;
 }

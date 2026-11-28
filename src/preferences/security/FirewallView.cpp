@@ -18,6 +18,7 @@
 #include <ControlLook.h>
 #include <Deskbar.h>
 #include <GroupView.h>
+#include <DisclosureSwitch.h>
 #include <LayoutBuilder.h>
 #include <ListView.h>
 #include <MenuField.h>
@@ -44,7 +45,9 @@ class RuleListView : public BListView {
 public:
 	RuleListView(const char* name)
 		:
-		BListView(name, B_SINGLE_SELECTION_LIST)
+		BListView(name, B_SINGLE_SELECTION_LIST,
+			B_WILL_DRAW | B_FRAME_EVENTS | B_FULL_UPDATE_ON_RESIZE
+				| B_NAVIGABLE)
 	{
 	}
 
@@ -60,8 +63,9 @@ public:
 		font_height height;
 		GetFontHeight(&height);
 		SetHighUIColor(B_PANEL_TEXT_COLOR, B_LIGHTEN_1_TINT);
-		SetLowUIColor(ViewUIColor());
-		DrawString(text, BPoint((bounds.Width() - StringWidth(text)) / 2,
+		SetLowUIColor(B_LIST_BACKGROUND_COLOR);
+		float x = (bounds.Width() - StringWidth(text)) / 2;
+		DrawString(text, BPoint(max_c(x, 4),
 			(bounds.Height() + height.ascent - height.descent) / 2));
 	}
 };
@@ -111,6 +115,16 @@ _RuleText(const FirewallRule& rule)
 }
 
 
+// Long text truncates instead of widening the window.
+static void
+_MakeFlexible(BStringView* view)
+{
+	view->SetTruncation(B_TRUNCATE_END);
+	view->SetExplicitMinSize(BSize(0, B_SIZE_UNSET));
+	view->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
+}
+
+
 FirewallView::FirewallView()
 	:
 	BView("firewall", B_WILL_DRAW),
@@ -126,6 +140,8 @@ FirewallView::FirewallView()
 	fStateLabel = new BStringView("state", "");
 	fStateLabel->SetFont(be_bold_font);
 	fHintLabel = new BStringView("hint", "");
+	_MakeFlexible(fStateLabel);
+	_MakeFlexible(fHintLabel);
 
 	fEnabledCheck = new BCheckBox("enabled", B_TRANSLATE("Firewall on"),
 		new BMessage(kMsgFirewallEnabled));
@@ -137,6 +153,10 @@ FirewallView::FirewallView()
 		new BMessage(kMsgProfile)));
 	fProfileField = new BMenuField("profileField", B_TRANSLATE("Network:"),
 		fProfileMenu);
+
+	BStringView* rulesLabel = new BStringView("rulesLabel",
+		B_TRANSLATE("Allowed incoming connections:"));
+	_MakeFlexible(rulesLabel);
 
 	fRuleList = new RuleListView("rules");
 	BScrollView* listScroll = new BScrollView("rulesScroll", fRuleList,
@@ -152,9 +172,10 @@ FirewallView::FirewallView()
 	fDeskbarCheck = new BCheckBox("deskbar",
 		B_TRANSLATE("Show firewall status in the Deskbar"),
 		new BMessage(kMsgDeskbar));
+	fDeskbarCheck->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
 
-	fAdvancedButton = new BButton("advancedButton",
-		B_TRANSLATE("Show advanced settings"), new BMessage(kMsgAdvanced));
+	fAdvancedSwitch = new DisclosureSwitch("advancedSwitch",
+		B_TRANSLATE("Advanced settings"), new BMessage(kMsgAdvanced));
 
 	fOutPolicyMenu = new BPopUpMenu("outPolicy");
 	fOutPolicyMenu->AddItem(new BMenuItem(B_TRANSLATE("Allow"),
@@ -172,6 +193,8 @@ FirewallView::FirewallView()
 
 	fBackendLabel = new BStringView("backend", "");
 	fStatusLabel = new BStringView("status", "");
+	_MakeFlexible(fBackendLabel);
+	_MakeFlexible(fStatusLabel);
 
 	fAdvancedGroup = new BGroupView(B_VERTICAL, B_USE_SMALL_SPACING);
 	BLayoutBuilder::Group<>(fAdvancedGroup)
@@ -187,19 +210,17 @@ FirewallView::FirewallView()
 	BLayoutBuilder::Group<>(this, B_VERTICAL, B_USE_DEFAULT_SPACING)
 		.SetInsets(B_USE_WINDOW_INSETS)
 		.AddGroup(B_HORIZONTAL, B_USE_DEFAULT_SPACING)
-			.AddGroup(B_VERTICAL, 0)
+			.AddGroup(B_VERTICAL, 0, 1.0f)
 				.Add(fStateLabel)
 				.Add(fHintLabel)
 			.End()
-			.AddGlue()
 		.End()
 		.AddGroup(B_HORIZONTAL, B_USE_DEFAULT_SPACING)
 			.Add(fEnabledCheck)
 			.AddGlue()
 			.Add(fProfileField)
 		.End()
-		.Add(new BStringView("rulesLabel",
-			B_TRANSLATE("Allowed incoming connections:")))
+		.Add(rulesLabel)
 		.Add(listScroll, 1.0f)
 		.AddGroup(B_HORIZONTAL, B_USE_SMALL_SPACING)
 			.Add(fAddButton)
@@ -207,10 +228,7 @@ FirewallView::FirewallView()
 			.AddGlue()
 		.End()
 		.Add(fDeskbarCheck)
-		.AddGroup(B_HORIZONTAL)
-			.Add(fAdvancedButton)
-			.AddGlue()
-		.End()
+		.Add(fAdvancedSwitch)
 		.Add(fAdvancedGroup)
 		.Add(fStatusLabel);
 }
@@ -233,7 +251,7 @@ FirewallView::AttachedToWindow()
 	fAddButton->SetTarget(this);
 	fRemoveButton->SetTarget(this);
 	fDeskbarCheck->SetTarget(this);
-	fAdvancedButton->SetTarget(this);
+	fAdvancedSwitch->SetTarget(this);
 	fOutPolicyMenu->SetTargetForItems(this);
 	fLoggingCheck->SetTarget(this);
 	fRestoreButton->SetTarget(this);
@@ -579,21 +597,24 @@ FirewallView::_ToggleDeskbar(bool show)
 void
 FirewallView::_ToggleAdvanced()
 {
-	bool show = fAdvancedGroup->IsHidden();
-	if (show)
-		fAdvancedGroup->Show();
-	else
-		fAdvancedGroup->Hide();
-	fAdvancedButton->SetLabel(show ? B_TRANSLATE("Hide advanced settings")
-		: B_TRANSLATE("Show advanced settings"));
-
-	BWindow* window = Window();
-	if (window == NULL)
+	bool show = fAdvancedSwitch->Value() == B_CONTROL_ON;
+	if (show != fAdvancedGroup->IsHidden())
 		return;
-	window->UpdateIfNeeded();
-	BSize preferred = window->GetLayout()->PreferredSize();
-	BRect bounds = window->Bounds();
-	window->ResizeTo(max_c(bounds.Width(), preferred.width), preferred.height);
+
+	// The section sits in the view; the window grows or shrinks by
+	// exactly its height so nothing else moves.
+	float delta = fAdvancedGroup->PreferredSize().height
+		+ be_control_look->DefaultItemSpacing();
+	BWindow* window = Window();
+	if (show) {
+		fAdvancedGroup->Show();
+		if (window != NULL)
+			window->ResizeBy(0, delta);
+	} else {
+		fAdvancedGroup->Hide();
+		if (window != NULL)
+			window->ResizeBy(0, -delta);
+	}
 }
 
 

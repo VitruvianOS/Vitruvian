@@ -19,6 +19,11 @@ class BMenuField;
 class BPopUpMenu;
 class BStringView;
 
+namespace BPrivate {
+	class DisclosureSwitch;
+}
+using BPrivate::DisclosureSwitch;
+
 
 class FirewallView : public BView {
 public:
@@ -52,7 +57,7 @@ private:
 			BButton*			fAddButton;
 			BButton*			fRemoveButton;
 			BCheckBox*			fDeskbarCheck;
-			BButton*			fAdvancedButton;
+			DisclosureSwitch*	fAdvancedSwitch;
 			BGroupView*			fAdvancedGroup;
 			BMenuField*			fOutPolicyField;
 			BPopUpMenu*			fOutPolicyMenu;

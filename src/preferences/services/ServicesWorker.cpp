@@ -341,29 +341,29 @@ ServicesWorker::_DoListUnits()
 	}
 
 	r = sd_bus_message_enter_container(reply, 'a', "(sssssouso)");
-	while (r > 0) {
-		const char* name = NULL;
-		const char* description = NULL;
-		const char* loadState = NULL;
-		const char* activeState = NULL;
-		const char* subState = NULL;
-		const char* objectPath = NULL;
-		uint32_t jobId = 0;
-		const char* jobType = NULL;
-		const char* jobPath = NULL;
+	if (r < 0) {
+		sd_bus_message_unref(reply);
+		sd_bus_error_free(&err);
+		return;
+	}
 
-		r = sd_bus_message_read(reply, "(sssssouso)", &name, &description,
-			&loadState, &activeState, &subState, &objectPath, &jobId,
-			&jobType, &jobPath);
-		if (r < 0)
-			break;
+	const char* name = NULL;
+	const char* description = NULL;
+	const char* loadState = NULL;
+	const char* activeState = NULL;
+	const char* subState = NULL;
+	const char* objectPath = NULL;
+	uint32_t jobId = 0;
+	const char* jobType = NULL;
+	const char* jobPath = NULL;
 
+	while ((r = sd_bus_message_read(reply, "(sssssouso)", &name,
+		&description, &loadState, &activeState, &subState, &objectPath,
+		&jobId, &jobType, &jobPath)) > 0) {
 		ServicesUnit* unit = new ServicesUnit();
 		unit->SetFromListTuple(name, description, loadState, activeState,
 			subState);
 		fUnits.AddItem(unit);
-
-		r = sd_bus_message_enter_container(reply, 'a', "(sssssouso)");
 	}
 	sd_bus_message_exit_container(reply);
 	sd_bus_message_unref(reply);
@@ -394,13 +394,16 @@ ServicesWorker::_DoListUnitFiles()
 	}
 
 	r = sd_bus_message_enter_container(reply, 'a', "(ss)");
-	while (r > 0) {
-		const char* path = NULL;
-		const char* state = NULL;
-		r = sd_bus_message_read(reply, "(ss)", &path, &state);
-		if (r < 0)
-			break;
+	if (r < 0) {
+		sd_bus_message_unref(reply);
+		sd_bus_error_free(&err);
+		return;
+	}
 
+	const char* path = NULL;
+	const char* state = NULL;
+
+	while ((r = sd_bus_message_read(reply, "(ss)", &path, &state)) > 0) {
 		if (path != NULL && state != NULL) {
 			const char* slash = strrchr(path, '/');
 			const char* unitName = slash != NULL ? slash + 1 : path;
@@ -412,8 +415,6 @@ ServicesWorker::_DoListUnitFiles()
 				}
 			}
 		}
-
-		r = sd_bus_message_enter_container(reply, 'a', "(ss)");
 	}
 	sd_bus_message_exit_container(reply);
 	sd_bus_message_unref(reply);

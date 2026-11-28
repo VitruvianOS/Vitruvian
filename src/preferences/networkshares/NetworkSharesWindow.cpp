@@ -4,6 +4,9 @@
  */
 
 #include "NetworkSharesWindow.h"
+#include <FlexibleLabels.h>
+#include <WindowFrameSettings.h>
+
 
 #include "AddShareDialog.h"
 #include "ShareListItem.h"
@@ -48,16 +51,45 @@
 static const char* kShareDir = "/etc/vos/network-shares";
 
 
+// A list that says so when it is empty.
+class ShareListView : public BListView {
+public:
+	ShareListView(const char* name)
+		:
+		BListView(name, B_SINGLE_SELECTION_LIST)
+	{
+	}
+
+	virtual void Draw(BRect updateRect)
+	{
+		BListView::Draw(updateRect);
+		if (CountItems() > 0)
+			return;
+
+		const char* text = B_TRANSLATE("No shares yet. Use Add to "
+			"connect one.");
+		BRect bounds = Bounds();
+		font_height height;
+		GetFontHeight(&height);
+		SetHighUIColor(B_PANEL_TEXT_COLOR, B_LIGHTEN_1_TINT);
+		SetLowUIColor(B_LIST_BACKGROUND_COLOR);
+		DrawString(text, BPoint((bounds.Width() - StringWidth(text)) / 2,
+			(bounds.Height() + height.ascent - height.descent) / 2));
+	}
+};
+
+
 NetworkSharesWindow::NetworkSharesWindow()
 	:
 	BWindow(BRect(80, 80, 720, 480), B_TRANSLATE("Network shares"),
 		B_TITLED_WINDOW, B_AUTO_UPDATE_SIZE_LIMITS | B_NOT_ZOOMABLE),
 	fHelperBusy(false)
 {
-	fListView = new BListView("shares", B_SINGLE_SELECTION_LIST);
+	fListView = new ShareListView("shares");
 	fListView->SetSelectionMessage(new BMessage(kMsgSelectionChanged));
 	fListView->SetInvocationMessage(new BMessage(kMsgMount));
-	fScrollView = new BScrollView("share_scroll", fListView, 0, false, true);
+	fScrollView = new BScrollView("share_scroll", fListView, 0, false, true,
+		B_FANCY_BORDER);
 
 	fAddButton = new BButton("add", B_TRANSLATE("Add" B_UTF8_ELLIPSIS),
 		new BMessage(kMsgAdd));
@@ -88,7 +120,8 @@ NetworkSharesWindow::NetworkSharesWindow()
 		.End()
 		.Add(fStatusView);
 
-	CenterOnScreen();
+	MakeLabelsFlexible(this);
+	RestoreWindowFrame(this, "NetworkShares", BSize(640, 400));
 	LoadShares();
 }
 
@@ -371,6 +404,7 @@ NetworkSharesWindow::MessageReceived(BMessage* message)
 bool
 NetworkSharesWindow::QuitRequested()
 {
+	SaveWindowFrame(this, "NetworkShares");
 	be_app->PostMessage(B_QUIT_REQUESTED);
 	return true;
 }

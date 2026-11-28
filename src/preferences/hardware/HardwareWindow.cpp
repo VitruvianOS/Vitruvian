@@ -5,6 +5,9 @@
 
 #include "HardwareWindow.h"
 
+#include <FlexibleLabels.h>
+#include <WindowFrameSettings.h>
+
 #include <Application.h>
 #include <Catalog.h>
 #include <GroupLayout.h>
@@ -26,14 +29,16 @@ HardwareWindow::HardwareWindow()
 	fView = new HardwareView();
 	SetLayout(new BGroupLayout(B_VERTICAL));
 	AddChild(fView);
+	MakeLabelsFlexible(this);
 
-	CenterOnScreen();
+	RestoreWindowFrame(this, "Hardware", BSize(740, 540));
 }
 
 
 bool
 HardwareWindow::QuitRequested()
 {
+	SaveWindowFrame(this, "Hardware");
 	be_app->PostMessage(B_QUIT_REQUESTED);
 	return true;
 }

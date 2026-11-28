@@ -52,7 +52,12 @@ DeviceTreeView::DeviceTreeView(Hardware::DeviceTab tab,
 
 	fAdvancedCaption = new BStringView("advanced caption",
 		B_TRANSLATE("Advanced (udev properties)"));
+	fAdvancedCaption->SetTruncation(B_TRUNCATE_END);
+	fAdvancedCaption->SetExplicitMinSize(BSize(0, B_SIZE_UNSET));
+	fAdvancedCaption->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
 
+	BScrollView* listScroll = new BScrollView("devices scroll", fList,
+		B_WILL_DRAW | B_FRAME_EVENTS, true, true, B_FANCY_BORDER);
 	BScrollView* detailScroll = new BScrollView("details scroll",
 		fDetail, B_WILL_DRAW | B_FRAME_EVENTS, false, true);
 	BScrollView* advancedScroll = new BScrollView("advanced scroll",
@@ -70,7 +75,7 @@ DeviceTreeView::DeviceTreeView(Hardware::DeviceTab tab,
 	rightSplit->AddChild(advancedGroup, 2.0);
 
 	BSplitView* mainSplit = new BSplitView(B_HORIZONTAL);
-	mainSplit->AddChild(fList, 1.0);
+	mainSplit->AddChild(listScroll, 3.0);
 	mainSplit->AddChild(rightSplit, 2.0);
 
 	BLayoutBuilder::Group<>(this, B_VERTICAL)

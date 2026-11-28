@@ -52,6 +52,10 @@ HardwareView::HardwareView()
 	BFont summaryFont = be_plain_font;
 	summaryFont.SetSize(12);
 	fSummaryView->SetFont(&summaryFont);
+	// Long machine strings truncate instead of widening the window.
+	fSummaryView->SetTruncation(B_TRUNCATE_END);
+	fSummaryView->SetExplicitMinSize(BSize(0, B_SIZE_UNSET));
+	fSummaryView->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
 
 	fPlayView = new DeviceTreeView(Hardware::kTabPlugPlay, this);
 	fPlatformView = new DeviceTreeView(Hardware::kTabPlatform, this);

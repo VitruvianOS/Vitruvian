@@ -845,7 +845,8 @@ mkdir -p /etc/systemd/system-generators
 ln -sf /dev/null /etc/systemd/system-generators/systemd-ssh-generator" || die "_common_chroot_setup chroot bash-c failed"
 
     # Build-time trade; every image path passes here so it never ships.
-    sudo rm -f "$_mnt/etc/dpkg/dpkg.cfg.d/vos-build-unsafe-io"
+    sudo rm -f "$_mnt/etc/dpkg/dpkg.cfg.d/vos-build-unsafe-io" \
+        "$_mnt/etc/apt/preferences.d/vos-own-build"
 }
 
 # Last step before sealing: strip per-machine identity so no two installs share it,
@@ -1057,7 +1058,7 @@ apt update
 # apt downgrades an unreachable source to a warning, so prove the repo
 # resolved a candidate instead of shipping without VitruvianOS.
 if [ -f /etc/apt/sources.list.d/vitruvian.sources ]; then
-    apt-cache policy vos | grep Candidate | grep -qv none || {
+    apt-cache policy | grep -q $VOS_REPO_HOST || {
         echo refusing-empty-vos-repo >&2
         echo VitruvianOS repo is configured but unusable: refusing to build a board image with no VitruvianOS packages in it. >&2
         exit 1
@@ -1365,7 +1366,7 @@ APTSRC
 apt update
 # See create_raspberry: prove the VOS repo actually resolved a candidate.
 if [ -f /etc/apt/sources.list.d/vitruvian.sources ]; then
-    apt-cache policy vos | grep Candidate | grep -qv none || {
+    apt-cache policy | grep -q $VOS_REPO_HOST || {
         echo refusing-empty-vos-repo >&2
         echo VitruvianOS repo is configured but unusable: refusing to build a board image with no VitruvianOS packages in it. >&2
         exit 1

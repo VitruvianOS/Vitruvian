@@ -1,53 +1,442 @@
 {
- "generated": "2026-10-21",
+ "generated": "2026-11-28",
  "entries": [
   {
-   "id": "aros-subsystem",
+   "id": "efl",
    "kind": "component",
-   "name": "AROS Subsystem",
-   "summary": "Run AROS applications",
+   "name": "EFL",
+   "summary": "Enlightenment Foundation Libraries",
    "category": "System",
-   "icon": "",
+   "icon": "https://store.v-os.dev/media/icons/64x64/generic-EFL.png",
    "packages": [
-    "aros-subsystem"
+    "libelementary1"
+   ],
+   "requires": [
+    "x11"
+   ]
+  },
+  {
+   "id": "fltk",
+   "kind": "component",
+   "name": "FLTK",
+   "summary": "Fast Light Toolkit",
+   "category": "System",
+   "icon": "https://store.v-os.dev/media/icons/64x64/generic-FLTK.png",
+   "packages": [
+    "libfltk1.3t64"
+   ],
+   "requires": [
+    "x11"
+   ]
+  },
+  {
+   "id": "gnustep",
+   "kind": "component",
+   "name": "GNUstep",
+   "summary": "GNUstep application framework",
+   "category": "System",
+   "icon": "https://store.v-os.dev/media/icons/64x64/generic-GNUstep.png",
+   "packages": [
+    "gnustep-gui-runtime"
+   ],
+   "requires": [
+    "x11"
+   ]
+  },
+  {
+   "id": "gtk",
+   "kind": "component",
+   "name": "GTK",
+   "summary": "GTK toolkit for V\\OS",
+   "category": "System",
+   "icon": "https://store.v-os.dev/media/icons/64x64/generic-GTK.png",
+   "packages": [
+    "libgtk-3-0t64"
+   ],
+   "requires": [
+    "x11"
+   ]
+  },
+  {
+   "id": "java",
+   "kind": "component",
+   "name": "Java",
+   "summary": "Java runtime for desktop applications",
+   "category": "System",
+   "icon": "https://store.v-os.dev/media/icons/64x64/generic-Java.png",
+   "packages": [
+    "default-jre"
+   ],
+   "requires": [
+    "x11"
+   ]
+  },
+  {
+   "id": "motif",
+   "kind": "component",
+   "name": "Motif",
+   "summary": "Motif toolkit",
+   "category": "System",
+   "icon": "https://store.v-os.dev/media/icons/64x64/generic-Motif.png",
+   "packages": [
+    "libxm4"
+   ],
+   "requires": [
+    "x11"
+   ]
+  },
+  {
+   "id": "qt5",
+   "kind": "component",
+   "name": "Qt 5",
+   "summary": "Qt 5 platform plugin for V\\OS",
+   "category": "System",
+   "icon": "https://store.v-os.dev/media/icons/64x64/generic-Qt5.png",
+   "packages": [
+    "qt5-vos-plugin"
    ],
    "requires": []
   },
   {
-   "id": "aros-wanderer.desktop",
-   "kind": "app",
-   "name": "Wanderer",
-   "summary": "AROS Workbench file manager",
-   "category": "Utility",
-   "icon": "",
+   "id": "qt6",
+   "kind": "component",
+   "name": "Qt 6",
+   "summary": "Qt 6 platform plugin for V\\OS",
+   "category": "System",
+   "icon": "https://store.v-os.dev/media/icons/64x64/generic-Qt6.png",
    "packages": [
-    "aros-wanderer"
+    "qt6-vos-plugin"
+   ],
+   "requires": []
+  },
+  {
+   "id": "sdl2",
+   "kind": "component",
+   "name": "SDL 2",
+   "summary": "SDL 2 library for V\\OS (compatibility layer on SDL 3)",
+   "category": "System",
+   "icon": "https://store.v-os.dev/media/icons/64x64/generic-SDL2.png",
+   "packages": [
+    "libsdl2-2.0-0"
+   ],
+   "requires": []
+  },
+  {
+   "id": "sdl3",
+   "kind": "component",
+   "name": "SDL 3",
+   "summary": "SDL 3 library for V\\OS",
+   "category": "System",
+   "icon": "https://store.v-os.dev/media/icons/64x64/generic-SDL3.png",
+   "packages": [
+    "libsdl3-0"
+   ],
+   "requires": []
+  },
+  {
+   "id": "tk",
+   "kind": "component",
+   "name": "Tk",
+   "summary": "Tcl/Tk toolkit for V\\OS",
+   "category": "System",
+   "icon": "https://store.v-os.dev/media/icons/64x64/generic-Tk.png",
+   "packages": [
+    "libtk8.6"
    ],
    "requires": [
-    "aros-subsystem"
+    "x11"
    ]
   },
   {
-   "id": "audacity.desktop",
-   "kind": "app",
-   "name": "Audacity",
-   "summary": "Record and edit audio",
-   "category": "AudioVideo",
-   "icon": "/media/icons/64x64/audacity_audacity.png",
+   "id": "wine",
+   "kind": "component",
+   "name": "Wine",
+   "summary": "Wine Windows compatibility layer",
+   "category": "System",
+   "icon": "https://store.v-os.dev/media/icons/64x64/generic-Wine.png",
    "packages": [
-    "audacity"
+    "wine"
+   ],
+   "requires": [
+    "x11"
+   ]
+  },
+  {
+   "id": "wxwidgets",
+   "kind": "component",
+   "name": "wxWidgets",
+   "summary": "wxWidgets toolkit (GTK port)",
+   "category": "System",
+   "icon": "https://store.v-os.dev/media/icons/64x64/generic-wx.png",
+   "packages": [
+    "libwxgtk3.2-1t64"
+   ],
+   "requires": [
+    "gtk",
+    "x11"
+   ]
+  },
+  {
+   "id": "x11",
+   "kind": "component",
+   "name": "X11",
+   "summary": "X Window System client and server stack",
+   "category": "System",
+   "icon": "https://store.v-os.dev/media/icons/64x64/generic-X.png",
+   "packages": [
+    "xvitruvian-launcher"
+   ],
+   "requires": []
+  },
+  {
+   "id": "8dock.desktop",
+   "kind": "app",
+   "name": "8dock",
+   "summary": "desktop dock launcher for V\\OS",
+   "category": "Utility",
+   "icon": "https://store.v-os.dev/media/icons/64x64/generic-native.png",
+   "packages": [
+    "8dock"
+   ],
+   "requires": []
+  },
+  {
+   "id": "armyknife.desktop",
+   "kind": "app",
+   "name": "armyknife",
+   "summary": "audio tag editor and MusicBrainz client for V\\OS",
+   "category": "Utility",
+   "icon": "https://store.v-os.dev/media/icons/64x64/armyknife.png",
+   "packages": [
+    "armyknife"
+   ],
+   "requires": []
+  },
+  {
+   "id": "artpaint.desktop",
+   "kind": "app",
+   "name": "artpaint",
+   "summary": "layered raster painting and image-manipulation app for VitruvianOS",
+   "category": "Graphics",
+   "icon": "https://store.v-os.dev/media/icons/64x64/artpaint.png",
+   "packages": [
+    "artpaint"
+   ],
+   "requires": []
+  },
+  {
+   "id": "becasso.desktop",
+   "kind": "app",
+   "name": "becasso",
+   "summary": "Layer-based graphics editor for V\\OS",
+   "category": "Graphics",
+   "icon": "https://store.v-os.dev/media/icons/64x64/becasso.png",
+   "packages": [
+    "becasso"
+   ],
+   "requires": []
+  },
+  {
+   "id": "bedc.desktop",
+   "kind": "app",
+   "name": "bedc",
+   "summary": "Direct Connect client for V\\OS",
+   "category": "Network",
+   "icon": "https://store.v-os.dev/media/icons/64x64/generic-native.png",
+   "packages": [
+    "bedc"
+   ],
+   "requires": []
+  },
+  {
+   "id": "bemines.desktop",
+   "kind": "app",
+   "name": "bemines",
+   "summary": "Minesweeper game for V\\OS",
+   "category": "Game",
+   "icon": "https://store.v-os.dev/media/icons/64x64/bemines.png",
+   "packages": [
+    "bemines"
+   ],
+   "requires": []
+  },
+  {
+   "id": "benettris.desktop",
+   "kind": "app",
+   "name": "benettris",
+   "summary": "networked Tetris game for V\\OS",
+   "category": "Game",
+   "icon": "https://store.v-os.dev/media/icons/64x64/generic-native.png",
+   "packages": [
+    "benettris"
+   ],
+   "requires": []
+  },
+  {
+   "id": "beohms.desktop",
+   "kind": "app",
+   "name": "beohms",
+   "summary": "Ohm's law calculator",
+   "category": "Science",
+   "icon": "https://store.v-os.dev/media/icons/64x64/generic-native.png",
+   "packages": [
+    "beohms"
+   ],
+   "requires": []
+  },
+  {
+   "id": "bepdf.desktop",
+   "kind": "app",
+   "name": "bepdf",
+   "summary": "PDF viewer for V\\OS",
+   "category": "Graphics",
+   "icon": "https://store.v-os.dev/media/icons/64x64/bepdf.png",
+   "packages": [
+    "bepdf"
+   ],
+   "requires": []
+  },
+  {
+   "id": "bespider.desktop",
+   "kind": "app",
+   "name": "bespider",
+   "summary": "Spider solitaire for V\\OS",
+   "category": "Game",
+   "icon": "https://store.v-os.dev/media/icons/64x64/bespider.png",
+   "packages": [
+    "bespider"
+   ],
+   "requires": []
+  },
+  {
+   "id": "bsnow.desktop",
+   "kind": "app",
+   "name": "bsnow",
+   "summary": "falling-snow desktop effect for V\\OS",
+   "category": "Graphics",
+   "icon": "https://store.v-os.dev/media/icons/64x64/bsnow.png",
+   "packages": [
+    "bsnow"
+   ],
+   "requires": []
+  },
+  {
+   "id": "burnitnow.desktop",
+   "kind": "app",
+   "name": "burnitnow",
+   "summary": "CD/DVD burning frontend for V\\OS",
+   "category": "Utility",
+   "icon": "https://store.v-os.dev/media/icons/64x64/burnitnow.png",
+   "packages": [
+    "burnitnow"
+   ],
+   "requires": []
+  },
+  {
+   "id": "capitalbe.desktop",
+   "kind": "app",
+   "name": "capitalbe",
+   "summary": "double-entry personal finance manager for V\\OS",
+   "category": "Utility",
+   "icon": "https://store.v-os.dev/media/icons/64x64/capitalbe.png",
+   "packages": [
+    "capitalbe"
+   ],
+   "requires": []
+  },
+  {
+   "id": "clipup.desktop",
+   "kind": "app",
+   "name": "clipup",
+   "summary": "clipboard manager for V\\OS",
+   "category": "Utility",
+   "icon": "https://store.v-os.dev/media/icons/64x64/generic-native.png",
+   "packages": [
+    "clipup"
    ],
    "requires": []
   },
   {
    "id": "colors.desktop",
    "kind": "app",
-   "name": "Colors!",
-   "summary": "Pick and inspect colors on screen",
+   "name": "colors",
+   "summary": "color picker",
    "category": "Graphics",
-   "icon": "/media/icons/64x64/colors_64.png",
+   "icon": "https://store.v-os.dev/media/icons/64x64/generic-native.png",
    "packages": [
     "colors"
+   ],
+   "requires": []
+  },
+  {
+   "id": "copynametoclipboard.desktop",
+   "kind": "app",
+   "name": "copynametoclipboard",
+   "summary": "copy-name-to-clipboard Tracker add-on",
+   "category": "Utility",
+   "icon": "https://store.v-os.dev/media/icons/64x64/copynametoclipboard.png",
+   "packages": [
+    "copynametoclipboard"
+   ],
+   "requires": []
+  },
+  {
+   "id": "deskbareyes.desktop",
+   "kind": "app",
+   "name": "deskbareyes",
+   "summary": "watching-eyes deskbar widget",
+   "category": "Utility",
+   "icon": "https://store.v-os.dev/media/icons/64x64/deskbareyes.png",
+   "packages": [
+    "deskbareyes"
+   ],
+   "requires": []
+  },
+  {
+   "id": "desknotes.desktop",
+   "kind": "app",
+   "name": "desknotes",
+   "summary": "sticky notes on the desktop",
+   "category": "Utility",
+   "icon": "https://store.v-os.dev/media/icons/64x64/desknotes.png",
+   "packages": [
+    "desknotes"
+   ],
+   "requires": []
+  },
+  {
+   "id": "dockbert.desktop",
+   "kind": "app",
+   "name": "dockbert",
+   "summary": "dock panel for application icons and folders",
+   "category": "Utility",
+   "icon": "https://store.v-os.dev/media/icons/64x64/dockbert.png",
+   "packages": [
+    "dockbert"
+   ],
+   "requires": []
+  },
+  {
+   "id": "ffmpeggui.desktop",
+   "kind": "app",
+   "name": "ffmpeggui",
+   "summary": "GUI frontend for ffmpeg",
+   "category": "Audio & Video",
+   "icon": "https://store.v-os.dev/media/icons/64x64/ffmpeggui.png",
+   "packages": [
+    "ffmpeggui"
+   ],
+   "requires": []
+  },
+  {
+   "id": "filer.desktop",
+   "kind": "app",
+   "name": "filer",
+   "summary": "rule-based file organiser",
+   "category": "Utility",
+   "icon": "https://store.v-os.dev/media/icons/64x64/filer.png",
+   "packages": [
+    "filer"
    ],
    "requires": []
   },
@@ -55,11 +444,37 @@
    "id": "firefox-esr.desktop",
    "kind": "app",
    "name": "Firefox ESR",
-   "summary": "Web browser",
+   "summary": "Browse the World Wide Web",
    "category": "Network",
-   "icon": "/media/icons/64x64/firefox-esr_firefox-esr.png",
+   "icon": "https://store.v-os.dev/media/icons/64x64/firefox-esr_firefox-esr.png",
    "packages": [
     "firefox-esr"
+   ],
+   "requires": [
+    "gtk"
+   ]
+  },
+  {
+   "id": "fontboy.desktop",
+   "kind": "app",
+   "name": "fontboy",
+   "summary": "font browsing and preview application",
+   "category": "Utility",
+   "icon": "https://store.v-os.dev/media/icons/64x64/fontboy.png",
+   "packages": [
+    "fontboy"
+   ],
+   "requires": []
+  },
+  {
+   "id": "ftppositive.desktop",
+   "kind": "app",
+   "name": "ftppositive",
+   "summary": "FTP client",
+   "category": "Network",
+   "icon": "https://store.v-os.dev/media/icons/64x64/ftppositive.png",
+   "packages": [
+    "ftppositive"
    ],
    "requires": []
   },
@@ -67,35 +482,73 @@
    "id": "geany.desktop",
    "kind": "app",
    "name": "Geany",
-   "summary": "Small and fast text editor with IDE features",
+   "summary": "A fast and lightweight IDE using GTK+",
    "category": "Development",
-   "icon": "/media/icons/64x64/geany_geany.png",
+   "icon": "https://store.v-os.dev/media/icons/64x64/geany_geany.png",
    "packages": [
     "geany"
    ],
-   "requires": []
+   "requires": [
+    "gtk"
+   ]
   },
   {
-   "id": "gimp.desktop",
+   "id": "genesiscommander.desktop",
    "kind": "app",
-   "name": "GIMP",
-   "summary": "Create and edit raster images",
-   "category": "Graphics",
-   "icon": "/media/icons/64x64/gimp_gimp.png",
+   "name": "genesiscommander",
+   "summary": "Genesis Commander is a full featured file manager for Vitruvian",
+   "category": "Utility",
+   "icon": "https://store.v-os.dev/media/icons/64x64/genesiscommander.png",
    "packages": [
-    "gimp"
+    "genesiscommander"
    ],
    "requires": []
   },
   {
-   "id": "inkscape.desktop",
+   "id": "haiku2048.desktop",
    "kind": "app",
-   "name": "Inkscape",
-   "summary": "Vector graphics editor",
-   "category": "Graphics",
-   "icon": "/media/icons/64x64/inkscape_org.inkscape.Inkscape.png",
+   "name": "haiku2048",
+   "summary": "2048 puzzle game",
+   "category": "Game",
+   "icon": "https://store.v-os.dev/media/icons/64x64/haiku2048.png",
    "packages": [
-    "inkscape"
+    "haiku2048"
+   ],
+   "requires": []
+  },
+  {
+   "id": "hexvexed.desktop",
+   "kind": "app",
+   "name": "hexvexed",
+   "summary": "hexagonal tile puzzle game",
+   "category": "Game",
+   "icon": "https://store.v-os.dev/media/icons/64x64/hexvexed.png",
+   "packages": [
+    "hexvexed"
+   ],
+   "requires": []
+  },
+  {
+   "id": "hustler.desktop",
+   "kind": "app",
+   "name": "hustler",
+   "summary": "musical deskbar companion",
+   "category": "Utility",
+   "icon": "https://store.v-os.dev/media/icons/64x64/generic-native.png",
+   "packages": [
+    "hustler"
+   ],
+   "requires": []
+  },
+  {
+   "id": "keycursor.desktop",
+   "kind": "app",
+   "name": "keycursor",
+   "summary": "keyboard-as-mouse input add-on and settings preflet",
+   "category": "Utility",
+   "icon": "https://store.v-os.dev/media/icons/64x64/keycursor.png",
+   "packages": [
+    "keycursor"
    ],
    "requires": []
   },
@@ -103,59 +556,379 @@
    "id": "libreoffice-writer.desktop",
    "kind": "app",
    "name": "LibreOffice Writer",
-   "summary": "Word processor",
+   "summary": "Word processor part of the LibreOffice productivity suite",
    "category": "Office",
-   "icon": "/media/icons/64x64/libreoffice-writer_libreoffice-writer.png",
+   "icon": "https://store.v-os.dev/media/icons/64x64/libreoffice-writer_libreoffice-writer.png",
    "packages": [
     "libreoffice-writer"
    ],
-   "requires": []
+   "requires": [
+    "x11"
+   ]
   },
   {
-   "id": "supertuxkart.desktop",
+   "id": "maps.desktop",
    "kind": "app",
-   "name": "SuperTuxKart",
-   "summary": "3D kart racing game",
-   "category": "Game",
-   "icon": "/media/icons/64x64/supertuxkart_supertuxkart.png",
-   "packages": [
-    "supertuxkart"
-   ],
-   "requires": []
-  },
-  {
-   "id": "synaptic.desktop",
-   "kind": "app",
-   "name": "Synaptic",
-   "summary": "Graphical package manager",
-   "category": "System",
-   "icon": "/media/icons/64x64/synaptic_synaptic.png",
-   "packages": [
-    "synaptic"
-   ],
-   "requires": []
-  },
-  {
-   "id": "vlc.desktop",
-   "kind": "app",
-   "name": "VLC",
-   "summary": "Play audio and video files and streams",
-   "category": "AudioVideo",
-   "icon": "/media/icons/64x64/vlc_vlc.png",
-   "packages": [
-    "vlc"
-   ],
-   "requires": []
-  },
-  {
-   "id": "xcalc.desktop",
-   "kind": "app",
-   "name": "xcalc",
-   "summary": "Scientific calculator",
+   "name": "maps",
+   "summary": "map viewer with place search for V\\OS",
    "category": "Utility",
-   "icon": "",
+   "icon": "https://store.v-os.dev/media/icons/64x64/maps.png",
    "packages": [
-    "xcalc"
+    "maps"
+   ],
+   "requires": []
+  },
+  {
+   "id": "midisynth.desktop",
+   "kind": "app",
+   "name": "midisynth",
+   "summary": "MIDI synthesiser keyboard for V\\OS",
+   "category": "Audio & Video",
+   "icon": "https://store.v-os.dev/media/icons/64x64/midisynth.png",
+   "packages": [
+    "midisynth"
+   ],
+   "requires": []
+  },
+  {
+   "id": "moe.desktop",
+   "kind": "app",
+   "name": "moe",
+   "summary": "desktop mascot companion for V\\OS",
+   "category": "Utility",
+   "icon": "https://store.v-os.dev/media/icons/64x64/generic-native.png",
+   "packages": [
+    "moe"
+   ],
+   "requires": []
+  },
+  {
+   "id": "netpulse.desktop",
+   "kind": "app",
+   "name": "netpulse",
+   "summary": "network activity tray monitor for V\\OS",
+   "category": "Network",
+   "icon": "https://store.v-os.dev/media/icons/64x64/netpulse.png",
+   "packages": [
+    "netpulse"
+   ],
+   "requires": []
+  },
+  {
+   "id": "opentargetfolder.desktop",
+   "kind": "app",
+   "name": "opentargetfolder",
+   "summary": "open-target-folder Tracker add-on for V\\OS",
+   "category": "Utility",
+   "icon": "https://store.v-os.dev/media/icons/64x64/generic-native.png",
+   "packages": [
+    "opentargetfolder"
+   ],
+   "requires": []
+  },
+  {
+   "id": "pecorename.desktop",
+   "kind": "app",
+   "name": "pecorename",
+   "summary": "batch file renamer for V\\OS",
+   "category": "Utility",
+   "icon": "https://store.v-os.dev/media/icons/64x64/pecorename.png",
+   "packages": [
+    "pecorename"
+   ],
+   "requires": []
+  },
+  {
+   "id": "ponpokodiff.desktop",
+   "kind": "app",
+   "name": "ponpokodiff",
+   "summary": "two-file visual diff viewer for V\\OS",
+   "category": "Utility",
+   "icon": "https://store.v-os.dev/media/icons/64x64/ponpokodiff.png",
+   "packages": [
+    "ponpokodiff"
+   ],
+   "requires": []
+  },
+  {
+   "id": "shredder.desktop",
+   "kind": "app",
+   "name": "shredder",
+   "summary": "secure-delete Tracker add-on for V\\OS",
+   "category": "Utility",
+   "icon": "https://store.v-os.dev/media/icons/64x64/shredder.png",
+   "packages": [
+    "shredder"
+   ],
+   "requires": []
+  },
+  {
+   "id": "slayer.desktop",
+   "kind": "app",
+   "name": "slayer",
+   "summary": "process and thread monitor for V\\OS",
+   "category": "Utility",
+   "icon": "https://store.v-os.dev/media/icons/64x64/slayer.png",
+   "packages": [
+    "slayer"
+   ],
+   "requires": []
+  },
+  {
+   "id": "streamradio.desktop",
+   "kind": "app",
+   "name": "streamradio",
+   "summary": "internet radio player for V\\OS",
+   "category": "Audio & Video",
+   "icon": "https://store.v-os.dev/media/icons/64x64/streamradio.png",
+   "packages": [
+    "streamradio"
+   ],
+   "requires": []
+  },
+  {
+   "id": "takenotes.desktop",
+   "kind": "app",
+   "name": "takenotes",
+   "summary": "post-it style notes",
+   "category": "Utility",
+   "icon": "https://store.v-os.dev/media/icons/64x64/takenotes.png",
+   "packages": [
+    "takenotes"
+   ],
+   "requires": []
+  },
+  {
+   "id": "textworker.desktop",
+   "kind": "app",
+   "name": "textworker",
+   "summary": "text transformation editor for V\\OS",
+   "category": "Utility",
+   "icon": "https://store.v-os.dev/media/icons/64x64/textworker.png",
+   "packages": [
+    "textworker"
+   ],
+   "requires": []
+  },
+  {
+   "id": "theawesomeresizer.desktop",
+   "kind": "app",
+   "name": "theawesomeresizer",
+   "summary": "interactive image resizer for V\\OS",
+   "category": "Graphics",
+   "icon": "https://store.v-os.dev/media/icons/64x64/theawesomeresizer.png",
+   "packages": [
+    "theawesomeresizer"
+   ],
+   "requires": []
+  },
+  {
+   "id": "timetracker.desktop",
+   "kind": "app",
+   "name": "timetracker",
+   "summary": "per-task time tracking application for V\\OS",
+   "category": "Utility",
+   "icon": "https://store.v-os.dev/media/icons/64x64/timetracker.png",
+   "packages": [
+    "timetracker"
+   ],
+   "requires": []
+  },
+  {
+   "id": "tipster.desktop",
+   "kind": "app",
+   "name": "tipster",
+   "summary": "on-screen usability tips for V\\OS",
+   "category": "Utility",
+   "icon": "https://store.v-os.dev/media/icons/64x64/tipster.png",
+   "packages": [
+    "tipster"
+   ],
+   "requires": []
+  },
+  {
+   "id": "trackergrep.desktop",
+   "kind": "app",
+   "name": "trackergrep",
+   "summary": "text-search Tracker add-on for V\\OS",
+   "category": "Utility",
+   "icon": "https://store.v-os.dev/media/icons/64x64/generic-native.png",
+   "packages": [
+    "trackergrep"
+   ],
+   "requires": []
+  },
+  {
+   "id": "trax.desktop",
+   "kind": "app",
+   "name": "trax",
+   "summary": "file-finding utility for V\\OS",
+   "category": "Utility",
+   "icon": "https://store.v-os.dev/media/icons/64x64/generic-native.png",
+   "packages": [
+    "trax"
+   ],
+   "requires": []
+  },
+  {
+   "id": "usbdeskbar.desktop",
+   "kind": "app",
+   "name": "usbdeskbar",
+   "summary": "USB device list tray item for V\\OS",
+   "category": "Utility",
+   "icon": "https://store.v-os.dev/media/icons/64x64/usbdeskbar.png",
+   "packages": [
+    "usbdeskbar"
+   ],
+   "requires": []
+  },
+  {
+   "id": "vision.desktop",
+   "kind": "app",
+   "name": "vision",
+   "summary": "IRC client with scripting and DCC for V\\OS",
+   "category": "Network",
+   "icon": "https://store.v-os.dev/media/icons/64x64/vision.png",
+   "packages": [
+    "vision"
+   ],
+   "requires": []
+  },
+  {
+   "id": "vos-calendar.desktop",
+   "kind": "app",
+   "name": "vos-calendar",
+   "summary": "month and day calendar application for V\\OS",
+   "category": "Utility",
+   "icon": "https://store.v-os.dev/media/icons/64x64/vos-calendar.png",
+   "packages": [
+    "vos-calendar"
+   ],
+   "requires": []
+  },
+  {
+   "id": "vos-hare.desktop",
+   "kind": "app",
+   "name": "vos-hare",
+   "summary": "audio ripper and encoder frontend",
+   "category": "Audio & Video",
+   "icon": "https://store.v-os.dev/media/icons/64x64/vos-hare.png",
+   "packages": [
+    "vos-hare"
+   ],
+   "requires": []
+  },
+  {
+   "id": "vos-melt.desktop",
+   "kind": "app",
+   "name": "vos-melt",
+   "summary": "CD burning frontend for V\\OS",
+   "category": "Utility",
+   "icon": "https://store.v-os.dev/media/icons/64x64/generic-native.png",
+   "packages": [
+    "vos-melt"
+   ],
+   "requires": []
+  },
+  {
+   "id": "vos-rename.desktop",
+   "kind": "app",
+   "name": "vos-rename",
+   "summary": "batch-rename Tracker add-on for V\\OS",
+   "category": "Utility",
+   "icon": "https://store.v-os.dev/media/icons/64x64/vos-rename.png",
+   "packages": [
+    "vos-rename"
+   ],
+   "requires": []
+  },
+  {
+   "id": "vos-weather.desktop",
+   "kind": "app",
+   "name": "vos-weather",
+   "summary": "weather forecast application for V\\OS",
+   "category": "Utility",
+   "icon": "https://store.v-os.dev/media/icons/64x64/vos-weather.png",
+   "packages": [
+    "vos-weather"
+   ],
+   "requires": []
+  },
+  {
+   "id": "vos-xcalc.desktop",
+   "kind": "app",
+   "name": "vos-xcalc",
+   "summary": "XCalc calculator for V\\OS",
+   "category": "Science",
+   "icon": "https://store.v-os.dev/media/icons/64x64/generic-X.png",
+   "packages": [
+    "vos-xcalc"
+   ],
+   "requires": [
+    "x11"
+   ]
+  },
+  {
+   "id": "wakeup.desktop",
+   "kind": "app",
+   "name": "wakeup",
+   "summary": "countdown alarm clock for V\\OS",
+   "category": "Utility",
+   "icon": "https://store.v-os.dev/media/icons/64x64/generic-native.png",
+   "packages": [
+    "wakeup"
+   ],
+   "requires": []
+  },
+  {
+   "id": "workspacenumber.desktop",
+   "kind": "app",
+   "name": "workspacenumber",
+   "summary": "workspace number tray indicator for V\\OS",
+   "category": "Utility",
+   "icon": "https://store.v-os.dev/media/icons/64x64/workspacenumber.png",
+   "packages": [
+    "workspacenumber"
+   ],
+   "requires": []
+  },
+  {
+   "id": "xnest.desktop",
+   "kind": "app",
+   "name": "xnest",
+   "summary": "Nested X server",
+   "category": "Utility",
+   "icon": "https://store.v-os.dev/media/icons/64x64/generic-X.png",
+   "packages": [
+    "xnest"
+   ],
+   "requires": [
+    "x11"
+   ]
+  },
+  {
+   "id": "xserver-xephyr.desktop",
+   "kind": "app",
+   "name": "xserver-xephyr",
+   "summary": "nested X server",
+   "category": "Utility",
+   "icon": "https://store.v-os.dev/media/icons/64x64/generic-X.png",
+   "packages": [
+    "xserver-xephyr"
+   ],
+   "requires": [
+    "x11"
+   ]
+  },
+  {
+   "id": "xvfb.desktop",
+   "kind": "app",
+   "name": "xvfb",
+   "summary": "Virtual Framebuffer 'fake' X server",
+   "category": "Utility",
+   "icon": "https://store.v-os.dev/media/icons/64x64/generic-native.png",
+   "packages": [
+    "xvfb"
    ],
    "requires": []
   }

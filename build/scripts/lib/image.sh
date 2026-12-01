@@ -935,15 +935,21 @@ chown root:root /etc/systemd/system/vos-sshdebug.service
 # No "|| true": if the unit cannot be enabled the image must not build.
 systemctl enable vos-sshdebug.service
 # Config drift must fail the build, not the debug boot.
-# sshd -t needs its privilege separation dir, which only exists at runtime.
+# sshd -t needs its privilege separation dir (runtime only) and a host key;
+# the image ships no host keys, so generate throwaway ones and remove them.
 if [ -x /usr/sbin/sshd ]; then
-    if [ -d /run/sshd ]; then
-        /usr/sbin/sshd -t
-    else
-        mkdir -p /run/sshd
-        /usr/sbin/sshd -t
-        rmdir /run/sshd
+    _mkrun=0
+    [ -d /run/sshd ] || { mkdir -p /run/sshd; _mkrun=1; }
+    _mkkeys=0
+    if ! ls /etc/ssh/ssh_host_*_key >/dev/null 2>&1; then
+        ssh-keygen -A
+        _mkkeys=1
     fi
+    _rc=0
+    /usr/sbin/sshd -t || _rc=$?
+    [ "$_mkkeys" = 1 ] && rm -f /etc/ssh/ssh_host_*
+    [ "$_mkrun" = 1 ] && rmdir /run/sshd
+    [ "$_rc" = 0 ] || exit "$_rc"
 fi
 SSHEOF
 }

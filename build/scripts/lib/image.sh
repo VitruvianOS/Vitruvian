@@ -62,7 +62,7 @@ _gpt_set_type_guid() {
     _gpt_num="$2"
     _gpt_guid="$3"
     require_cmd python3 "python3"
-    python3 - "$_gpt_disk" "$_gpt_num" "$_gpt_guid" <<'PYEOF'
+    sudo python3 - "$_gpt_disk" "$_gpt_num" "$_gpt_guid" <<'PYEOF'
 import struct, sys, uuid, zlib
 disk, num, guid = sys.argv[1], int(sys.argv[2]), sys.argv[3]
 SECTOR = 512

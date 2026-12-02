@@ -63,8 +63,8 @@ Components: main
 Signed-By: /usr/share/keyrings/vitruvian-archive-keyring.asc
 VOSSRC
     # The build makes its own vos packages: never take them from the repo,
-    # whose published set may be mid-update. Debian wins over repo ports, so
-    # no port drags a repo vos in; repo-only packages still resolve. Build
+    # whose published set may be mid-update. every other repo package outranks
+    # Debian, as it does on an installed system (vos-archive pins 1001). Build
     # time only: the image assembly removes it again (_common_chroot_setup).
     VOS_REPO_HOST="${VOS_REPO_URL#*://}"
     VOS_REPO_HOST="${VOS_REPO_HOST%%/*}"
@@ -76,7 +76,7 @@ Pin-Priority: -1
 
 Package: *
 Pin: origin $VOS_REPO_HOST
-Pin-Priority: 100
+Pin-Priority: 1001
 VOSPIN
     log_info "V\\OS repo enabled: $VOS_REPO_URL $VOS_REPO_SUITE"
 }

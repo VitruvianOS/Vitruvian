@@ -62,21 +62,29 @@ Suites: $VOS_REPO_SUITE
 Components: main
 Signed-By: /usr/share/keyrings/vitruvian-archive-keyring.asc
 VOSSRC
-    # The build makes its own vos packages: never take them from the repo,
-    # whose published set may be mid-update. every other repo package outranks
-    # Debian, as it does on an installed system (vos-archive pins 1001). Build
-    # time only: the image assembly removes it again (_common_chroot_setup).
+    # The build makes its own vos packages: never take the dev ones from the
+    # repo, whose published set may be mid-update. vos and vos-data stay
+    # installable because the libraries we rebuild (libsdl3, libxcb) depend on
+    # vos; the image installs the local vos debs over them with --reinstall.
+    # Those rebuilt libraries must beat Debian here as vos-archive makes them
+    # on an installed system. A blanket pin does not work: apt then cannot
+    # satisfy the build's dependency set. Build time only: the image assembly
+    # removes the pin file again (_common_chroot_setup).
     VOS_REPO_HOST="${VOS_REPO_URL#*://}"
     VOS_REPO_HOST="${VOS_REPO_HOST%%/*}"
     sudo install -d -m 755 "$_root/etc/apt/preferences.d"
     sudo tee "$_root/etc/apt/preferences.d/vos-own-build" >/dev/null <<VOSPIN
-Package: vos vos-dev vos-data dh-vos
+Package: vos-dev dh-vos
 Pin: origin $VOS_REPO_HOST
 Pin-Priority: -1
 
-Package: *
+Package: libsdl3* libsdl2-* libxcb* xserver-* xvfb xnest xwayland qt6-gtk-platformtheme qt5-gtk-platformtheme gpu-viewer
 Pin: origin $VOS_REPO_HOST
 Pin-Priority: 1001
+
+Package: *
+Pin: origin $VOS_REPO_HOST
+Pin-Priority: 100
 VOSPIN
     log_info "V\\OS repo enabled: $VOS_REPO_URL $VOS_REPO_SUITE"
 }

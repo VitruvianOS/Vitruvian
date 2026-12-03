@@ -80,7 +80,7 @@ Pin-Priority: -1
 
 Package: libsdl3* libsdl2-* libxcb* xserver-* xvfb xnest xwayland qt6-gtk-platformtheme qt5-gtk-platformtheme gpu-viewer
 Pin: origin $VOS_REPO_HOST
-Pin-Priority: 1001
+Pin-Priority: 990
 
 Package: *
 Pin: origin $VOS_REPO_HOST

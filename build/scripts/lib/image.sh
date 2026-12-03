@@ -222,6 +222,7 @@ _kver=\$(ls -1 /lib/modules | sort -V | tail -1)
 apt-get install -y --no-install-recommends dkms build-essential \"linux-headers-\$_kver\"
 
 apt-get install -y --no-install-recommends --reinstall --allow-downgrades /localdeb/*.deb
+for _d in /localdeb/*.deb; do _n=\$(dpkg-deb -f \$_d Package); [ \"\$(dpkg-query -W -f='\${Version}' \$_n 2>/dev/null)\" = \"\$(dpkg-deb -f \$_d Version)\" ] || { echo \"local deb \$_n is not installed at its own version\" >&2; exit 1; }; done
 
 $(nvidia_dkms_stage "$_nvidia_pkgs" '$_kver')
 
@@ -1104,6 +1105,7 @@ apt-get install -y --no-install-recommends $_kern_pkgs
 apt-get install -y --no-install-recommends $_board_pkgs
 if ls /localdeb/*.deb >/dev/null 2>&1; then
     apt-get install -y --no-install-recommends --reinstall /localdeb/*.deb
+    for _d in /localdeb/*.deb; do _n=\$(dpkg-deb -f \$_d Package); [ \"\$(dpkg-query -W -f='\${Version}' \$_n 2>/dev/null)\" = \"\$(dpkg-deb -f \$_d Version)\" ] || { echo \"local deb \$_n is not installed at its own version\" >&2; exit 1; }; done
 fi
 rm -rf /localdeb
 # apt's package caches would otherwise ship in the image.
@@ -1407,6 +1409,7 @@ echo RESUME=none > /etc/initramfs-tools/conf.d/resume
 apt-get install -y --no-install-recommends $_board_pkgs u-boot-menu
 if ls /localdeb/*.deb >/dev/null 2>&1; then
     apt-get install -y --no-install-recommends --reinstall /localdeb/*.deb
+    for _d in /localdeb/*.deb; do _n=\$(dpkg-deb -f \$_d Package); [ \"\$(dpkg-query -W -f='\${Version}' \$_n 2>/dev/null)\" = \"\$(dpkg-deb -f \$_d Version)\" ] || { echo \"local deb \$_n is not installed at its own version\" >&2; exit 1; }; done
 fi
 rm -rf /localdeb
 # apt's package caches would otherwise ship in the image.

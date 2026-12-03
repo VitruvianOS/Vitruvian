@@ -101,7 +101,7 @@ vos_localdeb_source()
     ls "$_ld_root$_ld_dir"/*.deb >/dev/null 2>&1 || return 0
     _ld_tmp="$(mktemp -d)"
     for _ld_deb in "$_ld_root$_ld_dir"/*.deb; do
-        dpkg-deb -f "$_ld_deb"
+        dpkg-deb -f "$_ld_deb" | sed "/^\s*$/d"
         printf 'Filename: ./%s\nSize: %s\nSHA256: %s\n\n' "${_ld_deb##*/}" \
             "$(stat -c %s "$_ld_deb")" "$(sha256sum "$_ld_deb" | cut -d' ' -f1)"
     done > "$_ld_tmp/Packages"

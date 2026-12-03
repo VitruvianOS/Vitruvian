@@ -186,6 +186,7 @@ create_raw() {
 
     sudo mkdir -p "$_root_dir/localdeb"
     sudo cp "$_basedir"/*.deb "$_root_dir/localdeb/"
+    vos_localdeb_source "$_root_dir" /localdeb
 
     log_step "Configuring system, installing Vitruvian, and setting up bootloader..."
 
@@ -500,6 +501,7 @@ create_iso() {
     _nvidia_pkgs="$(get_nvidia_image_packages "$_arch")"
     [ -z "$_nvidia_pkgs" ] || _iso_pkgs="$_iso_pkgs $_nvidia_pkgs"
     _iso_debs="$(cd "$_basedir" && ls *.deb | sed 's|^|/tmp/|' | tr '\n' ' ')"
+    vos_localdeb_source "$_chroot_dir" /tmp
     _iso_dev_pkgs="$(get_dev_packages "$_arch")"
     log_step "Installing debs into chroot..."
     sudo chroot "$_chroot_dir" /usr/bin/env $CHROOT_PROXY DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8 /bin/bash -c "set -e
@@ -519,6 +521,8 @@ $(nvidia_dkms_stage "$_nvidia_pkgs" "$_imagekernelversion")
 for _p in $_iso_dev_pkgs libpwquality-dev; do apt-mark auto \"\$_p\" >/dev/null 2>&1 || true; done
 apt-get autoremove -y --purge
 depmod -v $_imagekernelversion" || die "iso chroot bash-c failed (dpkg/kernel stage)"
+    # /tmp is the bind-mounted build dir: keep the index out of it.
+    rm -f "$_basedir/Packages" "$_basedir/Release"
 
     _common_chroot_setup "$_chroot_dir" "vitruvian" "" "" 1 \
         || die "_common_chroot_setup failed"
@@ -847,7 +851,10 @@ ln -sf /dev/null /etc/systemd/system-generators/systemd-ssh-generator" || die "_
 
     # Build-time trade; every image path passes here so it never ships.
     sudo rm -f "$_mnt/etc/dpkg/dpkg.cfg.d/vos-build-unsafe-io" \
-        "$_mnt/etc/apt/preferences.d/vos-own-build"
+        "$_mnt/etc/apt/preferences.d/vos-own-build" \
+        "$_mnt/etc/apt/preferences.d/vos-local" \
+        "$_mnt/etc/apt/sources.list.d/vos-local.list"
+    sudo sh -c 'rm -f "$1"/var/lib/apt/lists/_localdeb_* "$1"/var/lib/apt/lists/_tmp_*' _ "$_mnt"
 }
 
 # Last step before sealing: strip per-machine identity so no two installs share it,
@@ -1049,6 +1056,7 @@ deb http://security.debian.org/debian-security $VOS_BASE_SUITE-security main con
 APTSRC
 
     vos_repo_source "$_mnt"
+    vos_localdeb_source "$_mnt" /localdeb
 
     # Opt-in unsafe I/O for the disposable rootfs; removed again by
     # _common_chroot_setup so it never ships.
@@ -1362,6 +1370,7 @@ deb http://security.debian.org/debian-security $VOS_BASE_SUITE-security main con
 APTSRC
 
     vos_repo_source "$_mnt"
+    vos_localdeb_source "$_mnt" /localdeb
 
     # Opt-in unsafe I/O for the build only; see create_raspberry for why.
     if [ "${VOS_UNSAFE_IO:-0}" = 1 ]; then

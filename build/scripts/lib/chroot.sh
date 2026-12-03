@@ -89,6 +89,42 @@ VOSPIN
     log_info "V\\OS repo enabled: $VOS_REPO_URL $VOS_REPO_SUITE"
 }
 
+# vos_localdeb_source ROOT DIR
+# Makes the debs this build made (DIR inside ROOT) an apt source pinned at
+# 1001, so every apt call resolves them over the repo and Debian, also offline
+# and as dependencies. The image ships what this session will publish.
+# Build time only: _common_chroot_setup removes it again.
+vos_localdeb_source()
+{
+    _ld_root="$1"
+    _ld_dir="$2"
+    ls "$_ld_root$_ld_dir"/*.deb >/dev/null 2>&1 || return 0
+    _ld_tmp="$(mktemp -d)"
+    for _ld_deb in "$_ld_root$_ld_dir"/*.deb; do
+        dpkg-deb -f "$_ld_deb"
+        printf 'Filename: ./%s\nSize: %s\nSHA256: %s\n\n' "${_ld_deb##*/}" \
+            "$(stat -c %s "$_ld_deb")" "$(sha256sum "$_ld_deb" | cut -d' ' -f1)"
+    done > "$_ld_tmp/Packages"
+    {
+        printf 'Origin: vos-local\nLabel: vos-local\nSuite: vos-local\nDate: %s\nSHA256:\n' \
+            "$(LC_ALL=C date -Ru)"
+        printf ' %s %s Packages\n' "$(sha256sum "$_ld_tmp/Packages" | cut -d' ' -f1)" \
+            "$(stat -c %s "$_ld_tmp/Packages")"
+    } > "$_ld_tmp/Release"
+    sudo install -m 644 "$_ld_tmp/Packages" "$_ld_tmp/Release" "$_ld_root$_ld_dir/"
+    rm -rf "$_ld_tmp"
+    sudo install -d -m 755 "$_ld_root/etc/apt/sources.list.d" "$_ld_root/etc/apt/preferences.d"
+    echo "deb [trusted=yes] file:$_ld_dir ./" \
+        | sudo tee "$_ld_root/etc/apt/sources.list.d/vos-local.list" >/dev/null
+    printf 'Package: *\nPin: release o=vos-local\nPin-Priority: 1001\n' \
+        | sudo tee "$_ld_root/etc/apt/preferences.d/vos-local" >/dev/null
+    sudo chroot "$_ld_root" apt-get update \
+        -o Dir::Etc::sourcelist=sources.list.d/vos-local.list \
+        -o Dir::Etc::sourceparts=- -o APT::Get::List-Cleanup=0 \
+        || die "local deb source failed in $_ld_root"
+    log_info "local debs pinned over the repo: $(ls "$_ld_root$_ld_dir"/*.deb | wc -l)"
+}
+
 # Persistent per-arch .deb cache shared across chroot regenerations.
 chroot_cache_dir() {
     echo "$1/deb"

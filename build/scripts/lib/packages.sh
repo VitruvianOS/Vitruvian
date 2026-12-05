@@ -1,11 +1,9 @@
 #!/bin/sh
 
-# testing's RT kernel builds no i915; RT stays on trixie only.
+# The RT kernel builds no i915; every suite ships the generic kernel.
 get_kernel_flavour() {
     if [ -n "${VOS_KERNEL_FLAVOUR:-}" ]; then
         printf '%s' "$VOS_KERNEL_FLAVOUR"
-    elif [ "${VOS_BASE_SUITE:-testing}" = "trixie" ]; then
-        printf 'rt-amd64'
     else
         printf 'amd64'
     fi
@@ -23,8 +21,8 @@ get_kernel_package() {
     esac
 }
 
-# Kernel images a system may carry. amd64 lists both flavours (trixie RT,
-# testing generic): the deb is packed before the suite is known.
+# Kernel images a system may carry. amd64 lists both flavours: the deb is
+# packed before the flavour is known.
 get_kernel_packages() {
     _arch="$1"
     get_kernel_package "$_arch"

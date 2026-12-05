@@ -167,6 +167,32 @@ fill_pixels(uint8_t* row, int x0, int x1, uint32_t color)
 }
 
 
+// Copies premultiplied pixels over an opaque color: a page not yet painted
+// is transparent, and the opaque bitmap would show it as black.
+static void
+blend_over(uint8_t* dst, const uint8_t* src, int count, uint32_t color)
+{
+	const uint32_t* s = (const uint32_t*)src;
+	uint32_t* d = (uint32_t*)dst;
+	for (int x = 0; x < count; x++) {
+		uint32_t px = s[x];
+		uint32_t a = px >> 24;
+		if (a == 0xFF) {
+			d[x] = px;
+			continue;
+		}
+		uint32_t inv = 0xFF - a;
+		uint32_t out = 0xFF000000;
+		for (int shift = 0; shift < 24; shift += 8) {
+			uint32_t c = ((px >> shift) & 0xFF)
+				+ (((color >> shift) & 0xFF) * inv + 127) / 255;
+			out |= (c > 0xFF ? 0xFF : c) << shift;
+		}
+		d[x] = out;
+	}
+}
+
+
 // Copies the overlap of old into bmp and fills the rest with color.
 static void
 copy_overlap(BBitmap* bmp, const BBitmap* old, int w, int h, uint32_t color)
@@ -378,7 +404,7 @@ CompositorAdapter::PresentSHMFrame(const uint8_t* data, int stride,
 		for (int y = 0; y < fHeight; y++) {
 			uint8_t* row = dst + y * dstStride;
 			if (y < copyH)
-				memcpy(row, data + y * stride, copyW);
+				blend_over(row, data + y * stride, copyW / 4, fFillColor);
 			fill_pixels(row, y < copyH ? copyW / 4 : 0, fWidth, fFillColor);
 		}
 

@@ -88,6 +88,8 @@ install(PROGRAMS data/libexec/vos-user-helper
   DESTINATION /usr/libexec/)
 install(FILES data/share/vos/user-default-groups
   DESTINATION /usr/share/vos/ COMPONENT data)
+install(FILES data/share/xdg-desktop-portal/portals.conf
+  DESTINATION /usr/share/xdg-desktop-portal/ COMPONENT data)
 install(FILES data/polkit-1/actions/org.vitruvian.user.policy
   DESTINATION /usr/share/polkit-1/actions/ COMPONENT data)
 install(PROGRAMS data/libexec/vos-set-power-actions

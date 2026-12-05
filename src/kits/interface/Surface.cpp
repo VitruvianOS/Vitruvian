@@ -430,11 +430,20 @@ BSurface::Buffer()
 		buffer = NULL;
 	}
 
+	// A first buffer starts as the fallback grey, never black.
+	if (buffer != NULL && fBuffer == NULL) {
+		uint32* bits = (uint32*)buffer->Bits();
+		for (size_t i = 0; i < buffer->BitsLength() / 4; i++)
+			bits[i] = 0xffd8d8d8;
+	}
+
 	// Keep the old picture so a resize does not show black until the client
 	// repaints.
 	if (buffer != NULL && fBuffer != NULL) {
 		uint8* dst = (uint8*)buffer->Bits();
-		memset(dst, 0, buffer->BitsLength());
+		uint32* fill = (uint32*)dst;
+		for (size_t i = 0; i < buffer->BitsLength() / 4; i++)
+			fill[i] = 0xffd8d8d8;
 		const uint8* src = (const uint8*)fBuffer->Bits();
 		int32 width = min_c(fBuffer->Bounds().IntegerWidth(),
 			bounds.IntegerWidth()) + 1;

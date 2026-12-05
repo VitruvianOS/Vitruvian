@@ -589,9 +589,12 @@ HWInterface::DeferPublish(const void* owner, const BRegion& region,
 		return;
 	}
 	BAutolock locker(fPublishLock);
+	const bool fresh = fDeferred.find(owner) == fDeferred.end();
 	DeferredPublish& entry = fDeferred[owner];
 	entry.region = region;
-	entry.at = system_time();
+	// A merged entry keeps its age, so steady redraws cannot starve it.
+	if (fresh)
+		entry.at = system_time();
 	entry.maxAge = maxAge;
 	locker.Unlock();
 	WakePublisher();

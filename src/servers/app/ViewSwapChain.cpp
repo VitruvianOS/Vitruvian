@@ -1731,8 +1731,15 @@ ViewSwapChain::Redraw(DrawingEngine* engine, const BRegion& region)
 	int32 index;
 	{
 		BAutolock locker(fLock);
-		if (fShownGeneration == NULL || fShownIndex < 0 || engine == NULL)
+		if (engine == NULL)
 			return;
+		if (fShownGeneration == NULL || fShownIndex < 0) {
+			// Nothing presented yet: a transparent view leaves stale
+			// pixels under it, so paint the buffer fallback colour.
+			BRegion fill(region);
+			engine->FillRegion(fill, make_color(216, 216, 216));
+			return;
+		}
 
 		index = fShownIndex;
 		bitmap = fShownGeneration->buffers[index];
@@ -1761,6 +1768,15 @@ ViewSwapChain::Redraw(DrawingEngine* engine, const BRegion& region)
 	}
 	frame.source = shadow.Get();
 	CpuConsumer().Show(frame);
+
+	// A transparent view is never filled by View::Draw: the part outside
+	// the presented buffer (after a grow) gets the fallback colour.
+	if (fView != NULL && fView->ViewColor() == B_TRANSPARENT_COLOR) {
+		BRegion rest(region);
+		rest.Exclude(destination);
+		if (rest.CountRects() > 0)
+			engine->FillRegion(rest, make_color(216, 216, 216));
+	}
 }
 
 

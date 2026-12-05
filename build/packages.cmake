@@ -256,7 +256,7 @@ string(JOIN " | " _vos_kernel_dep ${_vos_kern_alts})
 message(STATUS "VOS kernel dependency: ${_vos_kernel_dep}")
 
 set(CPACK_DEBIAN_RUNTIME_PACKAGE_DEPENDS
-	"${CORE_DEPS}, vos-data (= ${_vos_runtime_version}), vos-archive, ${_vos_kernel_dep}")
+	"${CORE_DEPS}, vos-data (= ${_vos_runtime_version}), vos-archive, unzip, ${_vos_kernel_dep}")
 
 set(CPACK_DEBIAN_DEV_PACKAGE_NAME "vos-dev")
 set(CPACK_DEBIAN_DEV_PACKAGE_DEPENDS "vos (= ${_vos_runtime_version})")

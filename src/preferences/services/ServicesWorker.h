@@ -31,7 +31,7 @@ private:
 									{ return fBus != NULL; }
 
 			void				_DoReload();
-			void				_DoListUnits();
+			bool				_DoListUnits();
 			void				_DoListUnitFiles();
 			void				_PostUnitBatches();
 			void				_DoUnitAction(BMessage* message);
@@ -48,7 +48,9 @@ private:
 
 			void				_PostUnit(const ServicesUnit& unit);
 			void				_PostError(const char* operation,
-									const char* detail);
+									const char* detail,
+									const char* unit = NULL,
+									const char* verb = NULL);
 
 			bool				_UsesUserManager() const
 									{ return fUsesUser; }

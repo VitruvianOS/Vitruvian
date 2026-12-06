@@ -188,10 +188,10 @@ ServicesWorker::_Connect(const char* manager)
 	sd_bus* bus = NULL;
 	int r = user ? sd_bus_open_user(&bus) : sd_bus_open_system(&bus);
 	if (r < 0) {
-		char detail[256];
-		snprintf(detail, sizeof(detail), "cannot open %s bus: %s",
-			user ? "user" : "system", strerror(-r));
-		_PostError("connect", detail);
+		BString detail(user ? B_TRANSLATE("Cannot open the user bus: %error%")
+			: B_TRANSLATE("Cannot open the system bus: %error%"));
+		detail.ReplaceFirst("%error%", strerror(-r));
+		_PostError("connect", detail.String());
 		return false;
 	}
 
@@ -204,11 +204,10 @@ ServicesWorker::_Connect(const char* manager)
 	}
 
 	if (pipe(fWakePipe) < 0) {
-		char detail[128];
-		snprintf(detail, sizeof(detail), "cannot create wake pipe: %s",
-			strerror(errno));
+		BString detail(B_TRANSLATE("Cannot create a wake pipe: %error%"));
+		detail.ReplaceFirst("%error%", strerror(errno));
 		sd_bus_unref(bus);
-		_PostError("connect", detail);
+		_PostError("connect", detail.String());
 		return false;
 	}
 
@@ -253,7 +252,7 @@ ServicesWorker::_Connect(const char* manager)
 		close(fWakePipe[1]);
 		fWakePipe[0] = -1;
 		fWakePipe[1] = -1;
-		_PostError("connect", "cannot start bus thread");
+		_PostError("connect", B_TRANSLATE("Cannot start the bus thread."));
 		return false;
 	}
 	resume_thread(fThread);
@@ -309,13 +308,14 @@ ServicesWorker::_DoReload()
 		return;
 
 	// Units first so ListUnitFiles has a model to fill, then batch post.
-	_DoListUnits();
+	if (!_DoListUnits())
+		return;
 	_DoListUnitFiles();
 	_PostUnitBatches();
 }
 
 
-void
+bool
 ServicesWorker::_DoListUnits()
 {
 	fUnits.MakeEmpty();
@@ -327,7 +327,7 @@ ServicesWorker::_DoListUnits()
 	{
 		BAutolock lock(fBusLock);
 		if (fBus == NULL)
-			return;
+			return false;
 		r = sd_bus_call_method((sd_bus*)fBus, kSystemdBus, kSystemdPath,
 			kSystemdManager, "ListUnits", &err, &reply, NULL);
 	}
@@ -337,14 +337,18 @@ ServicesWorker::_DoListUnits()
 			: strerror(-r));
 		sd_bus_error_free(&err);
 		sd_bus_message_unref(reply);
-		return;
+		return false;
 	}
 
-	r = sd_bus_message_enter_container(reply, 'a', "(sssssouso)");
+	// ListUnits returns a(ssssssouso): the sixth string is "following".
+	r = sd_bus_message_enter_container(reply, 'a', "(ssssssouso)");
 	if (r < 0) {
+		_log_sd("ListUnits reply", &err, r);
+		_PostError("list", B_TRANSLATE("Unexpected reply from the service "
+			"manager."));
 		sd_bus_message_unref(reply);
 		sd_bus_error_free(&err);
-		return;
+		return false;
 	}
 
 	const char* name = NULL;
@@ -352,13 +356,15 @@ ServicesWorker::_DoListUnits()
 	const char* loadState = NULL;
 	const char* activeState = NULL;
 	const char* subState = NULL;
+	const char* following = NULL;
 	const char* objectPath = NULL;
 	uint32_t jobId = 0;
 	const char* jobType = NULL;
 	const char* jobPath = NULL;
 
-	while ((r = sd_bus_message_read(reply, "(sssssouso)", &name,
-		&description, &loadState, &activeState, &subState, &objectPath,
+	while ((r = sd_bus_message_read(reply, "(ssssssouso)", &name,
+		&description, &loadState, &activeState, &subState, &following,
+		&objectPath,
 		&jobId, &jobType, &jobPath)) > 0) {
 		ServicesUnit* unit = new ServicesUnit();
 		unit->SetFromListTuple(name, description, loadState, activeState,
@@ -368,6 +374,14 @@ ServicesWorker::_DoListUnits()
 	sd_bus_message_exit_container(reply);
 	sd_bus_message_unref(reply);
 	sd_bus_error_free(&err);
+
+	if (r < 0) {
+		_log_sd("ListUnits read", NULL, r);
+		_PostError("list", B_TRANSLATE("Unexpected reply from the service "
+			"manager."));
+		return false;
+	}
+	return true;
 }
 
 
@@ -463,7 +477,7 @@ ServicesWorker::_DoUnitAction(BMessage* message)
 	const char* name = "";
 	if (message->FindString("unit", &name) != B_OK || name == NULL
 			|| name[0] == '\0') {
-		_PostError("action", "no unit selected");
+		_PostError("action", B_TRANSLATE("No unit selected."));
 		return;
 	}
 
@@ -534,7 +548,7 @@ ServicesWorker::_DoUnitAction(BMessage* message)
 			_RefreshUnit(name);
 		} else {
 			_PostError("action", err.message != NULL ? err.message
-				: strerror(-r));
+				: strerror(-r), name, verb);
 		}
 	} else {
 		fOwner.SendMessage(&done);
@@ -572,10 +586,9 @@ ServicesWorker::_DoLoadJournal(BMessage* message)
 	sd_journal* journal = NULL;
 	int r = sd_journal_open(&journal, flags);
 	if (r < 0) {
-		char detail[128];
-		snprintf(detail, sizeof(detail), "sd_journal_open: %s",
-			strerror(-r));
-		_PostError("journal", detail);
+		BString detail(B_TRANSLATE("Cannot open the journal: %error%"));
+		detail.ReplaceFirst("%error%", strerror(-r));
+		_PostError("journal", detail.String());
 		return;
 	}
 
@@ -770,9 +783,14 @@ ServicesWorker::_PostUnit(const ServicesUnit& unit)
 
 
 void
-ServicesWorker::_PostError(const char* operation, const char* detail)
+ServicesWorker::_PostError(const char* operation, const char* detail,
+	const char* unit, const char* verb)
 {
 	BMessage message(kMsgError);
+	if (unit != NULL)
+		message.AddString("unit", unit);
+	if (verb != NULL)
+		message.AddString("verb", verb);
 	message.AddString("operation", operation != NULL ? operation : "");
 	message.AddString("detail", detail != NULL ? detail : "");
 	fOwner.SendMessage(&message);

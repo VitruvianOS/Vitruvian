@@ -10,12 +10,12 @@
 #include <Message.h>
 #include <Path.h>
 #include <Screen.h>
+#include <SupportDefs.h>
 
 #include "ServicesWindow.h"
 
 
 static const char* const kSettingsFile = "Services_settings";
-static const BRect kDefaultFrame(80, 80, 920, 680);
 
 
 static bool
@@ -36,29 +36,45 @@ ServicesApp::ServicesApp()
 }
 
 
+// Fits a stored frame onto the screen instead of rejecting it.
+static BRect
+clamp_to_screen(BRect frame)
+{
+	BRect screen = BScreen().Frame();
+	BSize minimum = services_min_size();
+
+	float width = max_c(minimum.width, min_c(frame.Width(),
+		screen.Width()));
+	float height = max_c(minimum.height, min_c(frame.Height(),
+		screen.Height()));
+	float left = max_c(screen.left, min_c(frame.left,
+		screen.right - width));
+	float top = max_c(screen.top, min_c(frame.top,
+		screen.bottom - height));
+	return BRect(left, top, left + width, top + height);
+}
+
+
 void
 ServicesApp::ReadyToRun()
 {
-	BRect frame = kDefaultFrame;
+	BRect frame = services_default_frame();
+	bool center = true;
 
 	BPath path;
 	if (settings_path(&path)) {
 		BFile file(path.Path(), B_READ_ONLY);
 		BMessage settings;
-		if (file.InitCheck() == B_OK && settings.Unflatten(&file) == B_OK) {
-			BRect stored;
-			if (settings.FindRect("window frame", &stored) == B_OK) {
-				BScreen screen;
-				if (screen.Frame().Contains(stored) && stored.IsValid()
-						&& stored.Width() >= 500
-						&& stored.Height() >= 360) {
-					frame = stored;
-				}
-			}
+		BRect stored;
+		if (file.InitCheck() == B_OK && settings.Unflatten(&file) == B_OK
+				&& settings.FindRect("window frame", &stored) == B_OK
+				&& stored.IsValid()) {
+			frame = clamp_to_screen(stored);
+			center = false;
 		}
 	}
 
-	fWindow = new ServicesWindow(frame);
+	fWindow = new ServicesWindow(frame, center);
 	fWindow->Show();
 }
 

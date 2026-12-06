@@ -7,11 +7,17 @@
 #include <FlexibleLabels.h>
 
 
+#include <string.h>
+
 #include <Alert.h>
 #include <Application.h>
 #include <Button.h>
+#include <CardLayout.h>
 #include <Catalog.h>
 #include <CheckBox.h>
+#include <ControlLook.h>
+#include <Font.h>
+#include <GridLayout.h>
 #include <GroupLayout.h>
 #include <LayoutBuilder.h>
 #include <Locale.h>
@@ -21,6 +27,7 @@
 #include <Message.h>
 #include <Messenger.h>
 #include <RadioButton.h>
+#include <ScrollView.h>
 #include <Size.h>
 #include <SplitView.h>
 #include <StringView.h>
@@ -35,31 +42,108 @@
 #define B_TRANSLATION_CONTEXT "ServicesWindow"
 
 
-static const BRect kDefaultFrame(80, 80, 920, 680);
+static float
+button_gap()
+{
+	return be_control_look->DefaultItemSpacing() * 2;
+}
 
-ServicesWindow::ServicesWindow(BRect frame)
+
+// Verb codes come from the worker; the UI wording lives here.
+static int32
+verb_index(const char* verb)
+{
+	static const char* const kVerbs[] = {
+		"start", "stop", "restart", "enable", "disable"
+	};
+	for (int32 i = 0; i < 5; i++) {
+		if (verb != NULL && strcmp(verb, kVerbs[i]) == 0)
+			return i;
+	}
+	return -1;
+}
+
+
+static BString
+progress_text(int32 verb, const char* unit)
+{
+	BString text;
+	switch (verb) {
+		case 0:	text = B_TRANSLATE("Starting %unit%" B_UTF8_ELLIPSIS); break;
+		case 1:	text = B_TRANSLATE("Stopping %unit%" B_UTF8_ELLIPSIS); break;
+		case 2:	text = B_TRANSLATE("Restarting %unit%" B_UTF8_ELLIPSIS);
+			break;
+		case 3:	text = B_TRANSLATE("Enabling %unit%" B_UTF8_ELLIPSIS); break;
+		default: text = B_TRANSLATE("Disabling %unit%" B_UTF8_ELLIPSIS);
+			break;
+	}
+	text.ReplaceFirst("%unit%", unit);
+	return text;
+}
+
+
+static BString
+done_text(int32 verb, const char* unit)
+{
+	BString text;
+	switch (verb) {
+		case 0:	text = B_TRANSLATE("%unit% started."); break;
+		case 1:	text = B_TRANSLATE("%unit% stopped."); break;
+		case 2:	text = B_TRANSLATE("%unit% restarted."); break;
+		case 3:	text = B_TRANSLATE("%unit% enabled."); break;
+		default: text = B_TRANSLATE("%unit% disabled."); break;
+	}
+	text.ReplaceFirst("%unit%", unit);
+	return text;
+}
+
+
+static BString
+failure_text(int32 verb, const char* unit)
+{
+	BString text;
+	switch (verb) {
+		case 0:	text = B_TRANSLATE("Couldn't start %unit%."); break;
+		case 1:	text = B_TRANSLATE("Couldn't stop %unit%."); break;
+		case 2:	text = B_TRANSLATE("Couldn't restart %unit%."); break;
+		case 3:	text = B_TRANSLATE("Couldn't enable %unit%."); break;
+		case 4:	text = B_TRANSLATE("Couldn't disable %unit%."); break;
+		default: text = B_TRANSLATE("Couldn't complete the request.");
+			break;
+	}
+	text.ReplaceFirst("%unit%", unit);
+	return text;
+}
+
+
+static const char*
+value_text(const BString& value)
+{
+	return value.Length() > 0 ? value.String() : "-";
+}
+
+
+ServicesWindow::ServicesWindow(BRect frame, bool center)
 	:
 	Inherited(frame, B_TRANSLATE_SYSTEM_NAME("Services"),
 		B_TITLED_WINDOW, B_AUTO_UPDATE_SIZE_LIMITS),
 	fUnitFilter(kFilterServicesOnly),
 	fUsesUser(false),
-	fLoading(false)
+	fLoading(true),
+	fBusy(false)
 {
-	if (!frame.IsValid() || frame.Width() < 500 || frame.Height() < 360)
-		frame = kDefaultFrame;
-
 	_BuildMenuBar();
 	_BuildLayout();
 
 	fWorker = new ServicesWorker(BMessenger(this));
 	fWorker->Run();
 
-	fLoading = true;
-	BMessage connect(kMsgSetManager);
-	connect.AddString("manager", "system");
-	fWorker->PostMessage(&connect);
+	_Reload();
 
-	MoveOnScreen();
+	if (center)
+		CenterOnScreen();
+	else
+		MoveOnScreen();
 }
 
 
@@ -99,7 +183,7 @@ ServicesWindow::MessageReceived(BMessage* message)
 			break;
 
 		case kMsgUnitSelected:
-			_ShowSelectedDetail();
+			_ShowSelectedDetail(true);
 			_UpdateActionButtons();
 			break;
 
@@ -112,7 +196,7 @@ ServicesWindow::MessageReceived(BMessage* message)
 			break;
 
 		case kMsgReload:
-			fWorker->PostMessage(kMsgReload);
+			_Reload();
 			break;
 
 		case kMsgUnitsBatch:
@@ -164,30 +248,22 @@ ServicesWindow::_BuildMenuBar()
 		new BMessage(B_QUIT_REQUESTED), 'Q'));
 	fMenuBar->AddItem(fileMenu);
 
-	BMenu* managerMenu = new BMenu(B_TRANSLATE("Manager"));
-	managerMenu->SetRadioMode(true);
-	managerMenu->SetLabelFromMarked(true);
-	fSystemItem = new BMenuItem(B_TRANSLATE("System"),
-		new BMessage(kMsgManagerChanged));
-	fUserItem = new BMenuItem(B_TRANSLATE("User"),
-		new BMessage(kMsgManagerChanged));
-	fSystemItem->SetMarked(true);
-	managerMenu->AddItem(fSystemItem);
-	managerMenu->AddItem(fUserItem);
-	fMenuBar->AddItem(managerMenu);
-
 	BMenu* serviceMenu = new BMenu(B_TRANSLATE("Service"));
-	serviceMenu->AddItem(new BMenuItem(B_TRANSLATE("Start"),
-		new BMessage(kMsgStart)));
-	serviceMenu->AddItem(new BMenuItem(B_TRANSLATE("Stop"),
-		new BMessage(kMsgStop)));
-	serviceMenu->AddItem(new BMenuItem(B_TRANSLATE("Restart"),
-		new BMessage(kMsgRestart)));
+	fStartItem = new BMenuItem(B_TRANSLATE("Start"),
+		new BMessage(kMsgStart));
+	fStopItem = new BMenuItem(B_TRANSLATE("Stop"), new BMessage(kMsgStop));
+	fRestartItem = new BMenuItem(B_TRANSLATE("Restart"),
+		new BMessage(kMsgRestart));
+	fEnableItem = new BMenuItem(B_TRANSLATE("Enable"),
+		new BMessage(kMsgEnable));
+	fDisableItem = new BMenuItem(B_TRANSLATE("Disable"),
+		new BMessage(kMsgDisable));
+	serviceMenu->AddItem(fStartItem);
+	serviceMenu->AddItem(fStopItem);
+	serviceMenu->AddItem(fRestartItem);
 	serviceMenu->AddSeparatorItem();
-	serviceMenu->AddItem(new BMenuItem(B_TRANSLATE("Enable"),
-		new BMessage(kMsgEnable)));
-	serviceMenu->AddItem(new BMenuItem(B_TRANSLATE("Disable"),
-		new BMessage(kMsgDisable)));
+	serviceMenu->AddItem(fEnableItem);
+	serviceMenu->AddItem(fDisableItem);
 	fMenuBar->AddItem(serviceMenu);
 
 	BMenu* helpMenu = new BMenu(B_TRANSLATE("Help"));
@@ -201,19 +277,23 @@ ServicesWindow::_BuildMenuBar()
 void
 ServicesWindow::_BuildLayout()
 {
+	float scale = services_scale();
+
 	fSystemRadio = new BRadioButton("system manager",
 		B_TRANSLATE("System"), new BMessage(kMsgManagerChanged));
 	fUserRadio = new BRadioButton("user manager",
 		B_TRANSLATE("User"), new BMessage(kMsgManagerChanged));
 	fSystemRadio->SetValue(B_CONTROL_ON);
 
+	// Unit filter: services only, or every unit type.
 	fAllUnitsCheck = new BCheckBox("all units",
-		B_TRANSLATE("All units"), new BMessage(kMsgAllUnitsToggled));
+		B_TRANSLATE("Show all unit types"),
+		new BMessage(kMsgAllUnitsToggled));
 
 	fFilterControl = new BTextControl("filter", B_TRANSLATE("Filter:"), "",
 		new BMessage(kMsgFilterChanged));
-	fFilterControl->SetDivider(be_plain_font->StringWidth(
-		B_TRANSLATE("Filter:")) + 10);
+	fFilterControl->SetModificationMessage(
+		new BMessage(kMsgFilterChanged));
 
 	fStartButton = new BButton("start", B_TRANSLATE("Start"),
 		new BMessage(kMsgStart));
@@ -226,65 +306,117 @@ ServicesWindow::_BuildLayout()
 	fDisableButton = new BButton("disable", B_TRANSLATE("Disable"),
 		new BMessage(kMsgDisable));
 
-	fList = new ServicesList();
-	fList->SetExplicitMinSize(BSize(300, 200));
+	BButton* buttons[] = {
+		fStartButton, fStopButton, fRestartButton, fEnableButton,
+		fDisableButton
+	};
+	float buttonWidth = 0;
+	for (int32 i = 0; i < 5; i++) {
+		buttonWidth = max_c(buttonWidth,
+			buttons[i]->PreferredSize().width);
+	}
+	for (int32 i = 0; i < 5; i++) {
+		buttons[i]->SetExplicitMinSize(BSize(buttonWidth, B_SIZE_UNSET));
+		buttons[i]->SetExplicitMaxSize(BSize(buttonWidth, B_SIZE_UNSET));
+	}
 
-	fDetailTitle = new BStringView("detail title",
-		B_TRANSLATE("No unit selected"));
+	fList = new ServicesList();
+	fList->SetExplicitMinSize(BSize(300 * scale, 200 * scale));
+
+	fDetailTitle = new BStringView("detail title", "");
 	fDetailTitle->SetFont(be_bold_font);
-	fDetailState = new BStringView("detail state", "");
+	fDetailDescription = new BStringView("detail description", "");
 	// Long descriptions truncate instead of widening the layout.
 	MakeLabelFlexible(fDetailTitle);
-	MakeLabelFlexible(fDetailState);
+	MakeLabelFlexible(fDetailDescription);
 
-	fJournalView = new BTextView("journal",
+	fLoadValue = new BStringView("load", "-");
+	fActiveValue = new BStringView("active", "-");
+	fSubValue = new BStringView("sub", "-");
+	fEnabledValue = new BStringView("enabled", "-");
+
+	fJournalView = new BTextView("journal", be_fixed_font, NULL,
 		B_WILL_DRAW | B_FRAME_EVENTS);
-	// Read-only journal text.
 	fJournalView->MakeEditable(false);
-	// B_SIZE_UNLIMITED as a min width is FLT_MAX and blows the window up.
-	fJournalView->SetExplicitMinSize(BSize(0, 120));
-	fJournalView->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED,
-		B_SIZE_UNLIMITED));
+	fJournalView->SetWordWrap(true);
+	BScrollView* journalScroll = new BScrollView("journal scroll",
+		fJournalView, 0, false, true, B_FANCY_BORDER);
+	font_height fh;
+	be_fixed_font->GetHeight(&fh);
+	journalScroll->SetExplicitMinSize(BSize(0,
+		ceilf(fh.ascent + fh.descent + fh.leading) * 6));
 
-	fStatusLabel = new BStringView("status", B_TRANSLATE("Ready"));
+	fStatusLabel = new BStringView("status", "");
 	MakeLabelFlexible(fStatusLabel);
 
-	BSplitView* split = new BSplitView(B_VERTICAL, B_USE_SMALL_SPACING);
+	BStringView* hint = new BStringView("detail hint",
+		B_TRANSLATE("Select a unit to see its status and log."));
+	hint->SetAlignment(B_ALIGN_CENTER);
+	hint->SetExplicitAlignment(BAlignment(B_ALIGN_CENTER,
+		B_ALIGN_MIDDLE));
 
-	BView* detail = new BView("detail", 0);
-	BLayoutBuilder::Group<>(detail, B_VERTICAL, B_USE_SMALL_SPACING)
+	BStringView* labels[4];
+	const char* const names[4] = {
+		B_TRANSLATE("Load:"), B_TRANSLATE("Active:"), B_TRANSLATE("Sub:"),
+		B_TRANSLATE("Enabled:")
+	};
+	for (int32 i = 0; i < 4; i++) {
+		labels[i] = new BStringView("label", names[i]);
+		labels[i]->SetAlignment(B_ALIGN_RIGHT);
+		labels[i]->SetExplicitAlignment(BAlignment(B_ALIGN_RIGHT,
+			B_ALIGN_TOP));
+	}
+
+	BView* content = new BView("detail content", 0);
+	BLayoutBuilder::Group<>(content, B_VERTICAL, B_USE_SMALL_SPACING)
 		.SetInsets(B_USE_DEFAULT_SPACING)
 		.Add(fDetailTitle)
-		.Add(fDetailState)
-		.Add(fJournalView, 1.0f);
+		.Add(fDetailDescription)
+		.AddGrid(B_USE_DEFAULT_SPACING, B_USE_SMALL_SPACING)
+			.Add(labels[0], 0, 0).Add(fLoadValue, 1, 0)
+			.Add(labels[1], 0, 1).Add(fActiveValue, 1, 1)
+			.Add(labels[2], 0, 2).Add(fSubValue, 1, 2)
+			.Add(labels[3], 0, 3).Add(fEnabledValue, 1, 3)
+		.End()
+		.Add(journalScroll, 1.0f);
 
+	BView* detail = new BView("detail", 0);
+	fDetailCards = new BCardLayout();
+	detail->SetLayout(fDetailCards);
+	fDetailCards->AddView(hint);
+	fDetailCards->AddView(content);
+	fDetailCards->SetVisibleItem((int32)0);
+
+	BSplitView* split = new BSplitView(B_VERTICAL, B_USE_DEFAULT_SPACING);
 	BLayoutBuilder::Split<>(split)
 		.Add(fList, 3.0f)
 		.Add(detail, 2.0f);
+	split->SetCollapsible(false);
 
 	BLayoutBuilder::Group<>(this, B_VERTICAL, 0)
 		.Add(fMenuBar)
-		.AddGroup(B_HORIZONTAL, B_USE_SMALL_SPACING)
-			.SetInsets(B_USE_SMALL_SPACING)
-			.Add(fSystemRadio)
-			.Add(fUserRadio)
-			.AddGlue()
-			.Add(fAllUnitsCheck)
-			.Add(fFilterControl, 1.0f)
-		.End()
-		.AddGroup(B_HORIZONTAL, B_USE_SMALL_SPACING)
-			.SetInsets(B_USE_SMALL_SPACING)
-			.Add(fStartButton)
-			.Add(fStopButton)
-			.Add(fRestartButton)
-			.Add(fEnableButton)
-			.Add(fDisableButton)
-			.AddGlue()
-		.End()
-		.Add(split, 1.0f)
-		.AddGroup(B_HORIZONTAL, B_USE_SMALL_SPACING)
-			.SetInsets(B_USE_SMALL_SPACING)
-			.Add(fStatusLabel, 1.0f)
+		.AddGroup(B_VERTICAL, B_USE_DEFAULT_SPACING)
+			.SetInsets(B_USE_WINDOW_INSETS)
+			.AddGroup(B_HORIZONTAL, B_USE_DEFAULT_SPACING)
+				.Add(new BStringView("manager label",
+					B_TRANSLATE("Manager:")))
+				.Add(fSystemRadio)
+				.Add(fUserRadio)
+				.AddGlue()
+				.Add(fAllUnitsCheck)
+			.End()
+			.Add(fFilterControl)
+			.AddGroup(B_HORIZONTAL, B_USE_SMALL_SPACING)
+				.Add(fStartButton)
+				.Add(fStopButton)
+				.Add(fRestartButton)
+				.AddStrut(button_gap())
+				.Add(fEnableButton)
+				.Add(fDisableButton)
+				.AddGlue()
+			.End()
+			.Add(split, 1.0f)
+			.Add(fStatusLabel)
 		.End();
 
 	fFilterControl->MakeFocus(true);
@@ -292,43 +424,28 @@ ServicesWindow::_BuildLayout()
 
 
 void
-ServicesWindow::_SwitchManager()
+ServicesWindow::_Reload()
 {
-	bool user = fUserRadio->Value() == B_CONTROL_ON
-		|| (fMenuBar != NULL && fUserItem != NULL
-			&& fUserItem->IsMarked());
-
-	fUsesUser = user;
-	if (fSystemRadio != NULL && fUserRadio != NULL) {
-		if (user) {
-			fUserRadio->SetValue(B_CONTROL_ON);
-			fSystemRadio->SetValue(B_CONTROL_OFF);
-		} else {
-			fSystemRadio->SetValue(B_CONTROL_ON);
-			fUserRadio->SetValue(B_CONTROL_OFF);
-		}
-	}
-	if (fSystemItem != NULL && fUserItem != NULL) {
-		if (user)
-			fUserItem->SetMarked(true);
-		else
-			fSystemItem->SetMarked(true);
-	}
-
+	fUsesUser = fUserRadio->Value() == B_CONTROL_ON;
 	fUnits.MakeEmpty();
 	fLoading = true;
+	fList->SetState(kListLoading);
 	_RebuildList();
-	fJournalView->SetText(B_EMPTY_STRING);
-	fDetailTitle->SetText(B_TRANSLATE("No unit selected"));
-	fDetailState->SetText(B_EMPTY_STRING);
+	_ShowSelectedDetail(false);
+	_SetStatus(B_TRANSLATE("Loading units" B_UTF8_ELLIPSIS));
 	_UpdateActionButtons();
-	_SetStatus(user
-		? B_TRANSLATE("Switching to user manager...")
-		: B_TRANSLATE("Switching to system manager..."));
 
+	// Always reconnect so Retry also recovers from a failed connect.
 	BMessage connect(kMsgSetManager);
-	connect.AddString("manager", user ? "user" : "system");
+	connect.AddString("manager", fUsesUser ? "user" : "system");
 	fWorker->PostMessage(&connect);
+}
+
+
+void
+ServicesWindow::_SwitchManager()
+{
+	_Reload();
 }
 
 
@@ -348,30 +465,27 @@ ServicesWindow::_RebuildList()
 
 
 void
-ServicesWindow::_ShowSelectedDetail()
+ServicesWindow::_ShowSelectedDetail(bool loadJournal)
 {
 	ServicesUnit unit = fList->SelectedUnit();
 	if (unit.fName.Length() == 0) {
-		fDetailTitle->SetText(B_TRANSLATE("No unit selected"));
-		fDetailState->SetText(B_EMPTY_STRING);
-		fJournalView->SetText(B_EMPTY_STRING);
+		fDetailCards->SetVisibleItem((int32)0);
+		fJournalView->SetText("");
 		return;
 	}
 
-	BString title = unit.fName;
-	if (unit.fDescription.Length() > 0)
-		title << ": " << unit.fDescription;
-	fDetailTitle->SetText(title.String());
+	fDetailCards->SetVisibleItem((int32)1);
+	fDetailTitle->SetText(unit.fName.String());
+	fDetailDescription->SetText(value_text(unit.fDescription));
+	fLoadValue->SetText(value_text(unit.fLoadState));
+	fActiveValue->SetText(value_text(unit.fActiveState));
+	fSubValue->SetText(value_text(unit.fSubState));
+	fEnabledValue->SetText(value_text(unit.fUnitFileState));
 
-	BString state;
-	BString enabled = unit.fUnitFileState.Length() > 0
-		? unit.fUnitFileState : BString(B_TRANSLATE("(unknown)"));
-	state << B_TRANSLATE("Load:") << " " << unit.fLoadState
-		<< "   " << B_TRANSLATE("Active:") << " " << unit.fActiveState
-		<< "   " << B_TRANSLATE("Sub:") << " " << unit.fSubState
-		<< "   " << B_TRANSLATE("Enabled:") << " " << enabled;
-	fDetailState->SetText(state.String());
+	if (!loadJournal)
+		return;
 
+	fJournalView->SetText("");
 	BMessage journal(kMsgLoadJournal);
 	journal.AddString("unit", unit.fName.String());
 	journal.AddBool("user", fUsesUser);
@@ -383,27 +497,26 @@ void
 ServicesWindow::_PostUnitAction(uint32 what)
 {
 	ServicesUnit unit = fList->SelectedUnit();
-	if (unit.fName.Length() == 0) {
-		_SetStatus(B_TRANSLATE("Select a unit first."));
+	if (unit.fName.Length() == 0 || fBusy || fLoading)
 		return;
-	}
 
 	BMessage request;
+	int32 verb;
 	switch (what) {
-		case kMsgStart:		request.what = kMsgStartUnit; break;
-		case kMsgStop:		request.what = kMsgStopUnit; break;
-		case kMsgRestart:	request.what = kMsgRestartUnit; break;
-		case kMsgEnable:	request.what = kMsgEnableUnit; break;
-		case kMsgDisable:	request.what = kMsgDisableUnit; break;
+		case kMsgStart:		request.what = kMsgStartUnit; verb = 0; break;
+		case kMsgStop:		request.what = kMsgStopUnit; verb = 1; break;
+		case kMsgRestart:	request.what = kMsgRestartUnit; verb = 2; break;
+		case kMsgEnable:	request.what = kMsgEnableUnit; verb = 3; break;
+		case kMsgDisable:	request.what = kMsgDisableUnit; verb = 4; break;
 		default:
 			return;
 	}
 	request.AddString("unit", unit.fName.String());
 	fWorker->PostMessage(&request);
 
-	BString status;
-	status << B_TRANSLATE("Sent request to systemd: ") << unit.fName;
-	_SetStatus(status.String());
+	fBusy = true;
+	_UpdateActionButtons();
+	_SetStatus(progress_text(verb, unit.fName.String()).String());
 }
 
 
@@ -415,28 +528,73 @@ ServicesWindow::_SetStatus(const char* text)
 
 
 void
+ServicesWindow::_ShowCountStatus()
+{
+	BString status(B_TRANSLATE("%count% units, %manager%"));
+	BString count;
+	count << fUnits.CountItems();
+	status.ReplaceFirst("%count%", count);
+	status.ReplaceFirst("%manager%", fUsesUser
+		? B_TRANSLATE("user manager") : B_TRANSLATE("system manager"));
+	_SetStatus(status.String());
+}
+
+
+void
+ServicesWindow::_HandleListFailure(const char* detail)
+{
+	fLoading = false;
+	fUnits.MakeEmpty();
+	_RebuildList();
+	fList->SetState(kListError, detail);
+	_ShowSelectedDetail(false);
+	_SetStatus(B_TRANSLATE("Can't reach the service manager."));
+	_UpdateActionButtons();
+}
+
+
+void
 ServicesWindow::_ShowError(BMessage* message)
 {
 	if (message->GetBool("cancelled", false)) {
-		_SetStatus(B_TRANSLATE("Ready"));
+		fBusy = false;
+		_ShowCountStatus();
+		_UpdateActionButtons();
 		return;
 	}
 
 	const char* operation = "";
 	const char* detail = "";
+	const char* unit = "";
+	const char* verb = NULL;
 	message->FindString("operation", &operation);
 	message->FindString("detail", &detail);
+	message->FindString("unit", &unit);
+	message->FindString("verb", &verb);
 
-	// Denied / access errors are expected for unprivileged system units;
-	// show them in the window rather than crashing or ignoring them.
-	BString status;
-	status << B_TRANSLATE("Error") << " (" << operation << "): " << detail;
-	_SetStatus(status.String());
+	if (strcmp(operation, "connect") == 0 || strcmp(operation, "list") == 0) {
+		_HandleListFailure(detail);
+		return;
+	}
 
-	BString alertText = status;
-	BAlert* alert = new BAlert("services error", alertText.String(),
-		B_TRANSLATE("OK"));
-	alert->Go();
+	if (strcmp(operation, "journal") == 0) {
+		BString text(B_TRANSLATE("Couldn't read the journal."));
+		text << "\n" << detail;
+		fJournalView->SetText(text.String());
+		return;
+	}
+
+	// Denied / access errors are expected for unprivileged system units.
+	fBusy = false;
+	BString title = failure_text(verb_index(verb), unit);
+	_SetStatus(title.String());
+	_UpdateActionButtons();
+
+	BString text(title);
+	text << "\n" << detail;
+	BAlert* alert = new BAlert("services error", text.String(),
+		B_TRANSLATE("OK"), NULL, NULL, B_WIDTH_AS_USUAL, B_WARNING_ALERT);
+	alert->Go(NULL);
 }
 
 
@@ -457,14 +615,6 @@ ServicesWindow::_HandleUnitsBatch(BMessage* message)
 	}
 	incoming->MakeEmpty();
 	delete incoming;
-
-	int32 total = 0;
-	message->FindInt32("total", &total);
-	BString status;
-	status << B_TRANSLATE("Loading units:") << " " << fUnits.CountItems();
-	if (total > 0)
-		status << " / " << total;
-	_SetStatus(status.String());
 }
 
 
@@ -477,18 +627,11 @@ ServicesWindow::_HandleUnitsReady(BMessage* message)
 
 	// Final pass so any filter change mid-load is applied once.
 	fLoading = false;
+	fList->SetState(kListReady);
 	_RebuildList();
+	_ShowSelectedDetail(false);
 	_UpdateActionButtons();
-
-	int32 count = 0;
-	message->FindInt32("count", &count);
-	if (count <= 0)
-		count = fUnits.CountItems();
-	BString status;
-	status << B_TRANSLATE("Units:") << " " << count
-		<< "  (" << (user ? B_TRANSLATE("user") : B_TRANSLATE("system"))
-		<< B_TRANSLATE(" manager)");
-	_SetStatus(status.String());
+	_ShowCountStatus();
 }
 
 
@@ -505,6 +648,8 @@ ServicesWindow::_HandleUnitUpdated(BMessage* message)
 			*existing = unit;
 			if (!fLoading)
 				fList->UpdateUnit(unit);
+			_ShowSelectedDetail(false);
+			_UpdateActionButtons();
 			return;
 		}
 	}
@@ -518,6 +663,7 @@ ServicesWindow::_HandleUnitUpdated(BMessage* message)
 	if (unit.MatchesFilter(fUnitFilter) && unit.MatchesText(fFilterText))
 		fList->UpdateUnit(unit);
 
+	_ShowCountStatus();
 	_UpdateActionButtons();
 }
 
@@ -537,6 +683,8 @@ ServicesWindow::_HandleUnitRemoved(BMessage* message)
 		}
 	}
 	fList->RemoveUnit(name);
+	_ShowSelectedDetail(false);
+	_ShowCountStatus();
 	_UpdateActionButtons();
 }
 
@@ -546,7 +694,9 @@ ServicesWindow::_HandleJournal(BMessage* message)
 {
 	const char* text = "";
 	message->FindString("text", &text);
-	fJournalView->SetText(text != NULL ? text : "");
+	if (text == NULL || text[0] == '\0')
+		text = B_TRANSLATE("No log entries.");
+	fJournalView->SetText(text);
 }
 
 
@@ -558,24 +708,36 @@ ServicesWindow::_HandleActionDone(BMessage* message)
 	message->FindString("unit", &unit);
 	message->FindString("verb", &verb);
 
-	BString status;
-	status << B_TRANSLATE("Done: ") << verb << " " << unit;
-	_SetStatus(status.String());
+	fBusy = false;
+	_SetStatus(done_text(verb_index(verb), unit).String());
 
 	// Selection may have changed active state; refresh the detail pane.
-	_ShowSelectedDetail();
+	_ShowSelectedDetail(true);
+	_UpdateActionButtons();
 }
 
 
 void
 ServicesWindow::_UpdateActionButtons()
 {
-	bool has = fList->HasSelection();
-	fStartButton->SetEnabled(has);
-	fStopButton->SetEnabled(has);
-	fRestartButton->SetEnabled(has);
-	fEnableButton->SetEnabled(has);
-	fDisableButton->SetEnabled(has);
-	if (fRefreshItem != NULL)
-		fRefreshItem->SetEnabled(true);
+	ServicesUnit unit = fList->SelectedUnit();
+	bool usable = fList->HasSelection() && !fLoading && !fBusy;
+	bool active = unit.fActiveState == "active";
+	bool inactive = unit.fActiveState == "inactive";
+
+	bool start = usable && !active;
+	bool stop = usable && !inactive;
+
+	fStartButton->SetEnabled(start);
+	fStopButton->SetEnabled(stop);
+	fRestartButton->SetEnabled(usable);
+	fEnableButton->SetEnabled(usable);
+	fDisableButton->SetEnabled(usable);
+
+	fStartItem->SetEnabled(start);
+	fStopItem->SetEnabled(stop);
+	fRestartItem->SetEnabled(usable);
+	fEnableItem->SetEnabled(usable);
+	fDisableItem->SetEnabled(usable);
+	fRefreshItem->SetEnabled(!fLoading);
 }

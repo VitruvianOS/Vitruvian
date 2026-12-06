@@ -5,6 +5,9 @@
 #ifndef SERVICES_DEFS_H
 #define SERVICES_DEFS_H
 
+#include <Font.h>
+#include <Rect.h>
+#include <Size.h>
 #include <SupportDefs.h>
 
 
@@ -47,6 +50,28 @@ enum {
 	kMsgEnable			= 'svne',
 	kMsgDisable			= 'svde'
 };
+
+
+// Window geometry scales with the plain font (12 pt = 1.0).
+static inline float
+services_scale()
+{
+	return be_plain_font->Size() / 12.0f;
+}
+
+
+static inline BSize
+services_min_size()
+{
+	return BSize(500 * services_scale(), 360 * services_scale());
+}
+
+
+static inline BRect
+services_default_frame()
+{
+	return BRect(0, 0, 840 * services_scale(), 600 * services_scale());
+}
 
 
 enum unit_filter {

@@ -14,10 +14,11 @@
 
 
 class BButton;
+class BCardLayout;
+class BGroupLayout;
 class BCheckBox;
 class BMenuBar;
 class BMenuItem;
-class BPopUpMenu;
 class BRadioButton;
 class BStringView;
 class BTextControl;
@@ -29,7 +30,7 @@ class ServicesWorker;
 class ServicesWindow : public BWindow {
 	typedef BWindow Inherited;
 public:
-								ServicesWindow(BRect frame);
+								ServicesWindow(BRect frame, bool center);
 	virtual						~ServicesWindow();
 
 	virtual	void				MessageReceived(BMessage* message);
@@ -42,10 +43,13 @@ private:
 			void				_SwitchManager();
 			void				_ApplyFilter();
 			void				_RebuildList();
-			void				_ShowSelectedDetail();
+			void				_Reload();
+			void				_ShowSelectedDetail(bool loadJournal);
+			void				_ShowCountStatus();
 			void				_PostUnitAction(uint32 what);
 			void				_SetStatus(const char* text);
 			void				_ShowError(BMessage* message);
+			void				_HandleListFailure(const char* detail);
 			void				_HandleUnitsBatch(BMessage* message);
 			void				_HandleUnitsReady(BMessage* message);
 			void				_HandleUnitUpdated(BMessage* message);
@@ -55,9 +59,12 @@ private:
 			void				_UpdateActionButtons();
 
 			BMenuBar*			fMenuBar;
-			BMenuItem*			fSystemItem;
-			BMenuItem*			fUserItem;
 			BMenuItem*			fRefreshItem;
+			BMenuItem*			fStartItem;
+			BMenuItem*			fStopItem;
+			BMenuItem*			fRestartItem;
+			BMenuItem*			fEnableItem;
+			BMenuItem*			fDisableItem;
 
 			BRadioButton*		fSystemRadio;
 			BRadioButton*		fUserRadio;
@@ -71,8 +78,13 @@ private:
 			BButton*			fDisableButton;
 
 			ServicesList*		fList;
+			BCardLayout*		fDetailCards;
 			BStringView*		fDetailTitle;
-			BStringView*		fDetailState;
+			BStringView*		fDetailDescription;
+			BStringView*		fLoadValue;
+			BStringView*		fActiveValue;
+			BStringView*		fSubValue;
+			BStringView*		fEnabledValue;
 			BTextView*			fJournalView;
 			BStringView*		fStatusLabel;
 
@@ -83,6 +95,7 @@ private:
 			unit_filter			fUnitFilter;
 			bool				fUsesUser;
 			bool				fLoading;
+			bool				fBusy;
 };
 
 

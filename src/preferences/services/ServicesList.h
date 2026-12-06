@@ -15,11 +15,24 @@
 #include "ServicesUnit.h"
 
 
+class BButton;
+class ServicesHintView;
+
+
 class ServicesRow : public BRow {
 public:
 								ServicesRow(const ServicesUnit& unit);
 
+			void				Update(const ServicesUnit& unit);
+
 			ServicesUnit		fUnit;
+};
+
+
+enum list_state {
+	kListLoading = 0,
+	kListReady,
+	kListError
 };
 
 
@@ -30,6 +43,11 @@ public:
 	virtual						~ServicesList();
 
 	virtual	void				AttachedToWindow();
+	virtual	void				DoLayout();
+
+			// Drives the centered hint; detail is shown for kListError.
+			void				SetState(list_state state,
+									const char* detail = NULL);
 
 			// Replaces the visible row set. The view copies the units.
 			void				SetUnits(
@@ -49,9 +67,13 @@ public:
 
 private:
 			void				_AddColumns();
+			void				_UpdateHint();
 			ServicesRow*		_FindRow(const BString& name) const;
 			bool				_Matches(const ServicesUnit& unit) const;
 
+			ServicesHintView*	fHintView;
+			list_state			fState;
+			BString				fErrorDetail;
 			bool				fSortingEnabled;
 			BString				fFilterText;
 			unit_filter			fUnitFilter;

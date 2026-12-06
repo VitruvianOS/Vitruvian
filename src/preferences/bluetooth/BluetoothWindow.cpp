@@ -18,6 +18,7 @@
 #include <Button.h>
 #include <CardLayout.h>
 #include <Catalog.h>
+#include <GroupView.h>
 #include <CheckBox.h>
 #include <ControlLook.h>
 #include <Deskbar.h>
@@ -28,12 +29,15 @@
 #include <Messenger.h>
 #include <OutlineListView.h>
 #include <Path.h>
+#include <PopUpMenu.h>
+#include <MenuItem.h>
 #include <Roster.h>
 #include <ScrollView.h>
 #include <String.h>
 #include <StringView.h>
 #include <TextView.h>
 #include <TabView.h>
+#include <ToolTip.h>
 
 #include "BluetoothSettingsView.h"
 #include "DeviceListItem.h"
@@ -67,6 +71,7 @@ static const uint32 kMsgRefresh = 'btRf';
 static const uint32 kMsgSendFiles = 'btSf';
 static const uint32 kMsgAlwaysAccept = 'btAa';
 static const uint32 kMsgFilesChosen = 'btFc';
+static const uint32 kMsgShowContextMenu = 'btCm';
 
 // Must match BluetoothStatus.rdef's app_signature exactly (also mirrored as
 // kSignature in BluetoothStatus.cpp, which lives in a different binary and
@@ -82,9 +87,74 @@ static const char* kBluetoothStatusDeskbarItemName = "BluetoothStatus";
 using namespace Bluetooth;
 
 
+namespace {
+
+// Dimmed, unselectable row shown under an empty section header.
+class HintItem : public BStringItem {
+public:
+	HintItem(const char* text)
+		:
+		BStringItem(text, 1, true)
+	{
+		SetEnabled(false);
+	}
+
+	virtual void DrawItem(BView* owner, BRect frame, bool complete)
+	{
+		rgb_color back = owner->ViewColor();
+		owner->SetLowColor(back);
+		owner->FillRect(frame, B_SOLID_LOW);
+
+		font_height height;
+		owner->GetFontHeight(&height);
+		owner->SetHighColor(mix_color(ui_color(B_LIST_ITEM_TEXT_COLOR), back,
+			100));
+		owner->DrawString(Text(), BPoint(frame.left
+			+ be_control_look->DefaultItemSpacing() + 2 * OutlineLevel()
+				* be_control_look->DefaultItemSpacing(),
+			frame.top + ceilf(height.ascent)
+				+ be_control_look->DefaultItemSpacing() / 2));
+	}
+};
+
+
+// Forwards a secondary click to the window, which owns the menu.
+class DeviceOutlineView : public BOutlineListView {
+public:
+	DeviceOutlineView(const char* name)
+		:
+		BOutlineListView(name, B_SINGLE_SELECTION_LIST)
+	{
+	}
+
+	virtual void MouseDown(BPoint where)
+	{
+		BMessage* current = Window() != NULL
+			? Window()->CurrentMessage() : NULL;
+		int32 buttons = 0;
+		if (current != NULL)
+			current->FindInt32("buttons", &buttons);
+
+		if ((buttons & B_SECONDARY_MOUSE_BUTTON) != 0) {
+			int32 index = IndexOf(where);
+			if (index >= 0) {
+				Select(index);
+				BMessage message(kMsgShowContextMenu);
+				message.AddPoint("where", ConvertToScreen(where));
+				Window()->PostMessage(&message);
+			}
+			return;
+		}
+		BOutlineListView::MouseDown(where);
+	}
+};
+
+} // namespace
+
+
 BluetoothWindow::BluetoothWindow()
 	:
-	BWindow(BRect(100, 100, 575, 562), B_TRANSLATE("Bluetooth"),
+	BWindow(BRect(0, 0, 0, 0), B_TRANSLATE("Bluetooth"),
 		B_TITLED_WINDOW, B_ASYNCHRONOUS_CONTROLS | B_NOT_ZOOMABLE
 			| B_AUTO_UPDATE_SIZE_LIMITS),
 	fReplicantOpPending(false),
@@ -98,10 +168,11 @@ BluetoothWindow::BluetoothWindow()
 		B_TRANSLATE("Discoverable"), new BMessage(kMsgToggleDiscoverable));
 
 	fAdapterNameView = new BStringView("adapter_name", "");
+	fAdapterNameView->SetFont(be_bold_font);
 	fAdapterAddressView = new BStringView("adapter_address", "");
 	fAdapterAddressView->SetFont(be_fixed_font);
 
-	fDeviceList = new BOutlineListView("device_list", B_SINGLE_SELECTION_LIST);
+	fDeviceList = new DeviceOutlineView("device_list");
 	fDeviceList->SetSelectionMessage(new BMessage(kMsgSelectionChanged));
 
 	fPairedHeader = new BStringItem(B_TRANSLATE("Paired devices"));
@@ -121,35 +192,44 @@ BluetoothWindow::BluetoothWindow()
 	fScrollView->SetExplicitAlignment(BAlignment(B_ALIGN_USE_FULL_WIDTH,
 		B_ALIGN_USE_FULL_HEIGHT));
 
+	fNoAdapterTitleView = new BStringView("no_adapter_title", "");
+	fNoAdapterTitleView->SetFont(be_bold_font);
+	fNoAdapterTitleView->SetAlignment(B_ALIGN_CENTER);
+
 	fEmptyStateView = new BTextView("empty_state");
 	fEmptyStateView->MakeEditable(false);
 	fEmptyStateView->MakeSelectable(false);
 	fEmptyStateView->SetWordWrap(true);
 	fEmptyStateView->SetAlignment(B_ALIGN_CENTER);
 	fEmptyStateView->SetViewUIColor(B_PANEL_BACKGROUND_COLOR);
-	rgb_color textColor = tint_color(ui_color(B_PANEL_TEXT_COLOR),
-		B_DARKEN_2_TINT);
+	rgb_color textColor = ui_color(B_PANEL_TEXT_COLOR);
 	fEmptyStateView->SetFontAndColor(be_plain_font, B_FONT_ALL, &textColor);
 
-	fAddButton = new BButton("add", B_TRANSLATE("Add" B_UTF8_ELLIPSIS),
+	fCheckAgainButton = new BButton("check_again",
+		B_TRANSLATE("Check again"), new BMessage(kMsgRefresh));
+
+	fAddButton = new BButton("add", B_TRANSLATE("Add device" B_UTF8_ELLIPSIS),
 		new BMessage(kMsgAdd));
-	fRemoveButton = new BButton("remove", B_TRANSLATE("Remove"),
-		new BMessage(kMsgRemove));
 	fPairButton = new BButton("pair", B_TRANSLATE("Pair" B_UTF8_ELLIPSIS),
 		new BMessage(kMsgPair));
 	fConnectDisconnectButton = new BButton("connectdisconnect",
 		B_TRANSLATE("Connect"), new BMessage(kMsgConnect));
-	fTrustButton = new BButton("trust", B_TRANSLATE("Trust"),
-		new BMessage(kMsgTrust));
-	fBlockButton = new BButton("block", B_TRANSLATE("As blocked"),
-		new BMessage(kMsgBlock));
-	fRefreshButton = new BButton("refresh",
-		B_TRANSLATE("Refresh" B_UTF8_ELLIPSIS), new BMessage(kMsgRefresh));
+	fRefreshButton = new BButton("refresh", B_TRANSLATE("Refresh"),
+		new BMessage(kMsgRefresh));
 	fSendFilesButton = new BButton("sendfiles",
-		B_TRANSLATE("Send Files" B_UTF8_ELLIPSIS),
+		B_TRANSLATE("Send files" B_UTF8_ELLIPSIS),
 		new BMessage(kMsgSendFiles));
-	fAlwaysAcceptCheckBox = new BCheckBox("alwaysAccept",
-		B_TRANSLATE("Always accept files"), new BMessage(kMsgAlwaysAccept));
+
+	// Stable width for the toggling button: both labels fit.
+	{
+		const char* shorter = B_TRANSLATE("Connect");
+		const char* longer = B_TRANSLATE("Disconnect");
+		float width = fConnectDisconnectButton->PreferredSize().width
+			- be_plain_font->StringWidth(shorter)
+			+ be_plain_font->StringWidth(longer);
+		fConnectDisconnectButton->SetExplicitMinSize(
+			BSize(width, B_SIZE_UNSET));
+	}
 
 	fShowReplicantCheckBox = new BCheckBox("showReplicantCheckBox",
 		B_TRANSLATE("Show Bluetooth status in Deskbar"),
@@ -160,40 +240,45 @@ BluetoothWindow::BluetoothWindow()
 			B_USE_DEFAULT_SPACING)
 		.Add(fScrollView)
 		.AddGroup(B_HORIZONTAL, B_USE_DEFAULT_SPACING)
-			.Add(fPairButton)
 			.Add(fConnectDisconnectButton)
-			.Add(fTrustButton)
-			.Add(fBlockButton)
+			.Add(fPairButton)
+			.Add(fSendFilesButton)
 			.AddGlue()
 		.End()
-		.Add(fAlwaysAcceptCheckBox)
 		.AddGroup(B_HORIZONTAL, B_USE_DEFAULT_SPACING)
 			.Add(fAddButton)
-			.Add(fRemoveButton)
-			.AddGlue()
-			.Add(fSendFilesButton)
 			.Add(fRefreshButton)
+			.AddGlue()
 		.End()
 		.View();
 
-	BView* emptyView = BLayoutBuilder::Group<>(B_VERTICAL)
+	BView* emptyView = BLayoutBuilder::Group<>(B_VERTICAL,
+			B_USE_DEFAULT_SPACING)
 		.AddGlue()
+		.Add(fNoAdapterTitleView)
 		.Add(fEmptyStateView)
+		.AddGroup(B_HORIZONTAL, 0)
+			.AddGlue()
+			.Add(fCheckAgainButton)
+			.AddGlue()
+		.End()
 		.AddGlue()
 		.View();
+
+	fHeaderView = new BGroupView(B_HORIZONTAL, B_USE_DEFAULT_SPACING);
+	BLayoutBuilder::Group<>(fHeaderView)
+		.AddGroup(B_VERTICAL, B_USE_SMALL_SPACING)
+			.Add(fAdapterNameView)
+			.Add(fAdapterAddressView)
+		.End()
+		.AddGlue()
+		.Add(fPoweredCheckBox)
+		.Add(fDiscoverableCheckBox);
 
 	BView* devicesPage = BLayoutBuilder::Group<>(B_VERTICAL,
 			B_USE_DEFAULT_SPACING)
-		.SetInsets(B_USE_WINDOW_SPACING)
-		.AddGroup(B_HORIZONTAL, B_USE_DEFAULT_SPACING)
-			.AddGroup(B_VERTICAL, B_USE_SMALL_SPACING)
-				.Add(fAdapterNameView)
-				.Add(fAdapterAddressView)
-			.End()
-			.AddGlue()
-			.Add(fDiscoverableCheckBox)
-			.Add(fPoweredCheckBox)
-		.End()
+		.SetInsets(B_USE_DEFAULT_SPACING)
+		.Add(fHeaderView)
 		.AddCards()
 			.Add(contentView)
 			.Add(emptyView)
@@ -215,7 +300,7 @@ BluetoothWindow::BluetoothWindow()
 	fTabView->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNLIMITED));
 
 	BLayoutBuilder::Group<>(this, B_VERTICAL)
-		.SetInsets(0, B_USE_DEFAULT_SPACING, 0, 0)
+		.SetInsets(B_USE_WINDOW_INSETS)
 		.Add(fTabView)
 	.End();
 
@@ -270,6 +355,10 @@ BluetoothWindow::MessageReceived(BMessage* message)
 
 		case kMsgAlwaysAccept:
 			_DoToggleAlwaysAccept();
+			break;
+
+		case kMsgShowContextMenu:
+			_ShowContextMenu(message);
 			break;
 
 		case kMsgFilesChosen:
@@ -398,11 +487,14 @@ BluetoothWindow::QuitRequested()
 void
 BluetoothWindow::_ShowLoadingState()
 {
-	fAdapterNameView->SetText(B_TRANSLATE("Loading" B_UTF8_ELLIPSIS));
-	fAdapterAddressView->SetText("");
-	fEmptyStateView->SetText(B_TRANSLATE("Loading" B_UTF8_ELLIPSIS));
+	fHeaderView->Hide();
+	fNoAdapterTitleView->SetText(B_TRANSLATE("Loading" B_UTF8_ELLIPSIS));
+	fEmptyStateView->SetText("");
+	fCheckAgainButton->Hide();
 	fPoweredCheckBox->SetEnabled(false);
 	fDiscoverableCheckBox->SetEnabled(false);
+	if (fContentCards != NULL)
+		fContentCards->SetVisibleItem((int32)1);
 }
 
 
@@ -412,16 +504,20 @@ BluetoothWindow::_ShowNoAdapterState()
 	fHasAdapter = false;
 	fAdapterPath = "";
 
-	fAdapterNameView->SetText(B_TRANSLATE("No Bluetooth adapter"));
+	fAdapterNameView->SetText("");
 	fAdapterAddressView->SetText("");
 	fPoweredCheckBox->SetEnabled(false);
 	fPoweredCheckBox->SetValue(B_CONTROL_OFF);
 	fDiscoverableCheckBox->SetEnabled(false);
 	fDiscoverableCheckBox->SetValue(B_CONTROL_OFF);
+	fHeaderView->Hide();
 
+	fNoAdapterTitleView->SetText(B_TRANSLATE("No Bluetooth adapter found"));
 	fEmptyStateView->SetText(B_TRANSLATE(
-		"No Bluetooth adapter was found. Connect a Bluetooth controller, "
-		"or check that bluetoothd is running."));
+		"Plug in a Bluetooth adapter. If one is already connected, make "
+		"sure the Bluetooth service is running."));
+	if (fCheckAgainButton->IsHidden())
+		fCheckAgainButton->Show();
 
 	if (fContentCards != NULL)
 		fContentCards->SetVisibleItem((int32)1);
@@ -465,9 +561,12 @@ BluetoothWindow::_ApplyStatusUpdate(BMessage* message)
 	fAdapterNameView->SetText(adapter->GetFriendlyName().String());
 	fAdapterAddressView->SetText(adapter->GetBluetoothAddress().String());
 
+	if (fHeaderView->IsHidden())
+		fHeaderView->Show();
 	fPoweredCheckBox->SetEnabled(true);
 	fPoweredCheckBox->SetValue(fAdapterPowered ? B_CONTROL_ON : B_CONTROL_OFF);
 	fDiscoverableCheckBox->SetEnabled(fAdapterPowered);
+	_UpdateDiscoverableTip();
 	fDiscoverableCheckBox->SetValue(
 		adapter->IsDiscoverable() ? B_CONTROL_ON : B_CONTROL_OFF);
 
@@ -517,6 +616,7 @@ BluetoothWindow::_ApplyPropertyChanged(BMessage* message)
 			fAdapterPowered = value;
 			fPoweredCheckBox->SetValue(value ? B_CONTROL_ON : B_CONTROL_OFF);
 			fDiscoverableCheckBox->SetEnabled(value);
+			_UpdateDiscoverableTip();
 		}
 		if (message->FindBool("discoverable", &value) == B_OK)
 			fDiscoverableCheckBox->SetValue(value ? B_CONTROL_ON
@@ -547,6 +647,8 @@ BluetoothWindow::_RebuildDeviceList(BMessage* devicesReply)
 
 	int32 pairedInsertAt = fDeviceList->IndexOf(fAvailableHeader);
 	int32 availableInsertAt = fDeviceList->CountItems();
+	int32 pairedCount = 0;
+	int32 availableCount = 0;
 
 	for (int32 i = 0; i < devices.CountItems(); i++) {
 		RemoteDevice* device = devices.ItemAt(i);
@@ -557,8 +659,21 @@ BluetoothWindow::_RebuildDeviceList(BMessage* devicesReply)
 			fDeviceList->AddItem(item, pairedInsertAt);
 			pairedInsertAt++;
 			availableInsertAt++;
-		} else
+			pairedCount++;
+		} else {
 			fDeviceList->AddItem(item, availableInsertAt++);
+			availableCount++;
+		}
+	}
+
+	if (availableCount == 0) {
+		fDeviceList->AddItem(new HintItem(B_TRANSLATE(
+			"No devices found. Choose Add device" B_UTF8_ELLIPSIS
+			" to search.")), availableInsertAt);
+	}
+	if (pairedCount == 0) {
+		fDeviceList->AddItem(new HintItem(B_TRANSLATE("No paired devices")),
+			pairedInsertAt);
 	}
 
 	fDeviceList->Collapse(fPairedHeader);
@@ -575,54 +690,90 @@ BluetoothWindow::_SelectedDevice()
 	if (selection < 0)
 		return NULL;
 
-	BListItem* item = fDeviceList->ItemAt(selection);
-	if (item == fPairedHeader || item == fAvailableHeader)
-		return NULL;
+	return dynamic_cast<DeviceListItem*>(fDeviceList->ItemAt(selection));
+}
 
-	return (DeviceListItem*)item;
+
+void
+BluetoothWindow::_UpdateDiscoverableTip()
+{
+	if (fAdapterPowered)
+		fDiscoverableCheckBox->SetToolTip((const char*)NULL);
+	else {
+		fDiscoverableCheckBox->SetToolTip(
+			B_TRANSLATE("Turn Bluetooth on first."));
+	}
 }
 
 
 void
 BluetoothWindow::_UpdateButtons()
 {
-	fAddButton->SetEnabled(fHasAdapter && fAdapterPowered);
+	const char* selectFirst = B_TRANSLATE("Select a device first.");
+	const char* powerFirst = B_TRANSLATE("Turn Bluetooth on first.");
 
-	int32 selection = fDeviceList->CurrentSelection();
-	BListItem* rawItem = selection >= 0 ? fDeviceList->ItemAt(selection)
-		: NULL;
-	bool isDevice = rawItem != NULL && rawItem != fPairedHeader
-		&& rawItem != fAvailableHeader;
-	DeviceListItem* item = isDevice ? (DeviceListItem*)rawItem : NULL;
+	bool canAdd = fHasAdapter && fAdapterPowered;
+	fAddButton->SetEnabled(canAdd);
+	fAddButton->SetToolTip(canAdd ? (const char*)NULL : powerFirst);
 
-	fRemoveButton->SetEnabled(item != NULL && item->IsPaired());
+	DeviceListItem* item = _SelectedDevice();
+	bool paired = item != NULL && item->IsPaired();
+
 	fPairButton->SetEnabled(item != NULL && !item->IsPaired());
-	fConnectDisconnectButton->SetEnabled(item != NULL && item->IsPaired());
+	fPairButton->SetToolTip(item == NULL ? selectFirst : (const char*)NULL);
+
+	fConnectDisconnectButton->SetEnabled(paired);
 	fConnectDisconnectButton->SetLabel(item != NULL && item->IsConnected()
 		? B_TRANSLATE("Disconnect") : B_TRANSLATE("Connect"));
+	fConnectDisconnectButton->SetToolTip(
+		item == NULL ? selectFirst : (const char*)NULL);
 
-	// Trusting an unpaired stranger has no security meaning in BlueZ (trust
-	// only affects reconnection/authorization of an already-bonded device),
-	// so keep it paired-only to match the mental model "trust a device I've
-	// paired with". Blocking has no such prerequisite -- it is meant to also
-	// cover devices the user never wants to pair with in the first place.
-	fTrustButton->SetEnabled(item != NULL && item->IsPaired());
-	fTrustButton->SetLabel(item != NULL && item->IsTrusted()
-		? B_TRANSLATE("Untrust") : B_TRANSLATE("Trust"));
-
-	fBlockButton->SetEnabled(item != NULL);
-	fBlockButton->SetLabel(item != NULL && item->IsBlocked()
-		? B_TRANSLATE("Unblock") : B_TRANSLATE("As blocked"));
+	fSendFilesButton->SetEnabled(paired);
+	fSendFilesButton->SetToolTip(
+		item == NULL ? selectFirst : (const char*)NULL);
 
 	fRefreshButton->SetEnabled(fHasAdapter);
+	fRefreshButton->SetToolTip(fHasAdapter ? (const char*)NULL
+		: B_TRANSLATE("Needs a Bluetooth adapter."));
+}
 
-	// Send Files and always-accept both require a paired device.
-	bool paired = item != NULL && item->IsPaired();
-	fSendFilesButton->SetEnabled(paired);
-	fAlwaysAcceptCheckBox->SetEnabled(paired && item->IsTrusted());
-	fAlwaysAcceptCheckBox->SetValue(
-		paired && fSettings.AlwaysAccept(item->Address())
-			? B_CONTROL_ON : B_CONTROL_OFF);
+
+void
+BluetoothWindow::_ShowContextMenu(BMessage* message)
+{
+	DeviceListItem* item = _SelectedDevice();
+	BPoint where;
+	if (item == NULL || message->FindPoint("where", &where) != B_OK)
+		return;
+
+	BPopUpMenu* menu = new BPopUpMenu("device_menu", false, false);
+	BMenuItem* trust = new BMenuItem(item->IsTrusted()
+		? B_TRANSLATE("Untrust") : B_TRANSLATE("Trust"),
+		new BMessage(kMsgTrust));
+	// Trust only affects reconnection of an already-bonded device.
+	trust->SetEnabled(item->IsPaired());
+	menu->AddItem(trust);
+
+	BMenuItem* block = new BMenuItem(item->IsBlocked()
+		? B_TRANSLATE("Unblock") : B_TRANSLATE("Block"),
+		new BMessage(kMsgBlock));
+	menu->AddItem(block);
+
+	BMenuItem* accept = new BMenuItem(B_TRANSLATE("Always accept files"),
+		new BMessage(kMsgAlwaysAccept));
+	accept->SetEnabled(item->IsPaired() && item->IsTrusted());
+	accept->SetMarked(item->IsPaired()
+		&& fSettings.AlwaysAccept(item->Address()));
+	menu->AddItem(accept);
+
+	menu->AddSeparatorItem();
+	BMenuItem* remove = new BMenuItem(B_TRANSLATE("Remove"),
+		new BMessage(kMsgRemove));
+	remove->SetEnabled(item->IsPaired());
+	menu->AddItem(remove);
+
+	menu->SetTargetForItems(this);
+	menu->Go(where, true, true, true);
 }
 
 
@@ -822,7 +973,7 @@ BluetoothWindow::_DoToggleAlwaysAccept()
 	if (item == NULL || !item->IsPaired() || !item->IsTrusted())
 		return;
 
-	bool enable = fAlwaysAcceptCheckBox->Value() == B_CONTROL_ON;
+	bool enable = !fSettings.AlwaysAccept(item->Address());
 	fSettings.SetAlwaysAccept(item->Address(), enable);
 	fSettings.SaveSettings();
 }

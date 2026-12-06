@@ -17,6 +17,7 @@
 class BButton;
 class BCardLayout;
 class BCheckBox;
+class BGroupView;
 class BListView;
 class BOutlineListView;
 class BStringView;
@@ -73,11 +74,16 @@ private:
 	void _ApplyFilesChosen(BMessage* message);
 
 	void _UpdateButtons();
+	void _UpdateDiscoverableTip();
+	void _ShowContextMenu(BMessage* message);
 
 	BCheckBox* fPoweredCheckBox;
 	BCheckBox* fDiscoverableCheckBox;
 	BStringView* fAdapterNameView;
 	BStringView* fAdapterAddressView;
+	BGroupView* fHeaderView;
+	BStringView* fNoAdapterTitleView;
+	BButton* fCheckAgainButton;
 
 	BOutlineListView* fDeviceList;
 	class BListItem* fPairedHeader;
@@ -87,16 +93,12 @@ private:
 	class BCardLayout* fContentCards;
 
 	BButton* fAddButton;
-	BButton* fRemoveButton;
 	BButton* fPairButton;
 	// One button, two actions: Connect for a paired idle device, Disconnect
 	// while it is connected. Label and target state follow the selection.
 	BButton* fConnectDisconnectButton;
-	BButton* fTrustButton;
-	BButton* fBlockButton;
 	BButton* fRefreshButton;
 	BButton* fSendFilesButton;
-	BCheckBox* fAlwaysAcceptCheckBox;
 
 	// Device the open file panel is gathering refs for (Send Files).
 	BString fPendingSendAddress;

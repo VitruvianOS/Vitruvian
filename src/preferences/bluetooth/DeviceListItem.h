@@ -35,6 +35,8 @@ public:
 	void UpdateFrom(const Bluetooth::RemoteDevice& device);
 
 private:
+	static void _AppendBadge(BString& badges, const char* badge);
+
 	BString fPath;
 	BString fAddress;
 	BString fName;

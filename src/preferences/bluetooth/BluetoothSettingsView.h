@@ -50,6 +50,7 @@ public:
 	virtual	void				MessageReceived(BMessage* message);
 
 private:
+			void				_UpdateInquiryLabel();
 			void				_RequestStatus();
 			void				_ApplyStatus(BMessage* message);
 			void				_SelectAdapter(const BString& path);

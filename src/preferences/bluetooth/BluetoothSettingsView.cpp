@@ -50,6 +50,10 @@ static const uint32 kMsgStatusReady = 'bsst';
 static const uint32 kMsgAdapterOpDone = 'bsad';
 static const uint32 kMsgSetReceiveFiles = 'bsrf';
 
+static const int32 kInquiryTimeMin = 15;
+static const int32 kInquiryTimeMax = 60;
+static const int32 kInquiryTimeStep = 3;
+
 
 using namespace Bluetooth;
 
@@ -64,22 +68,28 @@ BluetoothSettingsView::BluetoothSettingsView(const char* name,
 {
 	fLocalDevicesMenu = new BPopUpMenu(B_TRANSLATE("Searching" B_UTF8_ELLIPSIS));
 	fLocalDevicesMenuField = new BMenuField("devices",
-		B_TRANSLATE("Local devices found on system:"), fLocalDevicesMenu);
+		B_TRANSLATE("Adapter:"), fLocalDevicesMenu);
 
-	BString label(B_TRANSLATE("Default inquiry time:"));
-	label << " " << fSettings.InquiryTime();
-	fInquiryTimeControl = new BSlider("time", label.String(),
-		new BMessage(kMsgSetInquiryTime), 15, 61, B_HORIZONTAL);
-	fInquiryTimeControl->SetLimitLabels(B_TRANSLATE("15 secs"),
-		B_TRANSLATE("61 secs"));
+	fInquiryTimeControl = new BSlider("time", NULL,
+		new BMessage(kMsgSetInquiryTime), kInquiryTimeMin, kInquiryTimeMax,
+		B_HORIZONTAL);
+	BString minLabel;
+	BString maxLabel;
+	minLabel.SetToFormat(B_TRANSLATE("%d s"), (int)kInquiryTimeMin);
+	maxLabel.SetToFormat(B_TRANSLATE("%d s"), (int)kInquiryTimeMax);
+	fInquiryTimeControl->SetLimitLabels(minLabel.String(), maxLabel.String());
 	fInquiryTimeControl->SetHashMarks(B_HASH_MARKS_BOTTOM);
-	fInquiryTimeControl->SetHashMarkCount(20);
+	fInquiryTimeControl->SetHashMarkCount(
+		(kInquiryTimeMax - kInquiryTimeMin) / kInquiryTimeStep + 1);
+	fInquiryTimeControl->SetKeyIncrementValue(kInquiryTimeStep);
 	fInquiryTimeControl->SetValue(fSettings.InquiryTime());
+	_UpdateInquiryLabel();
 
 	fPairableCheckBox = new BCheckBox("pairable",
 		B_TRANSLATE("Accept incoming pairing requests"),
 		new BMessage(kMsgSetPairable));
 	fPairableCheckBox->SetEnabled(false);
+	fPairableCheckBox->SetToolTip(B_TRANSLATE("Needs a Bluetooth adapter."));
 
 	fReceiveCheckBox = new BCheckBox("receive",
 		B_TRANSLATE("Receive files"),
@@ -87,7 +97,7 @@ BluetoothSettingsView::BluetoothSettingsView(const char* name,
 	fReceiveCheckBox->SetValue(fSettings.ReceiveFiles()
 		? B_CONTROL_ON : B_CONTROL_OFF);
 
-	fDeviceClassView = new BStringView("deviceClass", "");
+	fDeviceClassView = new BStringView("deviceClass", "-");
 	fDeviceClassView->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
 	fPairableCheckBox->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
 	fReceiveCheckBox->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
@@ -101,15 +111,15 @@ BluetoothSettingsView::BluetoothSettingsView(const char* name,
 		.Add(fLocalDevicesMenuField->CreateLabelLayoutItem(), 0, 0)
 		.Add(menuBarItem, 1, 0)
 
-		.Add(fInquiryTimeControl, 0, 1, 2)
+		.Add(new BStringView("timeLabel", B_TRANSLATE("Scan duration:")), 0, 1)
+		.Add(fInquiryTimeControl, 1, 1)
 
-		.Add(fPairableCheckBox, 0, 2, 2)
+		.Add(new BStringView("classLabel", B_TRANSLATE("Device type:")), 0, 2)
+		.Add(fDeviceClassView, 1, 2)
 
-		.Add(fReceiveCheckBox, 0, 3, 2)
+		.Add(fPairableCheckBox, 0, 3, 2)
 
-		.Add(new BStringView("classLabel", B_TRANSLATE("Identify host as:")),
-			0, 4)
-		.Add(fDeviceClassView, 1, 4)
+		.Add(fReceiveCheckBox, 0, 4, 2)
 		.AddGlue(0, 5, 2)
 	.End();
 }
@@ -184,9 +194,7 @@ BluetoothSettingsView::MessageReceived(BMessage* message)
 		case kMsgSetInquiryTime:
 		{
 			fSettings.SetInquiryTime(fInquiryTimeControl->Value());
-			BString label(B_TRANSLATE("Default inquiry time:"));
-			label << " " << fInquiryTimeControl->Value();
-			fInquiryTimeControl->SetLabel(label.String());
+			_UpdateInquiryLabel();
 			break;
 		}
 
@@ -219,6 +227,16 @@ BluetoothSettingsView::MessageReceived(BMessage* message)
 			BView::MessageReceived(message);
 			break;
 	}
+}
+
+
+void
+BluetoothSettingsView::_UpdateInquiryLabel()
+{
+	BString text;
+	text.SetToFormat(B_TRANSLATE("%d seconds"),
+		(int)fInquiryTimeControl->Value());
+	fInquiryTimeControl->SetLabel(text.String());
 }
 
 
@@ -316,11 +334,14 @@ BluetoothSettingsView::_UpdateAdapterDependentControls()
 	if (adapter == NULL) {
 		fPairableCheckBox->SetEnabled(false);
 		fPairableCheckBox->SetValue(B_CONTROL_OFF);
-		fDeviceClassView->SetText(B_TRANSLATE("Unknown"));
+		fPairableCheckBox->SetToolTip(
+			B_TRANSLATE("Needs a Bluetooth adapter."));
+		fDeviceClassView->SetText("-");
 		return;
 	}
 
 	fPairableCheckBox->SetEnabled(true);
+	fPairableCheckBox->SetToolTip((const char*)NULL);
 	fPairableCheckBox->SetValue(
 		adapter->IsPairable() ? B_CONTROL_ON : B_CONTROL_OFF);
 

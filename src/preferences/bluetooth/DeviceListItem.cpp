@@ -34,6 +34,17 @@ DeviceListItem::~DeviceListItem()
 
 
 void
+DeviceListItem::_AppendBadge(BString& badges, const char* badge)
+{
+	if (badge == NULL)
+		return;
+	if (!badges.IsEmpty())
+		badges << B_TRANSLATE(", ");
+	badges << badge;
+}
+
+
+void
 DeviceListItem::UpdateFrom(const RemoteDevice& device)
 {
 	fPath = device.Path();
@@ -66,46 +77,49 @@ DeviceListItem::DrawItem(BView* owner, BRect itemRect, bool complete)
 	rgb_color textColor = IsSelected()
 		? ui_color(B_LIST_SELECTED_ITEM_TEXT_COLOR)
 		: ui_color(B_LIST_ITEM_TEXT_COLOR);
+	rgb_color backColor = IsSelected()
+		? ui_color(B_LIST_SELECTED_BACKGROUND_COLOR) : owner->ViewColor();
 
 	font_height finfo;
 	be_plain_font->GetHeight(&finfo);
 	const float inset = be_control_look->DefaultItemSpacing();
 
-	BPoint iconPoint(itemRect.left, itemRect.top
+	BPoint iconPoint(itemRect.left + inset, itemRect.top
 		+ std::max(0.0f, (itemRect.Height() - DeviceClass::PixelsForIcon) / 2));
 	fClass.Draw(owner, iconPoint);
 
-	BPoint textPoint(itemRect.left + DeviceClass::PixelsForIcon + inset,
-		itemRect.top + inset + finfo.ascent);
+	BPoint textPoint(itemRect.left + inset + DeviceClass::PixelsForIcon
+		+ inset, itemRect.top + inset + finfo.ascent);
+	float available = itemRect.right - inset - textPoint.x;
+
+	BString badges;
+	_AppendBadge(badges, fConnected ? B_TRANSLATE("connected")
+		: fPaired ? B_TRANSLATE("paired") : NULL);
+	_AppendBadge(badges, fTrusted ? B_TRANSLATE("trusted") : NULL);
+	_AppendBadge(badges, fBlocked ? B_TRANSLATE("blocked") : NULL);
+
+	BString firstLine(fName);
+	if (!badges.IsEmpty()) {
+		firstLine = B_TRANSLATE("%name% (%badges%)");
+		firstLine.ReplaceFirst("%name%", fName);
+		firstLine.ReplaceFirst("%badges%", badges);
+	}
+	owner->TruncateString(&firstLine, B_TRUNCATE_END, available);
 
 	owner->SetHighColor(textColor);
 	owner->SetFont(be_plain_font);
 	owner->MovePenTo(textPoint);
-
-	BString firstLine(fName);
-	BString badges;
-	if (fConnected)
-		badges << B_TRANSLATE("connected");
-	else if (fPaired)
-		badges << B_TRANSLATE("paired");
-	if (fTrusted) {
-		if (!badges.IsEmpty())
-			badges << ", ";
-		badges << B_TRANSLATE("trusted");
-	}
-	if (fBlocked) {
-		if (!badges.IsEmpty())
-			badges << ", ";
-		badges << B_TRANSLATE("blocked");
-	}
-	if (!badges.IsEmpty())
-		firstLine << "  (" << badges << ")";
 	owner->DrawString(firstLine.String());
 
+	// Secondary line: text color pulled toward the row background, kept
+	// readable on both normal and selected rows.
 	textPoint.y += finfo.ascent + finfo.descent + finfo.leading + inset;
+	owner->SetHighColor(mix_color(textColor, backColor, 80));
 	owner->SetFont(be_fixed_font);
 	owner->MovePenTo(textPoint);
-	owner->DrawString(fAddress.String());
+	BString address(fAddress);
+	owner->TruncateString(&address, B_TRUNCATE_END, available);
+	owner->DrawString(address.String());
 
 	owner->SetHighColor(highColor);
 	owner->SetLowColor(lowColor);

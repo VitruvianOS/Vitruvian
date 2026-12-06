@@ -5,15 +5,18 @@
 
 #include "InquiryPanel.h"
 
+#include <math.h>
+
 #include <Alert.h>
 #include <Button.h>
 #include <Catalog.h>
+#include <ControlLook.h>
 #include <LayoutBuilder.h>
 #include <ListView.h>
 #include <Messenger.h>
 #include <ScrollView.h>
-#include <StatusBar.h>
 #include <StringView.h>
+#include <TextView.h>
 
 #include <bluetooth/DiscoveryAgent.h>
 #include <bluetooth/DiscoveryListener.h>
@@ -88,46 +91,70 @@ private:
 InquiryPanel::InquiryPanel(const BString& adapterPath,
 	const BString& adapterName, bigtime_t inquirySeconds)
 	:
-	BWindow(BRect(120, 120, 480, 440), B_TRANSLATE("Add Bluetooth device"),
+	BWindow(BRect(0, 0, 0, 0), B_TRANSLATE("Add Bluetooth device"),
 		B_FLOATING_WINDOW,
 		B_NOT_ZOOMABLE | B_AUTO_UPDATE_SIZE_LIMITS | B_ASYNCHRONOUS_CONTROLS),
 	fAdapterPath(adapterPath),
+	fAdapterName(adapterName),
 	fDiscoveryAgent(NULL),
 	fDiscoveryListener(NULL),
 	fInquirySeconds(inquirySeconds),
 	fScanning(false),
 	fStartFailed(false)
 {
-	fMessageView = new BStringView("message",
-		B_TRANSLATE("Scanning for nearby devices..."));
+	fAdapterView = new BStringView("adapter", "");
+	if (!adapterName.IsEmpty()) {
+		BString text(B_TRANSLATE("Adapter: %name%"));
+		text.ReplaceFirst("%name%", adapterName);
+		fAdapterView->SetText(text.String());
+	}
 
-	fProgressBar = new BStatusBar("progress");
+	fMessageView = new BTextView("message");
+	fMessageView->MakeEditable(false);
+	fMessageView->MakeSelectable(false);
+	fMessageView->SetWordWrap(true);
+	fMessageView->SetViewUIColor(B_PANEL_BACKGROUND_COLOR);
+	rgb_color textColor = ui_color(B_PANEL_TEXT_COLOR);
+	fMessageView->SetFontAndColor(be_plain_font, B_FONT_ALL, &textColor);
+	fMessageView->SetExplicitMinSize(BSize(be_plain_font->Size() * 28,
+		B_SIZE_UNSET));
+	_SetMessage(B_TRANSLATE("Scanning for nearby devices" B_UTF8_ELLIPSIS));
 
 	fDeviceList = new BListView("found_devices", B_SINGLE_SELECTION_LIST);
 	fDeviceList->SetSelectionMessage(new BMessage(kMsgSelected));
 	fScrollView = new BScrollView("scroll", fDeviceList, 0, false, true);
 
+	// About five rows regardless of how many devices are found.
+	font_height fontHeight;
+	be_plain_font->GetHeight(&fontHeight);
+	const float spacing = be_control_look->DefaultItemSpacing();
+	const float row = 2 * ceilf(fontHeight.ascent + fontHeight.descent
+		+ fontHeight.leading) + 3 * spacing;
+	fScrollView->SetExplicitMinSize(BSize(B_SIZE_UNSET, 5 * row));
+
 	fPairButton = new BButton("pair", B_TRANSLATE("Pair" B_UTF8_ELLIPSIS),
 		new BMessage(kMsgPair));
 	fPairButton->SetEnabled(false);
+	SetDefaultButton(fPairButton);
 
 	fRescanButton = new BButton("rescan",
 		B_TRANSLATE("Scan again"), new BMessage(kMsgRescan));
 
+	fCloseButton = new BButton("close", B_TRANSLATE("Close"),
+		new BMessage(B_QUIT_REQUESTED));
+
 	BLayoutBuilder::Group<>(this, B_VERTICAL, B_USE_DEFAULT_SPACING)
-		.SetInsets(B_USE_WINDOW_SPACING)
+		.SetInsets(B_USE_WINDOW_INSETS)
+		.Add(fAdapterView)
 		.Add(fMessageView)
-		.Add(fProgressBar)
 		.Add(fScrollView)
 		.AddGroup(B_HORIZONTAL, B_USE_DEFAULT_SPACING)
 			.Add(fRescanButton)
 			.AddGlue()
+			.Add(fCloseButton)
 			.Add(fPairButton)
 		.End()
 	.End();
-
-	if (!adapterName.IsEmpty())
-		SetTitle(adapterName.String());
 
 	fDiscoveryAgent = new DiscoveryAgent(fAdapterPath);
 	fDiscoveryListener = new PanelDiscoveryListener(this);
@@ -152,8 +179,7 @@ InquiryPanel::_StartInquiry()
 {
 	fScanning = true;
 	fStartFailed = false;
-	fMessageView->SetText(B_TRANSLATE("Scanning for nearby devices..."));
-	fProgressBar->Reset();
+	_SetMessage(B_TRANSLATE("Scanning for nearby devices" B_UTF8_ELLIPSIS));
 	fDeviceList->MakeEmpty();
 	fPairButton->SetEnabled(false);
 	fRescanButton->SetEnabled(false);
@@ -215,7 +241,7 @@ InquiryPanel::MessageReceived(BMessage* message)
 				// without a second click.
 				fPendingConnectPath = item->Path();
 				device.Pair(BMessenger(this), kMsgPairDone);
-				fMessageView->SetText(B_TRANSLATE("Pairing" B_UTF8_ELLIPSIS));
+				_SetMessage(B_TRANSLATE("Pairing" B_UTF8_ELLIPSIS));
 			}
 			break;
 		}
@@ -225,7 +251,7 @@ InquiryPanel::MessageReceived(BMessage* message)
 			int32 status = B_ERROR;
 			message->FindInt32("status", &status);
 			if (status == B_OK) {
-				fMessageView->SetText(B_TRANSLATE("Paired."));
+				_SetMessage(B_TRANSLATE("Paired."));
 				// A freshly paired headset must also have its profiles
 				// (A2DP/HSP) activated or it never becomes an audio
 				// device; pairing alone does not do that.
@@ -248,7 +274,7 @@ InquiryPanel::MessageReceived(BMessage* message)
 				BAlert* alert = new BAlert(B_TRANSLATE("Pairing failed"),
 					text, B_TRANSLATE("OK"));
 				alert->Go(NULL);
-				fMessageView->SetText(B_TRANSLATE("Pairing failed."));
+				_SetMessage(B_TRANSLATE("Pairing failed."));
 			}
 			fPendingConnectPath = "";
 			break;
@@ -297,12 +323,12 @@ InquiryPanel::InquiryStarted(status_t status)
 		// InquiryFinished() still fires when the timer expires and must not
 		// turn a refused StartDiscovery into a misleading "no devices found".
 		fStartFailed = true;
-		fMessageView->SetText(B_TRANSLATE("Could not start scanning. Check "
+		_SetMessage(B_TRANSLATE("Could not start scanning. Check "
 			"that Bluetooth is powered on and not blocked."));
 		return;
 	}
 
-	fMessageView->SetText(B_TRANSLATE("Scanning for nearby devices..."));
+	_SetMessage(B_TRANSLATE("Scanning for nearby devices" B_UTF8_ELLIPSIS));
 }
 
 
@@ -311,9 +337,11 @@ InquiryPanel::InquiryFinished()
 {
 	fScanning = false;
 	if (!fStartFailed) {
-		fMessageView->SetText(fDeviceList->CountItems() > 0
-			? B_TRANSLATE("Scan complete. Select a device to pair.")
-			: B_TRANSLATE("Scan complete. No devices found."));
+		if (fDeviceList->CountItems() == 0) {
+			_SetMessage(B_TRANSLATE("Scan complete. No devices found. Make "
+				"sure the device is on and discoverable, then choose Scan "
+				"again."));
+		}
 	}
 	fRescanButton->SetEnabled(true);
 	_UpdateButtons();
@@ -321,9 +349,23 @@ InquiryPanel::InquiryFinished()
 
 
 void
+InquiryPanel::_SetMessage(const char* text)
+{
+	fMessageView->SetText(text);
+}
+
+
+void
 InquiryPanel::_UpdateButtons()
 {
-	fPairButton->SetEnabled(fDeviceList->CurrentSelection() >= 0);
+	bool selected = fDeviceList->CurrentSelection() >= 0;
+	fPairButton->SetEnabled(selected);
+
+	if (!fScanning && !fStartFailed && fDeviceList->CountItems() > 0) {
+		_SetMessage(selected
+			? B_TRANSLATE("Choose Pair to pair with the selected device.")
+			: B_TRANSLATE("Select a device, then choose Pair."));
+	}
 }
 
 

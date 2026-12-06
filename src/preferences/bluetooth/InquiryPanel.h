@@ -17,8 +17,8 @@ namespace Bluetooth {
 class BButton;
 class BListView;
 class BScrollView;
-class BStatusBar;
 class BStringView;
+class BTextView;
 
 
 // Discovery dialog: "Add..." from BluetoothWindow. Drives BlueZ discovery
@@ -48,16 +48,19 @@ public:
 private:
 	void _StartInquiry();
 	void _StopInquiry();
+	void _SetMessage(const char* text);
 	void _UpdateButtons();
 
-	BStringView* fMessageView;
-	BStatusBar* fProgressBar;
+	BStringView* fAdapterView;
+	BTextView* fMessageView;
 	BListView* fDeviceList;
 	BScrollView* fScrollView;
 	BButton* fPairButton;
 	BButton* fRescanButton;
+	BButton* fCloseButton;
 
 	BString fAdapterPath;
+	BString fAdapterName;
 	// Device whose Pair() call is in flight; on success we connect it so
 	// its audio profiles come up without a second click (same contract as
 	// BluetoothWindow's field of the same name).

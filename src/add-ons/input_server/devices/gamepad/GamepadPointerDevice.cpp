@@ -16,6 +16,7 @@
 
 #include <dirent.h>
 #include <sys/epoll.h>
+#include <sys/eventfd.h>
 #include <sys/ioctl.h>
 #include <sys/stat.h>
 
@@ -60,6 +61,8 @@ static const uint32 kButtonMiddle = 0x4;
 static const float kMaxSpeed = 24.0f;
 // Right-stick units before one wheel step (axis range is ~32767).
 static const int32 kWheelThreshold = 16000;
+// Pointer tick while a stick is held off-centre.
+static const int kStickTickMs = 8;
 
 
 extern "C" BInputServerDevice*
@@ -94,6 +97,7 @@ private:
 			void				_ControlThread();
 			void				_ControlThreadCleanup();
 
+			bool				_StickHeld() const;
 			void				_ApplyPointer(BPoint& point, float dx,
 									float dy);
 			void				_EmitMove(BPoint& where);
@@ -108,6 +112,7 @@ private:
 			int					fDevice;
 			struct libevdev*	fEvdevHandle;
 			int					fEpollFd;
+			int					fWakeFd;
 
 			int32				fAbsMinX, fAbsMinY;
 			int32				fAbsMaxX, fAbsMaxY;
@@ -124,6 +129,8 @@ private:
 			bool				fStartDown;
 			float				fWheelAccX;
 			float				fWheelAccY;
+			// Last absolute axis values, kept between event batches.
+			int32				fStickX, fStickY, fWheelX, fWheelY;
 
 			thread_id			fThread;
 	volatile bool				fActive;
@@ -140,6 +147,7 @@ GamepadDevice::GamepadDevice(GamepadPointerDevice& target, const char* path)
 	fDevice(-1),
 	fEvdevHandle(NULL),
 	fEpollFd(-1),
+	fWakeFd(-1),
 	fAbsMinX(0),
 	fAbsMinY(0),
 	fAbsMaxX(32767),
@@ -158,6 +166,10 @@ GamepadDevice::GamepadDevice(GamepadPointerDevice& target, const char* path)
 	fStartDown(false),
 	fWheelAccX(0),
 	fWheelAccY(0),
+	fStickX(0),
+	fStickY(0),
+	fWheelX(0),
+	fWheelY(0),
 	fThread(-1),
 	fActive(false)
 {
@@ -231,6 +243,11 @@ GamepadDevice::Classify()
 		fAbsMaxRY = kWheelThreshold;
 	}
 
+	fStickX = (fAbsMinX + fAbsMaxX) / 2;
+	fStickY = (fAbsMinY + fAbsMaxY) / 2;
+	fWheelX = (fAbsMinRX + fAbsMaxRX) / 2;
+	fWheelY = (fAbsMinRY + fAbsMaxRY) / 2;
+
 	struct stat st;
 	if (fstat(fd, &st) == 0)
 		fDeviceInode = st.st_ino;
@@ -284,6 +301,14 @@ GamepadDevice::Start()
 		return B_ERROR;
 	}
 
+	fWakeFd = eventfd(0, EFD_CLOEXEC | EFD_NONBLOCK);
+	if (fWakeFd >= 0) {
+		memset(&event, 0, sizeof(event));
+		event.events = EPOLLIN;
+		event.data.fd = fWakeFd;
+		epoll_ctl(fEpollFd, EPOLL_CTL_ADD, fWakeFd, &event);
+	}
+
 	fEnabled = fTarget.fEnabledByDefault;
 	fActive = true;
 	fThread = spawn_thread(_ControlThreadEntry, "gamepad pointer",
@@ -292,6 +317,10 @@ GamepadDevice::Start()
 		status_t error = fThread;
 		fActive = false;
 		fThread = -1;
+		if (fWakeFd >= 0) {
+			close(fWakeFd);
+			fWakeFd = -1;
+		}
 		close(fEpollFd);
 		fEpollFd = -1;
 		libevdev_free(fEvdevHandle);
@@ -313,6 +342,12 @@ GamepadDevice::Stop()
 		return;
 
 	fActive = false;
+	if (fWakeFd >= 0) {
+		uint64_t one = 1;
+		if (write(fWakeFd, &one, sizeof(one)) < 0) {
+			// The loop still sees fActive on its next wake.
+		}
+	}
 
 	// Self-removal must not join itself (input-server.md rule 2).
 	thread_id thread = fThread;
@@ -334,24 +369,31 @@ void
 GamepadDevice::_ControlThread()
 {
 	while (fActive) {
+		// Tick while the left stick is held off-centre, else block.
+		bool held = fEnabled && _StickHeld();
 		struct epoll_event fired;
-		int n = epoll_wait(fEpollFd, &fired, 1, 100);
+		int n = epoll_wait(fEpollFd, &fired, 1, held ? kStickTickMs : -1);
 		if (n < 0) {
 			if (errno == EINTR)
 				continue;
 			break;
 		}
-		if (n == 0)
+		if (!fActive)
+			break;
+		bool tick = n == 0;
+		if (tick && !held)
+			continue;
+		if (!tick && fired.data.fd == fWakeFd)
 			continue;
 
-		int32 stickX = 0, stickY = 0, wheelX = 0, wheelY = 0;
+		bool wheelEvent = false;
 		uint32 buttons = 0;
 		bool toggleMode = false;
 		bool fast = fFastMode;
-		bool emitAnything = false;
+		bool emitAnything = tick;
 
 		struct input_event iev;
-		for (;;) {
+		for (; !tick;) {
 			int rc = libevdev_next_event(fEvdevHandle,
 				LIBEVDEV_READ_FLAG_NORMAL, &iev);
 			if (rc == -EAGAIN)
@@ -360,10 +402,10 @@ GamepadDevice::_ControlThread()
 				break;
 			if (iev.type == EV_ABS) {
 				switch (iev.code) {
-					case ABS_X: stickX = iev.value; break;
-					case ABS_Y: stickY = iev.value; break;
-					case ABS_RX: wheelX = iev.value; break;
-					case ABS_RY: wheelY = iev.value; break;
+					case ABS_X: fStickX = iev.value; break;
+					case ABS_Y: fStickY = iev.value; break;
+					case ABS_RX: fWheelX = iev.value; wheelEvent = true; break;
+					case ABS_RY: fWheelY = iev.value; wheelEvent = true; break;
 					default: break;
 				}
 				emitAnything = true;
@@ -427,8 +469,8 @@ GamepadDevice::_ControlThread()
 		float rangeX = (fAbsMaxX - fAbsMinX) / 2.0f;
 		float rangeY = (fAbsMaxY - fAbsMinY) / 2.0f;
 		float deadzone = fTarget.fDeadzone;
-		float unitX = rangeX > 0 ? ((float)stickX - centerX) / rangeX : 0;
-		float unitY = rangeY > 0 ? ((float)stickY - centerY) / rangeY : 0;
+		float unitX = rangeX > 0 ? ((float)fStickX - centerX) / rangeX : 0;
+		float unitY = rangeY > 0 ? ((float)fStickY - centerY) / rangeY : 0;
 		float speed = fTarget.fSensitivity * (fFastMode ? 2.0f : 1.0f);
 		float dx = 0, dy = 0;
 		if (unitX > deadzone || unitX < -deadzone) {
@@ -447,10 +489,12 @@ GamepadDevice::_ControlThread()
 		float wheelRangeY = (fAbsMaxRY - fAbsMinRY) / 2.0f;
 		float wheelCenterX = (fAbsMinRX + fAbsMaxRX) / 2.0f;
 		float wheelCenterY = (fAbsMinRY + fAbsMaxRY) / 2.0f;
-		fWheelAccX += wheelRangeX > 0
-			? ((float)wheelX - wheelCenterX) / wheelRangeX : 0;
-		fWheelAccY += wheelRangeY > 0
-			? ((float)wheelY - wheelCenterY) / wheelRangeY : 0;
+		if (wheelEvent) {
+			fWheelAccX += wheelRangeX > 0
+				? ((float)fWheelX - wheelCenterX) / wheelRangeX : 0;
+			fWheelAccY += wheelRangeY > 0
+				? ((float)fWheelY - wheelCenterY) / wheelRangeY : 0;
+		}
 		float stepsX = 0, stepsY = 0;
 		if (fWheelAccX > 1.0f || fWheelAccX < -1.0f) {
 			stepsX = fWheelAccX > 0 ? 1.0f : -1.0f;
@@ -527,6 +571,10 @@ GamepadDevice::_ControlThread()
 void
 GamepadDevice::_ControlThreadCleanup()
 {
+	if (fWakeFd >= 0) {
+		close(fWakeFd);
+		fWakeFd = -1;
+	}
 	if (fEpollFd >= 0) {
 		close(fEpollFd);
 		fEpollFd = -1;
@@ -545,6 +593,20 @@ GamepadDevice::_ControlThreadCleanup()
 	fThread = -1;
 	BString path = fPath;
 	fTarget._RemoveDevice(path.String(), fSerial);
+}
+
+
+bool
+GamepadDevice::_StickHeld() const
+{
+	float rangeX = (fAbsMaxX - fAbsMinX) / 2.0f;
+	float rangeY = (fAbsMaxY - fAbsMinY) / 2.0f;
+	float unitX = rangeX > 0
+		? ((float)fStickX - (fAbsMinX + fAbsMaxX) / 2.0f) / rangeX : 0;
+	float unitY = rangeY > 0
+		? ((float)fStickY - (fAbsMinY + fAbsMaxY) / 2.0f) / rangeY : 0;
+	float deadzone = fTarget.fDeadzone;
+	return fabsf(unitX) > deadzone || fabsf(unitY) > deadzone;
 }
 
 

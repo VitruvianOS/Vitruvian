@@ -283,6 +283,7 @@ public:
 			// Re-applies the cursor scale from DesktopSettings.
 			void				RefreshCursors();
 			float				_CursorScale() const;
+			void				_ReinitCursors();
 
 			void				SetWindowLook(Window* window, window_look look);
 			void				SetWindowFeel(Window* window, window_feel feel);

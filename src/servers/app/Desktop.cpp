@@ -2756,7 +2756,38 @@ Desktop::FontsChanged(Window* window)
 
 	RebuildAndRedrawAfterWindowChange(window, dirty);
 
+	_ReinitCursors();
+}
+
+
+void
+Desktop::_ReinitCursors()
+{
+	// The active cursor holds the old object; remap it to the rebuilt one.
+	int32 id = -1;
+	int32 managementId = -1;
+	for (int32 i = 0; i <= B_CURSOR_ID_ZOOM_OUT; i++) {
+		ServerCursor* standard = fCursorManager.GetCursor((BCursorID)i);
+		if (standard == NULL)
+			continue;
+		if (standard == fCursor.Get())
+			id = i;
+		if (standard == fManagementCursor.Get())
+			managementId = i;
+	}
+
 	fCursorManager.InitializeCursors(_CursorScale());
+
+	if (id >= 0) {
+		fCursor.SetTo(fCursorManager.GetCursor((BCursorID)id), false);
+		if (!fManagementCursor.IsSet())
+			HWInterface()->SetCursor(fCursor.Get());
+	}
+	if (managementId >= 0) {
+		fManagementCursor.SetTo(
+			fCursorManager.GetCursor((BCursorID)managementId), false);
+		HWInterface()->SetCursor(fManagementCursor.Get());
+	}
 }
 
 
@@ -2775,7 +2806,7 @@ void
 Desktop::RefreshCursors()
 {
 	AutoWriteLocker _(fWindowLock);
-	fCursorManager.InitializeCursors(_CursorScale());
+	_ReinitCursors();
 }
 
 

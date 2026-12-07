@@ -61,7 +61,7 @@ HardwareView::HardwareView()
 	fPlatformView = new DeviceTreeView(Hardware::kTabPlatform, this);
 
 	fTabView = new BTabView("tabs", B_WIDTH_FROM_WIDEST,
-		B_WILL_DRAW | B_FRAME_EVENTS);
+		B_WILL_DRAW | B_FRAME_EVENTS | B_FULL_UPDATE_ON_RESIZE);
 	BTab* playTab = new BTab();
 	fTabView->AddTab(fPlayView, playTab);
 	playTab->SetLabel(B_TRANSLATE("Plug and Play"));

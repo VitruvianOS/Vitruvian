@@ -10165,7 +10165,12 @@ DrmHWInterface::GetDisplayProfile(DisplayProfile& profile)
 		}
 
 		display_mode current;
-		const bool haveMode = GetOutputMode(key, &current) == B_OK;
+		bool haveMode = GetOutputMode(key, &current) == B_OK;
+		// The first output is not in fOutputs; its mode is the desktop's.
+		if (!haveMode && output.first) {
+			current = fDisplayMode;
+			haveMode = true;
+		}
 		if (haveMode) {
 			const BPoint origin = OutputOrigin(key);
 			output.x = (int32)origin.x;

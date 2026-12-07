@@ -20,6 +20,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/eventfd.h>
+#include <sys/ioctl.h>
 #include <sys/prctl.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
@@ -30,6 +31,8 @@
 #include <string>
 
 extern "C" {
+#include <drm/drm.h>
+#include <drm/virtgpu_drm.h>
 #include <libseat.h>
 #include <libudev.h>
 #include <security/pam_appl.h>
@@ -1918,12 +1921,57 @@ x_export_env()
 		if (!drop_to_user(groups, ngroups))
 			_exit(126);
 		execlp("systemctl", "systemctl", "--user", "import-environment",
-			"DISPLAY", "XAUTHORITY", (char*)NULL);
+			"DISPLAY", "XAUTHORITY",
+			getenv("GSK_RENDERER") != NULL ? "GSK_RENDERER" : (char*)NULL,
+			(char*)NULL);
 		_exit(127);
 	}
 	free(groups);
 	if (pid > 0)
 		waitpid(pid, NULL, 0);
+}
+
+
+// True when no render node can draw in hardware: no node at all, or a
+// virtio GPU without 3D.
+static bool
+x_gpu_is_software()
+{
+	DIR* dir = opendir("/dev/dri");
+	if (dir == NULL)
+		return true;
+
+	bool software = true;
+	while (struct dirent* entry = readdir(dir)) {
+		if (strncmp(entry->d_name, "renderD", 7) != 0)
+			continue;
+		char path[PATH_MAX];
+		snprintf(path, sizeof(path), "/dev/dri/%s", entry->d_name);
+		int fd = open(path, O_RDWR | O_CLOEXEC);
+		if (fd < 0)
+			continue;
+
+		char name[32] = "";
+		struct drm_version version = {};
+		version.name = name;
+		version.name_len = sizeof(name) - 1;
+		bool hardware = ioctl(fd, DRM_IOCTL_VERSION, &version) == 0;
+		if (hardware && strcmp(name, "virtio_gpu") == 0) {
+			int features = 0;
+			struct drm_virtgpu_getparam param = {};
+			param.param = VIRTGPU_PARAM_3D_FEATURES;
+			param.value = (uint64_t)(uintptr_t)&features;
+			hardware = ioctl(fd, DRM_IOCTL_VIRTGPU_GETPARAM, &param) == 0
+				&& features != 0;
+		}
+		close(fd);
+		if (hardware) {
+			software = false;
+			break;
+		}
+	}
+	closedir(dir);
+	return software;
 }
 
 
@@ -1955,6 +2003,10 @@ x_session_setup()
 		snprintf(name, sizeof(name), ":%d", n);
 		setenv("DISPLAY", name, 1);
 		setenv("XAUTHORITY", sXAuthPath, 1);
+		// GTK's GL renderer on llvmpipe shows black first frames and is
+		// slower than its software one.
+		if (x_gpu_is_software())
+			setenv("GSK_RENDERER", "cairo", 0);
 		printf("janus_session: X display %s reserved\n", name);
 		x_export_env();
 		return;

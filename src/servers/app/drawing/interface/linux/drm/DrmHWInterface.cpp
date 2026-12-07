@@ -78,8 +78,11 @@ key_connector(uint32 key)
 	return key & 0xffffff;
 }
 
-static drmModeModeInfo* find_connector_mode(drmModeConnector* conn,
-	uint32_t width, uint32_t height, const display_mode& mode);
+static std::vector<drmModeModeInfo> connector_all_modes(int fd,
+	drmModeConnector* conn);
+static drmModeModeInfo* find_connector_mode(
+	std::vector<drmModeModeInfo>& modes, uint32_t width, uint32_t height,
+	const display_mode& mode);
 
 
 // An output beside the first one. It presents its rectangle of the render
@@ -2448,8 +2451,15 @@ DrmHWInterface::SetOutputMode(uint32 connector, const display_mode& mode)
 	const uint32_t physW = swapped ? mode.virtual_height : mode.virtual_width;
 	const uint32_t physH = swapped ? mode.virtual_width : mode.virtual_height;
 
-	drmModeModeInfo* found = find_connector_mode(conn, physW, physH, mode);
-	if (found == NULL) {
+	std::vector<drmModeModeInfo> modes = connector_all_modes(output->fd, conn);
+	drmModeModeInfo* found = find_connector_mode(modes, physW, physH, mode);
+	if (found == NULL || ((found->type & MODESET_TYPE_SYNTH) != 0
+			&& modeset_test_mode(output->fd, dev->conn, dev->crtc, found)
+				!= 0)) {
+		if (found != NULL) {
+			fprintf(stderr, "[drm] %ux%u refused by the display; kept the "
+				"current mode\n", found->hdisplay, found->vdisplay);
+		}
 		drmModeFreeConnector(conn);
 		UnlockExclusiveAccess();
 		return B_BAD_VALUE;
@@ -4150,9 +4160,22 @@ connector_mode_refresh(const drmModeModeInfo& m)
 
 // The connector's mode of that size closest to the wanted refresh rate; a
 // tie, or no wanted rate, goes to the preferred mode, then a standard rate.
+// The kernel's modes, then the standard ones an EDID-less monitor lacks.
+static std::vector<drmModeModeInfo>
+connector_all_modes(int fd, drmModeConnector* conn)
+{
+	std::vector<drmModeModeInfo> modes(conn->modes,
+		conn->modes + conn->count_modes);
+	drmModeModeInfo extra[MODESET_SYNTH_MAX];
+	const int count = modeset_synth_modes(fd, conn, extra, MODESET_SYNTH_MAX);
+	modes.insert(modes.end(), extra, extra + count);
+	return modes;
+}
+
+
 static drmModeModeInfo*
-find_connector_mode(drmModeConnector* conn, uint32_t width, uint32_t height,
-	const display_mode& mode)
+find_connector_mode(std::vector<drmModeModeInfo>& modes, uint32_t width,
+	uint32_t height, const display_mode& mode)
 {
 	drmModeModeInfo* found = NULL;
 
@@ -4163,8 +4186,8 @@ find_connector_mode(drmModeConnector* conn, uint32_t width, uint32_t height,
 	}
 
 	float bestDiff = 999;
-	for (int i = 0; i < conn->count_modes; i++) {
-		drmModeModeInfo* m = &conn->modes[i];
+	for (size_t i = 0; i < modes.size(); i++) {
+		drmModeModeInfo* m = &modes[i];
 		if (m->hdisplay != width || m->vdisplay != height)
 			continue;
 		const float rate = connector_mode_refresh(*m);
@@ -4231,8 +4254,14 @@ DrmHWInterface::SetMode(const display_mode& mode)
 	_ApplyOrientationSwap(mode.virtual_width, mode.virtual_height,
 		physW, physH);
 
-	drmModeModeInfo* found = find_connector_mode(conn, physW, physH, mode);
-	if (!found) {
+	std::vector<drmModeModeInfo> modes = connector_all_modes(fFd, conn);
+	drmModeModeInfo* found = find_connector_mode(modes, physW, physH, mode);
+	if (!found || ((found->type & MODESET_TYPE_SYNTH) != 0
+			&& modeset_test_mode(fFd, dev->conn, dev->crtc, found) != 0)) {
+		if (found != NULL) {
+			fprintf(stderr, "[drm] %ux%u refused by the display; kept the "
+				"current mode\n", found->hdisplay, found->vdisplay);
+		}
 		drmModeFreeConnector(conn);
 		UnlockExclusiveAccess();
 		return B_BAD_VALUE;
@@ -4617,7 +4646,8 @@ DrmHWInterface::_ModeListFor(uint32 connector, int32 orientation,
 	const bool swapped = orientation == PANEL_ORIENTATION_LEFT_UP
 		|| orientation == PANEL_ORIENTATION_RIGHT_UP;
 
-	int count = conn->count_modes;
+	std::vector<drmModeModeInfo> all = connector_all_modes(fd, conn);
+	int count = (int)all.size();
 	if (count == 0) {
 		drmModeFreeConnector(conn);
 		*_modeList = NULL;
@@ -4632,7 +4662,7 @@ DrmHWInterface::_ModeListFor(uint32 connector, int32 orientation,
 	}
 
 	for (int i = 0; i < count; i++) {
-		drmModeModeInfo& m = conn->modes[i];
+		drmModeModeInfo& m = all[i];
 		display_mode& dm = modes[i];
 
 		dm.timing.pixel_clock  = m.clock;
@@ -10187,8 +10217,10 @@ DrmHWInterface::GetDisplayProfile(DisplayProfile& profile)
 		if (conn != NULL) {
 			output.vrrCapable = _ConnectorVrrCapable(fd, conn);
 			_ReadVrrRange(fd, conn, &output.vrrMin, &output.vrrMax);
-			for (int m = 0; m < conn->count_modes; m++) {
-				const drmModeModeInfo& info = conn->modes[m];
+			const std::vector<drmModeModeInfo> all
+				= connector_all_modes(fd, conn);
+			for (size_t m = 0; m < all.size(); m++) {
+				const drmModeModeInfo& info = all[m];
 				DisplayModeProfile mode;
 				mode.width = info.hdisplay;
 				mode.height = info.vdisplay;

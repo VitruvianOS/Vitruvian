@@ -349,6 +349,147 @@ modeset_conn_has_edid(int fd, drmModeConnector *conn)
  *     framebuffer onto the monitor.
  */
 
+/* CVT 1.2 timing, normal blanking, 60 Hz, no margins or interlace. */
+static void
+modeset_cvt_mode(drmModeModeInfo *m, int hdisplay, int vdisplay)
+{
+	const double kRate = 60.0;
+	const int kMinVPorch = 3;
+	const double kMinVsyncBp = 550.0;
+	const double kC = 30.0, kM = 300.0;
+	int vsync;
+
+	hdisplay -= hdisplay % 8;
+	if (vdisplay * 4 / 3 == hdisplay)
+		vsync = 4;
+	else if (vdisplay * 16 / 9 == hdisplay)
+		vsync = 5;
+	else if (vdisplay * 16 / 10 == hdisplay)
+		vsync = 6;
+	else if (vdisplay * 5 / 4 == hdisplay || vdisplay * 15 / 9 == hdisplay)
+		vsync = 7;
+	else
+		vsync = 10;
+
+	double hperiod = (1000000.0 / kRate - kMinVsyncBp)
+		/ (vdisplay + kMinVPorch);
+	int vsyncBp = (int)(kMinVsyncBp / hperiod) + 1;
+	if (vsyncBp < vsync + kMinVPorch)
+		vsyncBp = vsync + kMinVPorch;
+	int vtotal = vdisplay + vsyncBp + kMinVPorch;
+
+	double duty = kC - kM * hperiod / 1000.0;
+	if (duty < 20.0)
+		duty = 20.0;
+	int hblank = (int)(hdisplay * duty / (100.0 - duty) / 16.0) * 16;
+	int htotal = hdisplay + hblank;
+	int hsync = (int)(htotal * 8 / 100 / 8) * 8;
+	int hfront = hblank / 2 - hsync;
+
+	memset(m, 0, sizeof(*m));
+	m->clock = (uint32_t)(htotal / hperiod * 1000.0) / 250 * 250;
+	m->hdisplay = hdisplay;
+	m->hsync_start = hdisplay + hfront;
+	m->hsync_end = m->hsync_start + hsync;
+	m->htotal = htotal;
+	m->vdisplay = vdisplay;
+	m->vsync_start = vdisplay + kMinVPorch;
+	m->vsync_end = m->vsync_start + vsync;
+	m->vtotal = vtotal;
+	m->vrefresh = (uint32_t)(m->clock * 1000.0 / ((double)htotal * vtotal)
+		+ 0.5);
+	m->flags = DRM_MODE_FLAG_NHSYNC | DRM_MODE_FLAG_PVSYNC;
+	m->type = MODESET_TYPE_SYNTH;
+	snprintf(m->name, sizeof(m->name), "%dx%d", hdisplay, vdisplay);
+}
+
+
+int
+modeset_synth_modes(int fd, drmModeConnector *conn, drmModeModeInfo *out,
+	int max)
+{
+	static const struct { int w, h; } kSizes[] = {
+		{ 1280, 1024 }, { 1280, 800 }, { 1366, 768 }, { 1440, 900 },
+		{ 1600, 900 }, { 1680, 1050 }, { 1920, 1080 }
+	};
+
+	if (conn->connection != DRM_MODE_CONNECTED || conn->count_modes == 0
+			|| modeset_conn_has_edid(fd, conn))
+		return 0;
+
+	int count = 0;
+	for (size_t i = 0; i < sizeof(kSizes) / sizeof(kSizes[0]) && count < max;
+			i++) {
+		bool present = false;
+		for (int j = 0; j < conn->count_modes; j++) {
+			if (conn->modes[j].hdisplay == kSizes[i].w
+					&& conn->modes[j].vdisplay == kSizes[i].h)
+				present = true;
+		}
+		if (!present)
+			modeset_cvt_mode(&out[count++], kSizes[i].w, kSizes[i].h);
+	}
+	return count;
+}
+
+
+static uint32_t
+modeset_find_prop(int fd, uint32_t object, uint32_t type, const char *name)
+{
+	uint32_t id = 0;
+	drmModeObjectProperties *props = drmModeObjectGetProperties(fd, object,
+		type);
+	if (props == NULL)
+		return 0;
+	for (uint32_t i = 0; i < props->count_props && id == 0; i++) {
+		drmModePropertyRes *prop = drmModeGetProperty(fd, props->props[i]);
+		if (prop == NULL)
+			continue;
+		if (strcmp(prop->name, name) == 0)
+			id = prop->prop_id;
+		drmModeFreeProperty(prop);
+	}
+	drmModeFreeObjectProperties(props);
+	return id;
+}
+
+
+int
+modeset_test_mode(int fd, uint32_t connector, uint32_t crtc,
+	const drmModeModeInfo *mode)
+{
+	if (drmSetClientCap(fd, DRM_CLIENT_CAP_ATOMIC, 1) != 0)
+		return 0;
+
+	uint32_t connCrtc = modeset_find_prop(fd, connector,
+		DRM_MODE_OBJECT_CONNECTOR, "CRTC_ID");
+	uint32_t active = modeset_find_prop(fd, crtc, DRM_MODE_OBJECT_CRTC,
+		"ACTIVE");
+	uint32_t modeId = modeset_find_prop(fd, crtc, DRM_MODE_OBJECT_CRTC,
+		"MODE_ID");
+	if (!connCrtc || !active || !modeId)
+		return 0;
+
+	uint32_t blob = 0;
+	if (drmModeCreatePropertyBlob(fd, mode, sizeof(*mode), &blob) != 0)
+		return 0;
+
+	int ret = -ENOMEM;
+	drmModeAtomicReq *req = drmModeAtomicAlloc();
+	if (req != NULL) {
+		drmModeAtomicAddProperty(req, connector, connCrtc, crtc);
+		drmModeAtomicAddProperty(req, crtc, active, 1);
+		drmModeAtomicAddProperty(req, crtc, modeId, blob);
+		ret = drmModeAtomicCommit(fd, req, DRM_MODE_ATOMIC_TEST_ONLY
+			| DRM_MODE_ATOMIC_ALLOW_MODESET, NULL);
+		drmModeAtomicFree(req);
+	}
+	drmModeDestroyPropertyBlob(fd, blob);
+	return ret;
+}
+
+
+
 /* True when the pick for this connector differs from the one last logged. */
 static bool
 modeset_pick_changed(uint32_t connector, int w, int h, int count)

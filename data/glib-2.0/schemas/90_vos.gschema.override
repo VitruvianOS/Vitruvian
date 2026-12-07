@@ -1,0 +1,5 @@
+# Copyright 2026, Dario Casalinuovo. All rights reserved.
+# The size GTK 3 computes for its file chooser is near half the screen.
+[org.gtk.Settings.FileChooser]
+window-position=(0, 0)
+window-size=(560, 380)

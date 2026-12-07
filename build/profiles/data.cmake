@@ -39,6 +39,8 @@ install(PROGRAMS data/libexec/vos-pdf-printer
 install(PROGRAMS data/libexec/vos-attrs-sync
   DESTINATION /usr/libexec/)
 install(DIRECTORY DESTINATION /usr/share/vos/attrs)
+install(FILES data/glib-2.0/schemas/90_vos.gschema.override
+  DESTINATION /usr/share/glib-2.0/schemas/ COMPONENT data)
 install(FILES data/etc/firefox-esr/vos.js
   DESTINATION /etc/firefox-esr/ COMPONENT data)
 install(PROGRAMS data/libexec/vos-desktop-sync

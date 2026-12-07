@@ -349,6 +349,34 @@ modeset_conn_has_edid(int fd, drmModeConnector *conn)
  *     framebuffer onto the monitor.
  */
 
+/* True when the pick for this connector differs from the one last logged. */
+static bool
+modeset_pick_changed(uint32_t connector, int w, int h, int count)
+{
+	static struct { uint32_t conn; int w, h, count; } sSeen[8];
+	static int sUsed;
+
+	for (int i = 0; i < sUsed; i++) {
+		if (sSeen[i].conn != connector)
+			continue;
+		if (sSeen[i].w == w && sSeen[i].h == h && sSeen[i].count == count)
+			return false;
+		sSeen[i].w = w;
+		sSeen[i].h = h;
+		sSeen[i].count = count;
+		return true;
+	}
+	if (sUsed < 8) {
+		sSeen[sUsed].conn = connector;
+		sSeen[sUsed].w = w;
+		sSeen[sUsed].h = h;
+		sSeen[sUsed].count = count;
+		sUsed++;
+	}
+	return true;
+}
+
+
 /* Mode policy shared by modeset_setup_dev() and GetPreferredMode(). The
  * floor/ladder below only applies without EDID, since an EDID-less output
  * leads with a bogus small mode. Returns NULL if conn->count_modes is 0. */
@@ -434,9 +462,12 @@ modeset_pick_mode(int fd, drmModeConnector *conn)
 				conn->count_modes);
 		} else if (picked->hdisplay >= MODESET_FALLBACK_MIN_W
 				&& picked->vdisplay >= MODESET_FALLBACK_MIN_H) {
-			fprintf(stderr, "untrusted mode list; picked smallest "
-				"above %dx%d of %d modes\n", MODESET_FALLBACK_MIN_W,
-				MODESET_FALLBACK_MIN_H, conn->count_modes);
+			if (modeset_pick_changed(conn->connector_id, picked->hdisplay,
+					picked->vdisplay, conn->count_modes)) {
+				fprintf(stderr, "untrusted mode list; picked smallest "
+					"above %dx%d of %d modes\n", MODESET_FALLBACK_MIN_W,
+					MODESET_FALLBACK_MIN_H, conn->count_modes);
+			}
 		}
 	}
 

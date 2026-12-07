@@ -248,7 +248,8 @@ while IFS='	' read -r launcher desktop iconfile forget sigs mimes title; do
 	fi
 	done_icon=
 	if [ -n "$iconfile" ] && [ -f "$iconfile" ]; then
-		if [ "$have" = "$want" ] && [ "$forget" = 0 ] && [ "$havesigs" = "$sigs" ]; then
+		if [ "$have" = "$want" ] && [ "$forget" = 0 ] && [ "$havesigs" = "$sigs" ] \
+			&& [ -e "/system/data/mime_db/${sigs%%,*}" ]; then
 			done_icon=$want
 		elif [ "$have_nexus" = 1 ] && [ -n "$sigs" ] && set_icon "$bin" "$iconfile"; then
 			set_types "$sigs" "$iconfile" "$title" "$bin" "$mimes" "$bin"

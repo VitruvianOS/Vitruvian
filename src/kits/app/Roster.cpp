@@ -2046,7 +2046,20 @@ BRoster::_LaunchApp(const char* mimeType, const entry_ref* ref,
 		// B_ARGV_ONLY apps get no refs messages: pass the files as arguments
 		std::vector<BString> fileArgs;
 		std::vector<const char*> launchArgs(args, args + (argc > 0 ? argc : 0));
-		const entry_ref* argvDoc = wasDocument ? docRef : NULL;
+		// A script is its own document, also through a symlink: never pass
+		// it its own path.
+		bool docIsApp = false;
+		if (docRef != NULL) {
+			entry_ref resolvedDoc;
+			entry_ref resolvedApp;
+			BEntry docEntry(docRef, true);
+			BEntry appEntry(&appRef, true);
+			docIsApp = *docRef == appRef
+				|| (docEntry.GetRef(&resolvedDoc) == B_OK
+					&& appEntry.GetRef(&resolvedApp) == B_OK
+					&& resolvedDoc == resolvedApp);
+		}
+		const entry_ref* argvDoc = wasDocument && !docIsApp ? docRef : NULL;
 		if ((appFlags & B_ARGV_ONLY) != 0) {
 			entry_ref fileRef;
 			BPath filePath;
@@ -2060,7 +2073,7 @@ BRoster::_LaunchApp(const char* mimeType, const entry_ref* ref,
 						fileArgs.push_back(filePath.Path());
 				}
 			}
-			if (docRef != NULL && wasDocument && !(appRef == *docRef)
+			if (docRef != NULL && wasDocument && !docIsApp
 					&& filePath.SetTo(docRef) == B_OK) {
 				fileArgs.push_back(filePath.Path());
 			}

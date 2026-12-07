@@ -39,6 +39,7 @@ private:
 			void				_SaveSettings();
 			void				_ApplySettings(const accessibility_settings& settings);
 			void				_UpdateControls(const accessibility_settings& settings);
+			bool				_ParseKelvin(BTextControl* control, float& kelvin);
 			BMenuItem*			_MarkTime(BMenuField* field, int32 startMinutes);
 			void				_ApplyHighContrast(bool enabled);
 			void				_ApplyCursorScale(const accessibility_settings& settings);

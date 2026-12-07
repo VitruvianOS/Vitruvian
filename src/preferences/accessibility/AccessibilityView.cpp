@@ -279,6 +279,9 @@ AccessibilityView::AccessibilityView()
 	fTempNightKelvin = new BTextControl("temp_night_kelvin",
 		B_TRANSLATE("Night temperature (K):"), "4500",
 		new BMessage(kMsgTempNightKelvin));
+	fTempDayKelvin->SetModificationMessage(new BMessage(kMsgTempDayKelvin));
+	fTempNightKelvin->SetModificationMessage(
+		new BMessage(kMsgTempNightKelvin));
 
 	fOpenAppearance = new BButton("open_appearance",
 		B_TRANSLATE("Open Appearance..."), new BMessage(kMsgOpenAppearance));
@@ -359,6 +362,9 @@ AccessibilityView::AttachedToWindow()
 	fTempDayKelvin->SetTarget(this);
 	fTempNightKelvin->SetTarget(this);
 	fOpenAppearance->SetTarget(this);
+	fMouseKeysSpeed->Menu()->SetTargetForItems(this);
+	fTempDayMenu->Menu()->SetTargetForItems(this);
+	fTempNightMenu->Menu()->SetTargetForItems(this);
 
 	_LoadSettings();
 	_UpdateControls(fSettings);
@@ -465,15 +471,13 @@ AccessibilityView::MessageReceived(BMessage* message)
 		}
 
 		case kMsgTempDayKelvin:
-			fSettings.temp_day_kelvin
-				= atof(fTempDayKelvin->Text());
-			_SaveSettings();
+			if (_ParseKelvin(fTempDayKelvin, fSettings.temp_day_kelvin))
+				_SaveSettings();
 			break;
 
 		case kMsgTempNightKelvin:
-			fSettings.temp_night_kelvin
-				= atof(fTempNightKelvin->Text());
-			_SaveSettings();
+			if (_ParseKelvin(fTempNightKelvin, fSettings.temp_night_kelvin))
+				_SaveSettings();
 			break;
 
 		case kMsgOpenAppearance:
@@ -604,6 +608,18 @@ AccessibilityView::_UpdateControls(const accessibility_settings& settings)
 	snprintf(buffer, sizeof(buffer), "%d", (int)settings.temp_night_kelvin);
 	fTempNightKelvin->SetText(buffer);
 	fTempNightKelvin->SetEnabled(settings.temp_schedule_enabled);
+}
+
+
+bool
+AccessibilityView::_ParseKelvin(BTextControl* control, float& kelvin)
+{
+	// Applied while typing, so ignore partial or out-of-range values.
+	float value = atof(control->Text());
+	if (value < 1000.0f || value > 10000.0f)
+		return false;
+	kelvin = value;
+	return true;
 }
 
 

@@ -69,7 +69,7 @@ RecentApps::~RecentApps()
 
 	\param appSig The application's signature
 	\param appFlags The application's flags. If \a appFlags contains
-	                either \c B_ARGV_ONLY or \c B_BACKGROUND_APP, the
+	                \c B_BACKGROUND_APP, the
 	                application is \b not added to the list (but \c B_OK
 	                is still returned).
 	\return
@@ -83,10 +83,11 @@ RecentApps::Add(const char *appSig, int32 appFlags)
 		return B_BAD_VALUE;
 
 	// don't add background apps, as well as Tracker and Deskbar to the list
-	// of recent apps
+	// of recent apps. Foreign programs are B_ARGV_ONLY yet launched from the
+	// desktop, so that flag alone does not exclude.
 	if (!strcasecmp(appSig, kTrackerSignature)
 		|| !strcasecmp(appSig, kDeskbarSignature)
-		|| (appFlags & (B_ARGV_ONLY | B_BACKGROUND_APP)) != 0)
+		|| (appFlags & B_BACKGROUND_APP) != 0)
 		return B_OK;
 
 	// Remove any previous instance

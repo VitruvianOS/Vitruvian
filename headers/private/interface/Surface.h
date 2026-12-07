@@ -59,6 +59,12 @@ public:
 			// B_POINTER_EVENTS delivers pointer events outside the surface.
 			void				SetEventMask(uint32 mask, uint32 options = 0);
 
+			// Same semantics as BWindow::AcquirePointerGrab(); flags are
+			// B_POINTER_GRAB_* from <PointerGrab.h>. Dropped with the surface.
+			status_t			AcquirePointerGrab(uint32 flags,
+									const BRect& confineTo = BRect());
+			status_t			ReleasePointerGrab();
+
 			// Shown while the pointer is over the surface; NULL is ignored.
 			void				SetCursor(const BCursor* cursor);
 

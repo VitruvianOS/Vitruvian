@@ -353,6 +353,30 @@ BSurface::SetEventMask(uint32 mask, uint32 options)
 }
 
 
+status_t
+BSurface::AcquirePointerGrab(uint32 flags, const BRect& confineTo)
+{
+	fLink->StartMessage(AS_ACQUIRE_POINTER_GRAB);
+	fLink->Attach<uint32>(flags);
+	fLink->Attach<BRect>(confineTo);
+	int32 code = B_ERROR;
+	if (fLink->FlushWithReply(code) != B_OK)
+		return B_ERROR;
+	return code;
+}
+
+
+status_t
+BSurface::ReleasePointerGrab()
+{
+	fLink->StartMessage(AS_RELEASE_POINTER_GRAB);
+	int32 code = B_ERROR;
+	if (fLink->FlushWithReply(code) != B_OK)
+		return B_ERROR;
+	return code;
+}
+
+
 void
 BSurface::SetCursor(const BCursor* cursor)
 {

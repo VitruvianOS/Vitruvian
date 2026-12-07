@@ -11,10 +11,15 @@
 
 
 #include "IconUtils.h"
+#include <RasterIcon.h>
+
+#include <png.h>
 
 #include <new>
 #include <fs_attr.h>
+#include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include <Bitmap.h>
@@ -299,6 +304,114 @@ scale4x(const uint8* srcBits, uint8* dstBits, int32 srcWidth, int32 srcHeight,
 }
 
 
+
+//	#pragma mark - GetRasterIcon()
+
+
+static void
+resample(const uint8* src, int32 srcSize, uint8* dst, int32 dstSize,
+	int32 dstBPR)
+{
+	// Area average (alpha weighted) when shrinking, bilinear when growing.
+	const float ratio = (float)srcSize / dstSize;
+	for (int32 y = 0; y < dstSize; y++) {
+		for (int32 x = 0; x < dstSize; x++) {
+			float acc[4] = { 0, 0, 0, 0 };
+			float weight = 0;
+			float x0, x1, y0, y1;
+			if (ratio > 1) {
+				x0 = x * ratio;
+				x1 = x0 + ratio;
+				y0 = y * ratio;
+				y1 = y0 + ratio;
+			} else {
+				x0 = (x + 0.5f) * ratio - 0.5f;
+				x1 = x0 + 1;
+				y0 = (y + 0.5f) * ratio - 0.5f;
+				y1 = y0 + 1;
+			}
+			for (int32 sy = (int32)floorf(y0); sy < ceilf(y1); sy++) {
+				float wy = ratio > 1 ? fminf(y1, sy + 1) - fmaxf(y0, sy)
+					: 1 - fabsf(sy - y0);
+				int32 cy = sy < 0 ? 0 : sy >= srcSize ? srcSize - 1 : sy;
+				for (int32 sx = (int32)floorf(x0); sx < ceilf(x1); sx++) {
+					float wx = ratio > 1 ? fminf(x1, sx + 1) - fmaxf(x0, sx)
+						: 1 - fabsf(sx - x0);
+					int32 cx = sx < 0 ? 0 : sx >= srcSize ? srcSize - 1 : sx;
+					const uint8* p = src + ((size_t)cy * srcSize + cx) * 4;
+					float w = wx * wy;
+					float a = p[3] * w;
+					acc[0] += p[0] * a;
+					acc[1] += p[1] * a;
+					acc[2] += p[2] * a;
+					acc[3] += a;
+					weight += w;
+				}
+			}
+			uint8* d = dst + y * dstBPR + x * 4;
+			if (acc[3] <= 0 || weight <= 0) {
+				d[0] = d[1] = d[2] = d[3] = 0;
+				continue;
+			}
+			d[0] = (uint8)(acc[0] / acc[3] + 0.5f);
+			d[1] = (uint8)(acc[1] / acc[3] + 0.5f);
+			d[2] = (uint8)(acc[2] / acc[3] + 0.5f);
+			d[3] = (uint8)(acc[3] / weight + 0.5f);
+		}
+	}
+}
+
+
+status_t
+BPrivate::GetRasterIcon(BNode* node, const char* vectorIconAttrName,
+	BBitmap* icon)
+{
+	if (node == NULL || vectorIconAttrName == NULL || icon == NULL
+			|| (icon->ColorSpace() != B_RGBA32
+				&& icon->ColorSpace() != B_RGB32)) {
+		return B_BAD_VALUE;
+	}
+	BRect bounds = icon->Bounds();
+	int32 size = bounds.IntegerWidth() + 1;
+	if (size < 1 || size != bounds.IntegerHeight() + 1)
+		return B_BAD_VALUE;
+
+	BString name(vectorIconAttrName);
+	name << ":FILE";
+	char path[B_PATH_NAME_LENGTH];
+	ssize_t length = node->ReadAttr(name.String(), 'MPTH', 0, path,
+		sizeof(path) - 1);
+	if (length <= 0)
+		return B_ENTRY_NOT_FOUND;
+	path[length] = '\0';
+
+	png_image image;
+	memset(&image, 0, sizeof(image));
+	image.version = PNG_IMAGE_VERSION;
+	if (!png_image_begin_read_from_file(&image, path)) {
+		png_image_free(&image);
+		return B_ENTRY_NOT_FOUND;
+	}
+
+	status_t result = B_BAD_DATA;
+	if (image.width == image.height && image.width >= 1
+			&& image.width <= 512) {
+		// straight alpha, B G R A in memory
+		image.format = PNG_FORMAT_BGRA;
+		uint8* pixels = (uint8*)malloc(PNG_IMAGE_SIZE(image));
+		if (pixels != NULL
+				&& png_image_finish_read(&image, NULL, pixels, 0, NULL)) {
+			resample(pixels, (int32)image.width, (uint8*)icon->Bits(), size,
+				icon->BytesPerRow());
+			result = B_OK;
+		}
+		free(pixels);
+	}
+	png_image_free(&image);
+	return result;
+}
+
+
 //	#pragma mark - GetIcon()
 
 
@@ -324,8 +437,12 @@ BIconUtils::GetIcon(BNode* node, const char* vectorIconAttrName,
 			// prefer vector icon
 			result = GetVectorIcon(node, vectorIconAttrName, icon);
 			if (result != B_OK) {
-				// try to fallback to B_CMAP8 icons
+				// a raster file, then B_CMAP8 icons
 				// (converting to B_RGBA32 is handled)
+				if (BPrivate::GetRasterIcon(node, vectorIconAttrName, icon)
+						== B_OK) {
+					return B_OK;
+				}
 
 				// override size
 				if (icon->Bounds().IntegerWidth() + 1 >= B_LARGE_ICON)

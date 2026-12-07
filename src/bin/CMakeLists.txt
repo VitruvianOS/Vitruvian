@@ -80,14 +80,14 @@ Application(diff_zip       SOURCES diff_zip.cpp)
 Application(mimeset        SOURCES mimeset.cpp          RDEF mimeset.rdef)
 Application(mountvolume    SOURCES mountvolume.cpp      RDEF mountvolume.rdef)
 Application(setmime        SOURCES setmime.cpp          RDEF setmime.rdef)
-Application(iconraw        SOURCES iconraw.cpp          LIBS translation)
+Application(iconraw        SOURCES iconraw.cpp          LIBS translation ${PNG_LIBRARIES})
 Application(seticon       SOURCES seticon.cpp)
 Application(setapptype    SOURCES setapptype.cpp)
 Application(sysinfo        SOURCES sysinfo.cpp)
 Application(xres           SOURCES xres.cpp)
 
 # be + translation
-Application(notify         SOURCES notify.cpp           LIBS translation icon  RDEF notify.rdef)
+Application(notify         SOURCES notify.cpp           LIBS translation icon ${PNG_LIBRARIES} RDEF notify.rdef)
 Application(translate      SOURCES translate.cpp        LIBS translation)
 
 # be + tracker + localestub

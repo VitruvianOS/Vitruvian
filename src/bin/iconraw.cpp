@@ -4,11 +4,13 @@
  */
 
 // iconraw file size > raw.bgra
+// iconraw file size png > icon.png
 // Decodes an image with the installed translators, or an SVG with librsvg,
 // and writes it as size x size raw BGRA pixels (aspect kept, centered,
-// transparent padding): the input of seticon and setapptype.
+// transparent padding): the input of seticon and setapptype, or as a PNG.
 
 #include <dlfcn.h>
+#include <png.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -19,6 +21,30 @@
 #include <TranslationDefs.h>
 #include <TranslatorFormats.h>
 #include <TranslatorRoster.h>
+
+
+static bool sWritePNG = false;
+
+
+// Writes size x size straight alpha BGRA pixels to stdout.
+static bool
+emit(const uint8* pixels, int size)
+{
+	if (sWritePNG) {
+		png_image image;
+		memset(&image, 0, sizeof(image));
+		image.version = PNG_IMAGE_VERSION;
+		image.width = size;
+		image.height = size;
+		image.format = PNG_FORMAT_BGRA;
+		bool done = png_image_write_to_stdio(&image, stdout, 0, pixels, 0,
+			NULL) != 0;
+		png_image_free(&image);
+		return done;
+	}
+	size_t length = (size_t)size * size * 4;
+	return fwrite(pixels, 1, length, stdout) == length;
+}
 
 
 // The pixel at (x, y) of a translated bitmap as b, g, r, a. False when the
@@ -112,7 +138,7 @@ render_svg(const char* path, int size)
 				d[3] = a;
 			}
 		}
-		rendered = fwrite(out, 1, length, stdout) == length;
+		rendered = emit(out, size);
 	} else
 		rendered = false;
 	free(out);
@@ -124,9 +150,10 @@ render_svg(const char* path, int size)
 int
 main(int argc, char** argv)
 {
-	int size = argc == 3 ? atoi(argv[2]) : 0;
-	if (size < 1 || size > 512) {
-		fprintf(stderr, "usage: iconraw file size > raw.bgra\n");
+	int size = argc == 3 || argc == 4 ? atoi(argv[2]) : 0;
+	sWritePNG = argc == 4 && strcmp(argv[3], "png") == 0;
+	if (size < 1 || size > 512 || (argc == 4 && !sWritePNG)) {
+		fprintf(stderr, "usage: iconraw file size [png] > icon\n");
 		return 1;
 	}
 
@@ -234,8 +261,7 @@ main(int argc, char** argv)
 		}
 	}
 
-	size_t length = (size_t)size * size * 4;
-	size_t written = fwrite(out, 1, length, stdout);
+	bool written = emit(out, size);
 	free(out);
-	return written == length ? 0 : 1;
+	return written ? 0 : 1;
 }

@@ -34,6 +34,7 @@ AddOn(
 	agg
 
 	INCLUDES
+	${PNG_INCLUDES}
 	"shape/"
 	"flat_icon/"
 	"generic"

@@ -5,6 +5,8 @@
 
 // seticon file size < raw.bgra
 // Sets the legacy mini (16) or large (32) icon of a file from raw BGRA pixels.
+// seticon file raster iconfile
+// Makes the file draw its icon from a PNG file (see RasterIcon.h).
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -18,8 +20,18 @@
 int
 main(int argc, char** argv)
 {
+	if (argc == 4 && strcmp(argv[2], "raster") == 0) {
+		BNode node(argv[1]);
+		if (node.InitCheck() != B_OK) {
+			fprintf(stderr, "seticon: cannot open %s\n", argv[1]);
+			return 1;
+		}
+		ssize_t length = strlen(argv[3]) + 1;
+		return node.WriteAttr("BEOS:ICON:FILE", 'MPTH', 0, argv[3], length)
+			== length ? 0 : 1;
+	}
 	if (argc != 3 || (strcmp(argv[2], "16") != 0 && strcmp(argv[2], "32") != 0)) {
-		fprintf(stderr, "usage: seticon file 16|32 < raw.bgra\n");
+		fprintf(stderr, "usage: seticon file 16|32 < raw.bgra | file raster iconfile\n");
 		return 1;
 	}
 	int size = atoi(argv[2]);

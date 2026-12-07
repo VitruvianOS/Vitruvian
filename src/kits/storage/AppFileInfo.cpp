@@ -17,6 +17,7 @@
 #include <File.h>
 #include <fs_attr.h>
 #include <IconUtils.h>
+#include <RasterIcon.h>
 #include <MimeType.h>
 #include <RegistrarDefs.h>
 #include <Resources.h>
@@ -675,6 +676,12 @@ BAppFileInfo::GetIconForType(const char* type, BBitmap* icon, icon_size size)
 			bytesRead, icon);
 		free(allocatedBuffer);
 		return error;
+	}
+
+	// a raster file kept for the icon
+	if (IsUsingAttributes()
+		&& BPrivate::GetRasterIcon(fNode, attribute, icon) == B_OK) {
+		return B_OK;
 	}
 
 	// no vector icon if we got this far,

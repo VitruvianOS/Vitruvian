@@ -4,10 +4,12 @@
  */
 
 // setapptype sig [-d desc] [-l launcher] [-t type,...] [-i16 raw] [-i32 raw]
+//	[-ir file]
 // setapptype -r sig
 // Writes an application type straight into the system MIME database, so it
 // works without the registrar. -l makes the launcher the type's app file
-// (signature, ARGV_ONLY flags, app hint). Icons are raw BGRA pixel files.
+// (signature, ARGV_ONLY flags, app hint). Icons are raw BGRA pixel files;
+// -ir names a PNG icon file (see RasterIcon.h) drawn at any size.
 
 #include <ctype.h>
 #include <stdio.h>
@@ -62,7 +64,7 @@ main(int argc, char** argv)
 	bool remove = argc == 3 && strcmp(argv[1], "-r") == 0;
 	if (argc < 2) {
 		fprintf(stderr, "usage: setapptype sig [-d desc] [-l launcher] "
-			"[-t type,...] [-i16 raw] [-i32 raw] | -r sig\n");
+			"[-t type,...] [-i16 raw] [-i32 raw] [-ir file] | -r sig\n");
 		return 1;
 	}
 	const char* sig = argv[remove ? 2 : 1];
@@ -133,6 +135,8 @@ main(int argc, char** argv)
 			set_icon(file, value, 16);
 		} else if (strcmp(arg, "-i32") == 0) {
 			set_icon(file, value, 32);
+		} else if (strcmp(arg, "-ir") == 0) {
+			write_string(file, "META:ICON:FILE", 'MPTH', value);
 		}
 	}
 

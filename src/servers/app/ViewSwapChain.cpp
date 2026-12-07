@@ -394,7 +394,11 @@ public:
 		fRefused(0),
 		fScan(false),
 		fCompose(false),
-		fLost(false)
+		fLost(false),
+		fSettleToken(0),
+		fSettleWidth(0),
+		fSettleHeight(0),
+		fSettleSince(0)
 	{
 	}
 
@@ -449,6 +453,22 @@ public:
 				|| !output.Contains(frame.destination)
 				|| frame.count < 1) {
 			Release(frame.serial, !seen ? "not visible" : "geometry");
+			return false;
+		}
+		// A size still changing is composited; a plane would scan out
+		// buffers of a generation that is already gone.
+		const int32 width = frame.destination.IntegerWidth();
+		const int32 height = frame.destination.IntegerHeight();
+		const bigtime_t now = system_time();
+		if (fSettleToken != frame.token || fSettleWidth != width
+				|| fSettleHeight != height) {
+			fSettleToken = frame.token;
+			fSettleWidth = width;
+			fSettleHeight = height;
+			fSettleSince = now;
+		}
+		if (now - fSettleSince < kSettleTime) {
+			Release(frame.serial, "resizing");
 			return false;
 		}
 		if (fPlane != NULL && partial && !fCompose)
@@ -728,6 +748,11 @@ private:
 	BRect			fSource;
 	BRect			fOutputFrame;
 	volatile bool	fLost;
+	static const bigtime_t kSettleTime = 100000;
+	int32			fSettleToken;
+	int32			fSettleWidth;
+	int32			fSettleHeight;
+	bigtime_t		fSettleSince;
 };
 
 

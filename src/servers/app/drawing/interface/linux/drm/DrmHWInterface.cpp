@@ -3747,6 +3747,19 @@ DrmHWInterface::_EventThreadMain()
 				pthread_mutex_unlock(&fFlipMutex);
 			}
 
+			// A refused commit must not bring back an enable for a plane
+			// released meanwhile: its buffer is gone.
+			std::vector<bool> planeLive;
+			if (hasDirty && r != 0) {
+				pthread_mutex_lock(&fOverlayMutex);
+				for (size_t i = 0; i < planes.size(); i++) {
+					OverlayPlaneInfo* info = _FindOverlayPlaneInfo(
+						planes[i].output, planes[i].planeId);
+					planeLive.push_back(!planes[i].enable
+						|| (info != NULL && info->claimed != NULL));
+				}
+				pthread_mutex_unlock(&fOverlayMutex);
+			}
 			if (hasDirty) {
 				fDirtyMutex.Lock();
 				if (r == 0 && scanFlip) {
@@ -3795,7 +3808,7 @@ DrmHWInterface::_EventThreadMain()
 					if (staged.valid && !fStagedCursor.valid)
 						fStagedCursor = staged;
 					for (size_t i = 0; i < planes.size(); i++) {
-						bool newer = false;
+						bool newer = i < planeLive.size() && !planeLive[i];
 						for (size_t j = 0; j < fStagedPlanes.size(); j++) {
 							if (fStagedPlanes[j].planeId == planes[i].planeId)
 								newer = true;

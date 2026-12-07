@@ -2314,6 +2314,9 @@ Desktop::HideWindow(Window* window, bool fromMinimize)
 	window->SetHidden(true);
 	fFocusList.RemoveWindow(window);
 
+	// A hidden window cannot be a grab target; its events go nowhere.
+	_ReleaseGrabsForTarget(&window->EventTarget());
+
 	if (fMouseEventWindow == window) {
 		// Make its decorator lose the current mouse action
 		BMessage message;

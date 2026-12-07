@@ -3754,8 +3754,13 @@ ServerApp::_DispatchMessage(int32 code, BPrivate::LinkReceiver& link)
 				const bool planes = fDesktop->HWInterface()->SwapChainsEnabled()
 					|| Window::BitmapOverlayEnabled();
 				SwapChainRead overlay(fDesktop);
-				if (planes)
+				if (planes) {
 					fDesktop->LockSingleWindow();
+					for (Window* window = fDesktop->AllWindows().FirstWindow();
+							window != NULL;
+							window = window->NextWindow(kAllWindowList))
+						window->LockSwapChains();
+				}
 				if (fDesktop->GetDrawingEngine()->LockExclusiveAccess()) {
 					if (planes) {
 						fDesktop->GetDrawingEngine()->SetReadOverlay(
@@ -3766,8 +3771,13 @@ ServerApp::_DispatchMessage(int32 code, BPrivate::LinkReceiver& link)
 					fDesktop->GetDrawingEngine()->SetReadOverlay(NULL);
 					fDesktop->GetDrawingEngine()->UnlockExclusiveAccess();
 				}
-				if (planes)
+				if (planes) {
+					for (Window* window = fDesktop->AllWindows().FirstWindow();
+							window != NULL;
+							window = window->NextWindow(kAllWindowList))
+						window->UnlockSwapChains();
 					fDesktop->UnlockSingleWindow();
+				}
 			}
 
 			if (success)

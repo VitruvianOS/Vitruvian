@@ -169,6 +169,10 @@ public:
 			bool				IsRectFullyVisible(View* view,
 									const BRect& screenRect);
 
+			// Taken before the drawing engine's exclusive lock, never after:
+			// a flush holds it while waiting for the engine.
+			void				LockSwapChains() { fSwapChainLock.Lock(); }
+			void				UnlockSwapChains() { fSwapChainLock.Unlock(); }
 			// Draws the chains and the bitmap that sit on planes into a
 			// screen read.
 			void				ComposeSwapChains(ServerBitmap* target,

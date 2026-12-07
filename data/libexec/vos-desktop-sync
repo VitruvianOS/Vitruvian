@@ -96,7 +96,16 @@ exec_bin() {
 	first=${1#\"}
 	first=${first%%[ \"]*}
 	case ${first##*/} in
-		env) first=$(printf %s "$1" | awk '{ for (i = 2; i <= NF; i++) if ($i !~ /=/ && $i !~ /^-/) { print $i; exit } }') ;;
+		env) set -- "$(printf %s "$1" | awk '{ for (i = 2; i <= NF; i++) if ($i !~ /=/ && $i !~ /^-/) { s = $i; for (j = i + 1; j <= NF; j++) s = s " " $j; print s; exit } }')"
+			first=${1%% *} ;;
+	esac
+	# "sh script": the script is the program, never the interpreter.
+	case ${first##*/} in
+		sh|dash|bash|python|python3|perl|ruby)
+			script=$(printf %s "$1" | awk '{ for (i = 2; i <= NF; i++) if ($i !~ /^-/) { print $i; exit } }')
+			script=${script#\"}
+			script=${script%\"}
+			first=$script ;;
 	esac
 	bin=$(command -v "$first" 2>/dev/null)
 	[ -f "$bin" ] && readlink -f "$bin"

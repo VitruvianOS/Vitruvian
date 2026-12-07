@@ -6,6 +6,13 @@ set -e
 
 ACTION="$1"
 
+# An upgrade runs the old postrm too: removing the extracted trees then
+# would drop the app types the desktop sync registered in mime_db.
+case "$ACTION" in
+    remove|purge|disappear) ;;
+    *) exit 0 ;;
+esac
+
 # --- remove the postinst symlinks ----------------------------------------
 for link in /system/bin /system/lib /system/cache /system/var; do
     [ -L "$link" ] && rm -f "$link" || true

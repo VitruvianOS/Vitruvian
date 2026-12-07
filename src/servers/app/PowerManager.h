@@ -34,6 +34,7 @@ private:
 			int32				fQuit;
 			bigtime_t			fDisplayOff;
 			bigtime_t			fSettingsTime;
+			bool				fScheduleActive;
 			bool				fIdleHint;
 			sd_bus*				fBus;
 };

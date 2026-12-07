@@ -165,12 +165,22 @@ DatabaseLocation::ReadAttribute(const char* type, const char* attribute,
 	if (type == NULL || attribute == NULL || data == NULL)
 		return B_BAD_VALUE;
 
-	BNode node;
-	status_t result = OpenType(type, node);
-	if (result != B_OK)
-		return result;
-
-	return node.ReadAttr(attribute, datatype, 0, data, length);
+	// A user entry made before the system one existed may lack the
+	// attribute: read on through the other locations.
+	ssize_t result = B_ENTRY_NOT_FOUND;
+	int32 count = fDirectories.CountStrings();
+	for (int32 i = 0; i < count; i++) {
+		BNode node(_TypeToFilename(type, i));
+		attr_info attrInfo;
+		if (node.InitCheck() != B_OK
+			|| node.GetAttrInfo(kTypeAttr, &attrInfo) != B_OK) {
+			continue;
+		}
+		result = node.ReadAttr(attribute, datatype, 0, data, length);
+		if (result >= 0)
+			return result;
+	}
+	return result;
 }
 
 

@@ -245,6 +245,20 @@ exec_path(const std::string& line)
 			}
 		}
 	}
+	// "sh script": the script is the program.
+	if (at < words.size()) {
+		size_t slash = words[at].rfind('/');
+		std::string base = slash == std::string::npos ? words[at]
+			: words[at].substr(slash + 1);
+		if (base == "sh" || base == "dash" || base == "bash") {
+			for (size_t n = at + 1; n < words.size(); n++) {
+				if (!words[n].empty() && words[n][0] != '-') {
+					at = n;
+					break;
+				}
+			}
+		}
+	}
 	if (at >= words.size() || words[at].empty())
 		return std::string();
 
@@ -319,6 +333,9 @@ read_desktop(const std::string& file, std::string& exec)
 }
 
 
+static int signature_of(const std::string& self, char* out, size_t len);
+
+
 // Signature of the X/Qt client running exe: from the .desktop entry that
 // launches it, else from the executable's name.
 extern "C" int
@@ -329,6 +346,70 @@ vos_x_client_signature(const char* exe, char* out, size_t len)
 	std::string self = real_path(exe);
 	if (self.empty())
 		self = exe;
+	return signature_of(self, out, len);
+}
+
+
+// Script an interpreter runs (java under a launcher script): the program of
+// the nearest ancestor shell that runs a file.
+static std::string
+launcher_script(void)
+{
+	pid_t pid = getppid();
+	for (int depth = 0; depth < 4 && pid > 1; depth++) {
+		char path[64], exe[PATH_MAX];
+		snprintf(path, sizeof(path), "/proc/%d/exe", (int)pid);
+		ssize_t n = readlink(path, exe, sizeof(exe) - 1);
+		if (n <= 0)
+			break;
+		exe[n] = '\0';
+		const char* base = strrchr(exe, '/');
+		base = base != NULL ? base + 1 : exe;
+		if (strcmp(base, "sh") != 0 && strcmp(base, "dash") != 0
+			&& strcmp(base, "bash") != 0) {
+			break;
+		}
+
+		snprintf(path, sizeof(path), "/proc/%d/cmdline", (int)pid);
+		FILE* f = fopen(path, "r");
+		if (f == NULL)
+			break;
+		char buf[4096];
+		size_t got = fread(buf, 1, sizeof(buf) - 1, f);
+		fclose(f);
+		buf[got] = '\0';
+		for (size_t i = strlen(buf) + 1; i < got; i += strlen(buf + i) + 1) {
+			if (buf[i] != '-') {
+				std::string script = real_path(buf + i);
+				if (!script.empty())
+					return script;
+				break;
+			}
+		}
+
+		snprintf(path, sizeof(path), "/proc/%d/stat", (int)pid);
+		f = fopen(path, "r");
+		if (f == NULL)
+			break;
+		int parent = 0;
+		char* line = NULL;
+		size_t cap = 0;
+		if (getline(&line, &cap, f) > 0) {
+			char* paren = strrchr(line, ')');
+			if (paren != NULL)
+				sscanf(paren + 1, " %*c %d", &parent);
+		}
+		free(line);
+		fclose(f);
+		pid = parent;
+	}
+	return std::string();
+}
+
+
+static int
+signature_of(const std::string& self, char* out, size_t len)
+{
 
 	static const char* kDirs[] = {"/usr/share/applications",
 		"/usr/local/share/applications"};
@@ -386,9 +467,12 @@ vos_x_client_signature(const char* exe, char* out, size_t len)
 
 class XClientApp : public BApplication {
 public:
-	XClientApp(const char* signature, status_t* error)
+	XClientApp(const char* signature, status_t* error, bool forward)
 		:
-		BApplication(signature, error, B_SINGLE_LAUNCH)
+		// Single launch is per app file: every interpreter app shares one.
+		BApplication(signature, error,
+			forward ? B_SINGLE_LAUNCH : B_MULTIPLE_LAUNCH),
+		fForward(forward)
 	{
 	}
 
@@ -399,13 +483,13 @@ public:
 
 	virtual void ArgvReceived(int32 argc, char** argv)
 	{
-		if (fReady && argc > 1)
+		if (fForward && fReady && argc > 1 && !IsOwnArgs(argc - 1, argv + 1))
 			Forward(argv + 1);
 	}
 
 	virtual void RefsReceived(BMessage* message)
 	{
-		if (!fReady)
+		if (!fForward || !fReady)
 			return;
 		std::vector<std::string> paths;
 		entry_ref ref;
@@ -434,6 +518,25 @@ public:
 	}
 
 private:
+	// A copy of this process registering (an interpreter run twice): its
+	// argv is ours, and running it again would loop.
+	static bool IsOwnArgs(int32 argc, char** argv)
+	{
+		FILE* f = fopen("/proc/self/cmdline", "r");
+		if (f == NULL)
+			return false;
+		char buf[8192];
+		size_t got = fread(buf, 1, sizeof(buf), f);
+		fclose(f);
+		size_t at = strnlen(buf, got) + 1;
+		for (int32 i = 0; i < argc; i++) {
+			if (at >= got || strcmp(buf + at, argv[i]) != 0)
+				return false;
+			at += strlen(buf + at) + 1;
+		}
+		return at >= got;
+	}
+
 	// A second launch: let the binary's own single-instance logic take over.
 	static void Forward(char** args)
 	{
@@ -460,6 +563,8 @@ private:
 	}
 
 	bool fReady = false;
+	// Re-running an interpreter has no single-instance logic of its own.
+	bool fForward;
 };
 
 // A forked child must not keep the parent's be_app; libbe poisons it and
@@ -513,12 +618,23 @@ vos_x_client_attach(void)
 	if (exeLength <= 0)
 		return;
 	exe[exeLength] = '\0';
-	if (vos_x_client_signature(exe, signature, sizeof(signature)) != 0)
-		return;
+	// An interpreter started by a launcher script is that script's program.
+	const char* base = strrchr(exe, '/');
+	base = base != NULL ? base + 1 : exe;
+	bool interpreter = strcmp(base, "java") == 0
+		|| strncmp(base, "python", 6) == 0 || strncmp(base, "perl", 4) == 0
+		|| strncmp(base, "ruby", 4) == 0 || strcmp(base, "node") == 0
+		|| strcmp(base, "mono") == 0;
+	std::string script = interpreter ? launcher_script() : std::string();
+	if (script.empty() || signature_of(script, signature, sizeof(signature))
+			!= 0) {
+		if (vos_x_client_signature(exe, signature, sizeof(signature)) != 0)
+			return;
+	}
 
 	// Run() loops on its own thread; the registrar drops the team on exit.
 	status_t error = B_OK;
-	XClientApp* app = new XClientApp(signature, &error);
+	XClientApp* app = new XClientApp(signature, &error, !interpreter);
 	if (error != B_OK)
 		return;
 	app->Unlock();

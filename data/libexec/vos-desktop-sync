@@ -26,6 +26,19 @@ MANIFEST=$STATE/manifest
 DIRS="/usr/share/applications /usr/local/share/applications /var/lib/flatpak/exports/share/applications"
 ICON_DIRS="/usr/share/icons /usr/local/share/icons /var/lib/flatpak/exports/share/icons /usr/share/pixmaps"
 
+# --check: succeed only when a run has work (icons pending, or an app type
+# the manifest lists is missing from the MIME database); no changes made.
+if [ "$1" = --check ]; then
+	[ -e "$STATE/pending" ] && exit 0
+	[ -f "$MANIFEST" ] || exit 1
+	awk -F'\t' '$4 != "" && $4 != "-" { split($4, a, ","); print a[1] }' "$MANIFEST" \
+		| while read -r sig; do
+			[ -e "/system/data/mime_db/$sig" ] || exit 1
+		done
+	[ $? -ne 0 ]
+	exit
+fi
+
 mkdir -p "$STATE" "$MENU" || exit 0
 [ -f "$MANIFEST" ] || : > "$MANIFEST"
 rm -f "$STATE"/icons/*.vic

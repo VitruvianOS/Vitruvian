@@ -12,6 +12,7 @@
 #include <spawn.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <fcntl.h>
 #include <string.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -71,33 +72,28 @@ _HelperThread(void* data)
 		cargv.push_back(const_cast<char*>(tokens[i]->String()));
 	cargv.push_back(NULL);
 
+	// The helper always reads stdin: the password, or EOF when there is none.
 	int stdinPipe[2] = { -1, -1 };
-	int closeStdinRead = 0;
-	if (!job->fStdinData.IsEmpty()) {
-		if (pipe(stdinPipe) != 0) {
-			stdinPipe[0] = stdinPipe[1] = -1;
-		} else {
-			closeStdinRead = 1;
-		}
-	}
+	if (pipe2(stdinPipe, O_CLOEXEC) != 0)
+		stdinPipe[0] = stdinPipe[1] = -1;
 
 	posix_spawn_file_actions_t actions;
 	posix_spawn_file_actions_init(&actions);
-	if (stdinPipe[1] >= 0)
-		posix_spawn_file_actions_adddup2(&actions, stdinPipe[1], 0);
+	if (stdinPipe[0] >= 0)
+		posix_spawn_file_actions_adddup2(&actions, stdinPipe[0], 0);
 
 	pid_t pid = -1;
 	int err = posix_spawnp(&pid, "pkexec", &actions, NULL, &cargv[0], environ);
 	posix_spawn_file_actions_destroy(&actions);
 
-	if (stdinPipe[1] >= 0)
-		close(stdinPipe[1]);
+	if (stdinPipe[0] >= 0)
+		close(stdinPipe[0]);
 
-	if (err == 0 && stdinPipe[0] >= 0) {
+	if (err == 0 && stdinPipe[1] >= 0) {
 		const char* data = job->fStdinData.String();
 		size_t len = job->fStdinData.Length();
 		while (len > 0) {
-			ssize_t wrote = write(stdinPipe[0], data, len);
+			ssize_t wrote = write(stdinPipe[1], data, len);
 			if (wrote < 0 && errno == EINTR)
 				continue;
 			if (wrote <= 0)
@@ -106,9 +102,8 @@ _HelperThread(void* data)
 			len -= (size_t)wrote;
 		}
 	}
-	if (stdinPipe[0] >= 0)
-		close(stdinPipe[0]);
-	(void)closeStdinRead;
+	if (stdinPipe[1] >= 0)
+		close(stdinPipe[1]);
 
 	int helperStatus = B_OK;
 	if (err == 0) {

@@ -77,10 +77,17 @@ _HelperThread(void* data)
 	if (pipe2(stdinPipe, O_CLOEXEC) != 0)
 		stdinPipe[0] = stdinPipe[1] = -1;
 
+	// stderr carries the helper's reason when it fails.
+	int errPipe[2] = { -1, -1 };
+	if (pipe2(errPipe, O_CLOEXEC) != 0)
+		errPipe[0] = errPipe[1] = -1;
+
 	posix_spawn_file_actions_t actions;
 	posix_spawn_file_actions_init(&actions);
 	if (stdinPipe[0] >= 0)
 		posix_spawn_file_actions_adddup2(&actions, stdinPipe[0], 0);
+	if (errPipe[1] >= 0)
+		posix_spawn_file_actions_adddup2(&actions, errPipe[1], 2);
 
 	pid_t pid = -1;
 	int err = posix_spawnp(&pid, "pkexec", &actions, NULL, &cargv[0], environ);
@@ -88,6 +95,8 @@ _HelperThread(void* data)
 
 	if (stdinPipe[0] >= 0)
 		close(stdinPipe[0]);
+	if (errPipe[1] >= 0)
+		close(errPipe[1]);
 
 	if (err == 0 && stdinPipe[1] >= 0) {
 		const char* data = job->fStdinData.String();
@@ -105,6 +114,21 @@ _HelperThread(void* data)
 	if (stdinPipe[1] >= 0)
 		close(stdinPipe[1]);
 
+	BString errorText;
+	if (errPipe[0] >= 0) {
+		char buffer[512];
+		ssize_t got;
+		while ((got = read(errPipe[0], buffer, sizeof(buffer))) != 0) {
+			if (got < 0) {
+				if (errno == EINTR)
+					continue;
+				break;
+			}
+			errorText.Append(buffer, got);
+		}
+		close(errPipe[0]);
+	}
+
 	int helperStatus = B_OK;
 	if (err == 0) {
 		int status = 0;
@@ -119,6 +143,23 @@ _HelperThread(void* data)
 
 	BMessage done(kMsgHelperDone);
 	done.AddInt32("status", helperStatus);
+	done.AddString("command", job->fCommand);
+	// Keep the helper's last "vos-network-shares-helper: reason" line.
+	int32 tag = errorText.FindLast("vos-network-shares-helper: ");
+	if (tag >= 0) {
+		BString reason;
+		errorText.CopyInto(reason, tag + 27, errorText.Length());
+		reason.Trim();
+		done.AddString("error", reason);
+	} else if (helperStatus != B_OK) {
+		// pkexec's own complaint, e.g. no agent or not authorized.
+		errorText.Trim();
+		int32 lastLine = errorText.FindLast('\n');
+		if (lastLine >= 0)
+			errorText.Remove(0, lastLine + 1);
+		if (errorText.Length() > 0)
+			done.AddString("error", errorText);
+	}
 	job->fReply.SendMessage(&done);
 
 	for (size_t i = 0; i < tokens.size(); i++)

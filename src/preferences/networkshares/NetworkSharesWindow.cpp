@@ -359,14 +359,33 @@ NetworkSharesWindow::MessageReceived(BMessage* message)
 					+ entry.spec.id + ".share";
 				if (stat(sharePath.c_str(), &st) == 0)
 					cmd = "edit";
+				fPendingSpec = entry.spec;
 				_RunHelper(cmd, entry);
 				break;
 			}
 
 			if (status != B_OK) {
-				BString text(B_TRANSLATE("The helper did not finish. "
-					"Check the polkit prompt and the server address."));
+				BString text;
+				const char* reason = NULL;
+				if (message->FindString("error", &reason) == B_OK
+						&& reason[0] != '\0') {
+					text = reason;
+					text.Capitalize();
+					text << ".";
+				} else {
+					text = B_TRANSLATE("The helper did not finish. Check the "
+						"polkit prompt and the server address.");
+				}
 				_ShowError(text);
+
+				// A failed add or edit goes back to the filled-in dialog.
+				const char* command = NULL;
+				if (message->FindString("command", &command) == B_OK
+						&& (strcmp(command, "add") == 0
+							|| strcmp(command, "edit") == 0)) {
+					VosNetworkShareSpec fill = fPendingSpec;
+					OpenAddDialog(&fill);
+				}
 			}
 			_RefreshList();
 			break;

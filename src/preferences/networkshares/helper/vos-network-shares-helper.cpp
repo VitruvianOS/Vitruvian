@@ -402,6 +402,16 @@ _CmdAdd(const std::vector<std::string>& args, bool replace)
 	status = _SyncEnableState(spec);
 	if (status != B_OK)
 		Fail("could not enable units for this mode");
+
+	// Mount once now, so a wrong server, share or password shows up here.
+	if (spec.mode != kShareModeAutomount) {
+		std::vector<std::string> startArgs;
+		startArgs.push_back("restart");
+		startArgs.push_back(VosNetworkSharesUnitName(spec, false));
+		if (_RunSystemctl(startArgs) != B_OK)
+			Fail("the share could not be mounted; check the server, the "
+				"share name, the user name and the password");
+	}
 	return 0;
 }
 

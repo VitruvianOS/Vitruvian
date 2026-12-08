@@ -63,6 +63,7 @@ private:
 	BStringView*	fStatusView;
 	ShareSettings	fSettings;
 	bool			fHelperBusy;
+	VosNetworkShareSpec	fPendingSpec;
 };
 
 

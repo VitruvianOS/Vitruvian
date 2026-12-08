@@ -60,11 +60,16 @@ struct VosNetworkShareSpec {
 	std::string	username;
 	std::string	password;
 	std::string	domain;
+	// SMB only: who owns the files on the mount; -1 leaves root.
+	int		ownerUid;
+	int		ownerGid;
 
 	VosNetworkShareSpec()
 		:
 		protocol(kShareProtocolNFS),
-		mode(kShareModeBoot)
+		mode(kShareModeBoot),
+		ownerUid(-1),
+		ownerGid(-1)
 	{
 	}
 };

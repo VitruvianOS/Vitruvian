@@ -15,6 +15,7 @@
 #include <String.h>
 
 #include <errno.h>
+#include <pwd.h>
 #include <spawn.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -343,6 +344,18 @@ _CmdAdd(const std::vector<std::string>& args, bool replace)
 		spec.username = args[8];
 	if (args.size() > 9)
 		spec.domain = args[8 + 1];
+
+	// The user who asked through pkexec owns the files on an SMB mount.
+	const char* caller = getenv("PKEXEC_UID");
+	if (caller == NULL)
+		caller = getenv("SUDO_UID");
+	if (caller != NULL) {
+		struct passwd* pw = getpwuid((uid_t)atoi(caller));
+		if (pw != NULL) {
+			spec.ownerUid = (int)pw->pw_uid;
+			spec.ownerGid = (int)pw->pw_gid;
+		}
+	}
 
 	if (spec.protocol == kShareProtocolSMB && spec.password.empty()) {
 		char line[512];

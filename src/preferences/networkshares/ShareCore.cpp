@@ -459,6 +459,13 @@ VosNetworkSharesWriteUnitText(const VosNetworkShareSpec& spec, bool automount,
 			options += ",credentials=";
 			options += credsPath;
 		}
+		// cifs files belong to root unless told otherwise.
+		if (spec.protocol == kShareProtocolSMB && spec.ownerUid >= 0
+				&& spec.options.find("uid=") == std::string::npos) {
+			options += ",uid=" + std::to_string(spec.ownerUid);
+			if (spec.ownerGid >= 0)
+				options += ",gid=" + std::to_string(spec.ownerGid);
+		}
 		out << "Options=" << options << "\n";
 		out << "TimeoutSec=15\n";
 	}

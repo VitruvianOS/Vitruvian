@@ -1070,6 +1070,14 @@ APTSRC
     # one-line form returned the trailing if-block and hid apt failures.
     sudo chroot "$_mnt" /usr/bin/env $CHROOT_PROXY DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8 /bin/bash -c "set -e
 apt update
+# apt downgrades an unreachable source to a warning: retry a transient miss.
+if [ -f /etc/apt/sources.list.d/vitruvian.sources ]; then
+    for _ in 1 2 3; do
+        apt-cache policy | grep -q $VOS_REPO_HOST && break
+        sleep 30
+        apt update || true
+    done
+fi
 # apt downgrades an unreachable source to a warning, so prove the repo
 # resolved a candidate instead of shipping without VitruvianOS.
 if [ -f /etc/apt/sources.list.d/vitruvian.sources ]; then
@@ -1381,6 +1389,14 @@ APTSRC
     log_step "Configuring $_label system..."
     sudo chroot "$_mnt" /usr/bin/env $CHROOT_PROXY DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8 /bin/bash -c "set -e
 apt update
+# apt downgrades an unreachable source to a warning: retry a transient miss.
+if [ -f /etc/apt/sources.list.d/vitruvian.sources ]; then
+    for _ in 1 2 3; do
+        apt-cache policy | grep -q $VOS_REPO_HOST && break
+        sleep 30
+        apt update || true
+    done
+fi
 # See create_raspberry: prove the VOS repo actually resolved a candidate.
 if [ -f /etc/apt/sources.list.d/vitruvian.sources ]; then
     apt-cache policy | grep -q $VOS_REPO_HOST || {

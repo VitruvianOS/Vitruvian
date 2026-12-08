@@ -1,6 +1,5 @@
 /*
- * Copyright 2026, the Vitruvian project.
- * Distributed under the terms of the MIT License.
+ * Copyright 2026, Dario Casalinuovo. All rights reserved.
  */
 
 #include "ExpandVolumeApp.h"

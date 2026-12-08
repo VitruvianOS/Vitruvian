@@ -1,6 +1,5 @@
 /*
- * Copyright 2026, the Vitruvian project.
- * Distributed under the terms of the MIT License.
+ * Copyright 2026, Dario Casalinuovo. All rights reserved.
  */
 #ifndef _EXPAND_VOLUME_WINDOW_H
 #define _EXPAND_VOLUME_WINDOW_H
@@ -15,6 +14,7 @@
 
 class BButton;
 class BSlider;
+class BCardLayout;
 class BStatusBar;
 class BStringView;
 
@@ -29,6 +29,7 @@ enum {
 	MSG_SIZE_SLIDER		= 'EXP6',
 	MSG_SHOW_WINDOW		= 'EXP7',
 	MSG_TICK			= 'EXP8',
+	MSG_OPEN_DRIVESETUP	= 'EXP9',
 };
 
 
@@ -54,6 +55,7 @@ private:
 			void			_SetStateDone(const BString& summary);
 			void			_SetStateError(const BString& detail);
 			void			_UpdateSizeLabels();
+			void			_UpdateSliderValue();
 			void			_StartApply();
 			void			_FinishApply(BMessage* message);
 			void			_NotifySuccess();
@@ -66,8 +68,12 @@ private:
 			BStringView*	fClaimableView;
 			BStringView*	fNoticeView;
 			BSlider*		fSizeSlider;
+			BStringView*	fSizeValueView;
 			BStatusBar*		fProgress;
+			BCardLayout*	fNoticeCard;
+			BCardLayout*	fButtonCard;
 			BButton*		fUseAllButton;
+			BButton*		fDriveSetupButton;
 			BButton*		fApplyButton;
 			BButton*		fCloseButton;
 

@@ -128,6 +128,9 @@ function( CompileRdef target rdef_file )
 		COMMAND "${_rc}" "${_pp}" -o "${_rsrc}"
 	)
 
+	# An rdef edit relinks, so the resources are embedded again.
+	set_property(TARGET ${target} APPEND PROPERTY LINK_DEPENDS "${_src}")
+
 	# Accumulate rsrc paths and the staging flag on the target.
 	set_property(TARGET ${target} APPEND PROPERTY RDEF_RSRC_FILES "${_rsrc}")
 	if(_ARG_STAGING)
@@ -157,6 +160,7 @@ function( LinkRdefs target )
 	if(_staging)
 		add_custom_command(TARGET ${target} POST_BUILD
 			COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_BINARY_DIR}/apps_attrs_staging"
+			COMMAND ${CMAKE_COMMAND} -E rm -f           "${CMAKE_BINARY_DIR}/apps_attrs_staging/${target}"
 			COMMAND ${CMAKE_COMMAND} -E touch           "${CMAKE_BINARY_DIR}/apps_attrs_staging/${target}"
 		)
 	endif()

@@ -8,7 +8,9 @@
 
 #include "AccessibilityReplicant.h"
 
+#include <Application.h>
 #include <Bitmap.h>
+#include <Deskbar.h>
 #include <Catalog.h>
 #include <Entry.h>
 #include <Locale.h>
@@ -278,4 +280,28 @@ void
 AccessibilityReplicant::_SetLabel(const char* label)
 {
 	fLabel = label;
+}
+
+
+extern "C" _EXPORT BView*
+instantiate_deskbar_item(float, float maxHeight)
+{
+	return new(std::nothrow) AccessibilityReplicant(
+		BRect(0, 0, maxHeight - 1, maxHeight - 1), B_FOLLOW_NONE, true);
+}
+
+
+int
+main(int, char**)
+{
+	BApplication app(kSignature);
+
+	// Launched from the Deskbar menu: put the item in the tray once.
+	BDeskbar deskbar;
+	app_info info;
+	if (!deskbar.HasItem(kReplicantName)
+		&& be_app->GetAppInfo(&info) == B_OK)
+		deskbar.AddItem(&info.ref);
+
+	return 0;
 }

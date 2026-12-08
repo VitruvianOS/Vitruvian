@@ -4122,6 +4122,18 @@ Desktop::_DispatchMessage(int32 code, BPrivate::LinkReceiver& link)
 			break;
 		}
 
+		case AS_SET_CURSOR_SCALE:
+		{
+			// DesktopLink clients (set_cursor_scale) talk to the desktop.
+			float scale;
+			if (link.Read<float>(&scale) == B_OK) {
+				LockedDesktopSettings settings(this);
+				settings.SetCursorScale(scale);
+			}
+			RefreshCursors();
+			break;
+		}
+
 		case AS_SET_UI_COLOR:
 		{
 			color_which which;

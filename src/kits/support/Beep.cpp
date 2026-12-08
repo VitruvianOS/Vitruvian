@@ -10,7 +10,12 @@
 
 #include <stdio.h>
 
+#include <File.h>
+#include <FindDirectory.h>
 #include <image.h>
+#include <Message.h>
+#include <Notification.h>
+#include <Path.h>
 
 #ifndef __VOS__
 #include <DataExchange.h>
@@ -19,6 +24,37 @@
 
 
 #ifdef __VOS__
+// Accessibility "visual alerts": same settings file the preflet writes.
+static bool
+_VisualAlertsEnabled()
+{
+	BPath path;
+	if (find_directory(B_USER_SETTINGS_DIRECTORY, &path) != B_OK
+		|| path.Append("Accessibility settings") != B_OK)
+		return false;
+
+	BFile file(path.Path(), B_READ_ONLY);
+	BMessage settings;
+	if (file.InitCheck() != B_OK || settings.Unflatten(&file) != B_OK)
+		return false;
+	return settings.GetBool("visual_alerts", false);
+}
+
+
+// A replacing notification stands in for the sound, so repeats do not pile up.
+static status_t
+_ShowVisualAlert(const char* eventName)
+{
+	BNotification alert(B_INFORMATION_NOTIFICATION);
+	alert.SetGroup("Alerts");
+	alert.SetMessageID("vos:visual-alert");
+	alert.SetTitle("Alert");
+	if (eventName != NULL)
+		alert.SetContent(eventName);
+	return alert.Send(2000000);
+}
+
+
 // libbe cannot link media2 (media2 already depends on libbe); resolve on demand.
 typedef status_t (*beep_ensure_fn)(void);
 typedef status_t (*beep_add_fn)(const char*, uint32);
@@ -85,6 +121,8 @@ system_beep(const char* eventName)
 
 	return status;
 #else
+	if (_VisualAlertsEnabled())
+		return _ShowVisualAlert(eventName);
 	if (_ResolveMedia2() != B_OK)
 		return B_ERROR;
 	return sPlayEvent(eventName ? eventName : "Beep");

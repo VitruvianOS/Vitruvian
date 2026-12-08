@@ -223,6 +223,13 @@ AccessibilityReplicant::MessageReceived(BMessage* message)
 			break;
 		}
 
+		case B_QUIT_REQUESTED:
+		{
+			BDeskbar deskbar;
+			deskbar.RemoveItem(kReplicantName);
+			break;
+		}
+
 		default:
 			BView::MessageReceived(message);
 			break;
@@ -269,6 +276,9 @@ AccessibilityReplicant::MouseDown(BPoint where)
 		B_TRANSLATE("Accessibility Settings..."),
 		new BMessage(kMsgOpenSettings));
 	menu->AddItem(settingsItem);
+	menu->AddSeparatorItem();
+	menu->AddItem(new BMenuItem(B_TRANSLATE("Quit"),
+		new BMessage(B_QUIT_REQUESTED)));
 
 	menu->SetTargetForItems(this);
 	menu->Go(ConvertToScreen(where), true, true, false);

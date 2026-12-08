@@ -11,6 +11,7 @@
 #include <Catalog.h>
 #include <ControlLook.h>
 #include <LayoutBuilder.h>
+#include <TextView.h>
 #include <Menu.h>
 #include <MenuField.h>
 #include <MenuItem.h>
@@ -116,9 +117,9 @@ _PostLANScan(const BMessenger& reply, const char* type)
 
 AddShareDialog::AddShareDialog(BWindow* parent, const VosNetworkShareSpec* fill)
 	:
-	BWindow(BRect(80, 80, 560, 520), B_TRANSLATE("Add network share"),
-		B_TITLED_WINDOW, B_NOT_ZOOMABLE | B_NOT_RESIZABLE | B_MODAL_WINDOW
-			| B_AVOID_FOCUS),
+	BWindow(BRect(80, 80, 180, 180), B_TRANSLATE("Add network share"),
+		B_MODAL_WINDOW, B_NOT_ZOOMABLE | B_NOT_RESIZABLE
+			| B_AUTO_UPDATE_SIZE_LIMITS),
 	fParent(parent),
 	fAccepting(false)
 {
@@ -140,7 +141,7 @@ AddShareDialog::AddShareDialog(BWindow* parent, const VosNetworkShareSpec* fill)
 		new BMessage(kMsgProtocolChanged)));
 	fProtocolField = new BMenuField(B_TRANSLATE("Protocol:"), fProtocolMenu);
 
-	fLANMenu = new BPopUpMenu("lan");
+	fLANMenu = new BPopUpMenu(B_TRANSLATE("Pick a found server"));
 	fLANMenu->AddItem(new BMenuItem(B_TRANSLATE("Scan for shares"),
 		new BMessage(kMsgLAN)));
 	fLANField = new BMenuField(B_TRANSLATE("On the network:"), fLANMenu);
@@ -167,6 +168,7 @@ AddShareDialog::AddShareDialog(BWindow* parent, const VosNetworkShareSpec* fill)
 		NULL);
 	fPasswordField = new BTextControl("password", B_TRANSLATE("Password (SMB):"),
 		"", NULL);
+	fPasswordField->TextView()->HideTyping(true);
 	fDomainField = new BTextControl("domain", B_TRANSLATE("Domain (SMB):"), "",
 		NULL);
 
@@ -174,24 +176,34 @@ AddShareDialog::AddShareDialog(BWindow* parent, const VosNetworkShareSpec* fill)
 	fCancelButton = new BButton("cancel", B_TRANSLATE("Cancel"),
 		new BMessage(kMsgCancel));
 
+	// Wraps to the window width instead of widening it.
+	BTextView* hints = new BTextView("hints");
+	hints->SetText(B_TRANSLATE("Boot shares wait at most 15s if the server "
+		"is down. Login shares start from the session. First access uses "
+		"automount. SMB passwords are stored outside fstab."));
+	hints->MakeEditable(false);
+	hints->MakeSelectable(false);
+	hints->SetViewUIColor(B_PANEL_BACKGROUND_COLOR);
+	rgb_color textColor = ui_color(B_PANEL_TEXT_COLOR);
+	hints->SetFontAndColor(be_plain_font, B_FONT_ALL, &textColor);
+	hints->SetExplicitMinSize(BSize(be_plain_font->StringWidth("M") * 30,
+		be_plain_font->Size() * 4));
+
 	BLayoutBuilder::Group<>(this, B_VERTICAL, B_USE_ITEM_SPACING)
 		.SetInsets(B_USE_WINDOW_INSETS)
 		.AddGrid(B_USE_ITEM_SPACING, B_USE_SMALL_SPACING)
 			.AddMenuField(fProtocolField, 0, 0, B_ALIGN_RIGHT)
-			.AddMenuField(fLANField, 1, 0, B_ALIGN_RIGHT)
-			.AddTextControl(fServerField, 0, 1, B_ALIGN_RIGHT)
-			.AddTextControl(fExportField, 0, 2, B_ALIGN_RIGHT)
-			.AddTextControl(fMountField, 0, 3, B_ALIGN_RIGHT)
-			.AddMenuField(fModeField, 0, 4, B_ALIGN_RIGHT)
-			.AddTextControl(fOptionsField, 0, 5, B_ALIGN_RIGHT)
-			.AddTextControl(fUserField, 0, 6, B_ALIGN_RIGHT)
-			.AddTextControl(fPasswordField, 0, 7, B_ALIGN_RIGHT)
-			.AddTextControl(fDomainField, 0, 8, B_ALIGN_RIGHT)
+			.AddMenuField(fLANField, 0, 1, B_ALIGN_RIGHT)
+			.AddTextControl(fServerField, 0, 2, B_ALIGN_RIGHT)
+			.AddTextControl(fExportField, 0, 3, B_ALIGN_RIGHT)
+			.AddTextControl(fMountField, 0, 4, B_ALIGN_RIGHT)
+			.AddMenuField(fModeField, 0, 5, B_ALIGN_RIGHT)
+			.AddTextControl(fOptionsField, 0, 6, B_ALIGN_RIGHT)
+			.AddTextControl(fUserField, 0, 7, B_ALIGN_RIGHT)
+			.AddTextControl(fPasswordField, 0, 8, B_ALIGN_RIGHT)
+			.AddTextControl(fDomainField, 0, 9, B_ALIGN_RIGHT)
 		.End()
-		.Add(new BStringView("hints",
-			B_TRANSLATE("Boot shares wait at most 15s if the server is "
-				"down. Login shares start from the session. First access "
-				"uses automount. SMB passwords are stored outside fstab.")))
+		.Add(hints)
 		.AddGroup(B_HORIZONTAL)
 			.AddGlue()
 			.Add(fCancelButton)
@@ -199,6 +211,9 @@ AddShareDialog::AddShareDialog(BWindow* parent, const VosNetworkShareSpec* fill)
 		.End();
 
 	_FillFromSpec(fSpec);
+	ResizeToPreferred();
+	if (fParent != NULL)
+		CenterIn(fParent->Frame());
 	_PostLANScan(BMessenger(this), "_nfs._tcp");
 	_PostLANScan(BMessenger(this), "_smb._tcp");
 }

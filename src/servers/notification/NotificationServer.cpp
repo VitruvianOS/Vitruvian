@@ -22,6 +22,9 @@
 #include "NotificationWindow.h"
 
 
+static const uint32 kMsgSyncSettings = 'a11y';
+
+
 const char* kSoundNames[] = {
 	"Notification information",
 	"Notification important",
@@ -33,13 +36,17 @@ const char* kSoundNames[] = {
 
 NotificationServer::NotificationServer(status_t& error)
 	:
-	BServer(kNotificationServerSignature, true, &error)
+	BServer(kNotificationServerSignature, true, &error),
+	fWindow(NULL),
+	fSettingsRunner(NULL),
+	fMonoApplied(false)
 {
 }
 
 
 NotificationServer::~NotificationServer()
 {
+	delete fSettingsRunner;
 }
 
 
@@ -47,6 +54,35 @@ void
 NotificationServer::ReadyToRun()
 {
 	fWindow = new NotificationWindow();
+
+	// The mono downmix is a PipeWire module owned by the process that
+	// loads it, so this long-lived server holds it for the session.
+	BMessage tick(kMsgSyncSettings);
+	fSettingsRunner = new BMessageRunner(BMessenger(this), &tick, 1000000);
+	_SyncMonoAudio();
+}
+
+
+void
+NotificationServer::_SyncMonoAudio()
+{
+	accessibility_settings settings;
+	accessibility_load_settings(settings);
+	if (settings.mono_audio == fMonoApplied)
+		return;
+
+	if (settings.mono_audio) {
+		BMediaGraph* graph = BMediaGraph::Instance();
+		media_client_id id = 0;
+		if (graph == NULL || graph->GetDefaultAudioOutput(&id) != B_OK
+			|| id == 0 || graph->SetDeviceMono(id, true) != B_OK)
+			return;	// retried on the next tick
+	} else {
+		BMediaGraph* graph = BMediaGraph::Instance();
+		if (graph == NULL || graph->SetDeviceMono(0, false) != B_OK)
+			return;
+	}
+	fMonoApplied = settings.mono_audio;
 }
 
 
@@ -54,6 +90,10 @@ void
 NotificationServer::MessageReceived(BMessage* message)
 {
 	switch (message->what) {
+		case kMsgSyncSettings:
+			_SyncMonoAudio();
+			break;
+
 		case kNotificationMessage:
 		{
 			// Skip this message if we don't have the window

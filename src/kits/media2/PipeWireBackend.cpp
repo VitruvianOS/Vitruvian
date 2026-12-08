@@ -622,6 +622,8 @@ PipeWireBackend::_MetadataPropertyThunk(void* data, uint32 /*subject*/,
 			self->fDefaultSinkName = nodeName;
 			changed = true;
 		}
+	} else if (strcmp(key, "default.configured.audio.sink") == 0) {
+		self->fConfiguredSinkName = nodeName;
 	} else if (strcmp(key, "default.audio.source") == 0) {
 		if (self->fDefaultSourceName != nodeName) {
 			self->fDefaultSourceName = nodeName;
@@ -701,6 +703,12 @@ SetDefaultMetadataNode(void* metadata, const char* key, const std::string& nodeN
 {
 	if (metadata == NULL)
 		return B_DEVICE_NOT_FOUND;
+	if (nodeName.empty()) {
+		// Empty clears the key.
+		int res = pw_metadata_set_property((pw_metadata*)metadata,
+			PW_ID_CORE, key, NULL, NULL);
+		return res >= 0 ? B_OK : B_ERROR;
+	}
 	std::string json = "{\"name\":\"" + nodeName + "\"}";
 	int res = pw_metadata_set_property((pw_metadata*)metadata, PW_ID_CORE,
 		key, "Spa:String:JSON", json.c_str());
@@ -2941,7 +2949,12 @@ PipeWireBackend::SetDeviceMono(uint32 deviceId, bool mono)
 		if (targetName.empty())
 			return B_DEVICE_NOT_FOUND;
 
-		fMonoPreviousDefault = targetName;
+		// The session manager recomputes default.audio.sink; only the
+		// configured key survives, so that is what we steer.
+		{
+			std::lock_guard<std::mutex> _(fMetadataLock);
+			fMonoPreviousDefault = fConfiguredSinkName;
+		}
 
 		std::string args = "capture.props={\n"
 			"  node.name=vos-mono-a11y-sink\n"
@@ -2957,14 +2970,12 @@ PipeWireBackend::SetDeviceMono(uint32 deviceId, bool mono)
 		fMonoModule = pw_context_load_module(fContext,
 			"libpipewire-module-loopback", args.c_str(), NULL);
 		if (fMonoModule != NULL && fMetadata != NULL)
-			SetDefaultMetadataNode(fMetadata, "default.audio.sink",
+			SetDefaultMetadataNode(fMetadata, "default.configured.audio.sink",
 				"vos-mono-a11y-sink");
 		Unlock();
 		if (fMonoModule == NULL)
 			return B_ERROR;
 
-		fDefaultSinkName = "vos-mono-a11y-sink";
-		_Broadcast(BMediaGraph::B_MEDIA_DEFAULTS_CHANGED);
 		return B_OK;
 	}
 
@@ -2974,12 +2985,11 @@ PipeWireBackend::SetDeviceMono(uint32 deviceId, bool mono)
 	Lock();
 	pw_impl_module_destroy(fMonoModule);
 	fMonoModule = NULL;
-	if (!fMonoPreviousDefault.empty() && fMetadata != NULL)
-		SetDefaultMetadataNode(fMetadata, "default.audio.sink",
+	if (fMetadata != NULL)
+		SetDefaultMetadataNode(fMetadata, "default.configured.audio.sink",
 			fMonoPreviousDefault);
 	Unlock();
 
-	fDefaultSinkName = fMonoPreviousDefault;
 	fMonoPreviousDefault.clear();
 	_Broadcast(BMediaGraph::B_MEDIA_DEFAULTS_CHANGED);
 	return B_OK;

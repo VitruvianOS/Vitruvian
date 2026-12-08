@@ -6,6 +6,7 @@
 #define _NOTIFICATION_SERVER_H
 
 
+#include <MessageRunner.h>
 #include <Server.h>
 
 
@@ -26,7 +27,11 @@ public:
 									const char* prop);
 
 private:
+			void				_SyncMonoAudio();
+
 			NotificationWindow*	fWindow;
+			BMessageRunner*		fSettingsRunner;
+			bool				fMonoApplied;
 };
 
 

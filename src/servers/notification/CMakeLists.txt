@@ -7,7 +7,7 @@ Server(
 	NotificationWindow.cpp
 
 	INCLUDES 
-	LIBS translation notification localestub
+	LIBS translation notification localestub media2
 	RDEF notification_server.rdef
 )
 

@@ -481,6 +481,7 @@ private:
 			// Mono downmix: loopback module plus the default to restore.
 			struct pw_impl_module*	fMonoModule;
 			std::string				fMonoPreviousDefault;
+			std::string				fConfiguredSinkName;
 
 			std::mutex				fWatchersLock;
 			std::vector<Watcher>	fWatchers;

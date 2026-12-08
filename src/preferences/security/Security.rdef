@@ -14,3 +14,7 @@ resource app_version {
 	short_info = "Security",
 	long_info  = "Firewall settings"
 };
+
+resource vector_icon {
+	$"6E6369660203464650039696A0020A042C3E543E545A2C5A0A09363E3630402A4A304A3E443E44363C363C3E020A000100000A01010100"
+};

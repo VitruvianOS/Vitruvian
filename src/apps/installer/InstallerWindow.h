@@ -14,6 +14,7 @@
 
 class BBox;
 class BButton;
+class BCardLayout;
 class BCheckBox;
 class BMenu;
 class BMenuBar;
@@ -76,8 +77,6 @@ private:
 			BPopUpMenu*			fSwapChoiceMenu;
 			BMenuField*			fSwapField;
 			BTextControl*		fSwapSizeField;
-			BStringView*		fSwapNote;
-			BView*				fTargetAdvancedView;
 			BCheckBox*			fNvramCheck;
 			BCheckBox*			fKeepSshCheck;
 			BButton*			fLaunchDriveSetupButton;
@@ -90,12 +89,12 @@ private:
 			BTextControl*		fConfirmField;
 			BCheckBox*			fSudoCheck;
 			BCheckBox*			fAutologinCheck;
-			BStringView*		fAutologinNote;
 			BCheckBox*			fAdvancedCheck;
 			BTextControl*		fRootPasswordField;
 			BTextControl*		fRootConfirmField;
 			BStringView*		fPasswordStatus;
 
+			BCardLayout*		fStatusCard;
 			BStatusBar*			fProgressBar;
 			BButton*			fInstallButton;
 			BButton*			fQuitButton;

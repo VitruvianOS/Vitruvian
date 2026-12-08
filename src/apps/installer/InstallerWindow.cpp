@@ -23,6 +23,8 @@
 #include <Application.h>
 #include <Button.h>
 #include <Catalog.h>
+#include <CardLayout.h>
+#include <ControlLook.h>
 #include <CheckBox.h>
 #include <DiskDevice.h>
 #include <DiskDeviceRoster.h>
@@ -34,6 +36,9 @@
 #include <InterfaceDefs.h>
 #include <LayoutBuilder.h>
 #include <List.h>
+#include <SpaceLayoutItem.h>
+#include <initializer_list>
+#include <utility>
 #include <Locale.h>
 #include <Menu.h>
 #include <MenuBar.h>
@@ -87,7 +92,7 @@ static const char* kBiosBootTypeGuid = "21686148-6449-6e6f-744e-656564454649";
 static const char* kSwapTypeGuid = "0657fd6d-a4ab-43c4-84e5-0933c84b4f4f";
 
 
-// What the bootloader and swap menus need to know about one disk.
+// What the boot loader and swap menus need to know about one disk.
 struct BootDiskInfo {
 	BootDiskInfo()
 		:
@@ -296,9 +301,27 @@ random_hostname_suffix(char* out, size_t outSize)
 }
 
 
+static const char*
+autologin_note_text()
+{
+	return B_TRANSLATE("Anyone with physical access will boot into "
+		"this session.");
+}
+
+
+static BStringView*
+make_heading(const char* name, const char* text)
+{
+	BStringView* heading = new BStringView(name, text);
+	BFont bold(be_bold_font);
+	heading->SetFont(&bold);
+	return heading;
+}
+
+
 InstallerWindow::InstallerWindow(bool setupMode)
 	:
-	BWindow(BRect(0, 0, 520, 480), B_TRANSLATE_SYSTEM_NAME("Installer"),
+	BWindow(BRect(0, 0, 100, 100), B_TRANSLATE_SYSTEM_NAME("Installer"),
 		B_TITLED_WINDOW,
 		B_NOT_ZOOMABLE | B_AUTO_UPDATE_SIZE_LIMITS),
 	fSetupMode(setupMode),
@@ -328,6 +351,7 @@ InstallerWindow::InstallerWindow(bool setupMode)
 
 	fUserField = new BTextControl("user",
 		B_TRANSLATE("User:"), "", NULL);
+	fUserField->SetModificationMessage(new BMessage(kMsgPasswordChanged));
 
 	fPasswordField = new BTextControl("password",
 		B_TRANSLATE("Password:"), "",
@@ -337,7 +361,7 @@ InstallerWindow::InstallerWindow(bool setupMode)
 		new BMessage(kMsgPasswordChanged));
 
 	fConfirmField = new BTextControl("confirm",
-		B_TRANSLATE("Confirm:"), "",
+		B_TRANSLATE("Confirm password:"), "",
 		new BMessage(kMsgPasswordChanged));
 	fConfirmField->TextView()->HideTyping(true);
 	fConfirmField->SetModificationMessage(
@@ -350,13 +374,14 @@ InstallerWindow::InstallerWindow(bool setupMode)
 	fAutologinCheck = new BCheckBox("autologin",
 		B_TRANSLATE("Log in automatically"), NULL);
 	fAutologinCheck->SetValue(B_CONTROL_OFF);
+	fAutologinCheck->SetToolTip(autologin_note_text());
 
-	fAutologinNote = new BStringView("autologinNote",
-		B_TRANSLATE("Anyone with physical access will boot into "
-			"this session."));
 	BFont smallFont(be_plain_font);
 	smallFont.SetSize(smallFont.Size() * 0.9f);
-	fAutologinNote->SetFont(&smallFont, B_FONT_SIZE);
+
+	BStringView* passwordHint = new BStringView("passwordHint",
+		B_TRANSLATE("At least 6 characters."));
+	passwordHint->SetFont(&smallFont, B_FONT_SIZE);
 
 	fAdvancedCheck = new BCheckBox("advanced",
 		B_TRANSLATE("Set a root password"),
@@ -370,17 +395,22 @@ InstallerWindow::InstallerWindow(bool setupMode)
 		new BMessage(kMsgPasswordChanged));
 
 	fRootConfirmField = new BTextControl("rootConfirm",
-		B_TRANSLATE("Confirm root:"), "",
+		B_TRANSLATE("Confirm root password:"), "",
 		new BMessage(kMsgPasswordChanged));
 	fRootConfirmField->TextView()->HideTyping(true);
 	fRootConfirmField->SetModificationMessage(
 		new BMessage(kMsgPasswordChanged));
 
 	fPasswordStatus = new BStringView("passwordStatus", "");
+	fPasswordStatus->SetTruncation(B_TRUNCATE_END);
+	fPasswordStatus->SetExplicitMinSize(BSize(0, B_SIZE_UNSET));
+	fPasswordStatus->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
+	fPasswordStatus->SetExplicitAlignment(
+		BAlignment(B_ALIGN_LEFT, B_ALIGN_VERTICAL_CENTER));
 
 	fProgressBar = new BStatusBar("progress", B_TRANSLATE("Progress:"));
 	fProgressBar->SetMaxValue(100.0f);
-	fProgressBar->SetBarHeight(20);
+	fProgressBar->SetBarHeight(12);
 
 	fInstallButton = new BButton("install", B_TRANSLATE("Install"),
 		new BMessage(kMsgBegin));
@@ -391,7 +421,7 @@ InstallerWindow::InstallerWindow(bool setupMode)
 		new BMessage(kMsgQuit));
 
 	fLaunchDriveSetupButton = new BButton("setup_button",
-		B_TRANSLATE("Set up partitions" B_UTF8_ELLIPSIS),
+		B_TRANSLATE("Manual (DriveSetup)" B_UTF8_ELLIPSIS),
 		new BMessage(MSG_LAUNCH_DRIVE_SETUP));
 
 	fTargetSetupButton = new BButton("target_setup",
@@ -400,7 +430,7 @@ InstallerWindow::InstallerWindow(bool setupMode)
 
 	fBootloaderChoiceMenu = new BPopUpMenu("bootloaderChoice");
 	fBootloaderField = new BMenuField("bootloaderField",
-		B_TRANSLATE("Bootloader:"), fBootloaderChoiceMenu);
+		B_TRANSLATE("Boot loader:"), fBootloaderChoiceMenu);
 	fBootloaderChoiceMenu->SetTargetForItems(this);
 
 	fSwapChoiceMenu = new BPopUpMenu("swapChoice");
@@ -413,10 +443,6 @@ InstallerWindow::InstallerWindow(bool setupMode)
 	fSwapSizeField = new BTextControl("swapSize",
 		B_TRANSLATE("Swap size (MiB):"), ramText.String(), NULL);
 	fSwapSizeField->SetModificationMessage(new BMessage(kMsgSwapSize));
-	fSwapNote = new BStringView("swapNote", "");
-	BFont noteFont(be_plain_font);
-	noteFont.SetSize(noteFont.Size() * 0.9f);
-	fSwapNote->SetFont(&noteFont, B_FONT_SIZE);
 
 	fNvramCheck = new BCheckBox("nvram",
 		B_TRANSLATE("Register a firmware boot entry"), NULL);
@@ -425,61 +451,106 @@ InstallerWindow::InstallerWindow(bool setupMode)
 	fKeepSshCheck = new BCheckBox("keepSsh",
 		B_TRANSLATE("Keep SSH enabled"), NULL);
 
-	BGridView* accountView = new BGridView(B_USE_SMALL_SPACING,
-		B_USE_SMALL_SPACING);
+	float smallGap = be_control_look->ComposeSpacing(B_USE_SMALL_SPACING);
+	float itemGap = be_control_look->ComposeSpacing(B_USE_ITEM_SPACING);
+
+	// Vertical rhythm comes from explicit struts: small within a group,
+	// item spacing between groups, half small under a note.
+	BGridView* accountView = new BGridView(B_USE_SMALL_SPACING, 0);
 	accountView->SetName(B_TRANSLATE("Account"));
 	BLayoutBuilder::Grid<>(accountView)
 		.SetInsets(B_USE_ITEM_SPACING)
 		.AddTextControl(fHostnameField, 0, 0)
-		.AddTextControl(fFullNameField, 0, 1)
-		.AddTextControl(fUserField, 0, 2)
-		.AddTextControl(fPasswordField, 0, 3)
-		.AddTextControl(fConfirmField, 0, 4)
-		.Add(fSudoCheck, 0, 5, 2)
-		.Add(fAutologinCheck, 0, 6, 2)
-		.Add(fAutologinNote, 0, 7, 2);
+		.Add(BSpaceLayoutItem::CreateVerticalStrut(smallGap), 0, 1)
+		.AddTextControl(fFullNameField, 0, 2)
+		.Add(BSpaceLayoutItem::CreateVerticalStrut(smallGap), 0, 3)
+		.AddTextControl(fUserField, 0, 4)
+		.Add(BSpaceLayoutItem::CreateVerticalStrut(smallGap), 0, 5)
+		.AddTextControl(fPasswordField, 0, 6)
+		.Add(BSpaceLayoutItem::CreateVerticalStrut(smallGap / 2), 0, 7)
+		.Add(passwordHint, 1, 8)
+		.Add(BSpaceLayoutItem::CreateVerticalStrut(smallGap), 0, 9)
+		.AddTextControl(fConfirmField, 0, 10)
+		.Add(BSpaceLayoutItem::CreateVerticalStrut(itemGap), 0, 11)
+		.Add(fSudoCheck, 0, 12, 2)
+		.Add(BSpaceLayoutItem::CreateVerticalStrut(smallGap), 0, 13)
+		.Add(fKeepSshCheck, 0, 14, 2)
+		.Add(BSpaceLayoutItem::CreateVerticalStrut(smallGap), 0, 15)
+		.Add(fAutologinCheck, 0, 16, 2)
+		.AddGlue(0, 17, 2);
 
-	BGridView* advancedView = new BGridView(B_USE_SMALL_SPACING,
-		B_USE_SMALL_SPACING);
+	BStringView* bootHeading = make_heading("bootHeading",
+		B_TRANSLATE("Boot & storage"));
+	BStringView* securityHeading = make_heading("securityHeading",
+		B_TRANSLATE("Security"));
+	BLayoutItem* bootStruts[] = {
+		BSpaceLayoutItem::CreateVerticalStrut(smallGap),
+		BSpaceLayoutItem::CreateVerticalStrut(smallGap),
+		BSpaceLayoutItem::CreateVerticalStrut(smallGap),
+		BSpaceLayoutItem::CreateVerticalStrut(smallGap),
+		BSpaceLayoutItem::CreateVerticalStrut(itemGap)
+	};
+
+	BGridView* advancedView = new BGridView(B_USE_SMALL_SPACING, 0);
 	advancedView->SetName(B_TRANSLATE("Advanced"));
-	BGridView* targetAdvanced = new BGridView(B_USE_SMALL_SPACING,
-		B_USE_SMALL_SPACING);
-	fTargetAdvancedView = targetAdvanced;
-	BLayoutBuilder::Grid<>(targetAdvanced)
-		.AddMenuField(fBootloaderField, 0, 0)
-		.AddMenuField(fSwapField, 0, 1)
-		.AddTextControl(fSwapSizeField, 0, 2)
-		.Add(fSwapNote, 0, 3, 2)
-		.Add(fNvramCheck, 0, 4, 2)
-		.Add(new BSeparatorView(B_HORIZONTAL), 0, 5, 2);
 	BLayoutBuilder::Grid<>(advancedView)
 		.SetInsets(B_USE_ITEM_SPACING)
-		.Add(targetAdvanced, 0, 0, 2)
-		.Add(fAdvancedCheck, 0, 1, 2)
-		.AddTextControl(fRootPasswordField, 0, 2)
-		.AddTextControl(fRootConfirmField, 0, 3)
-		.Add(fKeepSshCheck, 0, 4, 2)
-		.AddGlue(0, 5, 2);
+		.Add(bootHeading, 0, 0, 2)
+		.Add(bootStruts[0], 0, 1)
+		.AddMenuField(fBootloaderField, 0, 2)
+		.Add(bootStruts[1], 0, 3)
+		.AddMenuField(fSwapField, 0, 4)
+		.Add(bootStruts[2], 0, 5)
+		.AddTextControl(fSwapSizeField, 0, 6)
+		.Add(bootStruts[3], 0, 9)
+		.Add(fNvramCheck, 0, 10, 2)
+		.Add(bootStruts[4], 0, 11)
+		.Add(securityHeading, 0, 12, 2)
+		.Add(BSpaceLayoutItem::CreateVerticalStrut(smallGap), 0, 13)
+		.Add(fAdvancedCheck, 0, 14, 2)
+		.Add(BSpaceLayoutItem::CreateVerticalStrut(smallGap), 0, 15)
+		.AddTextControl(fRootPasswordField, 0, 16)
+		.Add(BSpaceLayoutItem::CreateVerticalStrut(smallGap), 0, 17)
+		.AddTextControl(fRootConfirmField, 0, 18)
+		.AddGlue(0, 19, 2);
 
 	BTabView* setupTabs = new BTabView("setup", B_WIDTH_FROM_LABEL);
 	setupTabs->SetBorder(B_NO_BORDER);
 	setupTabs->AddTab(accountView);
 	setupTabs->AddTab(advancedView);
-	// The status row stays in the layout so a message appearing never
-	// changes the window's minimum height.
 
 	// Fields fill the box but never shrink below a usable width.
-	float fieldWidth = be_plain_font->StringWidth("M") * 24;
+	float fieldWidth = be_plain_font->StringWidth("M") * 16;
 	BTextControl* fields[] = { fHostnameField, fFullNameField, fUserField,
-		fPasswordField, fConfirmField, fRootPasswordField, fRootConfirmField };
+		fPasswordField, fConfirmField, fRootPasswordField, fRootConfirmField,
+		fSwapSizeField };
 	for (BTextControl* field : fields) {
 		BLayoutItem* item = field->CreateTextViewLayoutItem();
 		item->SetExplicitMinSize(BSize(fieldWidth, B_SIZE_UNSET));
 	}
 
+	// Account and Advanced share one label column width.
+	BLayoutItem* labelItems[] = {
+		fHostnameField->CreateLabelLayoutItem(),
+		fFullNameField->CreateLabelLayoutItem(),
+		fUserField->CreateLabelLayoutItem(),
+		fPasswordField->CreateLabelLayoutItem(),
+		fConfirmField->CreateLabelLayoutItem(),
+		fRootPasswordField->CreateLabelLayoutItem(),
+		fRootConfirmField->CreateLabelLayoutItem(),
+		fSwapSizeField->CreateLabelLayoutItem(),
+		fBootloaderField->CreateLabelLayoutItem(),
+		fSwapField->CreateLabelLayoutItem()
+	};
+	float labelWidth = 0;
+	for (BLayoutItem* item : labelItems)
+		labelWidth = max_c(labelWidth, item->PreferredSize().width);
+	for (BLayoutItem* item : labelItems)
+		item->SetExplicitMinSize(BSize(labelWidth, B_SIZE_UNSET));
+
 	fMenuBar = new BMenuBar("main menu");
 	fToolsMenu = new BMenu(B_TRANSLATE("Tools"));
-	fBootloaderMenu = new BMenu(B_TRANSLATE("Install bootloader"));
+	fBootloaderMenu = new BMenu(B_TRANSLATE("Install boot loader"));
 	fBootloaderSetupItem = new BMenuItem(
 		B_TRANSLATE("Configure boot menu" B_UTF8_ELLIPSIS),
 		new BMessage(MSG_BOOTLOADER_SETUP));
@@ -500,10 +571,17 @@ InstallerWindow::InstallerWindow(bool setupMode)
 	BLayoutBuilder::Grid<>(targetGrid)
 		.AddMenuField(fDestMenuField, 0, 0)
 		.AddGroup(B_HORIZONTAL, B_USE_SMALL_SPACING, 1, 1)
-			.Add(fLaunchDriveSetupButton)
 			.Add(fTargetSetupButton)
+			.Add(fLaunchDriveSetupButton)
 			.AddGlue()
 		.End();
+
+	// Status line until the install starts, then the progress bar.
+	fStatusCard = new BCardLayout();
+	BView* statusRow = new BView("statusRow", 0, fStatusCard);
+	fStatusCard->AddView(fPasswordStatus);
+	fStatusCard->AddView(fProgressBar);
+	fStatusCard->SetVisibleItem((int32)0);
 
 	BLayoutBuilder::Group<>(this, B_VERTICAL, 0)
 		.Add(fMenuBar)
@@ -511,10 +589,8 @@ InstallerWindow::InstallerWindow(bool setupMode)
 			.SetInsets(B_USE_WINDOW_INSETS)
 			.Add(targetGrid)
 			.Add(setupTabs)
-			.Add(fPasswordStatus)
-			.Add(fProgressBar)
 			.AddGroup(B_HORIZONTAL)
-				.AddGlue()
+				.Add(statusRow)
 				.Add(fQuitButton)
 				.Add(fInstallButton)
 			.End()
@@ -524,14 +600,20 @@ InstallerWindow::InstallerWindow(bool setupMode)
 		// Account box only; the target is the running root.
 		fMenuBar->Hide();
 		targetGrid->Hide();
-		fTargetAdvancedView->Hide();
+		bootHeading->Hide();
+		fBootloaderField->Hide();
+		fSwapField->Hide();
+		fSwapSizeField->Hide();
+		fNvramCheck->Hide();
+		for (BLayoutItem* item : bootStruts)
+			item->SetVisible(false);
 		fInstallButton->SetLabel(B_TRANSLATE("Set up"));
-		SetTitle(B_TRANSLATE("Set up this install"));
+		SetTitle(B_TRANSLATE("Setup this install"));
 		fWorkerThread->SetInPlace(true);
 	}
 
 	_UpdateAdvancedEnabled();
-	_UpdatePasswordStatus();
+	_UpdateControls();
 
 	// Buttons in a row share the widest label's width.
 	float buttonWidth = max_c(fQuitButton->PreferredSize().width,
@@ -542,7 +624,8 @@ InstallerWindow::InstallerWindow(bool setupMode)
 	MakeLabelsFlexible(this);
 	ResizeTo(max_c(Bounds().Width(), GetLayout()->PreferredSize().width),
 		max_c(Bounds().Height(), GetLayout()->PreferredSize().height));
-	RestoreWindowFrame(this, fSetupMode ? "InstallerSetup" : "Installer");
+	RestoreWindowFrame(this, fSetupMode ? "InstallerSetup" : "Installer",
+		BSize(0, 0), false);
 	Show();
 
 	// Subscribe to disk device add/remove so a USB stick plugged in while
@@ -660,10 +743,9 @@ InstallerWindow::MessageReceived(BMessage* message)
 
 		case B_SOME_APP_LAUNCHED:
 		{
-			entry_ref app;
-			if (message->FindRef("ref", &app) == B_OK
-				&& app.name != NULL
-				&& strcmp(app.name, "DriveSetup") == 0) {
+			const char* signature;
+			if (message->FindString("be:signature", &signature) == B_OK
+				&& strcasecmp(signature, kDriveSetupSignature) == 0) {
 				fLaunchDriveSetupButton->SetEnabled(false);
 			}
 			break;
@@ -671,10 +753,9 @@ InstallerWindow::MessageReceived(BMessage* message)
 
 		case B_SOME_APP_QUIT:
 		{
-			entry_ref app;
-			if (message->FindRef("ref", &app) == B_OK
-				&& app.name != NULL
-				&& strcmp(app.name, "DriveSetup") == 0) {
+			const char* signature;
+			if (message->FindString("be:signature", &signature) == B_OK
+				&& strcasecmp(signature, kDriveSetupSignature) == 0) {
 				fLaunchDriveSetupButton->SetEnabled(true);
 				// DriveSetup may have repartitioned; refresh targets.
 				_ScanPartitions();
@@ -780,6 +861,7 @@ InstallerWindow::MessageReceived(BMessage* message)
 			fRootConfirmField->SetText("");
 
 			fInstallStatus = kInstalling;
+			fStatusCard->SetVisibleItem((int32)1);
 			fInstallButton->SetEnabled(false);
 			fDestMenuField->SetEnabled(false);
 			fSwapField->SetEnabled(false);
@@ -862,6 +944,7 @@ InstallerWindow::MessageReceived(BMessage* message)
 			status_t err = B_OK;
 			message->FindInt32("error", &err);
 			fInstallStatus = kReadyForInstall;
+			fStatusCard->SetVisibleItem((int32)0);
 			fInstallButton->SetEnabled(true);
 			fDestMenuField->SetEnabled(true);
 			fHostnameField->SetEnabled(true);
@@ -877,6 +960,7 @@ InstallerWindow::MessageReceived(BMessage* message)
 			fLaunchDriveSetupButton->SetEnabled(true);
 			fTargetSetupButton->SetEnabled(true);
 			_UpdateSwapControls();
+			_UpdateControls();
 
 			BString detail;
 			message->FindString("detail", &detail);
@@ -955,9 +1039,9 @@ InstallerWindow::_ScanPartitions()
 	if (!fPlanText.IsEmpty()) {
 		PartitionMenuItem* planned = new PartitionMenuItem(
 			"planned",
-			B_TRANSLATE("New Vitruvian partition (created at install "
+			B_TRANSLATE("New V\\OS partition (created at install "
 				"time)"),
-			B_TRANSLATE("New Vitruvian partition"),
+			B_TRANSLATE("New V\\OS partition"),
 			new BMessage(TARGET_PARTITION), kPlannedPartitionId);
 		planned->SetIsValidTarget(true);
 		fDestMenu->AddItem(planned, 0);
@@ -1008,9 +1092,9 @@ InstallerWindow::_FinishSetup()
 	if (tail >= kMinRootExpansion) {
 		BString text;
 		text.SetToFormat(B_TRANSLATE("There is %.1f GiB of unused space "
-			"after the system partition. Expand the system partition to "
+			"after the system volume. Expand the system volume to "
 			"use it?"), tail / (1024.0 * 1024.0 * 1024.0));
-		BAlert* alert = new BAlert(B_TRANSLATE("Expand system partition"),
+		BAlert* alert = new BAlert(B_TRANSLATE("Expand system volume"),
 			text.String(), B_TRANSLATE("Not now"),
 			B_TRANSLATE("Expand" B_UTF8_ELLIPSIS), NULL, B_WIDTH_AS_USUAL,
 			B_INFO_ALERT);
@@ -1048,9 +1132,17 @@ InstallerWindow::_FinishSetup()
 void
 InstallerWindow::_UpdateControls()
 {
+	if (fInstallStatus != kReadyForInstall)
+		return;
+
+	// The status line names the first problem; click-time validation
+	// uses the same rules.
 	BString err;
-	fInstallButton->SetEnabled(_ValidateSetup(err));
+	bool ok = _ValidateSetup(err);
+	fInstallButton->SetEnabled(ok);
 	fBootloaderSetupItem->SetEnabled(fDestMenu->FindMarked() != NULL);
+	fPasswordStatus->SetText(ok ? B_TRANSLATE("Ready to install.")
+		: err.String());
 }
 
 
@@ -1066,41 +1158,6 @@ InstallerWindow::_UpdateAdvancedEnabled()
 void
 InstallerWindow::_UpdatePasswordStatus()
 {
-	const char* pwd  = fPasswordField->Text();
-	const char* pwd2 = fConfirmField->Text();
-
-	BString status;
-	bool ok = true;
-
-	if (pwd == NULL || *pwd == '\0') {
-		ok = false;
-	} else if (pwd2 == NULL || strcmp(pwd, pwd2) != 0) {
-		status = B_TRANSLATE("Passwords do not match.");
-		ok = false;
-	} else {
-		const char* user = fUserField->Text();
-		if (user != NULL && *user != '\0' && strcmp(user, pwd) == 0) {
-			status = B_TRANSLATE("Password must not equal the username.");
-			ok = false;
-		} else if (strlen(pwd) < 8) {
-			status = B_TRANSLATE("Password must be at least 8 characters.");
-			ok = false;
-		} else {
-			status = B_TRANSLATE("Password OK.");
-		}
-	}
-
-	if (ok && fAdvancedCheck->Value() == B_CONTROL_ON) {
-		const char* rp  = fRootPasswordField->Text();
-		const char* rp2 = fRootConfirmField->Text();
-		if (rp == NULL || *rp == '\0' || rp2 == NULL
-				|| strcmp(rp, rp2) != 0) {
-			status = B_TRANSLATE("Root password: empty or does not match.");
-			ok = false;
-		}
-	}
-
-	fPasswordStatus->SetText(status.String());
 	_UpdateControls();
 }
 
@@ -1140,8 +1197,8 @@ InstallerWindow::_ValidateSetup(BString& errorOut)
 		return false;
 	}
 	const char* pwd = fPasswordField->Text();
-	if (pwd == NULL || strlen(pwd) < 8) {
-		errorOut = B_TRANSLATE("Password too short (min 8 characters).");
+	if (pwd == NULL || strlen(pwd) < 6) {
+		errorOut = B_TRANSLATE("Password too short (min 6 characters).");
 		return false;
 	}
 	if (strcmp(pwd, fConfirmField->Text()) != 0) {
@@ -1155,8 +1212,8 @@ InstallerWindow::_ValidateSetup(BString& errorOut)
 	if (fAdvancedCheck->Value() == B_CONTROL_ON) {
 		const char* rp = fRootPasswordField->Text();
 		if (rp == NULL || *rp == '\0') {
-			errorOut = B_TRANSLATE("Advanced: enter a root password "
-				"or uncheck Advanced.");
+			errorOut = B_TRANSLATE("Enter a root password "
+				"or uncheck \"Set a root password\".");
 			return false;
 		}
 		if (strcmp(rp, fRootConfirmField->Text()) != 0) {
@@ -1704,10 +1761,7 @@ InstallerWindow::_UpdateSwapControls()
 	BString note;
 	if (inPlace || fSwapChoice == "none") {
 		// nothing to warn about
-	} else if (!_SwapSizeOk()) {
-		note = B_TRANSLATE("Enter the swap size in MiB (a number above 0). "
-			"Install stays disabled until then.");
-	} else {
+	} else if (_SwapSizeOk()) {
 		int64 ram = installer_ram_mib();
 		int64 size = fSwapChoice == "file" ? _SwapSizeMiB()
 			: strtoll(fSwapSizeField->Text(), NULL, 10);
@@ -1715,14 +1769,8 @@ InstallerWindow::_UpdateSwapControls()
 			note.SetToFormat(B_TRANSLATE("Hibernation needs at least "
 				"%" B_PRId64 " MiB"), ram);
 	}
-	fSwapNote->SetText(note.String());
-	// Hide() nests; only toggle on a real change.
-	if (note.IsEmpty() != fSwapNote->IsHidden()) {
-		if (note.IsEmpty())
-			fSwapNote->Hide();
-		else
-			fSwapNote->Show();
-	}
+	// A bad size is reported on the status line.
+	fSwapSizeField->SetToolTip(note.IsEmpty() ? NULL : note.String());
 }
 
 
@@ -1770,6 +1818,17 @@ InstallerWindow::_ReadBootloaderChoice()
 		&& marked->Message()->FindString("choice", &choice) == B_OK) {
 		fBootloaderChoice = choice;
 	}
+}
+
+
+static BString
+fill_in(const char* format,
+	std::initializer_list<std::pair<const char*, BString> > values)
+{
+	BString result(format);
+	for (const auto& value : values)
+		result.ReplaceAll(value.first, value.second.String());
+	return result;
 }
 
 
@@ -1830,31 +1889,37 @@ InstallerWindow::_ComposeSummary(const char* targetLabel, bool inPlace)
 			if (kind.IsEmpty())
 				continue;
 			summary << "- ";
+			bool hasRole = !role.IsEmpty() && role != "none";
 			if (kind == "create_table") {
-				summary << B_TRANSLATE("Create a new partition table")
-					<< " (" << gtype << ")";
+				summary << fill_in(B_TRANSLATE("Create a new partition table "
+					"({type})"), { { "{type}", gtype } });
+			} else if (kind == "create" && size != "-1") {
+				summary << fill_in(hasRole
+					? B_TRANSLATE("Create partition {id} ({size} MiB at "
+						"{start} MiB, {type}), {role}")
+					: B_TRANSLATE("Create partition {id} ({size} MiB at "
+						"{start} MiB, {type})"),
+					{ { "{id}", id }, { "{size}", size }, { "{start}", start },
+						{ "{type}", gtype }, { "{role}", role } });
 			} else if (kind == "create") {
-				summary << B_TRANSLATE("Create partition") << " "
-					<< id;
-				if (size != "-1")
-					summary << " (" << size << " MiB, "
-						<< B_TRANSLATE("at") << " " << start
-						<< " MiB, " << gtype << ")";
-				else
-					summary << " (" << B_TRANSLATE("rest of disk")
-						<< ", " << gtype << ")";
-				if (!role.IsEmpty() && role != "none")
-					summary << ", " << role;
+				summary << fill_in(hasRole
+					? B_TRANSLATE("Create partition {id} (rest of disk, "
+						"{type}), {role}")
+					: B_TRANSLATE("Create partition {id} (rest of disk, "
+						"{type})"),
+					{ { "{id}", id }, { "{type}", gtype }, { "{role}", role } });
 			} else if (kind == "format") {
-				summary << B_TRANSLATE("Format") << " " << ref
-					<< " " << B_TRANSLATE("as") << " " << fs;
-				if (!role.IsEmpty() && role != "none")
-					summary << " (" << role << ")";
+				summary << fill_in(hasRole
+					? B_TRANSLATE("Format {target} as {filesystem} ({role})")
+					: B_TRANSLATE("Format {target} as {filesystem}"),
+					{ { "{target}", ref }, { "{filesystem}", fs },
+						{ "{role}", role } });
 			} else if (kind == "delete") {
-				summary << B_TRANSLATE("Delete") << " " << ref;
+				summary << fill_in(B_TRANSLATE("Delete {target}"),
+					{ { "{target}", ref } });
 			} else if (kind == "set_flags") {
-				summary << B_TRANSLATE("Set boot flags on") << " "
-					<< ref;
+				summary << fill_in(B_TRANSLATE("Set boot flags on {target}"),
+					{ { "{target}", ref } });
 			} else {
 				summary << kind << " " << ref;
 			}
@@ -1864,37 +1929,40 @@ InstallerWindow::_ComposeSummary(const char* targetLabel, bool inPlace)
 		summary << "\n";
 	}
 
-	summary << "- " << B_TRANSLATE("Copy the running system to:")
-		<< " " << targetLabel << "\n";
+	summary << "- " << fill_in(B_TRANSLATE("Copy the running system to "
+		"{target}"), { { "{target}", targetLabel } }) << "\n";
 	summary << "- " << B_TRANSLATE("Create the user account; write "
 		"fstab, hostname, locale and initramfs") << "\n";
 
 	if (fBootloaderChoice.StartsWith("esp:")) {
-		summary << "- " << B_TRANSLATE("Install the UEFI bootloader to "
+		summary << "- " << B_TRANSLATE("Install the UEFI boot loader to "
 			"the chosen ESP. Files go under \\EFI\\Vitruvian; "
 			"existing boot entries are kept.") << "\n";
 	} else if (fBootloaderChoice.StartsWith("both:")) {
-		summary << "- " << B_TRANSLATE("Install the UEFI bootloader to "
-			"the chosen ESP and the BIOS bootloader (GRUB) to the master "
+		summary << "- " << B_TRANSLATE("Install the UEFI boot loader to "
+			"the chosen ESP and the BIOS boot loader (GRUB) to the master "
 			"boot record of the target disk.") << "\n";
 	} else if (fBootloaderChoice == "bios:disk") {
-		summary << "- " << B_TRANSLATE("Install the BIOS bootloader "
+		summary << "- " << B_TRANSLATE("Install the BIOS boot loader "
 			"(GRUB) to the master boot record of the target disk.")
 			<< "\n";
 	} else {
-		summary << "- " << B_TRANSLATE("No bootloader. The installed "
+		summary << "- " << B_TRANSLATE("No boot loader. The installed "
 			"system will not boot until you install one.") << "\n";
 	}
 
 	if (fSwapChoice.StartsWith("part:")) {
-		summary << "- " << B_TRANSLATE("Use the swap partition")
-			<< " " << (fSwapChoice.String() + 5) << "\n";
+		summary << "- " << fill_in(B_TRANSLATE("Use the swap partition "
+			"{device}"), { { "{device}", fSwapChoice.String() + 5 } })
+			<< "\n";
 	} else if (fSwapChoice == "plan") {
 		summary << "- " << B_TRANSLATE("Use the new swap partition from "
 			"the plan") << "\n";
 	} else if (fSwapChoice == "file") {
-		summary << "- " << B_TRANSLATE("Create a swap file of")
-			<< " " << _SwapSizeMiB() << " MiB\n";
+		BString size;
+		size << _SwapSizeMiB();
+		summary << "- " << fill_in(B_TRANSLATE("Create a swap file of "
+			"{size} MiB"), { { "{size}", size } }) << "\n";
 	} else {
 		summary << "- " << B_TRANSLATE("No swap; hibernation will not be "
 			"available.") << "\n";

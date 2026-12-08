@@ -133,7 +133,7 @@ private:
 };
 
 
-// Collects EFI System Partitions for the "Install bootloader" submenu,
+// Collects EFI System Partitions for the "Install boot loader" submenu,
 // using the same predicate TargetVisitor uses to exclude ESPs from targets.
 class EFIVisitor : public BDiskDeviceVisitor {
 public:
@@ -297,7 +297,7 @@ WorkerThread::_DoInstallBootloader(partition_id id)
 	BPartition* partition;
 	status_t err = fDDRoster.GetPartitionWithID(id, &device, &partition);
 	if (err != B_OK) {
-		BAlert* alert = new BAlert(B_TRANSLATE("Install bootloader"),
+		BAlert* alert = new BAlert(B_TRANSLATE("Install boot loader"),
 			B_TRANSLATE("The selected EFI System Partition could not "
 				"be found."), B_TRANSLATE("OK"), NULL, NULL,
 			B_WIDTH_AS_USUAL, B_STOP_ALERT);
@@ -307,7 +307,7 @@ WorkerThread::_DoInstallBootloader(partition_id id)
 
 	BPath devicePath;
 	if (partition->GetPath(&devicePath) != B_OK) {
-		BAlert* alert = new BAlert(B_TRANSLATE("Install bootloader"),
+		BAlert* alert = new BAlert(B_TRANSLATE("Install boot loader"),
 			B_TRANSLATE("The selected EFI System Partition path could "
 				"not be resolved."), B_TRANSLATE("OK"), NULL, NULL,
 			B_WIDTH_AS_USUAL, B_STOP_ALERT);
@@ -317,7 +317,7 @@ WorkerThread::_DoInstallBootloader(partition_id id)
 
 	int outPipe[2];
 	if (pipe2(outPipe, O_CLOEXEC) < 0) {
-		BAlert* alert = new BAlert(B_TRANSLATE("Install bootloader"),
+		BAlert* alert = new BAlert(B_TRANSLATE("Install boot loader"),
 			B_TRANSLATE("Could not start the installer helper."),
 			B_TRANSLATE("OK"), NULL, NULL, B_WIDTH_AS_USUAL,
 			B_STOP_ALERT);
@@ -329,7 +329,7 @@ WorkerThread::_DoInstallBootloader(partition_id id)
 	if (pid < 0) {
 		close(outPipe[0]);
 		close(outPipe[1]);
-		BAlert* alert = new BAlert(B_TRANSLATE("Install bootloader"),
+		BAlert* alert = new BAlert(B_TRANSLATE("Install boot loader"),
 			B_TRANSLATE("Could not start the installer helper."),
 			B_TRANSLATE("OK"), NULL, NULL, B_WIDTH_AS_USUAL,
 			B_STOP_ALERT);
@@ -371,8 +371,8 @@ WorkerThread::_DoInstallBootloader(partition_id id)
 		;
 
 	if (WIFEXITED(status) && WEXITSTATUS(status) == 0) {
-		BAlert* alert = new BAlert(B_TRANSLATE("Install bootloader"),
-			B_TRANSLATE("Bootloader installed successfully."),
+		BAlert* alert = new BAlert(B_TRANSLATE("Install boot loader"),
+			B_TRANSLATE("Boot loader installed successfully."),
 			B_TRANSLATE("OK"), NULL, NULL, B_WIDTH_AS_USUAL,
 			B_INFO_ALERT);
 		alert->Go();
@@ -381,9 +381,9 @@ WorkerThread::_DoInstallBootloader(partition_id id)
 
 	int code = WIFEXITED(status) ? WEXITSTATUS(status) : -1;
 	BString text;
-	text.SetToFormat(B_TRANSLATE("Bootloader installation failed "
+	text.SetToFormat(B_TRANSLATE("Boot loader installation failed "
 		"(helper exit code %d):\n%s"), code, lastOutput.String());
-	BAlert* alert = new BAlert(B_TRANSLATE("Install bootloader"),
+	BAlert* alert = new BAlert(B_TRANSLATE("Install boot loader"),
 		text.String(), B_TRANSLATE("OK"), NULL, NULL,
 		B_WIDTH_AS_USUAL, B_STOP_ALERT);
 	alert->Go();
@@ -402,7 +402,7 @@ WorkerThread::_DoBootloaderSetup()
 {
 	int outPipe[2];
 	if (pipe2(outPipe, O_CLOEXEC) < 0) {
-		BAlert* alert = new BAlert(B_TRANSLATE("Bootloader setup"),
+		BAlert* alert = new BAlert(B_TRANSLATE("Boot loader setup"),
 			B_TRANSLATE("Could not start the installer helper."),
 			B_TRANSLATE("OK"), NULL, NULL, B_WIDTH_AS_USUAL,
 			B_STOP_ALERT);
@@ -414,7 +414,7 @@ WorkerThread::_DoBootloaderSetup()
 	if (pid < 0) {
 		close(outPipe[0]);
 		close(outPipe[1]);
-		BAlert* alert = new BAlert(B_TRANSLATE("Bootloader setup"),
+		BAlert* alert = new BAlert(B_TRANSLATE("Boot loader setup"),
 			B_TRANSLATE("Could not start the installer helper."),
 			B_TRANSLATE("OK"), NULL, NULL, B_WIDTH_AS_USUAL,
 			B_STOP_ALERT);
@@ -458,7 +458,7 @@ WorkerThread::_DoBootloaderSetup()
 		BString text(output);
 		if (text.Length() == 0)
 			text = B_TRANSLATE("No GRUB menu entries found.");
-		BAlert* alert = new BAlert(B_TRANSLATE("Bootloader setup"),
+		BAlert* alert = new BAlert(B_TRANSLATE("Boot loader setup"),
 			text.String(), B_TRANSLATE("OK"), NULL, NULL,
 			B_WIDTH_AS_USUAL, B_INFO_ALERT);
 		alert->Go();
@@ -467,9 +467,9 @@ WorkerThread::_DoBootloaderSetup()
 
 	int code = WIFEXITED(status) ? WEXITSTATUS(status) : -1;
 	BString text;
-	text.SetToFormat(B_TRANSLATE("Bootloader setup failed "
+	text.SetToFormat(B_TRANSLATE("Boot loader setup failed "
 		"(helper exit code %d):\n%s"), code, output.String());
-	BAlert* alert = new BAlert(B_TRANSLATE("Bootloader setup"),
+	BAlert* alert = new BAlert(B_TRANSLATE("Boot loader setup"),
 		text.String(), B_TRANSLATE("OK"), NULL, NULL,
 		B_WIDTH_AS_USUAL, B_STOP_ALERT);
 	alert->Go();

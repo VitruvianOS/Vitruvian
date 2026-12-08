@@ -39,7 +39,7 @@ EULAWindow::EULAWindow()
 		"data, so please back up anything important before you continue.\n\n");
 	infoText << B_TRANSLATE(
 		"1)   Partitioning. Choose \"Guided partitioning\" to let the "
-		"Installer prepare a disk for you, or \"Set up partitions\" to "
+		"Installer prepare a disk for you, or \"Manual (DriveSetup)\" to "
 		"use DriveSetup directly. Partitions you change or format lose "
 		"their contents.\n\n");
 	infoText << B_TRANSLATE(
@@ -83,7 +83,7 @@ EULAWindow::EULAWindow()
 	font_height fontHeight;
 	be_plain_font->GetHeight(&fontHeight);
 	const float lineHeight = fontHeight.ascent + fontHeight.descent;
-	GetLayout()->SetExplicitSize(BSize(be_plain_font->StringWidth("M") * 60, lineHeight * 30));
+	GetLayout()->SetExplicitSize(BSize(be_plain_font->StringWidth("M") * 60, lineHeight * 20));
 	CenterOnScreen();
 	Show();
 }

@@ -9,6 +9,7 @@
 #define ACCESSIBILITY_SETTINGS_H
 
 
+#include <DefaultColors.h>
 #include <FindDirectory.h>
 #include <File.h>
 #include <GraphicsDefs.h>
@@ -16,6 +17,7 @@
 #include <media2/MediaGraph.h>
 #include <Message.h>
 #include <Path.h>
+#include <ServerReadOnlyMemory.h>
 #include <SupportDefs.h>
 
 
@@ -219,6 +221,116 @@ accessibility_load_high_contrast_colors(BMessage& colors)
 		return B_ENTRY_NOT_FOUND;
 	colors = saved;
 	return B_OK;
+}
+
+
+inline void
+accessibility_add_color(BMessage& message, color_which which, uint8 r,
+	uint8 g, uint8 b)
+{
+	rgb_color color = make_color(r, g, b, 255);
+	message.SetColor(ui_color_name(which), color);
+}
+
+
+inline void
+accessibility_build_high_contrast_colors(BMessage& message)
+{
+	// One-click scheme that writes the existing system colour slots.
+	accessibility_add_color(message, B_PANEL_BACKGROUND_COLOR, 0, 0, 0);
+	accessibility_add_color(message, B_PANEL_TEXT_COLOR, 255, 255, 255);
+	accessibility_add_color(message, B_DOCUMENT_BACKGROUND_COLOR, 0, 0, 0);
+	accessibility_add_color(message, B_DOCUMENT_TEXT_COLOR, 255, 255, 255);
+	accessibility_add_color(message, B_CONTROL_BACKGROUND_COLOR, 0, 0, 0);
+	accessibility_add_color(message, B_CONTROL_TEXT_COLOR, 255, 255, 255);
+	accessibility_add_color(message, B_CONTROL_BORDER_COLOR, 255, 255, 255);
+	accessibility_add_color(message, B_CONTROL_HIGHLIGHT_COLOR, 0, 255, 255);
+	accessibility_add_color(message, B_CONTROL_MARK_COLOR, 255, 255, 0);
+	accessibility_add_color(message, B_NAVIGATION_BASE_COLOR, 255, 255, 0);
+	accessibility_add_color(message, B_NAVIGATION_PULSE_COLOR, 255, 0, 0);
+	accessibility_add_color(message, B_SHINE_COLOR, 255, 255, 255);
+	accessibility_add_color(message, B_SHADOW_COLOR, 0, 0, 0);
+	accessibility_add_color(message, B_LINK_TEXT_COLOR, 0, 255, 255);
+	accessibility_add_color(message, B_LINK_HOVER_COLOR, 255, 255, 0);
+	accessibility_add_color(message, B_LINK_VISITED_COLOR, 255, 0, 255);
+	accessibility_add_color(message, B_LINK_ACTIVE_COLOR, 255, 128, 0);
+	accessibility_add_color(message, B_MENU_BACKGROUND_COLOR, 0, 0, 0);
+	accessibility_add_color(message, B_MENU_SELECTED_BACKGROUND_COLOR, 255, 255, 255);
+	accessibility_add_color(message, B_MENU_ITEM_TEXT_COLOR, 255, 255, 255);
+	accessibility_add_color(message, B_MENU_SELECTED_ITEM_TEXT_COLOR, 0, 0, 0);
+	accessibility_add_color(message, B_MENU_SELECTED_BORDER_COLOR, 255, 255, 0);
+	accessibility_add_color(message, B_LIST_BACKGROUND_COLOR, 0, 0, 0);
+	accessibility_add_color(message, B_LIST_SELECTED_BACKGROUND_COLOR, 255, 255, 255);
+	accessibility_add_color(message, B_LIST_ITEM_TEXT_COLOR, 255, 255, 255);
+	accessibility_add_color(message, B_LIST_SELECTED_ITEM_TEXT_COLOR, 0, 0, 0);
+	accessibility_add_color(message, B_SCROLL_BAR_THUMB_COLOR, 255, 255, 255);
+	accessibility_add_color(message, B_TOOL_TIP_BACKGROUND_COLOR, 0, 0, 0);
+	accessibility_add_color(message, B_TOOL_TIP_TEXT_COLOR, 255, 255, 255);
+	accessibility_add_color(message, B_STATUS_BAR_COLOR, 0, 128, 255);
+	accessibility_add_color(message, B_SUCCESS_COLOR, 0, 255, 0);
+	accessibility_add_color(message, B_FAILURE_COLOR, 255, 0, 0);
+	accessibility_add_color(message, B_WINDOW_TAB_COLOR, 0, 0, 255);
+	accessibility_add_color(message, B_WINDOW_TEXT_COLOR, 255, 255, 255);
+	accessibility_add_color(message, B_WINDOW_INACTIVE_TAB_COLOR, 64, 64, 64);
+	accessibility_add_color(message, B_WINDOW_INACTIVE_TEXT_COLOR, 192, 192, 192);
+	accessibility_add_color(message, B_WINDOW_BORDER_COLOR, 255, 255, 255);
+	accessibility_add_color(message, B_WINDOW_INACTIVE_BORDER_COLOR, 128, 128, 128);
+}
+
+
+inline void
+accessibility_build_default_colors(BMessage& message)
+{
+	for (int32 i = 0; i < kColorWhichCount; i++) {
+		color_which which = index_to_color_which(i);
+		if (which == B_NO_COLOR)
+			continue;
+		message.SetColor(ui_color_name(which), BPrivate::kDefaultColors[i]);
+	}
+}
+
+
+// Stateless: the user's colours are snapshotted into the settings file
+// before the scheme goes on and restored from it when it goes off, so any
+// process (preflet, Deskbar replicant) can toggle it.
+inline void
+accessibility_apply_high_contrast(bool enabled)
+{
+	if (enabled) {
+		BMessage snapshot;
+		if (accessibility_load_high_contrast_colors(snapshot) != B_OK) {
+			for (int32 i = 0; i < kColorWhichCount; i++) {
+				color_which which = index_to_color_which(i);
+				if (which == B_NO_COLOR)
+					continue;
+				const char* name = ui_color_name(which);
+				if (name != NULL)
+					snapshot.SetColor(name, ui_color(which));
+			}
+			accessibility_settings current;
+			accessibility_load_settings(current);
+			accessibility_save_settings(current, &snapshot);
+		}
+		BMessage colors;
+		accessibility_build_high_contrast_colors(colors);
+		set_ui_colors(&colors);
+		return;
+	}
+
+	BMessage restore;
+	if (accessibility_load_high_contrast_colors(restore) == B_OK) {
+		set_ui_colors(&restore);
+		// Drop the snapshot so the next enable captures afresh.
+		BMessage empty;
+		accessibility_settings current;
+		accessibility_load_settings(current);
+		accessibility_save_settings(current, &empty);
+		return;
+	}
+
+	BMessage colors;
+	accessibility_build_default_colors(colors);
+	set_ui_colors(&colors);
 }
 
 

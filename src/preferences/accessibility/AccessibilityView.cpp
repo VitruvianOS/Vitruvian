@@ -119,71 +119,6 @@ fill_mouse_speed_menu(BPopUpMenu* menu, BMessage* message, int32 selected)
 
 
 static void
-add_color(BMessage& message, color_which which, uint8 r, uint8 g, uint8 b)
-{
-	rgb_color color = make_color(r, g, b, 255);
-	message.SetColor(ui_color_name(which), color);
-}
-
-
-static void
-build_high_contrast_colors(BMessage& message)
-{
-	// One-click scheme that writes the existing system colour slots.
-	add_color(message, B_PANEL_BACKGROUND_COLOR, 0, 0, 0);
-	add_color(message, B_PANEL_TEXT_COLOR, 255, 255, 255);
-	add_color(message, B_DOCUMENT_BACKGROUND_COLOR, 0, 0, 0);
-	add_color(message, B_DOCUMENT_TEXT_COLOR, 255, 255, 255);
-	add_color(message, B_CONTROL_BACKGROUND_COLOR, 0, 0, 0);
-	add_color(message, B_CONTROL_TEXT_COLOR, 255, 255, 255);
-	add_color(message, B_CONTROL_BORDER_COLOR, 255, 255, 255);
-	add_color(message, B_CONTROL_HIGHLIGHT_COLOR, 0, 255, 255);
-	add_color(message, B_CONTROL_MARK_COLOR, 255, 255, 0);
-	add_color(message, B_NAVIGATION_BASE_COLOR, 255, 255, 0);
-	add_color(message, B_NAVIGATION_PULSE_COLOR, 255, 0, 0);
-	add_color(message, B_SHINE_COLOR, 255, 255, 255);
-	add_color(message, B_SHADOW_COLOR, 0, 0, 0);
-	add_color(message, B_LINK_TEXT_COLOR, 0, 255, 255);
-	add_color(message, B_LINK_HOVER_COLOR, 255, 255, 0);
-	add_color(message, B_LINK_VISITED_COLOR, 255, 0, 255);
-	add_color(message, B_LINK_ACTIVE_COLOR, 255, 128, 0);
-	add_color(message, B_MENU_BACKGROUND_COLOR, 0, 0, 0);
-	add_color(message, B_MENU_SELECTED_BACKGROUND_COLOR, 255, 255, 255);
-	add_color(message, B_MENU_ITEM_TEXT_COLOR, 255, 255, 255);
-	add_color(message, B_MENU_SELECTED_ITEM_TEXT_COLOR, 0, 0, 0);
-	add_color(message, B_MENU_SELECTED_BORDER_COLOR, 255, 255, 0);
-	add_color(message, B_LIST_BACKGROUND_COLOR, 0, 0, 0);
-	add_color(message, B_LIST_SELECTED_BACKGROUND_COLOR, 255, 255, 255);
-	add_color(message, B_LIST_ITEM_TEXT_COLOR, 255, 255, 255);
-	add_color(message, B_LIST_SELECTED_ITEM_TEXT_COLOR, 0, 0, 0);
-	add_color(message, B_SCROLL_BAR_THUMB_COLOR, 255, 255, 255);
-	add_color(message, B_TOOL_TIP_BACKGROUND_COLOR, 0, 0, 0);
-	add_color(message, B_TOOL_TIP_TEXT_COLOR, 255, 255, 255);
-	add_color(message, B_STATUS_BAR_COLOR, 0, 128, 255);
-	add_color(message, B_SUCCESS_COLOR, 0, 255, 0);
-	add_color(message, B_FAILURE_COLOR, 255, 0, 0);
-	add_color(message, B_WINDOW_TAB_COLOR, 0, 0, 255);
-	add_color(message, B_WINDOW_TEXT_COLOR, 255, 255, 255);
-	add_color(message, B_WINDOW_INACTIVE_TAB_COLOR, 64, 64, 64);
-	add_color(message, B_WINDOW_INACTIVE_TEXT_COLOR, 192, 192, 192);
-	add_color(message, B_WINDOW_BORDER_COLOR, 255, 255, 255);
-	add_color(message, B_WINDOW_INACTIVE_BORDER_COLOR, 128, 128, 128);
-}
-
-
-static void
-build_default_colors(BMessage& message)
-{
-	for (int32 i = 0; i < kColorWhichCount; i++) {
-		color_which which = index_to_color_which(i);
-		if (which == B_NO_COLOR)
-			continue;
-		message.SetColor(ui_color_name(which), BPrivate::kDefaultColors[i]);
-	}
-}
-
-
-static void
 send_cursor_scale(float scale, bool override)
 {
 	// scale <= 0 clears the override and returns to the font-derived default.
@@ -440,7 +375,6 @@ AccessibilityView::MessageReceived(BMessage* message)
 
 		case kMsgMonoAudio:
 			fSettings.mono_audio = fMonoAudio->Value() == B_CONTROL_ON;
-			_ApplyMonoAudio(fSettings.mono_audio);
 			_SaveSettings();
 			break;
 
@@ -552,7 +486,6 @@ AccessibilityView::_ApplySettings(const accessibility_settings& settings)
 {
 	_ApplyHighContrast(settings.high_contrast);
 	_ApplyCursorScale(settings);
-	_ApplyMonoAudio(settings.mono_audio);
 }
 
 
@@ -642,49 +575,7 @@ AccessibilityView::_MarkTime(BMenuField* field, int32 startMinutes)
 void
 AccessibilityView::_ApplyHighContrast(bool enabled)
 {
-	if (enabled) {
-		// Capture the user's current colours once so turning the
-		// scheme off restores them instead of the tree defaults.
-		if (fSavedUserColors.CountNames(B_RGB_32_BIT_TYPE) == 0) {
-			BMessage stored;
-			if (accessibility_load_high_contrast_colors(stored) == B_OK) {
-				fSavedUserColors = stored;
-			} else {
-				for (int32 i = 0; i < kColorWhichCount; i++) {
-					color_which which = index_to_color_which(i);
-					if (which == B_NO_COLOR)
-						continue;
-					const char* name = ui_color_name(which);
-					if (name != NULL)
-						fSavedUserColors.SetColor(name, ui_color(which));
-				}
-				accessibility_save_settings(fSettings, &fSavedUserColors);
-			}
-		}
-		BMessage colors;
-		build_high_contrast_colors(colors);
-		set_ui_colors(&colors);
-		return;
-	}
-
-	BMessage restore;
-	if (fSavedUserColors.CountNames(B_RGB_32_BIT_TYPE) > 0)
-		restore = fSavedUserColors;
-	else if (accessibility_load_high_contrast_colors(restore) != B_OK)
-		restore.MakeEmpty();
-
-	if (restore.CountNames(B_RGB_32_BIT_TYPE) > 0) {
-		set_ui_colors(&restore);
-		fSavedUserColors.MakeEmpty();
-		// Drop the snapshot so the next enable captures afresh.
-		BMessage empty;
-		accessibility_save_settings(fSettings, &empty);
-		return;
-	}
-
-	BMessage colors;
-	build_default_colors(colors);
-	set_ui_colors(&colors);
+	accessibility_apply_high_contrast(enabled);
 }
 
 
@@ -692,11 +583,4 @@ void
 AccessibilityView::_ApplyCursorScale(const accessibility_settings& settings)
 {
 	send_cursor_scale(settings.cursor_scale, settings.cursor_override);
-}
-
-
-void
-AccessibilityView::_ApplyMonoAudio(bool enabled)
-{
-	accessibility_apply_mono_audio(enabled);
 }

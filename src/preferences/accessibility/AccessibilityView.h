@@ -43,13 +43,9 @@ private:
 			BMenuItem*			_MarkTime(BMenuField* field, int32 startMinutes);
 			void				_ApplyHighContrast(bool enabled);
 			void				_ApplyCursorScale(const accessibility_settings& settings);
-			void				_ApplyMonoAudio(bool enabled);
 
 			accessibility_settings	fSettings;
 			accessibility_settings	fSavedSettings;
-
-			// User colours captured before high contrast is applied.
-			BMessage			fSavedUserColors;
 
 			BCheckBox*			fHighContrast;
 			BCheckBox*			fCursorOverride;

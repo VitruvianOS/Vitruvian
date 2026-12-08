@@ -199,15 +199,15 @@ AccessibilityReplicant::MessageReceived(BMessage* message)
 				settings.slow_keys = !settings.slow_keys;
 			else if (strcmp(key, "mouse") == 0)
 				settings.mouse_keys = !settings.mouse_keys;
-			else if (strcmp(key, "contrast") == 0)
+			else if (strcmp(key, "contrast") == 0) {
 				settings.high_contrast = !settings.high_contrast;
+				accessibility_apply_high_contrast(settings.high_contrast);
+			}
 			else if (strcmp(key, "visual") == 0)
 				settings.visual_alerts = !settings.visual_alerts;
 			else if (strcmp(key, "mono") == 0) {
+				// notification_server applies it from the saved file.
 				settings.mono_audio = !settings.mono_audio;
-				// Same apply path as the preflet; saving alone does
-				// not change what the audio graph does.
-				accessibility_apply_mono_audio(settings.mono_audio);
 			} else if (strcmp(key, "motion") == 0)
 				settings.reduce_motion = !settings.reduce_motion;
 			accessibility_save_settings(settings);

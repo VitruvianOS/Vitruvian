@@ -10,7 +10,6 @@
 enum {
 	kMsgCameraDeviceSelected = 'CAdc',
 	kMsgCameraFrame          = 'CAdf',
-	kMsgCameraRefresh        = 'CAdr',
 	kMsgCameraControlChanged = 'CAct',
 	kMsgCameraResetControls  = 'CArs',
 	kMsgCameraSetDefault     = 'CAcs'

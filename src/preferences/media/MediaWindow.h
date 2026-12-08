@@ -1,6 +1,6 @@
 /*
  * Copyright 2026, Vitruvian Project.
- * Media preferences: main window with sidebar (Output / Input / Streams /
+ * Media preferences: main window with sidebar (Output / Input / Camera / Streams /
  * Hardware / Sounds) and content pane.
  * Distributed under the terms of the MIT License.
  */
@@ -26,6 +26,7 @@ class DeviceListView;
 class StreamListView;
 class MixerSectionView;
 class HardwareSectionView;
+class CameraSectionView;
 
 #define kMediaSettingsFile "Media_prefs_settings"
 
@@ -44,7 +45,8 @@ private:
 				kStreamsSection   = kMediaSectionStreams,
 				kHardwareSection  = kMediaSectionHardware,
 				kSoundsSection    = kMediaSectionSounds,
-				kMixerSection     = kMediaSectionMixer
+				kMixerSection     = kMediaSectionMixer,
+				kCameraSection    = kMediaSectionCamera
 			};
 
 			std::vector<int32>	fSidebarSections;
@@ -69,6 +71,7 @@ private:
 			StreamListView*	fStreamsView;
 			HardwareSectionView*	fHardwareView;
 			BView*			fSoundsView;
+			CameraSectionView*	fCameraView;
 
 			BStringView*	fStatusLabel;
 			bool			fWatchingPipeWire;

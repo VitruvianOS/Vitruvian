@@ -3,12 +3,11 @@
  * Distributed under the terms of the MIT License.
  */
 
-#include "CameraWindow.h"
+#include "CameraSectionView.h"
 
 #include <new>
 
 #include <Alert.h>
-#include <Application.h>
 #include <Autolock.h>
 #include <Catalog.h>
 #include <LayoutBuilder.h>
@@ -24,11 +23,7 @@
 
 
 #undef B_TRANSLATION_CONTEXT
-#define B_TRANSLATION_CONTEXT "Camera"
-
-
-#undef B_TRANSLATION_CONTEXT
-#define B_TRANSLATION_CONTEXT "Camera"
+#define B_TRANSLATION_CONTEXT "CameraSection"
 
 
 class CameraDeviceListItem : public BStringItem {
@@ -65,10 +60,9 @@ _LocationLabel(camera_location location)
 }
 
 
-CameraWindow::CameraWindow()
+CameraSectionView::CameraSectionView()
 	:
-	BWindow(BRect(120, 120, 720, 560), B_TRANSLATE("Camera"),
-		B_TITLED_WINDOW, B_AUTO_UPDATE_SIZE_LIMITS),
+	BGroupView("camera_section", B_HORIZONTAL, B_USE_DEFAULT_SPACING),
 	fDeviceList(NULL),
 	fDeviceScroll(NULL),
 	fPreview(NULL),
@@ -84,21 +78,91 @@ CameraWindow::CameraWindow()
 	fWhiteBalanceSlider(NULL),
 	fCamera(NULL),
 	fSelectedId(0),
-	fSelectedStableId("")
+	fSelectedStableId(""),
+	fActive(false),
+	fDirty(true)
 {
 	_BuildInterface();
+}
 
-	BMediaGraph* graph = BMediaGraph::Instance();
-	if (graph != NULL)
-		graph->StartWatching(BMessenger(this),
-			BMediaGraph::B_MEDIA_ALL_NOTIFICATIONS);
 
-	RefreshDevices();
+CameraSectionView::~CameraSectionView()
+{
+	_ReleaseCamera();
 }
 
 
 void
-CameraWindow::_BuildInterface()
+CameraSectionView::AttachedToWindow()
+{
+	BGroupView::AttachedToWindow();
+	fDeviceList->SetTarget(this);
+	fDeviceList->SetSelectionMessage(new BMessage(kMsgCameraDeviceSelected));
+	fMirrorCheck->SetTarget(this);
+	fDefaultButton->SetTarget(this);
+	fResetButton->SetTarget(this);
+	fBrightnessSlider->SetTarget(this);
+	fContrastSlider->SetTarget(this);
+	fExposureSlider->SetTarget(this);
+	fWhiteBalanceSlider->SetTarget(this);
+}
+
+
+void
+CameraSectionView::DetachedFromWindow()
+{
+	Deactivate();
+	BGroupView::DetachedFromWindow();
+}
+
+
+// The camera is open only while the section is shown.
+void
+CameraSectionView::Activate()
+{
+	if (fActive)
+		return;
+	fActive = true;
+	if (fDirty)
+		RefreshDevices();
+	else if (fSelectedId != 0)
+		_SelectDevice(fSelectedId);
+}
+
+
+void
+CameraSectionView::Deactivate()
+{
+	fActive = false;
+	_ReleaseCamera();
+}
+
+
+void
+CameraSectionView::NotifyChanged()
+{
+	if (fActive)
+		RefreshDevices();
+	else
+		fDirty = true;
+}
+
+
+void
+CameraSectionView::_ReleaseCamera()
+{
+	if (fPreview != NULL)
+		fPreview->SetCamera(NULL);
+	if (fCamera != NULL) {
+		fCamera->Stop();
+		delete fCamera;
+		fCamera = NULL;
+	}
+}
+
+
+void
+CameraSectionView::_BuildInterface()
 {
 	fDeviceList = new BListView("devices", B_SINGLE_SELECTION_LIST,
 		B_WILL_DRAW | B_FRAME_EVENTS | B_NAVIGABLE);
@@ -112,7 +176,7 @@ CameraWindow::_BuildInterface()
 	fEmptyView = new BStringView("empty", B_TRANSLATE(
 		"No cameras found\n\n"
 		"Connect a webcam or enable a built-in camera,\n"
-		"then close and reopen this preflet."));
+		"then reopen this section."));
 	fEmptyView->SetAlignment(B_ALIGN_CENTER);
 	fEmptyView->SetHighUIColor(B_LIST_ITEM_TEXT_COLOR, B_DARKEN_2_TINT);
 	fEmptyView->Hide();
@@ -155,18 +219,17 @@ CameraWindow::_BuildInterface()
 
 	// List and controls share a narrow sidebar; the preview takes the rest.
 	float sidebar = be_plain_font->StringWidth("M") * 18;
-	fDeviceScroll->SetExplicitMinSize(BSize(sidebar, B_SIZE_UNSET));
 	fDeviceScroll->SetExplicitMaxSize(BSize(sidebar, B_SIZE_UNLIMITED));
 	fControlsBox->SetExplicitMaxSize(BSize(sidebar, B_SIZE_UNSET));
-	fPreview->SetExplicitMinSize(BSize(320, 240));
-	fPreview->SetExplicitPreferredSize(BSize(640, 480));
+	// Small floor so the section fits the Media window.
+	fPreview->SetExplicitMinSize(BSize(160, 120));
+	fDeviceScroll->SetExplicitMinSize(BSize(sidebar, 40));
 	// String views cap at their text width and would pin the column.
 	fPreview->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNLIMITED));
 	fStatusLabel->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
 	fEmptyView->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
 
-	BLayoutBuilder::Group<>(this, B_HORIZONTAL, B_USE_DEFAULT_SPACING)
-		.SetInsets(B_USE_WINDOW_SPACING)
+	BLayoutBuilder::Group<>(this)
 		.AddGroup(B_VERTICAL, B_USE_SMALL_SPACING, 0.0f)
 			.Add(new BStringView("title", B_TRANSLATE("Cameras")))
 			.Add(fDeviceScroll, 1.0f)
@@ -181,8 +244,9 @@ CameraWindow::_BuildInterface()
 
 
 void
-CameraWindow::RefreshDevices()
+CameraSectionView::RefreshDevices()
 {
+	fDirty = false;
 	fDeviceList->MakeEmpty();
 
 	BMediaGraph* graph = BMediaGraph::Instance();
@@ -262,18 +326,14 @@ CameraWindow::RefreshDevices()
 
 
 void
-CameraWindow::_SelectDevice(media_client_id id)
+CameraSectionView::_SelectDevice(media_client_id id)
 {
 	fSelectedId = id;
 	fSelectedStableId = "";
 
-	// Detach the preview and stop capture before deleting.
-	fPreview->SetCamera(NULL);
-	if (fCamera != NULL) {
-		fCamera->Stop();
-		delete fCamera;
-		fCamera = NULL;
-	}
+	_ReleaseCamera();
+	if (!fActive)
+		return;
 
 	if (id == 0) {
 		fStatusLabel->SetText(B_TRANSLATE("No camera selected"));
@@ -307,7 +367,7 @@ CameraWindow::_SelectDevice(media_client_id id)
 
 
 void
-CameraWindow::_UpdateControls()
+CameraSectionView::_UpdateControls()
 {
 	if (fCamera == NULL)
 		return;
@@ -340,7 +400,7 @@ CameraWindow::_UpdateControls()
 
 
 void
-CameraWindow::_SaveDeviceSettings()
+CameraSectionView::_SaveDeviceSettings()
 {
 	if (fCamera == NULL || fSelectedStableId.IsEmpty())
 		return;
@@ -362,18 +422,13 @@ CameraWindow::_SaveDeviceSettings()
 
 
 void
-CameraWindow::_SetEmptyState(bool empty)
+CameraSectionView::_SetEmptyState(bool empty)
 {
 	if (empty) {
 		fEmptyView->Show();
 		fStatusLabel->SetText(B_TRANSLATE("No cameras found"));
 		fControlsBox->Hide();
-		if (fCamera != NULL) {
-			fPreview->SetCamera(NULL);
-			fCamera->Stop();
-			delete fCamera;
-			fCamera = NULL;
-		}
+		_ReleaseCamera();
 		fSelectedId = 0;
 	} else {
 		fEmptyView->Hide();
@@ -382,7 +437,7 @@ CameraWindow::_SetEmptyState(bool empty)
 
 
 void
-CameraWindow::MessageReceived(BMessage* message)
+CameraSectionView::MessageReceived(BMessage* message)
 {
 	switch (message->what) {
 		case kMsgCameraDeviceSelected:
@@ -411,31 +466,8 @@ CameraWindow::MessageReceived(BMessage* message)
 				RefreshDevices();
 			}
 			break;
-		case kMsgCameraRefresh:
-		case BMediaGraph::B_MEDIA_CLIENT_ADDED:
-		case BMediaGraph::B_MEDIA_CLIENT_REMOVED:
-		case BMediaGraph::B_MEDIA_DEFAULTS_CHANGED:
-			RefreshDevices();
-			break;
 		default:
-			BWindow::MessageReceived(message);
+			BGroupView::MessageReceived(message);
 			break;
 	}
-}
-
-
-bool
-CameraWindow::QuitRequested()
-{
-	if (fCamera != NULL) {
-		fPreview->SetCamera(NULL);
-		fCamera->Stop();
-		delete fCamera;
-		fCamera = NULL;
-	}
-	BMediaGraph* graph = BMediaGraph::Instance();
-	if (graph != NULL)
-		graph->StopWatching(BMessenger(this));
-	be_app->PostMessage(B_QUIT_REQUESTED);
-	return true;
 }

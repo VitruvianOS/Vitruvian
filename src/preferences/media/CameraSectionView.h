@@ -3,18 +3,19 @@
  * Distributed under the terms of the MIT License.
  */
 
-#ifndef CAMERA_WINDOW_H
-#define CAMERA_WINDOW_H
+#ifndef CAMERA_SECTION_VIEW_H
+#define CAMERA_SECTION_VIEW_H
 
 
 #include <Box.h>
+#include <ScrollView.h>
 #include <Button.h>
 #include <CheckBox.h>
 #include <ListView.h>
 #include <Message.h>
 #include <Slider.h>
 #include <StringView.h>
-#include <Window.h>
+#include <GroupView.h>
 
 #include <media2/CameraSource.h>
 
@@ -24,12 +25,19 @@
 class CameraDeviceListItem;
 
 
-class CameraWindow : public BWindow {
+class CameraSectionView : public BGroupView {
 public:
-								CameraWindow();
+								CameraSectionView();
+	virtual						~CameraSectionView();
 
+	virtual	void				AttachedToWindow();
+	virtual	void				DetachedFromWindow();
 	virtual	void				MessageReceived(BMessage* message);
-	virtual	bool				QuitRequested();
+
+			// Camera is opened on Activate and released on Deactivate.
+			void				Activate();
+			void				Deactivate();
+			void				NotifyChanged();
 
 private:
 			void				_BuildInterface();
@@ -38,6 +46,7 @@ private:
 			void				_UpdateControls();
 			void				_SetEmptyState(bool empty);
 			void				_SaveDeviceSettings();
+			void				_ReleaseCamera();
 
 			BListView*			fDeviceList;
 			BScrollView*		fDeviceScroll;
@@ -56,6 +65,8 @@ private:
 			BCameraSource*		fCamera;
 			media_client_id		fSelectedId;
 			BString				fSelectedStableId;
+			bool				fActive;
+			bool				fDirty;
 };
 
 

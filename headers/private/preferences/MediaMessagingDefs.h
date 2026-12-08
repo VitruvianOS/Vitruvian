@@ -27,5 +27,6 @@ const int32 kMediaSectionStreams  = 2;
 const int32 kMediaSectionHardware = 3;
 const int32 kMediaSectionSounds   = 4;
 const int32 kMediaSectionMixer    = 5;
+const int32 kMediaSectionCamera   = 6;
 
 #endif	// _MEDIA_MESSAGING_DEFS_H

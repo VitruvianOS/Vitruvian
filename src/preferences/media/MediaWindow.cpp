@@ -39,6 +39,7 @@
 
 #include <FlexibleLabels.h>
 
+#include "CameraSectionView.h"
 #include "DeviceListView.h"
 #include "DeviceMixerView.h"
 #include "HardwareSectionView.h"
@@ -68,6 +69,7 @@ MediaWindow::MediaWindow(BRect frame, int32 initialSection)
 	fStreamsView(NULL),
 	fHardwareView(NULL),
 	fSoundsView(NULL),
+	fCameraView(NULL),
 	fStatusLabel(NULL),
 	fWatchingPipeWire(false),
 	fWatchRetryRunner(NULL)
@@ -153,6 +155,8 @@ MediaWindow::_BuildSidebar()
 	fSidebarSections.push_back(kOutputSection);
 	fSidebar->AddItem(new BStringItem(B_TRANSLATE("Input")));
 	fSidebarSections.push_back(kInputSection);
+	fSidebar->AddItem(new BStringItem(B_TRANSLATE("Camera")));
+	fSidebarSections.push_back(kCameraSection);
 	fSidebar->AddItem(new BStringItem(B_TRANSLATE("Application volumes")));
 	fSidebarSections.push_back(kStreamsSection);
 	fSidebar->AddItem(new BStringItem(B_TRANSLATE("Hardware")));
@@ -196,6 +200,10 @@ void
 MediaWindow::_ShowSection(Section s)
 {
 	BView* section = NULL;
+
+	// The camera is open only while its section is shown.
+	if (s != kCameraSection && fCameraView != NULL)
+		fCameraView->Deactivate();
 
 	switch (s) {
 		case kOutputSection:
@@ -271,6 +279,12 @@ MediaWindow::_ShowSection(Section s)
 				fSoundsView = new SoundsSectionView();
 			section = fSoundsView;
 			break;
+
+		case kCameraSection:
+			if (fCameraView == NULL)
+				fCameraView = new CameraSectionView();
+			section = fCameraView;
+			break;
 	}
 
 	if (section == NULL)
@@ -281,6 +295,9 @@ MediaWindow::_ShowSection(Section s)
 		fCards->AddView(section);
 	MakeLabelsFlexible(section);
 	fCards->SetVisibleItem(fCards->IndexOfView(section));
+
+	if (s == kCameraSection)
+		fCameraView->Activate();
 
 	fCurrentSection = section;
 	fShownSection = s;
@@ -320,6 +337,8 @@ MediaWindow::_OnPipeWireChanged(uint32 what, uint32 deviceId)
 
 	if (fHardwareView != NULL)
 		fHardwareView->NotifyChanged(what, deviceId);
+	if (fCameraView != NULL)
+		fCameraView->NotifyChanged();
 }
 
 
@@ -451,6 +470,8 @@ MediaWindow::MessageReceived(BMessage* msg)
 bool
 MediaWindow::QuitRequested()
 {
+	if (fCameraView != NULL)
+		fCameraView->Deactivate();
 	be_app->PostMessage(B_QUIT_REQUESTED);
 	return true;
 }

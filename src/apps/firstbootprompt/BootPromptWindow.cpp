@@ -11,6 +11,7 @@
 
 #include "BootPromptWindow.h"
 
+#include <algorithm>
 #include <new>
 #include <stdio.h>
 #include <string.h>
@@ -245,7 +246,6 @@ BootPromptWindow::BootPromptWindow()
 	fTryItButton = new BButton("desktop", "",
 		new BMessage(MSG_BOOT_DESKTOP));
 	fTryItButton->SetIcon(&desktopIcon);
-	fTryItButton->MakeDefault(true);
 
 	fInstallButton = new BButton("installer", "",
 		new BMessage(MSG_RUN_INSTALLER));
@@ -255,8 +255,11 @@ BootPromptWindow::BootPromptWindow()
 	fSetupButton = new BButton("setup", "",
 		new BMessage(MSG_SETUP_INSTALL));
 	fSetupButton->SetIcon(&setupIcon);
-	if (access("/etc/vos/live", F_OK) != 0 || !root_is_persistent_rw())
+	if (access("/etc/vos/live", F_OK) != 0 || !root_is_persistent_rw()) {
 		fSetupButton->Hide();
+		fTryItButton->MakeDefault(true);
+	} else
+		fSetupButton->MakeDefault(true);
 
 	data = (const uint8_t*)res->LoadResource('VICN', "Language", &size);
 	IconView* languageIcon = new IconView(B_LARGE_ICON);
@@ -277,9 +280,21 @@ BootPromptWindow::BootPromptWindow()
 		B_SIZE_UNSET));
 	// Reserve room for verbose locales so width doesn't jump on language
 	// changes.
-	float labelWidth = fKeymapsMenuLabel->StringWidth("Disposition du clavier")
-		+ 16;
+	static const char* kLongLabels[] = {
+		"Disposition du clavier", "Tastaturbelegung",
+		"Distribución del teclado", "Layout della tastiera"
+	};
+	float labelWidth = 0;
+	for (size_t i = 0; i < sizeof(kLongLabels) / sizeof(kLongLabels[0]); i++) {
+		labelWidth = std::max(labelWidth,
+			fKeymapsMenuLabel->StringWidth(kLongLabels[i]));
+	}
+	labelWidth += 16;
 	fKeymapsMenuLabel->SetExplicitMinSize(BSize(labelWidth, B_SIZE_UNSET));
+
+	const BAlignment labelAlign(B_ALIGN_LEFT, B_ALIGN_VERTICAL_CENTER);
+	fLanguagesLabelView->SetExplicitAlignment(labelAlign);
+	fKeymapsMenuLabel->SetExplicitAlignment(labelAlign);
 
 	fLanguagesListView = new BListView();
 	BScrollView* languagesScrollView = new BScrollView("languagesScroll",
@@ -287,6 +302,16 @@ BootPromptWindow::BootPromptWindow()
 
 	// Sized so the window fits within 640x480 at a 12pt font.
 	float width = 640 * be_plain_font->Size() / 12 - (labelWidth + 64);
+	fKeymapsMenuField = new BMenuField("", "", new BMenu(""));
+	fKeymapsMenuField->Menu()->SetLabelFromMarked(true);
+	// Strings first, so the buttons row can set a floor on the width.
+	_UpdateStrings();
+	float spacing = be_control_look->DefaultItemSpacing();
+	float buttonsWidth = fInstallButton->PreferredSize().width
+		+ fTryItButton->PreferredSize().width + spacing;
+	if (!fSetupButton->IsHidden(fSetupButton))
+		buttonsWidth += fSetupButton->PreferredSize().width + spacing;
+	width = std::max(width, buttonsWidth);
 	float height = be_plain_font->Size() * 23;
 	fInfoTextView->SetExplicitMinSize(BSize(width, height));
 	fInfoTextView->SetExplicitMaxSize(BSize(width, B_SIZE_UNSET));
@@ -295,8 +320,6 @@ BootPromptWindow::BootPromptWindow()
 		BSize(fLanguagesListView->StringWidth("Português (Brasil)"),
 		height));
 
-	fKeymapsMenuField = new BMenuField("", "", new BMenu(""));
-	fKeymapsMenuField->Menu()->SetLabelFromMarked(true);
 
 	_InitCatalog(true);
 	_PopulateLanguages();
@@ -304,19 +327,16 @@ BootPromptWindow::BootPromptWindow()
 
 	BLayoutBuilder::Group<>(this, B_HORIZONTAL)
 		.SetInsets(B_USE_WINDOW_SPACING)
-		.AddGroup(B_VERTICAL, 0)
-			.SetInsets(0, 0, 0, B_USE_SMALL_SPACING)
-			.AddGroup(B_HORIZONTAL)
+		.AddGroup(B_VERTICAL, B_USE_SMALL_SPACING)
+			.AddGroup(B_HORIZONTAL, B_USE_SMALL_SPACING)
 				.Add(languageIcon)
 				.Add(fLanguagesLabelView)
-				.SetInsets(0, 0, 0, B_USE_SMALL_SPACING)
 			.End()
 			.Add(languagesScrollView)
-			.AddGroup(B_HORIZONTAL)
+			.AddStrut(be_control_look->DefaultItemSpacing() / 2)
+			.AddGroup(B_HORIZONTAL, B_USE_SMALL_SPACING)
 				.Add(keymapIcon)
 				.Add(fKeymapsMenuLabel)
-				.SetInsets(0, B_USE_DEFAULT_SPACING, 0,
-					B_USE_SMALL_SPACING)
 			.End()
 			.Add(fKeymapsMenuField)
 		.End()
@@ -338,6 +358,7 @@ BootPromptWindow::BootPromptWindow()
 	ResizeToPreferred();
 
 	_UpdateStrings();
+	ResizeToPreferred();
 	CenterOnScreen(B_MAIN_SCREEN_ID);
 	Show();
 }
@@ -418,9 +439,8 @@ BootPromptWindow::QuitRequested()
 	// screen, so a reboot is the safe action).
 	BAlert* alert = new(std::nothrow) BAlert(
 		B_TRANSLATE_SYSTEM_NAME("Quit"),
-		B_TRANSLATE("Are you sure you want to close this window? This will "
-			"restart your system!"),
-		B_TRANSLATE("Cancel"), B_TRANSLATE("Restart system"), NULL,
+		B_TRANSLATE("Closing this window restarts the computer."),
+		B_TRANSLATE("Cancel"), B_TRANSLATE("Restart"), NULL,
 		B_WIDTH_AS_USUAL, B_STOP_ALERT);
 
 	if (alert != NULL) {
@@ -475,22 +495,20 @@ BootPromptWindow::_UpdateStrings()
 		"later.");
 	intro << "\n\n";
 	// A disk root keeps what a guest session writes; read-only media do not.
-	if (fSetupButton->IsHidden()) {
+	if (fSetupButton->IsHidden(fSetupButton)) {
 		intro << B_TRANSLATE_COMMENT(
-			"Try It Now starts the desktop from this media without touching "
-			"your disks. Install copies V\\OS to a disk of your choice.",
+			"Try V\\OS without touching your disks, or install it to one.",
 			"Live media: two buttons follow this text.");
 	} else {
 		intro << B_TRANSLATE_COMMENT(
-			"Try It Now starts the desktop with a guest account. Set up this "
-			"install keeps V\\OS on this disk and creates your own account. "
-			"Install copies V\\OS to another disk.",
+			"Try V\\OS as a guest, keep it on this disk, or install it to "
+			"another one.",
 			"Installed disk: three buttons follow this text.");
 	}
 	fInfoTextView->SetText(intro.String());
-	fTryItButton->SetLabel(B_TRANSLATE("Try It Now"));
+	fTryItButton->SetLabel(B_TRANSLATE("Try V\\OS"));
 	fInstallButton->SetLabel(B_TRANSLATE("Install"));
-	fSetupButton->SetLabel(B_TRANSLATE("Set up this install"));
+	fSetupButton->SetLabel(B_TRANSLATE("Setup this install"));
 
 	fLanguagesLabelView->SetText(B_TRANSLATE("Language"));
 	fKeymapsMenuLabel->SetText(B_TRANSLATE("Keymap"));

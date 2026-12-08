@@ -293,6 +293,28 @@ VosNetworkSharesValidOptions(const char* options)
 }
 
 
+std::string
+VosNetworkSharesMakeId(const VosNetworkShareSpec& spec)
+{
+	std::string leaf = spec.exportName;
+	size_t slash = leaf.find_last_of('/');
+	if (slash != std::string::npos)
+		leaf = leaf.substr(slash + 1);
+	std::string id = spec.server + "_" + leaf;
+	std::string cleaned;
+	for (size_t i = 0; i < id.size(); i++) {
+		char c = id[i];
+		if (std::isalnum((unsigned char)c) || c == '_' || c == '-')
+			cleaned += c;
+	}
+	if (cleaned.empty() || !std::isalnum((unsigned char)cleaned[0]))
+		cleaned = "share" + cleaned;
+	if (cleaned.size() > 64)
+		cleaned.resize(64);
+	return cleaned;
+}
+
+
 bool
 VosNetworkSharesValidate(const VosNetworkShareSpec& spec, std::string* error)
 {

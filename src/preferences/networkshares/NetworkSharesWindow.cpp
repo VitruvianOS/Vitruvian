@@ -353,27 +353,7 @@ NetworkSharesWindow::MessageReceived(BMessage* message)
 				message->FindString("domain", &value);
 				entry.spec.domain = value != NULL ? value : "";
 
-				std::string leaf = entry.spec.exportName;
-				size_t slash = leaf.find_last_of('/');
-				if (slash != std::string::npos)
-					leaf = leaf.substr(slash + 1);
-				std::string id = entry.spec.server + "_" + leaf;
-				std::string cleaned;
-				for (size_t i = 0; i < id.size(); i++) {
-					char c = id[i];
-					if (std::isalnum((unsigned char)c) || c == '_' || c == '-')
-						cleaned += c;
-				}
-				if (cleaned.empty() || !std::isalnum((unsigned char)cleaned[0]))
-					cleaned = "share" + cleaned;
-				if (cleaned.size() > 64)
-					cleaned.resize(64);
-				if (!std::isalnum((unsigned char)cleaned[0])) {
-					std::string prefix = "share";
-					prefix += cleaned;
-					cleaned = prefix.substr(0, 64);
-				}
-				entry.spec.id = cleaned;
+				entry.spec.id = VosNetworkSharesMakeId(entry.spec);
 
 				const char* cmd = "add";
 				struct stat st;

@@ -306,6 +306,10 @@ AddShareDialog::_BuildSpecFromFields(VosNetworkShareSpec* spec, BString* error)
 		fMountField->SetText(out.mountPoint.c_str());
 	}
 
+	// New shares are named from server and share; edits keep theirs.
+	if (out.id.empty())
+		out.id = VosNetworkSharesMakeId(out);
+
 	std::string verr;
 	if (!VosNetworkSharesValidate(out, &verr)) {
 		if (error != NULL)

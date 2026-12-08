@@ -69,6 +69,7 @@ struct VosNetworkShareSpec {
 	}
 };
 
+std::string	VosNetworkSharesMakeId(const VosNetworkShareSpec& spec);
 bool	VosNetworkSharesValidate(const VosNetworkShareSpec& spec, std::string* error);
 
 std::string	VosNetworkSharesUnitName(const VosNetworkShareSpec& spec, bool automount);

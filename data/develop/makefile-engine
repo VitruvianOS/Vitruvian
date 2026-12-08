@@ -6,12 +6,15 @@
 ## Supports Generic Makefile v2.6.
 ##   Probably works with Generic Makefile v2.0+, but support is not guaranteed.
 
-# Determine the CPU type
-MACHINE=$(shell uname -m)
-ifeq ($(MACHINE), BePC)
-	CPU = x86
+ifeq ($(TARGET_ARCH),arm)
+    CROSS_COMPILE ?= arm-linux-gnueabihf-
+    CPU = arm
+else ifeq ($(TARGET_ARCH),arm64)
+	CROSS_COMPILE ?= aarch64-linux-gnu-
+    CPU = arm64
 else
-	CPU = $(MACHINE)
+	# Determine the CPU type
+	CPU=$(shell uname -m)
 endif
 
 # Set up defaults.
@@ -27,25 +30,31 @@ ifeq ($(APP_MIME_SIG), )
 	APP_MIME_SIG = x-vnd.vos-$(NAME)
 endif
 
-ifeq ($(DRIVER_PATH), )
-	DRIVER_PATH = misc
-endif
-
 # Set the core tools if they're not already specified.
-MIMESET	:= mimeset
-XRES	:= xres
-RESCOMP	:= rc
-CC		:= $(CC)
-C++		:= $(CXX)
+MIMESET	?= mimeset
+XRES	?= xres
+RESCOMP	?= rc
+LINKCATKEYS	?= linkcatkeys
+CC	= $(CROSS_COMPILE)gcc
+C++	= $(CROSS_COMPILE)g++
+LD	:= $(CROSS_COMPILE)gcc
+SYSROOT ?=
 
-# Set up CFLAGS.
-ifeq ($(strip $(TYPE)), DRIVER)
-	CFLAGS	+= -D_KERNEL_MODE=1
-else
-	CFLAGS += `cat /etc/vos.specs`
+PKG_CONFIG ?= pkg-config
+
+PKG_CONFIG_ENV :=
+ifneq ($(strip $(SYSROOT)),)
+  PKG_CONFIG_ENV += PKG_CONFIG_SYSROOT_DIR="$(SYSROOT)"
 endif
 
-CFLAGS += -include LinuxBuildCompatibility.h
+VOS_CFLAGS := $(shell $(PKG_CONFIG_ENV) $(PKG_CONFIG) --cflags vos)
+VOS_LIBS   := $(shell $(PKG_CONFIG_ENV) $(PKG_CONFIG) --libs   vos)
+
+ifeq ($(strip $(VOS_CFLAGS)$(VOS_LIBS)),)
+  $(warning pkg-config could not resolve the Vitruvian package. Set PKG_CONFIG_PATH (or install vos.pc into the default pkg-config search path).)
+endif
+
+CFLAGS += $(VOS_CFLAGS)
 
 ifneq ($(filter SHARED STATIC, $(strip $(TYPE))), )
 	CFLAGS += -fPIC
@@ -83,25 +92,37 @@ ifeq ($(strip $(WARNINGS)), NONE)
 endif
 endif
 
-# Set up the linker & linker flags.
-ifeq ($(origin LD), default)
-	LD			:= $(CC)
+
+# Architecture-specific flags for cross-compilation.
+ifeq ($(TARGET_ARCH),arm)
+	CFLAGS += -march=armv7ve+neon-vfpv4 -mtune=cortex-a7 -mfpu=neon-vfpv4 -mfloat-abi=hard
+else ifeq ($(TARGET_ARCH),arm64)
+	CFLAGS += -march=armv8-a
 endif
+
+
 LDFLAGS		+= $(DEBUG)
+
+ifneq ($(SYSROOT),)
+    CFLAGS  += --sysroot=$(SYSROOT)
+    LDFLAGS += --sysroot=$(SYSROOT)
+endif
+
+#ifneq ($(SYSROOT),)
+#	LDFLAGS += -L$(SYSROOT)/system/lib
+#else
+#	LDFLAGS += -L/system/lib
+#endif
 
 # Binary-type-specific linker flags.
 ifeq ($(strip $(TYPE)), APP)
-	LDFLAGS += -Xlinker -soname=_APP_ -rdynamic
+	LDFLAGS += -Xlinker -soname=_APP_ -rdynamic # -Wl,-rpath,/system/lib
 else
 ifeq ($(strip $(TYPE)), SHARED)
 	LDFLAGS += -shared -Xlinker -soname=$(NAME)
 else
-ifeq ($(strip $(TYPE)), DRIVER)
-	LDFLAGS += -nostdlib /boot/system/develop/lib/_KERNEL_ \
-				/boot/system/develop/lib/haiku_version_glue.o
 ifeq ($(CPU), x86_64)
 	LDFLAGS += -z max-page-size=0x1000
-endif
 endif
 endif
 endif
@@ -150,19 +171,13 @@ VPATH += $(addprefix :, $(subst  ,:, $(filter-out $($(subst, :, ,$(VPATH))), $(S
 
 # Set up the local & system include paths and C++ stdlibs.
 LOC_INCLUDES = $(foreach path, $(SRC_PATHS) $(LOCAL_INCLUDE_PATHS), $(addprefix -I, $(path)))
-ifeq ($(CC_VER), 2)
-	INCLUDES = $(LOC_INCLUDES)
-	INCLUDES += -I-
-	INCLUDES += $(foreach path, $(SYSTEM_INCLUDE_PATHS), $(addprefix -I, $(path)))
 
-	STDCPPLIBS = stdc++.r4
-else
-	INCLUDES = -iquote./
-	INCLUDES += $(foreach path, $(SRC_PATHS) $(LOCAL_INCLUDE_PATHS), $(addprefix -iquote, $(path)))
-	INCLUDES += $(foreach path, $(SYSTEM_INCLUDE_PATHS), $(addprefix -isystem, $(path)))
+INCLUDES = -iquote./
+INCLUDES += $(foreach path, $(SRC_PATHS) $(LOCAL_INCLUDE_PATHS), $(addprefix -iquote, $(path)))
+INCLUDES += $(foreach path, $(SYSTEM_INCLUDE_PATHS), $(addprefix -isystem, $(path)))
 
-	STDCPPLIBS = stdc++ supc++
-endif
+STDCPPLIBS = stdc++ supc++
+
 
 
 # Add the -L prefix to all of the library paths.
@@ -177,10 +192,7 @@ LINK_LIBS += $(filter %.so %.a _APP_ _KERNEL_, $(LIBS))
 LINK_LIBS += $(foreach lib, $(filter-out %.so %.a _APP_ _KERNEL_, $(LIBS)), $(addprefix -l, $(lib)))
 
 # Add the linkpaths and linklibs to LDFLAGS.
-LDFLAGS += $(LINK_PATHS)  $(LINK_LIBS)
-ifneq ($(strip $(TYPE)), DRIVER)
-	LDFLAGS += -lm
-endif
+LDFLAGS += $(LINK_PATHS) $(VOS_LIBS) $(LINK_LIBS) -lm
 
 # Add the defines to CFLAGS.
 CFLAGS += $(foreach define, $(DEFINES), $(addprefix -D, $(define)))
@@ -194,7 +206,7 @@ LDFLAGS += $(LINKER_FLAGS)
 # Use the archiving tools to create an an archive if we're building a static
 # library, otherwise use the linker.
 ifeq ($(strip $(TYPE)), STATIC)
-	BUILD_LINE = ar -cru "$(TARGET)" $(OBJS)
+	BUILD_LINE = $(CROSS_COMPILE)ar -cru "$(TARGET)" $(OBJS)
 else
 	BUILD_LINE = $(LD) -o "$@" $(OBJS) $(LDFLAGS)
 endif
@@ -260,37 +272,6 @@ $(CATKEYS_DIR)::
 $(CATALOGS_DIR):: $(OBJ_DIR)
 	@[ -d $(CATALOGS_DIR) ] || mkdir $(CATALOGS_DIR) >/dev/null 2>&1
 
-# Rules to create the dependency files.
-$(OBJ_DIR)/%.d : %.c
-	mkdir -p $(OBJ_DIR); \
-	mkdepend $(LOC_INCLUDES) -p .c:$(OBJ_DIR)/%n.o -m -f "$@" $<
-$(OBJ_DIR)/%.d : %.cpp
-	mkdir -p $(OBJ_DIR); \
-	mkdepend $(LOC_INCLUDES) -p .cpp:$(OBJ_DIR)/%n.o -m -f "$@" $<
-$(OBJ_DIR)/%.d : %.cp
-	mkdir -p $(OBJ_DIR); \
-	mkdepend $(LOC_INCLUDES) -p .cp:$(OBJ_DIR)/%n.o -m -f "$@" $<
-$(OBJ_DIR)/%.d : %.cc
-	mkdir -p $(OBJ_DIR); \
-	mkdepend $(LOC_INCLUDES) -p .cc:$(OBJ_DIR)/%n.o -m -f "$@" $<
-$(OBJ_DIR)/%.d : %.cxx
-	mkdir -p $(OBJ_DIR); \
-	mkdepend $(LOC_INCLUDES) -p .cxx:$(OBJ_DIR)/%n.o -m -f "$@" $<
-$(OBJ_DIR)/%.d : %.C
-	mkdir -p $(OBJ_DIR); \
-	mkdepend $(LOC_INCLUDES) -p .C:$(OBJ_DIR)/%n.o -m -f "$@" $<
-$(OBJ_DIR)/%.d : %.CC
-	mkdir -p $(OBJ_DIR); \
-	mkdepend $(LOC_INCLUDES) -p .CC:$(OBJ_DIR)/%n.o -m -f "$@" $<
-$(OBJ_DIR)/%.d : %.CPP
-	mkdir -p $(OBJ_DIR); \
-	mkdepend $(LOC_INCLUDES) -p .CPP:$(OBJ_DIR)/%n.o -m -f "$@" $<
-$(OBJ_DIR)/%.d : %.CXX
-	mkdir -p $(OBJ_DIR); \
-	mkdepend $(LOC_INCLUDES) -p .CXX:$(OBJ_DIR)/%n.o -m -f "$@" $<
-
--include $(DEPENDS)
-
 # Rules to make the object files.
 $(OBJ_DIR)/%.o : %.c
 	$(CC) -c $< $(INCLUDES) $(CFLAGS) -o "$@"
@@ -321,7 +302,7 @@ $(OBJ_DIR)/%.rsrc : %.RDEF
 
 # Rule to compile localization data catalogs.
 $(CATALOGS_DIR)/%.catalog : $(CATKEYS_DIR)/%.catkeys
-	linkcatkeys -o "$@" -s $(APP_MIME_SIG) -l $(notdir $(basename $@)) $<
+	$(LINKCATKEYS) -o "$@" -s $(APP_MIME_SIG) -l $(notdir $(basename $@)) $<
 
 # Rule to preprocess program sources into file ready for collecting catkeys.
 $(OBJ_DIR)/$(NAME).pre : $(SRCS)
@@ -353,16 +334,6 @@ clean:
 rmapp ::
 	-rm -f $(TARGET)
 
-# Make it easy to install drivers for testing.
-USER_BIN_PATH := $(shell finddir B_USER_NONPACKAGED_ADDONS_DIRECTORY)/kernel/drivers/bin
-USER_DEV_PATH := $(shell finddir B_USER_NONPACKAGED_ADDONS_DIRECTORY)/kernel/drivers/dev
-
-driverinstall :: default
-ifeq ($(strip $(TYPE)), DRIVER)
-	copyattr --data $(TARGET) $(USER_BIN_PATH)/$(NAME)
-	mkdir -p $(USER_DEV_PATH)/$(DRIVER_PATH)
-	ln -sf $(USER_BIN_PATH)/$(NAME) $(USER_DEV_PATH)/$(DRIVER_PATH)/$(NAME)
-endif
 
 install :: default
 ifeq ($(INSTALL_DIR), )
@@ -383,4 +354,4 @@ catalogsinstall :: catalogs
 # Alternate way of storing localization catalogs: bind them into the program
 # executable's resources.
 bindcatalogs :
-	for lc in $(LOCALES); do linkcatkeys -o $(TARGET) -s $(APP_MIME_SIG) -tr -l $$lc $(CATKEYS_DIR)/$$lc.catkeys; done
+	for lc in $(LOCALES); do $(LINKCATKEYS) -o $(TARGET) -s $(APP_MIME_SIG) -tr -l $$lc $(CATKEYS_DIR)/$$lc.catkeys; done

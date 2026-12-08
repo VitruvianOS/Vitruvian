@@ -98,7 +98,7 @@ Application(filepanel      SOURCES filepanel.cpp        LIBS tracker localestub)
 #Application(setvolume      SOURCES setvolume.cpp        LIBS media)
 
 # be + package (package kit not yet implemented)
-#Application(findpaths      SOURCES findpaths.cpp        LIBS package)
+Application(findpaths      SOURCES findpaths.cpp)
 
 else()
 

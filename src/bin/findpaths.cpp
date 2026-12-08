@@ -9,14 +9,14 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <package/PackageResolvableExpression.h>
-#include <package/manager/Exceptions.h>
+//#include <package/PackageResolvableExpression.h>
+//#include <package/manager/Exceptions.h>
 #include <Path.h>
 #include <PathFinder.h>
 #include <StringList.h>
 
 
-using namespace BPackageKit::BManager::BPrivate;
+//using namespace BPackageKit::BManager::BPrivate;
 
 
 extern const char* __progname;
@@ -249,14 +249,14 @@ main(int argc, const char* const* argv)
 	}
 
 	if (referencePath != NULL || resolvable != NULL) {
-		try {
+		//try {
 			BPathFinder pathFinder;
 			if (referencePath != NULL) {
 				pathFinder.SetTo(referencePath, dependency);
 			} else {
-				pathFinder.SetTo(
-					BPackageKit::BPackageResolvableExpression(resolvable),
-					dependency);
+				//pathFinder.SetTo(
+				//	BPackageKit::BPackageResolvableExpression(resolvable),
+				//	dependency);
 			}
 
 			BPath path;
@@ -269,7 +269,7 @@ main(int argc, const char* const* argv)
 			}
 
 			printf("%s\n", path.Path());
-		} catch(BFatalErrorException& exception) {
+		/*} catch(BFatalErrorException& exception) {
 			if (!exception.Details().IsEmpty())
 				fprintf(stderr, "%s", exception.Details().String());
 			if (exception.Error() == B_OK) {
@@ -279,7 +279,7 @@ main(int argc, const char* const* argv)
 					strerror(exception.Error()));
 			}
 			return 1;
-		}
+		}*/
 	} else {
 		BStringList paths;
 		status_t error = BPathFinder::FindPaths(architecture, baseDirectory,

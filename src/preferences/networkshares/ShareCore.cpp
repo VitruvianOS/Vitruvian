@@ -468,6 +468,8 @@ VosNetworkSharesWriteUnitText(const VosNetworkShareSpec& spec, bool automount,
 		}
 		out << "Options=" << options << "\n";
 		out << "TimeoutSec=15\n";
+		// Kernel-held references (node monitoring) must not pin the mount.
+		out << "LazyUnmount=yes\n";
 	}
 	// WantedBy multi-user only: never local-fs / sysroot, so a failing
 	// share cannot delay or fail the root filesystem transaction.

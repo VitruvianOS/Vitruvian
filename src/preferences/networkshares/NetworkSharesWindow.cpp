@@ -229,28 +229,26 @@ void
 NetworkSharesWindow::_RunHelper(const char* command, const ShareListEntry& entry,
 	const BString& extraArgs)
 {
+	// Fields are joined with a unit separator so empty ones survive.
+	const char kSep = '\x1f';
 	BString args;
 	BString stdinData;
-	args << entry.spec.id.c_str() << " ";
+	args << entry.spec.id.c_str();
 	if (strcmp(command, "add") == 0 || strcmp(command, "edit") == 0) {
-		args << VosNetworkSharesProtocolName(entry.spec.protocol) << " "
-			<< entry.spec.server.c_str() << " "
-			<< entry.spec.exportName.c_str() << " "
-			<< entry.spec.mountPoint.c_str() << " "
-			<< VosNetworkSharesModeName(entry.spec.mode) << " "
-			<< entry.spec.options.c_str() << " "
-			<< entry.spec.username.c_str() << " "
-			<< entry.spec.domain.c_str();
+		args << kSep << VosNetworkSharesProtocolName(entry.spec.protocol)
+			<< kSep << entry.spec.server.c_str()
+			<< kSep << entry.spec.exportName.c_str()
+			<< kSep << entry.spec.mountPoint.c_str()
+			<< kSep << VosNetworkSharesModeName(entry.spec.mode)
+			<< kSep << entry.spec.options.c_str()
+			<< kSep << entry.spec.username.c_str()
+			<< kSep << entry.spec.domain.c_str();
 		// SMB password goes on stdin; never on the helper argv.
 		if (entry.spec.protocol == kShareProtocolSMB
 				&& !entry.spec.password.empty())
 			stdinData << entry.spec.password.c_str() << "\n";
-	} else if (strcmp(command, "mount") == 0 || strcmp(command, "unmount") == 0
-			|| strcmp(command, "remove") == 0 || strcmp(command, "set-mode") == 0) {
-		args = entry.spec.id.c_str();
-		if (strcmp(command, "set-mode") == 0 && extraArgs.Length() > 0)
-			args << " " << extraArgs;
-	}
+	} else if (strcmp(command, "set-mode") == 0 && extraArgs.Length() > 0)
+		args << kSep << extraArgs;
 
 	fHelperBusy = true;
 	UpdateButtons();

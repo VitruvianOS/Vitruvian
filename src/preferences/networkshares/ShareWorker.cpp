@@ -55,17 +55,15 @@ _HelperThread(void* data)
 	tokens.push_back(new BString(kHelper));
 	tokens.push_back(new BString(job->fCommand));
 
-	const char* text = job->fArgs.String();
-	const char* p = text;
-	while (*p != '\0') {
-		while (*p == ' ')
-			p++;
-		if (*p == '\0')
+	// One argument per unit-separated field, empty ones included.
+	const char* p = job->fArgs.String();
+	while (true) {
+		const char* end = strchr(p, '\x1f');
+		int32 length = end != NULL ? (int32)(end - p) : (int32)strlen(p);
+		tokens.push_back(new BString(p, length));
+		if (end == NULL)
 			break;
-		const char* start = p;
-		while (*p != '\0' && *p != ' ')
-			p++;
-		tokens.push_back(new BString(start, (int32)(p - start)));
+		p = end + 1;
 	}
 
 	std::vector<char*> cargv;

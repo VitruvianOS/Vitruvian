@@ -149,6 +149,12 @@ LoginWindow::MessageReceived(BMessage* msg)
 				_ShowError("Enter a user name.");
 				break;
 			}
+			// Enter in the user field moves on to the password.
+			if (!fUnlockMode && fUser->TextView()->IsFocus()
+				&& *pass == '\0') {
+				fPassword->MakeFocus(true);
+				break;
+			}
 			fLoginButton->SetEnabled(false);
 			fStatus->SetText(fUnlockMode ? "Authenticating..."
 				: "Authenticating...");

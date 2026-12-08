@@ -37,7 +37,7 @@ private:
 									BMessage* message, BList* list);
 			bool				_SwallowMouseKeyUp(int32 key, uint32 modifiers);
 			filter_result		_SlowKeysOnKeyDown(BMessage* message,
-									int32 key);
+									int32 key, BList* list);
 			filter_result		_SlowKeysOnKeyUp(BMessage* message, int32 key,
 									BList* list);
 			filter_result		_SlowKeysOnOther(BMessage* message,
@@ -47,6 +47,16 @@ private:
 			BKeymap				fKeymap;
 			accessibility_settings	fSettings;
 			bigtime_t			fSettingsTime;
+			bigtime_t			fKeymapTime;
+
+			// Last pointer state seen in the event stream; mouse keys move
+			// relative to it without asking app_server.
+			bool				fHaveMouse;
+			BPoint				fMouseWhere;
+			uint32				fMouseButtons;
+
+			// Slow keys: key whose stashed down was released by its repeat.
+			int32				fSlowAcceptedKey;
 
 			int32				fStickyTapCount;
 			bigtime_t			fLastStickyTap;

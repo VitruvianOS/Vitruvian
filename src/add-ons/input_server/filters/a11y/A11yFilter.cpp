@@ -49,6 +49,10 @@ A11yFilter::A11yFilter()
 	:
 	fSettings(kDefaultAccessibilitySettings),
 	fSettingsTime(-1),
+	fKeymapTime(-1),
+	fHaveMouse(false),
+	fMouseButtons(0),
+	fSlowAcceptedKey(0),
 	fStickyTapCount(0),
 	fLastStickyTap(0),
 	fHasPendingKey(false),
@@ -67,6 +71,18 @@ filter_result
 A11yFilter::Filter(BMessage* message, BList* list)
 {
 	_ReloadSettings(false);
+
+	if (message->what == B_MOUSE_MOVED || message->what == B_MOUSE_DOWN
+		|| message->what == B_MOUSE_UP) {
+		BPoint where;
+		if (message->FindPoint("where", &where) == B_OK) {
+			fMouseWhere = where;
+			fHaveMouse = true;
+		}
+		int32 buttons;
+		if (message->FindInt32("buttons", &buttons) == B_OK)
+			fMouseButtons = (uint32)buttons;
+	}
 
 	// Slow keys off while a key is still stashed: drop the stash.
 	if (!fSettings.slow_keys && fHasPendingKey) {
@@ -123,7 +139,7 @@ A11yFilter::Filter(BMessage* message, BList* list)
 			return _SlowKeysOnKeyUp(message, key, list);
 		if ((message->what == B_KEY_DOWN || message->what == B_UNMAPPED_KEY_DOWN)
 				&& hasKey)
-			return _SlowKeysOnKeyDown(message, key);
+			return _SlowKeysOnKeyDown(message, key, list);
 		if (fHasPendingKey)
 			return _SlowKeysOnOther(message, list);
 	}
@@ -148,8 +164,12 @@ A11yFilter::_ReloadSettings(bool force)
 		return;
 	fSettingsTime = now;
 	accessibility_load_settings(fSettings);
-	// Modifier roles live in the keymap; reload it with the settings.
-	fKeymap.SetToCurrent();
+	// Modifier roles live in the keymap; it asks input_server, so refresh
+	// it rarely.
+	if (force || fKeymapTime < 0 || now - fKeymapTime > 5000000) {
+		fKeymapTime = now;
+		fKeymap.SetToCurrent();
+	}
 }
 
 
@@ -222,11 +242,13 @@ A11yFilter::_HandleStickyTap(int32 key)
 filter_result
 A11yFilter::_ApplyStickyModifiers(BMessage* message, BList* list)
 {
+	fStickyTapCount = 0;
 	uint32 latched = fLatchedModifiers;
 	uint32 locked = fLockedModifiers;
 	if (latched == 0 && locked == 0)
 		return B_DISPATCH_MESSAGE;
 
+	// A key between modifier presses ends any tap sequence.
 	uint32 sticky = latched | locked;
 	int32 current = 0;
 	message->FindInt32("modifiers", &current);
@@ -275,10 +297,6 @@ A11yFilter::_HandleMouseKeys(int32 key, uint32 modifiers, BMessage* message,
 	if (action == kA11yMouseKeyNone)
 		return B_DISPATCH_MESSAGE;
 
-	// NumLock on means the keypad types; leave those events alone.
-	if ((modifiers & B_NUM_LOCK) != 0)
-		return B_DISPATCH_MESSAGE;
-
 	float stepTable[] = { 1.0f, 4.0f, 10.0f, 25.0f, 50.0f };
 	int32 speed = fSettings.mouse_keys_speed;
 	if (speed < 0)
@@ -287,13 +305,17 @@ A11yFilter::_HandleMouseKeys(int32 key, uint32 modifiers, BMessage* message,
 		speed = 4;
 	float step = stepTable[speed];
 
-	BPoint where;
-	uint32 buttons = 0;
-	if (get_mouse(&where, &buttons) != B_OK)
-		return B_DISPATCH_MESSAGE;
-
 	BScreen screen(B_MAIN_SCREEN_ID);
 	BRect frame = screen.Frame();
+
+	if (!fHaveMouse) {
+		// No pointer event yet: ask app_server, else start mid-screen.
+		if (get_mouse(&fMouseWhere, &fMouseButtons) != B_OK)
+			fMouseWhere = BPoint(frame.Width() / 2, frame.Height() / 2);
+		fHaveMouse = true;
+	}
+	BPoint where = fMouseWhere;
+	uint32 buttons = fMouseButtons;
 
 	int32 clicks = 0;
 	switch (action) {
@@ -329,6 +351,7 @@ A11yFilter::_HandleMouseKeys(int32 key, uint32 modifiers, BMessage* message,
 		{
 			// KP5 click toggles the primary button.
 			where.ConstrainTo(frame);
+			fMouseWhere = where;
 			bigtime_t when = system_time();
 			BMessage* down = new BMessage(B_MOUSE_DOWN);
 			down->AddInt64("when", when);
@@ -360,6 +383,7 @@ A11yFilter::_HandleMouseKeys(int32 key, uint32 modifiers, BMessage* message,
 	}
 
 	where.ConstrainTo(frame);
+	fMouseWhere = where;
 
 	// Inject B_MOUSE_MOVED like the other input_server filters do instead
 	// of calling set_mouse_position from inside the server.
@@ -382,18 +406,28 @@ A11yFilter::_HandleMouseKeys(int32 key, uint32 modifiers, BMessage* message,
 bool
 A11yFilter::_SwallowMouseKeyUp(int32 key, uint32 modifiers)
 {
-	if ((modifiers & B_NUM_LOCK) != 0)
-		return false;
 	return a11y_mouse_key_action_for(key) != kA11yMouseKeyNone;
 }
 
 
 filter_result
-A11yFilter::_SlowKeysOnKeyDown(BMessage* message, int32 key)
+A11yFilter::_SlowKeysOnKeyDown(BMessage* message, int32 key, BList* list)
 {
-	// Key repeat while pending: still holding, still waiting.
-	if (fHasPendingKey && key == fPendingKeyKey)
-		return B_SKIP_MESSAGE;
+	// Repeat of a key already accepted: let it through.
+	if (key == fSlowAcceptedKey)
+		return B_DISPATCH_MESSAGE;
+	fSlowAcceptedKey = 0;
+
+	// Key repeat while pending: still waiting, until the hold outlasts
+	// the delay; then the stashed press stands in for this repeat.
+	if (fHasPendingKey && key == fPendingKeyKey) {
+		if (!a11y_slow_key_accept(system_time(), fPendingKeySince,
+				(int64)(fSettings.slow_keys_delay * 1000000.0f)))
+			return B_SKIP_MESSAGE;
+		fSlowAcceptedKey = key;
+		_FlushPendingSlowKey(list);
+		return B_DISPATCH_MESSAGE;
+	}
 
 	// A different key arriving before the delay rejects the pending key.
 	if (fHasPendingKey)
@@ -430,6 +464,11 @@ A11yFilter::_SlowKeysOnOther(BMessage* message, BList* list)
 filter_result
 A11yFilter::_SlowKeysOnKeyUp(BMessage* message, int32 key, BList* list)
 {
+	if (key == fSlowAcceptedKey) {
+		fSlowAcceptedKey = 0;
+		return B_DISPATCH_MESSAGE;
+	}
+
 	if (!fHasPendingKey || key != fPendingKeyKey)
 		return _SlowKeysOnOther(message, list);
 

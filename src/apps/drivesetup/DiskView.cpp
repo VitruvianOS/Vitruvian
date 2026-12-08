@@ -99,7 +99,7 @@ public:
 		fBFS = BString(partition->ContentType()) == "Be File System";
 
 		if (fBoot)
-			BIconUtils::GetVectorIcon(kLeaf, sizeof(kLeaf), fIcon);
+			BIconUtils::GetVectorIcon(kBootIcon, sizeof(kBootIcon), fIcon);
 		else if (fEncrypted)
 			BIconUtils::GetVectorIcon(kEncrypted, sizeof(kEncrypted), fIcon);
 		else if (fReadOnly)

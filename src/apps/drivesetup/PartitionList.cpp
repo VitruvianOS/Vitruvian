@@ -268,7 +268,7 @@ PartitionListRow::PartitionListRow(BPartition* partition)
 	BBitmap *icon = new BBitmap(BRect(0, 0, 15, 15), B_RGBA32);
 
 	if (fBoot)
-		BIconUtils::GetVectorIcon(kLeaf, sizeof(kLeaf), icon);
+		BIconUtils::GetVectorIcon(kBootIcon, sizeof(kBootIcon), icon);
 	else if (fEncrypted)
 		BIconUtils::GetVectorIcon(kEncrypted, sizeof(kEncrypted), icon);
 	else if (fReadOnly)

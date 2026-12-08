@@ -53,6 +53,7 @@ _HelperThread(void* data)
 	HelperJob* job = (HelperJob*)data;
 
 	std::vector<BString*> tokens;
+	tokens.push_back(new BString("pkexec"));
 	tokens.push_back(new BString(kHelper));
 	tokens.push_back(new BString(job->fCommand));
 

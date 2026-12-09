@@ -188,6 +188,7 @@ FirewallView::FirewallView()
 	fLoggingCheck = new BCheckBox("logging",
 		B_TRANSLATE("Log blocked connections"),
 		new BMessage(kMsgLogging));
+	fLoggingCheck->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
 	fRestoreButton = new BButton("restore",
 		B_TRANSLATE("Restore defaults"), new BMessage(kMsgRestoreDefaults));
 
@@ -198,7 +199,10 @@ FirewallView::FirewallView()
 
 	fAdvancedGroup = new BGroupView(B_VERTICAL, B_USE_SMALL_SPACING);
 	BLayoutBuilder::Group<>(fAdvancedGroup)
-		.Add(fOutPolicyField)
+		.AddGroup(B_HORIZONTAL)
+			.Add(fOutPolicyField)
+			.AddGlue()
+		.End()
 		.Add(fLoggingCheck)
 		.Add(fBackendLabel)
 		.AddGroup(B_HORIZONTAL)

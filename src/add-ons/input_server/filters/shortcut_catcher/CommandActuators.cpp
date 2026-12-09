@@ -880,6 +880,8 @@ KeyStrokeSequenceCommandActuator::KeyEvent(const BMessage* keyMessage,
 {
 	if (IS_KEY_DOWN(keyMessage)) {
 		BMessage temp(*keyMessage);
+		// consumers prefer the evdev code over "key"
+		temp.RemoveName("be:evdev_code");
 		int numChars = fSequence.Length();
 		for (int i = 0; i < numChars; i++) {
 			char nextChar = fSequence.ByteAt(i);

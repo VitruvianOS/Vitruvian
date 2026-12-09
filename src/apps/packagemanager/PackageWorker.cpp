@@ -626,6 +626,15 @@ PackageWorker::_RunApplyChanges(const BObjectList<BString, true>* installOwned,
 
 	fBackend->SetProgressHook(worker_progress, this);
 	status_t result = fBackend->ApplyTransaction(install, remove, purge);
+	if (result != B_OK && install.CountItems() > 0
+		&& fBackend->LastError() == kAptErrorNetwork) {
+		// Stale lists: refresh once and retry.
+		_ReportProgress(-1, "Updating package lists...", "");
+		if (fBackend->Update() == B_OK) {
+			_ReportProgress(-1, "Applying changes...", "");
+			result = fBackend->ApplyTransaction(install, remove, purge);
+		}
+	}
 	fBackend->SetProgressHook(NULL, NULL);
 
 	if (result != B_OK) {

@@ -52,6 +52,12 @@ MinimizeAllInputFilter::Filter(BMessage* message, BList* _list)
 			int32 modifiersHeld = modifiers & (B_COMMAND_KEY
 				| B_CONTROL_KEY | B_OPTION_KEY | B_MENU_KEY | B_SHIFT_KEY);
 
+			// bytes is a control char under Control, so test raw_char.
+			int32 rawChar;
+			if (message->FindInt32("raw_char", &rawChar) != B_OK
+				|| (rawChar != 'm' && rawChar != 'M'))
+				break;
+
 			bool minimize;
 			if (modifiersHeld == (B_COMMAND_KEY | B_CONTROL_KEY))
 				minimize = true;

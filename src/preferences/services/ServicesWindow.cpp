@@ -334,6 +334,11 @@ ServicesWindow::_BuildLayout()
 	fActiveValue = new BStringView("active", "-");
 	fSubValue = new BStringView("sub", "-");
 	fEnabledValue = new BStringView("enabled", "-");
+	// Fixed-width labels would cap the window's maximum width.
+	MakeLabelFlexible(fLoadValue);
+	MakeLabelFlexible(fActiveValue);
+	MakeLabelFlexible(fSubValue);
+	MakeLabelFlexible(fEnabledValue);
 
 	fJournalView = new BTextView("journal", be_fixed_font, NULL,
 		B_WILL_DRAW | B_FRAME_EVENTS);
@@ -354,6 +359,7 @@ ServicesWindow::_BuildLayout()
 	hint->SetAlignment(B_ALIGN_CENTER);
 	hint->SetExplicitAlignment(BAlignment(B_ALIGN_CENTER,
 		B_ALIGN_MIDDLE));
+	MakeLabelFlexible(hint);
 
 	BStringView* labels[4];
 	const char* const names[4] = {

@@ -3939,9 +3939,13 @@ BPoseView::IsValidLocation(const BRect& rect)
 			return false;
 	}
 
-	// check replicants
+	// check replicants; one covering the whole desktop (BSnow) is an
+	// overlay and would leave no slot at all
+	BRect layoutBounds(LayoutBounds());
 	for (int32 i = 0; BView* child = ChildAt(i); i++) {
 		BRect childFrame = child->Frame();
+		if (childFrame.Contains(layoutBounds))
+			continue;
 		childFrame.InsetBy(-5, -5);
 		if (childFrame.Intersects(rect))
 			return false;

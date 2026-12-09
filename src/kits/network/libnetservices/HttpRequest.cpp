@@ -24,6 +24,7 @@
 #include <Debug.h>
 #include <DynamicBuffer.h>
 #include <File.h>
+#include <NetworkAddressResolver.h>
 #include <ProxySecureSocket.h>
 #include <Socket.h>
 #include <SecureSocket.h>
@@ -553,28 +554,50 @@ BHttpRequest::_ProtocolLoop()
 status_t
 BHttpRequest::_MakeRequest()
 {
-	delete fSocket;
+	// The preferred address may be unreachable (IPv6 without a route):
+	// try the other resolved addresses, each with a fresh socket.
+	BReference<const BNetworkAddressResolver> resolver
+		= BNetworkAddressResolver::Resolve(fRemoteAddr.HostName().String(),
+			fRemoteAddr.Port(), 0);
+	uint32 cookie = 0;
+	BNetworkAddress address = fRemoteAddr;
+	status_t connectError;
+	while (true) {
+		delete fSocket;
 
-	if (fSSL) {
-		if (fContext->UseProxy()) {
-			BNetworkAddress proxy(fContext->GetProxyHost(), fContext->GetProxyPort());
-			fSocket = new(std::nothrow) BPrivate::CheckedProxySecureSocket(proxy, this);
+		if (fSSL) {
+			if (fContext->UseProxy()) {
+				BNetworkAddress proxy(fContext->GetProxyHost(),
+					fContext->GetProxyPort());
+				fSocket = new(std::nothrow) BPrivate::CheckedProxySecureSocket(
+					proxy, this);
+			} else
+				fSocket = new(std::nothrow) BPrivate::CheckedSecureSocket(this);
 		} else
-			fSocket = new(std::nothrow) BPrivate::CheckedSecureSocket(this);
-	} else
-		fSocket = new(std::nothrow) BSocket();
+			fSocket = new(std::nothrow) BSocket();
 
-	if (fSocket == NULL)
-		return B_NO_MEMORY;
+		if (fSocket == NULL)
+			return B_NO_MEMORY;
 
-	_EmitDebug(B_URL_PROTOCOL_DEBUG_TEXT, "Connection to %s on port %d.",
-		fUrl.Authority().String(), fRemoteAddr.Port());
-	status_t connectError = fSocket->Connect(fRemoteAddr);
+		_EmitDebug(B_URL_PROTOCOL_DEBUG_TEXT, "Connection to %s on port %d.",
+			fUrl.Authority().String(), address.Port());
+		connectError = fSocket->Connect(address);
+		if (connectError == B_OK)
+			break;
 
-	if (connectError != B_OK) {
 		_EmitDebug(B_URL_PROTOCOL_DEBUG_ERROR, "Socket connection error %s",
 			strerror(connectError));
-		return connectError;
+
+		bool found = false;
+		while (resolver.IsSet() && resolver->InitCheck() == B_OK
+				&& resolver->GetNextAddress(&cookie, address) == B_OK) {
+			if (!(address == fRemoteAddr)) {
+				found = true;
+				break;
+			}
+		}
+		if (!found)
+			return connectError;
 	}
 
 	//! ProtocolHook:ConnectionOpened

@@ -1143,7 +1143,7 @@ BView::SetFlags(uint32 flags)
 		uint32 changesFlags = flags ^ fFlags;
 		if (changesFlags & (B_WILL_DRAW | B_FULL_UPDATE_ON_RESIZE
 				| B_FRAME_EVENTS | B_SUBPIXEL_PRECISE
-				| B_TRANSPARENT_BACKGROUND)) {
+				| B_TRANSPARENT_BACKGROUND | B_DRAW_ON_CHILDREN)) {
 			_CheckLockAndSwitchCurrent();
 
 			fOwner->fLink->StartMessage(AS_VIEW_SET_FLAGS);

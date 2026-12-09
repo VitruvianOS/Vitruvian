@@ -8,6 +8,75 @@
 
 #include "DrmHWInterface.h"
 
+#include <dirent.h>
+#include <math.h>
+#include <stdio.h>
+#include <string.h>
+
+#include <string>
+
+#include <systemd/sd-bus.h>
+
+
+// Picks the backlight device: firmware, then platform, then raw.
+static bool
+find_backlight(std::string& _name)
+{
+	static std::string cached;
+	if (!cached.empty()) {
+		_name = cached;
+		return true;
+	}
+
+	static const char* const kTypes[] = { "firmware", "platform", "raw" };
+	int best = 3;
+	std::string bestName;
+
+	DIR* dir = opendir("/sys/class/backlight");
+	if (dir == NULL)
+		return false;
+	while (struct dirent* entry = readdir(dir)) {
+		if (entry->d_name[0] == '.')
+			continue;
+		std::string path = std::string("/sys/class/backlight/")
+			+ entry->d_name + "/type";
+		FILE* file = fopen(path.c_str(), "r");
+		if (file == NULL)
+			continue;
+		char type[32] = "";
+		if (fgets(type, sizeof(type), file) != NULL)
+			type[strcspn(type, "\n")] = '\0';
+		fclose(file);
+		for (int i = 0; i < best; i++) {
+			if (strcmp(type, kTypes[i]) == 0) {
+				best = i;
+				bestName = entry->d_name;
+				break;
+			}
+		}
+	}
+	closedir(dir);
+
+	if (bestName.empty())
+		return false;
+	cached = bestName;
+	_name = cached;
+	return true;
+}
+
+
+static bool
+read_backlight_value(const std::string& name, const char* file, long* _value)
+{
+	std::string path = "/sys/class/backlight/" + name + "/" + file;
+	FILE* f = fopen(path.c_str(), "r");
+	if (f == NULL)
+		return false;
+	bool ok = fscanf(f, "%ld", _value) == 1;
+	fclose(f);
+	return ok;
+}
+
 
 DrmOutput::DrmOutput(DrmHWInterface* owner, uint32 connector)
 	:
@@ -197,14 +266,49 @@ DrmOutput::DPMSCapabilities()
 status_t
 DrmOutput::SetBrightness(float brightness)
 {
-	return B_UNSUPPORTED;
+	std::string name;
+	if (!IsInternalPanel() || !find_backlight(name))
+		return B_UNSUPPORTED;
+
+	long max;
+	if (!read_backlight_value(name, "max_brightness", &max) || max <= 0)
+		return B_ERROR;
+
+	long value = lroundf(brightness * max);
+	if (value < 0)
+		value = 0;
+	else if (value > max)
+		value = max;
+
+	sd_bus* bus = NULL;
+	if (sd_bus_open_system(&bus) < 0)
+		return B_ERROR;
+
+	sd_bus_error err = SD_BUS_ERROR_NULL;
+	int r = sd_bus_call_method(bus, "org.freedesktop.login1",
+		"/org/freedesktop/login1/session/auto",
+		"org.freedesktop.login1.Session", "SetBrightness", &err, NULL,
+		"ssu", "backlight", name.c_str(), (uint32_t)value);
+	sd_bus_error_free(&err);
+	sd_bus_unref(bus);
+	return r < 0 ? B_ERROR : B_OK;
 }
 
 
 status_t
 DrmOutput::GetBrightness(float* brightness)
 {
-	return B_UNSUPPORTED;
+	std::string name;
+	if (!IsInternalPanel() || !find_backlight(name))
+		return B_UNSUPPORTED;
+
+	long current, max;
+	if (!read_backlight_value(name, "brightness", &current)
+		|| !read_backlight_value(name, "max_brightness", &max) || max <= 0)
+		return B_ERROR;
+
+	*brightness = (float)current / (float)max;
+	return B_OK;
 }
 
 

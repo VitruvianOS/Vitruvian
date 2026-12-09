@@ -918,6 +918,27 @@ KeyboardDevice::_ControlThread()
 			}
 		}
 
+		// Shift inverts NumLock on the keypad, as in legacy
+		if (numBytes > 0 && (fModifiers & (B_SHIFT_KEY | B_NUM_LOCK))
+				== (B_SHIFT_KEY | B_NUM_LOCK)) {
+			switch (keycode) {
+				case KEY_KP7: case KEY_KP8: case KEY_KP9:
+				case KEY_KP4: case KEY_KP6:
+				case KEY_KP1: case KEY_KP2: case KEY_KP3:
+				case KEY_KP0: case KEY_KPDOT:
+					numBytes = 0;
+					for (int i = 0; kSpecialKeys[i].code != 0; i++) {
+						if (kSpecialKeys[i].code == keycode) {
+							xkbBuf[0] = kSpecialKeys[i].byte0;
+							xkbBuf[1] = '\0';
+							numBytes = 1;
+							break;
+						}
+					}
+					break;
+			}
+		}
+
 		// Generate Ctrl+letter control chars (0x01–0x1a) from base character
 		if (numBytes == 0 && (fModifiers & B_CONTROL_KEY) != 0) {
 			// Get the character without Ctrl modifier by querying the base level.

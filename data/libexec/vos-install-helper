@@ -486,12 +486,14 @@ _do_commit_setup() {
         log "userdel vos-live failed on target"; return 3
     fi
     $_in systemctl disable userbootscript@vos-live.service 2>/dev/null || true
+    $_in dpkg --purge vos-live-session >/dev/null 2>&1 || true
     rm -f "$TARGET/etc/vos/live" || {
         log "cannot remove /etc/vos/live"; return 3; }
     rm -f "$TARGET/etc/sudoers.d/vos-live" || {
         log "cannot remove sudoers.d/vos-live"; return 3; }
-    rm -f "$TARGET/usr/share/polkit-1/rules.d/49-vitruvian-installer.rules" || {
-        log "cannot remove installer polkit rule"; return 3; }
+    rm -f "$TARGET/etc/polkit-1/rules.d/49-vos-live.rules" \
+        "$TARGET/usr/share/polkit-1/rules.d/49-vitruvian-installer.rules" || {
+        log "cannot remove live polkit rule"; return 3; }
     if [ "${_VOS_KEEP_SSH:-0}" -ne 1 ]; then
         $_in systemctl disable ssh.service 2>/dev/null || true
         $_in systemctl disable sshd.service 2>/dev/null || true
@@ -2385,9 +2387,11 @@ _purge_live_debris() {
     _pl_t="$1"; _pl_root_set="${2:-0}"
     rm -f "$_pl_t/var/lib/systemd/linger/vos-live" \
         "$_pl_t/etc/vos/live" "$_pl_t/etc/sudoers.d/vos-live" \
-        "$_pl_t/usr/share/polkit-1/rules.d/49-vitruvian-installer.rules"
+        "$_pl_t/usr/share/polkit-1/rules.d/49-vitruvian-installer.rules" \
+        "$_pl_t/etc/polkit-1/rules.d/49-vos-live.rules"
     rm -rf "$_pl_t/home/vos-live"
     if [ "$_pl_t" = "/" ]; then _pl_in=""; else _pl_in="chroot $_pl_t"; fi
+    $_pl_in dpkg --purge vos-live-session >/dev/null 2>&1 || true
     $_pl_in groupdel vos-live 2>/dev/null || true
     rm -f "$_pl_t"/etc/systemd/system/*.wants/userbootscript@vos-live.service
     # Debug images set root:live; never ship it as the installed password.
@@ -2400,7 +2404,8 @@ _purge_live_debris() {
     done
     for _f in /etc/vos/live /etc/sudoers.d/vos-live /home/vos-live \
             /var/lib/systemd/linger/vos-live \
-            /usr/share/polkit-1/rules.d/49-vitruvian-installer.rules; do
+            /usr/share/polkit-1/rules.d/49-vitruvian-installer.rules \
+            /etc/polkit-1/rules.d/49-vos-live.rules; do
         [ -e "$_pl_t$_f" ] && _pl_bad="$_pl_bad $_f"
     done
     grep -qs 'VOS_DEFAULT_USER=vos-live' \

@@ -269,6 +269,15 @@ set(CPACK_DEBIAN_DATA_PACKAGE_ARCHITECTURE "all")
 set(CPACK_DEBIAN_DATA_PACKAGE_DESCRIPTION
 	"V\\\\OS data and configuration: catalogs, fonts, MIME database and system settings")
 
+# Live session grants: on every image, purged from installed systems.
+set(CPACK_DEBIAN_LIVE_PACKAGE_NAME "vos-live-session")
+set(CPACK_DEBIAN_LIVE_PACKAGE_ARCHITECTURE "all")
+set(CPACK_DEBIAN_LIVE_PACKAGE_DEPENDS "sudo, polkitd")
+set(CPACK_DEBIAN_LIVE_PACKAGE_REPLACES "vos-data (<< ${_vos_runtime_version})")
+set(CPACK_DEBIAN_LIVE_PACKAGE_BREAKS "vos-data (<< ${_vos_runtime_version})")
+set(CPACK_DEBIAN_LIVE_DESCRIPTION
+	"V\\\\OS live session: passwordless administration for the local live user")
+
 # NetPlus starter extensions: separate so the store can update the
 # lists without an OS upgrade. CPackDeb looks the settings up by the
 # uppercased component name with the dash kept; without an explicit

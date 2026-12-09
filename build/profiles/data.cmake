@@ -112,8 +112,9 @@ install(FILES data/polkit-1/actions/org.vitruvian.firewall-status.policy
   DESTINATION /usr/share/polkit-1/actions/ COMPONENT data)
 install(FILES data/polkit-1/actions/org.vitruvian.installer.policy
   DESTINATION /usr/share/polkit-1/actions/ COMPONENT data)
+# Live session only: vos-live-session, purged by the installer.
 install(FILES data/polkit-1/rules.d/49-vitruvian-installer.rules
-  DESTINATION /usr/share/polkit-1/rules.d/ COMPONENT data)
+  DESTINATION /etc/polkit-1/rules.d/ RENAME 49-vos-live.rules COMPONENT live)
 
 install(PROGRAMS data/libexec/vos-drivesetup-helper
   DESTINATION /usr/libexec/)
@@ -163,10 +164,10 @@ install(TARGETS vos-network-shares-helper
 install(FILES data/polkit-1/actions/org.vitruvian.networkshares.policy
   DESTINATION /usr/share/polkit-1/actions/)
 
-# Consulted only when /etc/vos/live exists; Installer strips it on commit.
+# Live session only: vos-live-session, purged by the installer.
 install(FILES data/sudoers.d/vos-live
   DESTINATION /etc/sudoers.d/
-  PERMISSIONS OWNER_READ GROUP_READ COMPONENT data)
+  PERMISSIONS OWNER_READ GROUP_READ COMPONENT live)
 
 install(FILES data/systemd/sleep.conf.d/50-vos.conf
   DESTINATION /etc/systemd/sleep.conf.d/ COMPONENT data)

@@ -1,16 +1,16 @@
-// Live media only. Grants the installer and DriveSetup actions to whichever
-// user is logged into the live session -- no username or subject.active/local check, because
-// VOS runs its desktop via janus (not a logind graphical session) and the live
-// operator may be vos-live, vos_login, or any configured default user.
-//
-// This is safe because the grant self-disables off live media on two counts:
-//   1. vos-install-helper deletes THIS rule file from the target on install
-//      (commit-setup), so an installed system has no rule and falls through to
-//      auth_admin in org.vitruvian.installer.policy.
-//   2. The helper also refuses --full-install unless /etc/vos/live exists.
+// Live session only: shipped by vos-live-session, purged on install.
+// Installer and DriveSetup also run from the boot prompt, which may not
+// be a logind session. The live user's local, active session needs no
+// password; its remote sessions (ssh) are refused.
 polkit.addRule(function(action, subject) {
-    if (action.id == "org.vitruvian.installer.write-target"
-        || action.id == "org.vitruvian.drivesetup.modify-partitions") {
-        return polkit.Result.YES;
-    }
+	if (action.id == "org.vitruvian.installer.write-target"
+			|| action.id == "org.vitruvian.drivesetup.modify-partitions")
+		return polkit.Result.YES;
+	if (subject.user != "vos-live")
+		return polkit.Result.NOT_HANDLED;
+	if (!subject.local)
+		return polkit.Result.NO;
+	if (subject.active)
+		return polkit.Result.YES;
+	return polkit.Result.NOT_HANDLED;
 });

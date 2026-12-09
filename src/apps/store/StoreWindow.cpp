@@ -39,6 +39,7 @@
 #include <map>
 #include <set>
 #include <string>
+#include <vector>
 
 using namespace BPrivate::Network;
 
@@ -777,6 +778,39 @@ StoreWindow::_ReloadStates()
 }
 
 
+// Depth-first, dependencies before dependents.
+void
+StoreWindow::_CollectRequirements(StoreEntry* entry,
+	std::vector<StoreEntry*>& out, std::set<std::string>& visited) const
+{
+	for (int32 i = 0; i < entry->fRequires.CountItems(); i++) {
+		StoreEntry* component
+			= fCatalog.FindById(entry->fRequires.ItemAt(i)->String());
+		if (component == NULL
+			|| !visited.insert(component->fId.String()).second) {
+			continue;
+		}
+		_CollectRequirements(component, out, visited);
+		out.push_back(component);
+	}
+}
+
+
+void
+StoreWindow::_AddPackages(BObjectList<BString, true>& packages,
+	StoreEntry* entry) const
+{
+	for (int32 p = 0; p < entry->fPackages.CountItems(); p++) {
+		BString* name = entry->fPackages.ItemAt(p);
+		bool found = false;
+		for (int32 k = 0; k < packages.CountItems() && !found; k++)
+			found = *packages.ItemAt(k) == *name;
+		if (!found)
+			packages.AddItem(new BString(*name));
+	}
+}
+
+
 void
 StoreWindow::_StartTransaction(bool install, StoreEntry* entry)
 {
@@ -786,19 +820,14 @@ StoreWindow::_StartTransaction(bool install, StoreEntry* entry)
 	// Required components come first, then the entry's own packages.
 	BObjectList<BString, true> packages;
 	if (install) {
-		for (int32 i = 0; i < entry->fRequires.CountItems(); i++) {
-			StoreEntry* component
-				= fCatalog.FindById(entry->fRequires.ItemAt(i)->String());
-			if (component == NULL)
-				continue;
-			for (int32 p = 0; p < component->fPackages.CountItems(); p++) {
-				packages.AddItem(
-					new BString(*component->fPackages.ItemAt(p)));
-			}
-		}
+		std::vector<StoreEntry*> components;
+		std::set<std::string> visited;
+		visited.insert(entry->fId.String());
+		_CollectRequirements(entry, components, visited);
+		for (size_t c = 0; c < components.size(); c++)
+			_AddPackages(packages, components[c]);
 	}
-	for (int32 i = 0; i < entry->fPackages.CountItems(); i++)
-		packages.AddItem(new BString(*entry->fPackages.ItemAt(i)));
+	_AddPackages(packages, entry);
 
 	BMessage simulate(kMsgSimulate);
 	const char* field = install ? "install" : "remove";
@@ -895,7 +924,7 @@ StoreWindow::_Matches(StoreEntry* entry) const
 	if (fSection == "installed") {
 		if (!_IsInstalled(entry))
 			return false;
-	} else if (entry->fKind != fSection)
+	} else if (entry->fKind != fSection || !entry->AvailableOnSystem())
 		return false;
 	if (fSection == "app" && fSelectedCategory != "All"
 		&& fSelectedCategory != _categoryLabel(entry->fCategory)) {
@@ -970,13 +999,14 @@ StoreWindow::_AppendEntryJSON(BString& json, StoreEntry* entry)
 	json << ",\"launch\":"
 		<< (installed && _Launcher(entry) != NULL ? "true" : "false");
 	BString needs;
-	for (int32 r = 0; r < entry->fRequires.CountItems(); r++) {
-		StoreEntry* component
-			= fCatalog.FindById(entry->fRequires.ItemAt(r)->String());
+	std::vector<StoreEntry*> components;
+	std::set<std::string> visited;
+	visited.insert(entry->fId.String());
+	_CollectRequirements(entry, components, visited);
+	for (size_t r = 0; r < components.size(); r++) {
 		if (r > 0)
 			needs << ", ";
-		needs << (component != NULL
-			? component->fName : *entry->fRequires.ItemAt(r));
+		needs << components[r]->fName;
 	}
 	json << ",\"requires\":\"" << _jsonEscape(needs) << "\"";
 	json << ",\"packages\":[";

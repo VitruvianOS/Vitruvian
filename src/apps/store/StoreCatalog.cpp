@@ -10,7 +10,13 @@
 
 #include <Json.h>
 
+#include <Directory.h>
+#include <Entry.h>
+#include <Path.h>
+
+#include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <strings.h>
 
 
@@ -20,13 +26,28 @@
 StoreEntry::StoreEntry()
 	:
 	fRequires(2),
-	fPackages(4)
+	fPackages(4),
+	fSuites(2)
 {
 }
 
 
 StoreEntry::~StoreEntry()
 {
+}
+
+
+bool
+StoreEntry::AvailableOnSystem() const
+{
+	const BString& suite = StoreCatalog::SystemSuite();
+	if (fSuites.CountItems() == 0 || suite.IsEmpty())
+		return true;
+	for (int32 i = 0; i < fSuites.CountItems(); i++) {
+		if (*fSuites.ItemAt(i) == suite)
+			return true;
+	}
+	return false;
 }
 
 
@@ -162,6 +183,9 @@ StoreCatalog::LoadFromData(const char* json)
 		if (object.FindMessage("requires", &list) == B_OK)
 			_readStrings(list, item->fRequires);
 
+		if (object.FindMessage("suites", &list) == B_OK)
+			_readStrings(list, item->fSuites);
+
 		if (item->IsValid())
 			fEntries.AddItem(item);
 		else
@@ -186,4 +210,120 @@ StoreCatalog::FindById(const char* id) const
 			return entry;
 	}
 	return NULL;
+}
+
+
+//	#pragma mark - System suite
+
+
+static const char* const kRepoHost = "repo.v-os.dev";
+
+
+static BString
+_firstWord(const char* text)
+{
+	while (*text == ' ' || *text == '\t')
+		text++;
+	const char* end = text;
+	while (*end != '\0' && *end != ' ' && *end != '\t' && *end != '\n')
+		end++;
+	return BString(text, end - text);
+}
+
+
+// deb822: a stanza with a repo URI gives its first Suites: value.
+static BString
+_suiteFromSources(const char* path)
+{
+	FILE* file = fopen(path, "r");
+	if (file == NULL)
+		return BString();
+
+	BString suite;
+	bool match = false;
+	char line[1024];
+	for (;;) {
+		bool more = fgets(line, sizeof(line), file) != NULL;
+		if (!more || line[0] == '\n' || line[0] == '\r') {
+			if (match && !suite.IsEmpty())
+				break;
+			match = false;
+			suite = "";
+			if (!more)
+				break;
+			continue;
+		}
+		if (strncasecmp(line, "URIs:", 5) == 0) {
+			if (strstr(line, kRepoHost) != NULL)
+				match = true;
+		} else if (strncasecmp(line, "Suites:", 7) == 0)
+			suite = _firstWord(line + 7);
+	}
+	fclose(file);
+	return match ? suite : BString();
+}
+
+
+// One-line format: deb [opts] <uri> <suite> ...
+static BString
+_suiteFromList(const char* path)
+{
+	FILE* file = fopen(path, "r");
+	if (file == NULL)
+		return BString();
+
+	BString suite;
+	char line[1024];
+	while (suite.IsEmpty() && fgets(line, sizeof(line), file) != NULL) {
+		const char* p = line;
+		while (*p == ' ' || *p == '\t')
+			p++;
+		if (strncmp(p, "deb", 3) != 0 || (p[3] != ' ' && p[3] != '\t'))
+			continue;
+		p += 3;
+		while (*p == ' ' || *p == '\t')
+			p++;
+		if (*p == '[') {
+			const char* close = strchr(p, ']');
+			if (close == NULL)
+				continue;
+			p = close + 1;
+		}
+		BString uri = _firstWord(p);
+		if (uri.FindFirst(kRepoHost) < 0)
+			continue;
+		p += uri.Length();
+		while (*p == ' ' || *p == '\t')
+			p++;
+		suite = _firstWord(p);
+	}
+	fclose(file);
+	return suite;
+}
+
+
+/*static*/ const BString&
+StoreCatalog::SystemSuite()
+{
+	static bool detected = false;
+	static BString suite;
+	if (detected)
+		return suite;
+	detected = true;
+
+	BDirectory directory("/etc/apt/sources.list.d");
+	BEntry entry;
+	while (suite.IsEmpty() && directory.GetNextEntry(&entry) == B_OK) {
+		BPath path;
+		if (entry.GetPath(&path) != B_OK)
+			continue;
+		BString name(path.Leaf());
+		if (name.IEndsWith(".sources"))
+			suite = _suiteFromSources(path.Path());
+		else if (name.IEndsWith(".list"))
+			suite = _suiteFromList(path.Path());
+	}
+	if (suite.IsEmpty())
+		suite = _suiteFromList("/etc/apt/sources.list");
+	return suite;
 }

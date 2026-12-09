@@ -38,6 +38,12 @@ private:
 			void				_DispatchPageAction(const char* payload);
 			void				_ReloadStates();
 			void				_PushState();
+			void				_CollectRequirements(StoreEntry* entry,
+									std::vector<StoreEntry*>& out,
+									std::set<std::string>& visited) const;
+			void				_AddPackages(
+									BObjectList<BString, true>& packages,
+									StoreEntry* entry) const;
 			void				_StartTransaction(bool install,
 									StoreEntry* entry);
 			void				_SetStatus(const BString& status);

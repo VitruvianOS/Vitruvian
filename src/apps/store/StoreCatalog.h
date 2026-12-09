@@ -25,11 +25,15 @@ struct StoreEntry {
 			BObjectList<BString, true>	fRequires;
 			// Debian package names; one item may map to several.
 			BObjectList<BString, true>	fPackages;
+			// Suites the entry is built for; empty means all.
+			BObjectList<BString, true>	fSuites;
 
 								StoreEntry();
 								~StoreEntry();
 
 			bool				IsValid() const;
+			// False when the system's V\OS suite is known and not listed.
+			bool				AvailableOnSystem() const;
 			// Components first (installing an app may pull one),
 			// then apps, then data, each by name.
 	static	int32				Compare(const StoreEntry* a,
@@ -51,6 +55,9 @@ public:
 			StoreEntry*			EntryAt(int32 index) const
 									{ return fEntries.ItemAt(index); }
 			StoreEntry*			FindById(const char* id) const;
+
+			// Suite of the repo.v-os.dev apt source; empty if none.
+	static	const BString&		SystemSuite();
 
 private:
 			BObjectList<StoreEntry, true>	fEntries;

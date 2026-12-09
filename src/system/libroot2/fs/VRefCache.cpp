@@ -5,10 +5,12 @@
 
 #include <VRefCache.h>
 
+#include <MountInfo.h>
 #include <VRefTrack.h>
 
 #include <pthread.h>
 #include <stdio.h>
+#include <fcntl.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -27,6 +29,7 @@ struct Entry {
 	vref_id		id;
 	dev_t		dev;
 	ino_t		ino;
+	uint64_t	mnt_id;
 	vref_key	anchor_key;
 	std::unordered_set<vref_ticket>	tickets;
 };
@@ -77,6 +80,32 @@ ValidIdentity(dev_t dev, ino_t ino)
 }
 
 
+// A remounted filesystem can reuse (dev, ino); the mount id tells them apart.
+static uint64_t
+MountIdOf(int fd)
+{
+	struct statx stx;
+	if (statx(fd, "", AT_EMPTY_PATH, STATX_MNT_ID, &stx) == 0
+		&& (stx.stx_mask & STATX_MNT_ID) != 0)
+		return stx.stx_mnt_id;
+	return 0;
+}
+
+
+static bool
+MountVisible(uint64_t mntId)
+{
+	if (mntId == 0)
+		return false;
+	MountSnapshot snapshot = MountInfo::Snapshot();
+	for (const MountEntry& entry : *snapshot) {
+		if ((uint64_t)entry.mountinfo_id == mntId)
+			return true;
+	}
+	return false;
+}
+
+
 static vref_ticket
 AttachLocked(Entry* e)
 {
@@ -87,9 +116,10 @@ AttachLocked(Entry* e)
 
 
 static vref_ticket
-InsertNewLocked(vref_id id, dev_t dev, ino_t ino, vref_key key)
+InsertNewLocked(vref_id id, dev_t dev, ino_t ino, uint64_t mntId,
+	vref_key key)
 {
-	Entry* e = new Entry{ id, dev, ino, key, {} };
+	Entry* e = new Entry{ id, dev, ino, mntId, key, {} };
 	vref_ticket t = AttachLocked(e);
 	ById()[id] = e;
 	if (ValidIdentity(dev, ino))
@@ -102,8 +132,11 @@ static void
 EraseEntryLocked(Entry* e)
 {
 	ById().erase(e->id);
-	if (ValidIdentity(e->dev, e->ino))
-		ByDevIno().erase({ e->dev, e->ino });
+	if (ValidIdentity(e->dev, e->ino)) {
+		auto it = ByDevIno().find({ e->dev, e->ino });
+		if (it != ByDevIno().end() && it->second == e)
+			ByDevIno().erase(it);
+	}
 }
 
 
@@ -123,14 +156,36 @@ VRefCache::AcquireFromFd(int fd)
 
 	bool hasIdentity = ValidIdentity(st.st_dev, st.st_ino);
 	DevInoKey lookup = { st.st_dev, st.st_ino };
+	uint64_t mntId = hasIdentity ? MountIdOf(fd) : 0;
 
+	bool replace = false;
 	if (hasIdentity) {
-		std::unique_lock<std::mutex> g(Lock());
-		auto it = ByDevIno().find(lookup);
-		if (it != ByDevIno().end()) {
-			out.id = it->second->id;
-			out.ticket = AttachLocked(it->second);
-			return out;
+		uint64_t cachedMnt = 0;
+		{
+			std::unique_lock<std::mutex> g(Lock());
+			auto it = ByDevIno().find(lookup);
+			if (it == ByDevIno().end())
+				cachedMnt = mntId;
+			else if (it->second->mnt_id == mntId) {
+				out.id = it->second->id;
+				out.ticket = AttachLocked(it->second);
+				return out;
+			} else
+				cachedMnt = it->second->mnt_id;
+		}
+		// Another view of the same node (devtmpfs events come through the
+		// kernel's own mount) keeps the entry; only a detached mount that
+		// was mounted again gets a fresh one.
+		replace = cachedMnt != mntId && !MountVisible(cachedMnt)
+			&& MountVisible(mntId);
+		if (cachedMnt != mntId && !replace) {
+			std::unique_lock<std::mutex> g(Lock());
+			auto it = ByDevIno().find(lookup);
+			if (it != ByDevIno().end()) {
+				out.id = it->second->id;
+				out.ticket = AttachLocked(it->second);
+				return out;
+			}
 		}
 	}
 
@@ -147,7 +202,8 @@ VRefCache::AcquireFromFd(int fd)
 		// Race: another thread minted a slot for the same (dev, ino)
 		// while we were in create_vref. Use theirs, drop ours.
 		auto it = ByDevIno().find(lookup);
-		if (it != ByDevIno().end()) {
+		if (it != ByDevIno().end()
+			&& (!replace || it->second->mnt_id == mntId)) {
 			out.id = it->second->id;
 			out.ticket = AttachLocked(it->second);
 			g.unlock();
@@ -155,12 +211,12 @@ VRefCache::AcquireFromFd(int fd)
 			return out;
 		}
 		out.id = id;
-		out.ticket = InsertNewLocked(id, st.st_dev, st.st_ino, key);
+		out.ticket = InsertNewLocked(id, st.st_dev, st.st_ino, mntId, key);
 		return out;
 	}
 
 	out.id = id;
-	out.ticket = InsertNewLocked(id, B_INVALID_DEV, B_INVALID_INO, key);
+	out.ticket = InsertNewLocked(id, B_INVALID_DEV, B_INVALID_INO, 0, key);
 	return out;
 }
 
@@ -192,7 +248,7 @@ VRefCache::Acquire(vref_id id)
 		::release_vref(id, key);
 		return t;
 	}
-	return InsertNewLocked(id, B_INVALID_DEV, B_INVALID_INO, key);
+	return InsertNewLocked(id, B_INVALID_DEV, B_INVALID_INO, 0, key);
 }
 
 
@@ -248,7 +304,7 @@ AdoptOne(vref_id id, vref_key key)
 		::release_vref(id, key);
 		return t;
 	}
-	return InsertNewLocked(id, B_INVALID_DEV, B_INVALID_INO, key);
+	return InsertNewLocked(id, B_INVALID_DEV, B_INVALID_INO, 0, key);
 }
 
 
@@ -304,6 +360,7 @@ VRefCache::Open(vref_id id)
 				&& !ValidIdentity(it->second->dev, it->second->ino)) {
 				it->second->dev = st.st_dev;
 				it->second->ino = st.st_ino;
+				it->second->mnt_id = MountIdOf(fd);
 				ByDevIno()[{ st.st_dev, st.st_ino }] = it->second;
 			}
 		}
@@ -349,6 +406,7 @@ VRefCache::OpenPath(vref_id id)
 				&& !ValidIdentity(it->second->dev, it->second->ino)) {
 				it->second->dev = st.st_dev;
 				it->second->ino = st.st_ino;
+				it->second->mnt_id = MountIdOf(fd);
 				ByDevIno()[{ st.st_dev, st.st_ino }] = it->second;
 			}
 		}

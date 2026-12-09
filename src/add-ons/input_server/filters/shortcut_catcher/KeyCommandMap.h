@@ -47,12 +47,16 @@ public:
 									const BMessenger& sendMessagesTo);
 
 private:
+			void				_WatchSettings();
 			void 				_PutMessageToPort();
 			void 				_DeleteHKSList(BList* list);
 
 			port_id 			fPort;
 			char*				fFileName;
 			node_ref			fNodeRef;
+			node_ref			fWatchedRef;
+			bool				fWatchingFile;
+			bool				fWatchingDirectory;
 			BLocker 			fSyncSpecs;
 	// locks the lists below
 			BList				fInjects;

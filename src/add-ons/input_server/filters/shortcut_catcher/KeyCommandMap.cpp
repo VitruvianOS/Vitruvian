@@ -22,7 +22,6 @@
 #include <OS.h>
 #include <Path.h>
 #include <PathFinder.h>
-#include <PathMonitor.h>
 #include <StringList.h>
 #include <WindowScreen.h>
 
@@ -78,6 +77,8 @@ private:
 KeyCommandMap::KeyCommandMap(const char* file)
 	:
 	BLooper("Shortcuts map watcher"),
+	fWatchingFile(false),
+	fWatchingDirectory(false),
 	fSpecs(NULL)
 {
 	fFileName = new char[strlen(file) + 1];
@@ -85,8 +86,7 @@ KeyCommandMap::KeyCommandMap(const char* file)
 
 	BEntry fileEntry(fFileName);
 
-	BPrivate::BPathMonitor::StartWatching(fFileName,
-		B_WATCH_STAT | B_WATCH_FILES_ONLY, this);
+	_WatchSettings();
 
 	if (fileEntry.InitCheck() == B_OK) {
 		BMessage message(FILE_UPDATED);
@@ -107,8 +107,8 @@ KeyCommandMap::~KeyCommandMap()
 	for (int32 i = fInjects.CountItems() - 1; i >= 0; i--)
 		delete (BMessage*)fInjects.ItemAt(i);
 
-	BPrivate::BPathMonitor::StopWatching(BMessenger(this, this));
-		// don't know if this is necessary, but it can't hurt
+	if (fWatchingFile || fWatchingDirectory)
+		watch_node(&fWatchedRef, B_STOP_WATCHING, this);
 
 	_DeleteHKSList(fSpecs);
 
@@ -226,22 +226,10 @@ KeyCommandMap::MessageReceived(BMessage* message)
 			_PutMessageToPort();
 			break;
 
-		case B_PATH_MONITOR:
-		{
-			#ifdef __VOS_OLD_NODE_MONITOR_
-			const char* path = "";
-			// only fall through for appropriate file
-			if (!(message->FindString("path", &path) == B_OK
-					&& strcmp(path, fFileName) == 0)) {
-				node_ref nodeRef;
-				if (message->FindNodeRef("virtual:node", &nodeRef) != B_OK
-					|| nodeRef != fNodeRef) {
-					break;
-				}
-			}
-			#endif
-		}
-		// fall-through
+		case B_NODE_MONITOR:
+			// The file may have been created or replaced: re-arm first.
+			_WatchSettings();
+			// fall-through
 		case FILE_UPDATED:
 		{
 			BMessage fileMessage;
@@ -335,6 +323,38 @@ KeyCommandMap::_DeleteHKSList(BList* list)
 		delete (hks*)list->ItemAt(i);
 
 	delete list;
+}
+
+
+// Watches the settings file, or its directory until the file exists.
+void
+KeyCommandMap::_WatchSettings()
+{
+	BEntry entry(fFileName);
+	node_ref ref;
+	if (entry.Exists()) {
+		if (entry.GetNodeRef(&ref) != B_OK
+			|| (fWatchingFile && ref == fWatchedRef))
+			return;
+		if (fWatchingFile || fWatchingDirectory)
+			watch_node(&fWatchedRef, B_STOP_WATCHING, this);
+		fWatchingDirectory = false;
+		fWatchedRef = ref;
+		fWatchingFile = watch_node(&fWatchedRef, B_WATCH_STAT, this) == B_OK;
+		return;
+	}
+
+	if (fWatchingDirectory)
+		return;
+	if (fWatchingFile)
+		watch_node(&fWatchedRef, B_STOP_WATCHING, this);
+	fWatchingFile = false;
+	BEntry directory;
+	if (entry.GetParent(&directory) == B_OK
+		&& directory.GetNodeRef(&fWatchedRef) == B_OK) {
+		fWatchingDirectory
+			= watch_node(&fWatchedRef, B_WATCH_DIRECTORY, this) == B_OK;
+	}
 }
 
 

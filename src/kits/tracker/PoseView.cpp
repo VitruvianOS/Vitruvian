@@ -3855,7 +3855,8 @@ BPoseView::SnapPoseToGrid(BPose* pose, BRect& viewBounds)
 	poseBounds = pose->CalcRect(this);
 	poseBounds.InsetBy(-3, 0);
 	if (SlotOccupied(poseBounds, viewBounds) || !IsValidLocation(pose)) {
-		ResetPosePlacementHint();
+		// search from where the icon was put, not from the top left
+		fHintLocation = newLocation;
 		PlacePose(pose, viewBounds);
 		poseBounds = pose->CalcRect(this);
 	}
@@ -5337,7 +5338,7 @@ BPoseView::MoveSelectionInto(Model* destFolder, BContainerWindow* srcWindow,
 		}
 
 		BPoint delta = loc - where;
-		BRect viewBounds(targetView->Bounds());
+		BRect viewBounds(targetView->LayoutBounds());
 		int32 selectCount = targetView->CountSelected();
 		for (int32 index = 0; index < selectCount; index++) {
 			BPose* pose = targetView->SelectionList()->ItemAt(index);
@@ -10751,7 +10752,7 @@ BPoseView::SnapAllPosesToGrid()
 		return;
 
 	// poses already on a free grid slot are left alone
-	BRect bounds(Bounds());
+	BRect bounds(LayoutBounds());
 	int32 poseCount = fPoseList->CountItems();
 	for (int32 index = 0; index < poseCount; index++)
 		SnapPoseToGrid(fPoseList->ItemAt(index), bounds);

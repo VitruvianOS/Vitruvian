@@ -5,6 +5,6 @@ ScreenSaverAddOn(ifs
 	SOURCES
 	IFS.cpp IFSSaver.cpp
 
-	LIBS be
+	LIBS be localestub
 	RDEF IFS.rdef
 )

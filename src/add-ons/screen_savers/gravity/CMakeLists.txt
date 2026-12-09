@@ -5,6 +5,6 @@ ScreenSaverAddOn(gravity
 	SOURCES
 	ConfigView.cpp Gravity.cpp GravitySource.cpp GravityView.cpp Particle.cpp RainbowItem.cpp main.cpp
 
-	LIBS be localestub opengl GL GLU
+	LIBS be shared localestub opengl GL GLU
 	RDEF Gravity.rdef
 )

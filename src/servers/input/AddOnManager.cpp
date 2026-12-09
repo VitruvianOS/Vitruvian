@@ -565,6 +565,31 @@ AddOnManager::_RegisterDevice(BInputServerDevice* device, const entry_ref& ref,
 
 
 //!	Takes over ownership of the \a filter, regardless of success.
+static int
+filter_rank(const char* name)
+{
+	// User shortcuts beat the built-in chords.
+	if (strcmp(name, "liba11y.so") == 0)
+		return 0;
+	if (strcmp(name, "libshortcut_catcher.so") == 0)
+		return 1;
+	if (strcmp(name, "libxvitruvian.so") == 0)
+		return 3;
+	return 2;
+}
+
+
+/*static*/ bool
+AddOnManager::_FilterOrderBefore(const char* name, const char* other)
+{
+	int rank = filter_rank(name);
+	int otherRank = filter_rank(other);
+	if (rank != otherRank)
+		return rank < otherRank;
+	return strcmp(name, other) < 0;
+}
+
+
 status_t
 AddOnManager::_RegisterFilter(BInputServerFilter* filter, const entry_ref& ref,
 	image_id addOnImage)
@@ -597,7 +622,21 @@ AddOnManager::_RegisterFilter(BInputServerFilter* filter, const entry_ref& ref,
 	}
 
 	BAutolock locker(InputServer::gInputFilterListLocker);
-	if (!InputServer::gInputFilterList.AddItem(filter)) {
+	// a11y shapes modifiers first, then user shortcuts; xvitruvian taps
+	// the final stream for X.
+	int32 index = 0;
+	int32 count = InputServer::gInputFilterList.CountItems();
+	for (; index < count; index++) {
+		BInputServerFilter* other = InputServer::gInputFilterList.ItemAt(index);
+		const char* otherName = NULL;
+		for (int32 k = 0; k < fFilterList.CountItems(); k++) {
+			if (fFilterList.ItemAt(k)->add_on == other)
+				otherName = fFilterList.ItemAt(k)->ref.name;
+		}
+		if (otherName != NULL && _FilterOrderBefore(ref.name, otherName))
+			break;
+	}
+	if (!InputServer::gInputFilterList.AddItem(filter, index)) {
 		fFilterList.RemoveItem(info, false);
 		delete info;
 		return B_NO_MEMORY;

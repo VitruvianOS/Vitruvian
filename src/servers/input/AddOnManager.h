@@ -60,6 +60,8 @@ private:
 
 			status_t			_RegisterDevice(BInputServerDevice* device,
 									const entry_ref& ref, image_id image);
+	static	bool				_FilterOrderBefore(const char* name,
+									const char* other);
 			status_t			_RegisterFilter(BInputServerFilter* filter,
 									const entry_ref& ref, image_id image);
 			status_t			_RegisterMethod(BInputServerMethod* method,

@@ -232,6 +232,11 @@ _ParseRuleLine(const char* line, FirewallState& state)
 		return;
 	}
 
+	// The helper's own reply, loopback and ICMPv6 rules.
+	if (strstr(line, "ct state") != NULL || strstr(line, "if \"lo\"") != NULL
+		|| strstr(line, "ipv6-icmp") != NULL)
+		return;
+
 	FirewallRule rule;
 	rule.allow = strstr(line, " accept") != NULL;
 	if (!rule.allow && strstr(line, " drop") == NULL)

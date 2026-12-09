@@ -249,6 +249,9 @@ _ParseChainLine(const char* line, const char* chain, FirewallState& state,
 	prefix << chain;
 	if (strncmp(line, prefix.String(), prefix.Length()) != 0)
 		return;
+	// The helper's own reply and loopback rules.
+	if (strstr(line, "--ctstate") != NULL || strstr(line, " lo ") != NULL)
+		return;
 
 	int32 count = 0;
 	BString token;

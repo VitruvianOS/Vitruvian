@@ -97,8 +97,20 @@ case "$verb" in
 		else
 			hook="output"
 		fi
-		spec="{ type filter hook $hook priority 0; policy $2; }"
-		set -- nft add chain "$nft_family" "$nft_table" "$hook" "$spec"
+		if [ "$1" = "in" ]; then
+			lo="iif"
+		else
+			lo="oif"
+		fi
+		# Replies and loopback pass, or a drop policy cuts the system off.
+		bin="$(command -v nft)" || die "nft not installed"
+		"$bin" -f - <<-EOF
+			add chain $nft_family $nft_table $hook { type filter hook $hook priority 0; policy $2; }
+			add rule $nft_family $nft_table $hook ct state established,related accept
+			add rule $nft_family $nft_table $hook $lo lo accept
+			add rule $nft_family $nft_table $hook meta l4proto ipv6-icmp accept
+		EOF
+		exit 0
 		;;
 	nft-add-rule)
 		[ "$#" -eq 4 ] \
@@ -115,6 +127,9 @@ case "$verb" in
 		if [ "$2" = "any" ]; then
 			set -- nft add rule "$nft_family" "$nft_table" input \
 				"$verdict" comment "\"$label\""
+		elif [ "$3" -eq 0 ]; then
+			set -- nft add rule "$nft_family" "$nft_table" input \
+				meta l4proto "$2" "$verdict" comment "\"$label\""
 		else
 			set -- nft add rule "$nft_family" "$nft_table" input \
 				meta l4proto "$2" "$2" dport "$3" \
@@ -130,10 +145,20 @@ case "$verb" in
 		[ "$#" -eq 1 ] || die "iptables-new-chain takes a side"
 		_check_side "$1"
 		if [ "$1" = "in" ]; then
-			set -- iptables -N "$in_chain"
+			chain="$in_chain"
+			lo="-i"
 		else
-			set -- iptables -N "$out_chain"
+			chain="$out_chain"
+			lo="-o"
 		fi
+		bin="$(command -v iptables)" || die "iptables not installed"
+		"$bin" -N "$chain" || die "cannot create $chain"
+		# Replies and loopback pass, or a DROP terminal cuts the system off.
+		"$bin" -A "$chain" -m conntrack --ctstate ESTABLISHED,RELATED \
+			-j ACCEPT || die "cannot add the reply rule"
+		"$bin" -A "$chain" "$lo" lo -j ACCEPT \
+			|| die "cannot add the loopback rule"
+		exit 0
 		;;
 	iptables-flush-chain)
 		[ "$#" -eq 1 ] || die "iptables-flush-chain takes a side"

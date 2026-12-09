@@ -21,6 +21,7 @@ set(SYSTEM_APPS
 	DriveSetup
 	Expander
 	GLTeapot
+	Icon-O-Matic
 	Installer
 	LaunchBox
 	LocalSend

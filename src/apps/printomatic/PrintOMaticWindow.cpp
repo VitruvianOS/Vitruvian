@@ -12,6 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <Alert.h>
 #include <Application.h>
 #include <BitmapStream.h>
 #include <Catalog.h>
@@ -58,9 +59,14 @@
 static const char* kSettingsFileName = "PrintOMatic";
 static const float kPreviewDpi = 75.0f;
 
+enum {
+	kFormatPDF,
+	kFormatPNG,
+	kFormatJPEG
+};
 
-// Hidden view that draws a page bitmap fitted into its bounds; used
-// for BPrintJob::DrawView and for PDF picture capture.
+
+// Hidden view that draws a page bitmap fitted into its bounds.
 class PageDrawView : public BView {
 public:
 					PageDrawView()
@@ -163,12 +169,21 @@ PrinterLoadEntry(void* data)
 }
 
 
+static bool
+HasExtension(const BString& name, const char* extension)
+{
+	int32 length = name.Length();
+	int32 extLength = (int32)strlen(extension);
+	return length > extLength
+		&& name.IFindLast(extension) == length - extLength;
+}
+
+
 static status_t
 WriteBitmapFile(BBitmap* bitmap, const char* path, const char* mimeType,
 	uint32 translatorType)
 {
-	// The stream owns the bitmap it is given and deletes it with itself, while
-	// the page list still needs the original: hand it a copy.
+	// The stream deletes its bitmap, so hand it a copy.
 	BBitmap* copy = new (std::nothrow) BBitmap(*bitmap);
 	if (copy == NULL || copy->InitCheck() != B_OK) {
 		delete copy;
@@ -247,17 +262,17 @@ PrintOMaticWindow::PrintOMaticWindow(const BRect& frame, const char* scanner)
 		"1", NULL);
 	fFormatMenu = new BPopUpMenu("format");
 	BMessage* pdfItem = new BMessage(kMsgOptionChanged);
-	pdfItem->AddString("format", "PDF");
+	pdfItem->AddInt32("format", kFormatPDF);
 	fFormatMenu->AddItem(new BMenuItem("PDF", pdfItem));
 	BMessage* pngItem = new BMessage(kMsgOptionChanged);
-	pngItem->AddString("format", "PNG");
+	pngItem->AddInt32("format", kFormatPNG);
 	fFormatMenu->AddItem(new BMenuItem("PNG", pngItem));
 	BMessage* jpegItem = new BMessage(kMsgOptionChanged);
-	jpegItem->AddString("format", "JPEG");
+	jpegItem->AddInt32("format", kFormatJPEG);
 	fFormatMenu->AddItem(new BMenuItem("JPEG", jpegItem));
 	fFormatField = new BMenuField("formatField",
 		B_TRANSLATE("Format:"), fFormatMenu);
-	fFormatMenu->FindItem("PDF")->SetMarked(true);
+	fFormatMenu->ItemAt(0)->SetMarked(true);
 
 	fPreviewButton = new BButton("preview", B_TRANSLATE("Preview"),
 		new BMessage(kMsgPreview));
@@ -561,25 +576,28 @@ PrintOMaticWindow::MessageReceived(BMessage* message)
 				|| message->FindString("name", &name) != B_OK)
 				break;
 
-			const char* format = fFormatMenu->FindMarked()->Label();
+			int32 format = kFormatPDF;
+			BMenuItem* formatItem = fFormatMenu->FindMarked();
+			if (formatItem != NULL && formatItem->Message() != NULL)
+				formatItem->Message()->FindInt32("format", &format);
 
-			// The panel hands back whatever was typed: add the extension of
-			// the chosen format when it is missing.
-			const char* extension = ".jpeg";
-			if (strcmp(format, "PDF") == 0)
-				extension = ".pdf";
-			else if (strcmp(format, "PNG") == 0)
-				extension = ".png";
+			// Add the extension of the chosen format when it is missing.
+			const char* extension = ".pdf";
+			switch (format) {
+				case kFormatPNG:
+					extension = ".png";
+					break;
+				case kFormatJPEG:
+					extension = ".jpeg";
+					break;
+				default:
+					break;
+			}
 
 			BString fileName(name);
-			bool hasExtension = fileName.IFindLast(extension)
-				== fileName.Length() - (int32)strlen(extension)
-				&& fileName.Length() > (int32)strlen(extension);
-			if (strcmp(format, "JPEG") == 0 && !hasExtension) {
-				// .jpg is the same format; leave it as typed.
-				hasExtension = fileName.IFindLast(".jpg")
-					== fileName.Length() - 4 && fileName.Length() > 4;
-			}
+			bool hasExtension = HasExtension(fileName, extension);
+			if (!hasExtension && format == kFormatJPEG)
+				hasExtension = HasExtension(fileName, ".jpg");
 			if (!hasExtension)
 				fileName << extension;
 
@@ -587,63 +605,79 @@ PrintOMaticWindow::MessageReceived(BMessage* message)
 			path.Append(fileName.String());
 
 			status_t status = B_ERROR;
-			if (strcmp(format, "PDF") == 0) {
-				BList& pages = fPages;
-				// PDF assembles every scanned page.
-				BList spoolPages;
-				float paperWidth = 595;
-				float paperHeight = 842;
-				// A view can only record a picture while it belongs to a
-				// window, so attach a scratch one just for this.
-				PageDrawView* drawView = new PageDrawView();
-				AddChild(drawView);
-				drawView->Hide();
-				if (drawView->Window() == NULL) {
-					fprintf(stderr, "printomatic: page view not attached, "
-						"cannot render the PDF\n");
-					delete drawView;
-					drawView = NULL;
+			switch (format) {
+				case kFormatPDF:
+				{
+					BList& pages = fPages;
+					// PDF assembles every scanned page.
+					BList spoolPages;
+					float paperWidth = 595;
+					float paperHeight = 842;
+					// Recording a picture needs an attached view.
+					PageDrawView* drawView = new PageDrawView();
+					AddChild(drawView);
+					drawView->Hide();
+					if (drawView->Window() == NULL) {
+						(new BAlert("PrintOMatic",
+							B_TRANSLATE("Cannot render the PDF pages."),
+							B_TRANSLATE("OK")))->Go();
+						delete drawView;
+						drawView = NULL;
+					}
+					for (int32 i = 0; drawView != NULL
+						&& i < pages.CountItems(); i++) {
+						BBitmap* bitmap = static_cast<BBitmap*>(
+							pages.ItemAt(i));
+						SpooledPage* page = printcups_new_page();
+						drawView->ResizeTo(paperWidth, paperHeight);
+						drawView->SetBitmap(bitmap);
+						BPicture* picture = new BPicture;
+						drawView->BeginPicture(picture);
+						drawView->Draw(drawView->Bounds());
+						picture = drawView->EndPicture();
+						printcups_add_picture(page, picture,
+							BRect(0, 0, paperWidth - 1,
+								paperHeight - 1),
+							BPoint(0, 0));
+						spoolPages.AddItem(page);
+					}
+					if (drawView != NULL) {
+						RemoveChild(drawView);
+						delete drawView;
+					}
+					if (spoolPages.CountItems() > 0) {
+						status = printcups_render_pages_pdf(path.Path(),
+							&spoolPages, paperWidth, paperHeight, 1.0f,
+							"PrintOMatic");
+					}
+					for (int32 i = 0; i < spoolPages.CountItems();
+						i++)
+						printcups_free_page(
+							static_cast<SpooledPage*>(
+								spoolPages.ItemAt(i)));
+					break;
 				}
-				for (int32 i = 0; drawView != NULL
-					&& i < pages.CountItems(); i++) {
-					BBitmap* bitmap = static_cast<BBitmap*>(
-						pages.ItemAt(i));
-					SpooledPage* page = printcups_new_page();
-					drawView->ResizeTo(paperWidth, paperHeight);
-					drawView->SetBitmap(bitmap);
-					BPicture* picture = new BPicture;
-					drawView->BeginPicture(picture);
-					drawView->Draw(drawView->Bounds());
-					picture = drawView->EndPicture();
-					printcups_add_picture(page, picture,
-						BRect(0, 0, paperWidth - 1,
-							paperHeight - 1),
-						BPoint(0, 0));
-					spoolPages.AddItem(page);
+				case kFormatPNG:
+				{
+					if (fPages.CountItems() > 0) {
+						BBitmap* bitmap = static_cast<BBitmap*>(
+							fPages.ItemAt(0));
+						status = WriteBitmapFile(bitmap, path.Path(),
+							"image/png", B_PNG_FORMAT);
+					}
+					break;
 				}
-				if (drawView != NULL) {
-					RemoveChild(drawView);
-					delete drawView;
+				case kFormatJPEG:
+				default:
+				{
+					if (fPages.CountItems() > 0) {
+						BBitmap* bitmap = static_cast<BBitmap*>(
+							fPages.ItemAt(0));
+						status = WriteBitmapFile(bitmap, path.Path(),
+							"image/jpeg", B_JPEG_FORMAT);
+					}
+					break;
 				}
-				if (spoolPages.CountItems() > 0) {
-					status = printcups_render_pages_pdf(path.Path(),
-						&spoolPages, paperWidth, paperHeight, 1.0f,
-						"PrintOMatic");
-				}
-				for (int32 i = 0; i < spoolPages.CountItems();
-					i++)
-					printcups_free_page(
-						static_cast<SpooledPage*>(
-							spoolPages.ItemAt(i)));
-			} else if (fPages.CountItems() > 0) {
-				BBitmap* bitmap
-					= static_cast<BBitmap*>(fPages.ItemAt(0));
-				if (strcmp(format, "PNG") == 0)
-					status = WriteBitmapFile(bitmap, path.Path(),
-						"image/png", B_PNG_FORMAT);
-				else
-					status = WriteBitmapFile(bitmap, path.Path(),
-						"image/jpeg", B_JPEG_FORMAT);
 			}
 
 			if (status == B_OK) {
@@ -1167,7 +1201,7 @@ PrintOMaticWindow::_DoPrint()
 	job.SetSettings(new BMessage(settings));
 
 	BRect printable = job.PrintableRect();
-	PageDrawView* drawView = static_cast<PageDrawView*>(ChildAt(0));
+	PageDrawView* drawView = fPageDrawView;
 	drawView->ResizeTo(printable.Width() + 1, printable.Height() + 1);
 
 	job.BeginJob();
@@ -1245,8 +1279,11 @@ PrintOMaticWindow::_SaveSettings()
 			fCopiesControl->Value());
 		fCurrentDeviceSettings.AddBool("save-mode",
 			fSaveRadio->Value() == B_CONTROL_ON);
-		fCurrentDeviceSettings.AddString("format",
-			fFormatMenu->FindMarked()->Label());
+		int32 format = kFormatPDF;
+		BMenuItem* formatItem = fFormatMenu->FindMarked();
+		if (formatItem != NULL && formatItem->Message() != NULL)
+			formatItem->Message()->FindInt32("format", &format);
+		fCurrentDeviceSettings.AddInt32("format", format);
 
 		fSettings.RemoveName(fDeviceName);
 		fSettings.AddMessage(fDeviceName, &fCurrentDeviceSettings);
@@ -1321,10 +1358,18 @@ PrintOMaticWindow::_LoadSettings()
 		value << copies;
 		fCopiesControl->SetText(value.String());
 	}
-	const char* format = deviceSettings->GetString("format", "PDF");
-	BMenuItem* formatItem = fFormatMenu->FindItem(format);
-	if (formatItem != NULL)
-		formatItem->SetMarked(true);
+	int32 format = deviceSettings->GetInt32("format", kFormatPDF);
+	for (int32 i = 0; i < fFormatMenu->CountItems(); i++) {
+		BMenuItem* item = fFormatMenu->ItemAt(i);
+		BMessage* message = item->Message();
+		int32 value = 0;
+		if (message != NULL
+			&& message->FindInt32("format", &value) == B_OK
+			&& value == format) {
+			item->SetMarked(true);
+			break;
+		}
+	}
 	if (deviceSettings->GetBool("save-mode", false)) {
 		fSaveRadio->SetValue(B_CONTROL_ON);
 		fPrintRadio->SetValue(B_CONTROL_OFF);

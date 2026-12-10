@@ -14,6 +14,7 @@ set(WEB_SOURCES
 	UrlNormalize.cpp
 	WebBookmarks.cpp
 	WebExtensions.cpp
+	private/ExtensionParse.cpp
 	WebSettings.cpp
 	WebView.cpp
 )
@@ -71,6 +72,7 @@ if(PKG_CONFIG_FOUND)
 			private/UrlSchemeAdapter.cpp
 			private/WebEngine.cpp
 			private/WebkitBridge.cpp
+			private/GMParse.cpp
 		)
 		if(VOS_WEB_BACKEND STREQUAL "platform")
 			list(APPEND WEB_PRIVATE_SOURCES private/vos_platform.cpp

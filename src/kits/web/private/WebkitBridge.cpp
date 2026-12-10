@@ -7,6 +7,7 @@
 #include "webkit_bridge.h"
 #include "compositor_adapter.h"
 #include "ContentFilterStore.h"
+#include "GMParse.h"
 #include "domain_filter.h"
 #include "download_handler.h"
 #include "focus_and_cursor.h"
@@ -49,6 +50,13 @@
 #include <unistd.h>
 #include <string>
 #include <vector>
+
+using BPrivate::_GMEscapeJSON;
+using BPrivate::_GMIsLocalAddress;
+using BPrivate::_GMJsonString;
+using BPrivate::_GMReadString;
+using BPrivate::_GMSkipValue;
+using BPrivate::GMHostIsBlocked;
 
 
 // The stem of the script worlds GM userscripts and their prelude run
@@ -1580,227 +1588,6 @@ public:
 };
 
 
-static std::string
-_GMEscapeJSON(const std::string& in)
-{
-	std::string out;
-	for (char c : in) {
-		switch (c) {
-			case '"': out += "\\\""; break;
-			case '\\': out += "\\\\"; break;
-			case '\n': out += "\\n"; break;
-			case '\r': out += "\\r"; break;
-			case '\t': out += "\\t"; break;
-			default:
-				if ((unsigned char)c < 0x20) {
-					char buffer[8];
-					snprintf(buffer, sizeof(buffer), "\\u%04x", c);
-					out += buffer;
-				} else
-					out += c;
-				break;
-		}
-	}
-	return out;
-}
-
-
-// Minimal reader for the flat {key: "string-or-number"} GM payloads.
-// Only top-level keys count: a "url" or "key" inside a string value or
-// a nested object must not shadow the real one.
-static bool
-_GMReadString(const std::string& body, size_t* pos, std::string* into)
-{
-	if (*pos >= body.size() || body[*pos] != '"')
-		return false;
-	(*pos)++;
-	into->clear();
-	while (*pos < body.size() && body[*pos] != '"') {
-		char c = body[(*pos)++];
-		if (c != '\\') {
-			*into += c;
-			continue;
-		}
-		if (*pos >= body.size())
-			return false;
-		char esc = body[(*pos)++];
-		switch (esc) {
-			case 'n': *into += '\n'; break;
-			case 'r': *into += '\r'; break;
-			case 't': *into += '\t'; break;
-			case 'b': *into += '\b'; break;
-			case 'f': *into += '\f'; break;
-			case 'u': {
-				if (body.size() - *pos < 4)
-					return false;
-				unsigned code = 0;
-				for (int i = 0; i < 4; i++) {
-					char hex = body[(*pos)++];
-					code <<= 4;
-					if (hex >= '0' && hex <= '9')
-						code |= (unsigned)(hex - '0');
-					else if (hex >= 'a' && hex <= 'f')
-						code |= (unsigned)(hex - 'a' + 10);
-					else if (hex >= 'A' && hex <= 'F')
-						code |= (unsigned)(hex - 'A' + 10);
-					else
-						return false;
-				}
-				// UTF-8; code points past the BMP stay out
-				// of GM payloads and come back as '?'.
-				if (code < 0x80)
-					*into += (char)code;
-				else if (code < 0x800) {
-					*into += (char)(0xC0 | (code >> 6));
-					*into += (char)(0x80 | (code & 0x3F));
-				} else if (code < 0x10000) {
-					*into += (char)(0xE0 | (code >> 12));
-					*into += (char)(0x80 | ((code >> 6) & 0x3F));
-					*into += (char)(0x80 | (code & 0x3F));
-				} else
-					*into += '?';
-				break;
-			}
-			default: *into += esc; break;
-		}
-	}
-	if (*pos >= body.size())
-		return false;
-	(*pos)++;
-	return true;
-}
-
-
-// Skips one JSON value at *pos; false on malformed input.
-static bool
-_GMSkipValue(const std::string& body, size_t* pos)
-{
-	while (*pos < body.size() && isspace((unsigned char)body[*pos]))
-		(*pos)++;
-	if (*pos >= body.size())
-		return false;
-	char c = body[*pos];
-	if (c == '"') {
-		std::string scratch;
-		return _GMReadString(body, pos, &scratch);
-	}
-	if (c == '{' || c == '[') {
-		char close = c == '{' ? '}' : ']';
-		int depth = 0;
-		while (*pos < body.size()) {
-			char d = body[*pos];
-			if (d == '"') {
-				std::string scratch;
-				if (!_GMReadString(body, pos, &scratch))
-					return false;
-				continue;
-			}
-			if (d == c)
-				depth++;
-			else if (d == close) {
-				depth--;
-				if (depth == 0) {
-					(*pos)++;
-					return true;
-				}
-			}
-			(*pos)++;
-		}
-		return false;
-	}
-	while (*pos < body.size() && body[*pos] != ',' && body[*pos] != '}'
-		&& body[*pos] != ']' && !isspace((unsigned char)body[*pos]))
-		(*pos)++;
-	return true;
-}
-
-
-static std::string
-_GMJsonString(const std::string& body, const char* key, size_t from = 0)
-{
-	size_t pos = from;
-	while (pos < body.size() && body[pos] != '{')
-		pos++;
-	if (pos >= body.size())
-		return std::string();
-	pos++;
-	while (true) {
-		while (pos < body.size() && (isspace((unsigned char)body[pos])
-			|| body[pos] == ','))
-			pos++;
-		if (pos >= body.size() || body[pos] == '}')
-			return std::string();
-		std::string name;
-		if (!_GMReadString(body, &pos, &name))
-			return std::string();
-		while (pos < body.size() && isspace((unsigned char)body[pos]))
-			pos++;
-		if (pos >= body.size() || body[pos] != ':')
-			return std::string();
-		pos++;
-		while (pos < body.size() && isspace((unsigned char)body[pos]))
-			pos++;
-		if (name == key) {
-			if (pos < body.size() && body[pos] == '"') {
-				std::string value;
-				if (_GMReadString(body, &pos, &value))
-					return value;
-				return std::string();
-			}
-			size_t end = pos;
-			while (end < body.size() && body[end] != ','
-				&& body[end] != '}' && body[end] != ']'
-				&& !isspace((unsigned char)body[end]))
-				end++;
-			return body.substr(pos, end - pos);
-		}
-		if (!_GMSkipValue(body, &pos))
-			return std::string();
-	}
-}
-
-
-/*!	Whether an address is one a page must not reach through the GM bridge:
-	loopback, unspecified, private, carrier-grade NAT, link-local, unique
-	local or multicast. These are the user's own machine and network.
-*/
-static bool
-_GMIsLocalAddress(const struct sockaddr* address)
-{
-	if (address->sa_family == AF_INET) {
-		uint32_t a = ntohl(((const struct sockaddr_in*)address)
-			->sin_addr.s_addr);
-		return (a >> 24) == 0 || (a >> 24) == 10 || (a >> 24) == 127
-			|| (a >> 20) == (172 << 4 | 1) /* 172.16.0.0/12 */
-			|| (a >> 16) == (192 << 8 | 168)
-			|| (a >> 16) == (169 << 8 | 254)
-			|| (a >> 22) == (100 << 2 | 1) /* 100.64.0.0/10 */
-			|| (a >> 28) >= 0xe; /* multicast, reserved */
-	}
-	if (address->sa_family == AF_INET6) {
-		const struct in6_addr& a
-			= ((const struct sockaddr_in6*)address)->sin6_addr;
-		if (IN6_IS_ADDR_V4MAPPED(&a)) {
-			struct sockaddr_in v4 = {};
-			v4.sin_family = AF_INET;
-			memcpy(&v4.sin_addr, &a.s6_addr[12], 4);
-			return _GMIsLocalAddress((const struct sockaddr*)&v4);
-		}
-		// IPv4-compatible (::a.b.c.d) hides a v4 address just as well.
-		if (memcmp(&a, &in6addr_any, 12) == 0) {
-			struct sockaddr_in v4 = {};
-			v4.sin_family = AF_INET;
-			memcpy(&v4.sin_addr, &a.s6_addr[12], 4);
-			return _GMIsLocalAddress((const struct sockaddr*)&v4);
-		}
-		return IN6_IS_ADDR_LOOPBACK(&a) || IN6_IS_ADDR_UNSPECIFIED(&a)
-			|| IN6_IS_ADDR_LINKLOCAL(&a) || IN6_IS_ADDR_SITELOCAL(&a)
-			|| IN6_IS_ADDR_MULTICAST(&a)
-			|| (a.s6_addr[0] & 0xfe) == 0xfc; /* fc00::/7 */
-	}
-	return true;
-}
-
 
 /*!	The GM fetch only goes to the public web: http and https, to a host
 	that resolves to no local address. Returns an error for the reply, or
@@ -1818,6 +1605,11 @@ _GMCheckFetchTarget(const BUrl& url)
 	BString host = url.Host();
 	if (host.IsEmpty())
 		return "no host";
+
+	// Literal spellings of local hosts first: names, numeric or
+	// hex/octal IPv4, IPv6 and mapped IPv4.
+	if (BPrivate::GMHostIsBlocked(host.String()))
+		return "local address not allowed";
 
 	struct addrinfo hints = {};
 	hints.ai_family = AF_UNSPEC;

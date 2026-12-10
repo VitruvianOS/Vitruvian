@@ -6,6 +6,8 @@
 #include <web/WebExtensions.h>
 #include <web/WebDefs.h>
 
+#include "ExtensionParse.h"
+
 #include <algorithm>
 #include <cstdio>
 #include <cctype>
@@ -16,6 +18,26 @@
 
 
 namespace fs = std::filesystem;
+
+
+// The public matcher stays a thin forward: the parsing lives in
+// BPrivate::ExtensionParse, this is the exported symbol for tests.
+bool
+WebExtensionMatchPattern(const char* pattern, const char* url)
+{
+	return BPrivate::WebExtensionMatchPattern(pattern, url);
+}
+
+using BPrivate::_EscapeStateValue;
+using BPrivate::_HasControlChar;
+using BPrivate::_HostOf;
+using BPrivate::_IsSafeEntryName;
+using BPrivate::_IsSafeExtensionID;
+using BPrivate::_IsSafeGMKey;
+using BPrivate::_IsSafeRelativeName;
+using BPrivate::_ParseUserScriptHeader;
+using BPrivate::_UnescapeStateValue;
+using BPrivate::UserScriptHeader;
 
 
 //	#pragma mark - Minimal JSON reader
@@ -239,125 +261,6 @@ struct JsonReader {
 } // anonymous namespace
 
 
-//	#pragma mark - Match patterns
-
-
-static bool
-_HostMatches(const std::string& patternHost, const std::string& host)
-{
-	if (patternHost == "*")
-		return !host.empty();
-	if (patternHost.rfind("*.", 0) == 0) {
-		std::string suffix = patternHost.substr(2);
-		if (host == suffix)
-			return true;
-		if (host.size() > suffix.size() + 1) {
-			size_t pos = host.size() - suffix.size() - 1;
-			if (host[pos] == '.'
-				&& host.compare(pos + 1, suffix.size(), suffix) == 0)
-				return true;
-		}
-		return false;
-	}
-	return host == patternHost;
-}
-
-
-static bool
-_PathMatches(const std::string& pattern, const std::string& path)
-{
-	// Glob with '*'; anchored at both ends.
-	size_t pi = 0;
-	size_t si = 0;
-	size_t star = std::string::npos;
-	size_t starSi = 0;
-	while (si < path.size()) {
-		if (pi < pattern.size() && pattern[pi] == path[si]) {
-			pi++;
-			si++;
-			continue;
-		}
-		if (pi < pattern.size() && pattern[pi] == '*') {
-			star = pi++;
-			starSi = si;
-			continue;
-		}
-		if (star != std::string::npos) {
-			pi = star + 1;
-			si = ++starSi;
-			continue;
-		}
-		return false;
-	}
-	while (pi < pattern.size() && pattern[pi] == '*')
-		pi++;
-	return pi == pattern.size();
-}
-
-
-static std::string
-_StripPort(const std::string& authority)
-{
-	size_t colon = authority.rfind(':');
-	if (colon == std::string::npos)
-		return authority;
-	size_t bracket = authority.find(']');
-	if (bracket != std::string::npos && bracket < colon)
-		return authority.substr(0, colon);
-	if (bracket == std::string::npos)
-		return authority.substr(0, colon);
-	return authority;
-}
-
-
-bool
-WebExtensionMatchPattern(const char* pattern, const char* url)
-{
-	if (pattern == NULL || url == NULL)
-		return false;
-	std::string p(pattern);
-	std::string u(url);
-	if (p == "<all_urls>")
-		return u.rfind("http://", 0) == 0 || u.rfind("https://", 0) == 0
-			|| u.rfind("file://", 0) == 0;
-
-	// scheme://host[:port]/path[*query][#frag]
-	size_t schemeEnd = u.find("://");
-	if (schemeEnd == std::string::npos)
-		return false;
-	std::string scheme = u.substr(0, schemeEnd);
-	size_t authStart = schemeEnd + 3;
-	size_t pathStart = u.find('/', authStart);
-	std::string authority = pathStart == std::string::npos
-		? u.substr(authStart) : u.substr(authStart, pathStart - authStart);
-	std::string path = pathStart == std::string::npos
-		? "/" : u.substr(pathStart);
-	size_t cut = path.find_first_of("?#");
-	if (cut != std::string::npos)
-		path = path.substr(0, cut);
-
-	size_t at = authority.rfind('@');
-	if (at != std::string::npos)
-		authority = authority.substr(at + 1);
-	std::string host = _StripPort(authority);
-
-	size_t pSchemeEnd = p.find("://");
-	if (pSchemeEnd == std::string::npos)
-		return false;
-	std::string pScheme = p.substr(0, pSchemeEnd);
-	if (pScheme != "*" && pScheme != scheme)
-		return false;
-	size_t pAuthStart = pSchemeEnd + 3;
-	size_t pPathStart = p.find('/', pAuthStart);
-	std::string pAuthority = pPathStart == std::string::npos
-		? p.substr(pAuthStart) : p.substr(pAuthStart, pPathStart - pAuthStart);
-	std::string pPath = pPathStart == std::string::npos
-		? "/" : p.substr(pPathStart);
-	return _HostMatches(pAuthority, host)
-		&& _PathMatches(pPath, path);
-}
-
-
 //	#pragma mark - Extension record
 
 
@@ -383,124 +286,6 @@ _ReadFile(const fs::path& path)
 	std::ostringstream buffer;
 	buffer << file.rdbuf();
 	return buffer.str();
-}
-
-
-/*!	An extension id is used as a directory name under the user root: only
-	letters, digits, '.', '_' and '-', and not "." or "..", so that no id
-	reaches outside it.
-*/
-static bool
-_IsSafeExtensionID(const char* id)
-{
-	if (id == NULL || id[0] == '\0' || strcmp(id, ".") == 0
-		|| strcmp(id, "..") == 0)
-		return false;
-	for (const char* c = id; *c != '\0'; c++) {
-		if (!isalnum((unsigned char)*c) && *c != '.' && *c != '_'
-			&& *c != '-')
-			return false;
-	}
-	return true;
-}
-
-
-// A manifest-supplied file name stays inside its extension folder: no
-// absolute path and no ".." component.
-static bool
-_IsSafeRelativeName(const std::string& name)
-{
-	if (name.empty() || name[0] == '/' || name[0] == '\\'
-		|| name.find('\\') != std::string::npos)
-		return false;
-	size_t start = 0;
-	while (true) {
-		size_t slash = name.find('/', start);
-		size_t end = slash == std::string::npos ? name.size() : slash;
-		if (name.substr(start, end - start) == "..")
-			return false;
-		if (slash == std::string::npos)
-			return true;
-		start = slash + 1;
-	}
-}
-
-
-// Ids and keys are written to files line by line and embedded in the
-// script wrapper; control characters would corrupt both.
-static bool
-_HasControlChar(const std::string& value)
-{
-	for (char c : value) {
-		if ((unsigned char)c < 0x20 || c == 0x7f)
-			return true;
-	}
-	return false;
-}
-
-
-// A directory name under the user root: no separators and no dot
-// component, so no name reaches outside it. Spaces are allowed (GM
-// access needs the stricter id above).
-static bool
-_IsSafeEntryName(const char* name)
-{
-	if (name == NULL || name[0] == '\0' || strcmp(name, ".") == 0
-		|| strcmp(name, "..") == 0)
-		return false;
-	return !_HasControlChar(name) && strchr(name, '/') == NULL
-		&& strchr(name, '\\') == NULL;
-}
-
-
-// Userscript metadata header: // ==UserScript== ... // ==/UserScript==
-// (// ==End== also closes it).
-static void
-_ParseUserScriptHeader(const std::string& source,
-	WebExtensionRecord* extension)
-{
-	std::istringstream lines(source);
-	std::string line;
-	bool inHeader = false;
-	while (std::getline(lines, line)) {
-		if (!inHeader) {
-			if (line.find("// ==UserScript==") == 0)
-				inHeader = true;
-			continue;
-		}
-		if (line.find("// ==/UserScript==") == 0
-			|| line.find("// ==End==") == 0)
-			break;
-		if (line.find("// @") != 0)
-			continue;
-		std::string rest = line.substr(4);
-		size_t space = rest.find_first_of(" \t");
-		if (space == std::string::npos)
-			continue;
-		std::string key = rest.substr(0, space);
-		std::string value = rest.substr(space + 1);
-		while (!value.empty() && (value[0] == ' ' || value[0] == '\t'))
-			value.erase(0, 1);
-		if (key == "match")
-			extension->match.push_back(value);
-		else if (key == "run-at")
-			extension->atDocumentStart
-				= value != "document-end" && value != "document-idle";
-		else if (key == "name" && extension->info.name.empty())
-			extension->info.name = value;
-		else if (key == "version" && extension->info.version.empty())
-			extension->info.version = value;
-		else if (key == "licence" || key == "license") {
-			if (extension->info.licence.empty())
-				extension->info.licence = value;
-		} else if (key == "description"
-			&& extension->info.description.empty())
-			extension->info.description = value;
-		else if (key == "grant") {
-			if (value != "none")
-				extension->usesGM = true;
-		}
-	}
 }
 
 
@@ -636,7 +421,20 @@ BWebExtensions::_ScanRoot(const std::string& root, bool userOwned)
 			if (extension.source.empty())
 				continue;
 			// The header fills gaps the manifest left open.
-			_ParseUserScriptHeader(extension.source, &extension);
+			UserScriptHeader header;
+			_ParseUserScriptHeader(extension.source, &header);
+			for (const auto& pattern : header.match)
+				extension.match.push_back(pattern);
+			extension.atDocumentStart = header.atDocumentStart;
+			extension.usesGM = header.usesGM;
+			if (extension.info.name.empty())
+				extension.info.name = header.name;
+			if (extension.info.version.empty())
+				extension.info.version = header.version;
+			if (extension.info.licence.empty())
+				extension.info.licence = header.licence;
+			if (extension.info.description.empty())
+				extension.info.description = header.description;
 			// A userscript with no match applies to the web
 			// wherever it runs; local files need an explicit
 			// pattern.
@@ -661,38 +459,6 @@ BWebExtensions::_ScanRoot(const std::string& root, bool userOwned)
 
 		fExtensions.push_back(extension);
 	}
-}
-
-
-static std::string
-_EscapeStateValue(const std::string& in)
-{
-	std::string out;
-	for (char c : in) {
-		if (c == '\n')
-			out += "\\n";
-		else if (c == '\\')
-			out += "\\\\";
-		else
-			out += c;
-	}
-	return out;
-}
-
-
-static std::string
-_UnescapeStateValue(const std::string& in)
-{
-	std::string out;
-	for (size_t i = 0; i < in.size(); i++) {
-		if (in[i] == '\\' && i + 1 < in.size()) {
-			i++;
-			out += in[i] == 'n' ? '\n' : in[i];
-			continue;
-		}
-		out += in[i];
-	}
-	return out;
 }
 
 
@@ -879,23 +645,6 @@ BWebExtensions::SitesDisabledOn(const char* id) const
 }
 
 
-static std::string
-_HostOf(const std::string& url)
-{
-	size_t schemeEnd = url.find("://");
-	if (schemeEnd == std::string::npos)
-		return std::string();
-	size_t authStart = schemeEnd + 3;
-	size_t pathStart = url.find('/', authStart);
-	std::string authority = pathStart == std::string::npos
-		? url.substr(authStart) : url.substr(authStart, pathStart - authStart);
-	size_t at = authority.rfind('@');
-	if (at != std::string::npos)
-		authority = authority.substr(at + 1);
-	return _StripPort(authority);
-}
-
-
 bool
 BWebExtensions::_AppliesTo(const WebExtensionRecord& extension,
 	const std::string& url) const
@@ -909,7 +658,7 @@ BWebExtensions::_AppliesTo(const WebExtensionRecord& extension,
 			!= it->second.end())
 		return false;
 	for (const auto& pattern : extension.match) {
-		if (WebExtensionMatchPattern(pattern.c_str(), url.c_str()))
+		if (BPrivate::WebExtensionMatchPattern(pattern.c_str(), url.c_str()))
 			return true;
 	}
 	return false;
@@ -1005,16 +754,7 @@ _GMValuesPath(const std::string& userRoot, const std::string& id)
 
 // GM storage is for preferences: keys name a line each (so no control
 // characters and no " = " inside), values stay well under the rewrite.
-static const size_t kGMKeyLimit = 256;
 static const size_t kGMValueLimit = 64 * 1024;
-
-
-static bool
-_IsSafeGMKey(const char* key)
-{
-	return key != NULL && key[0] != '\0' && strlen(key) <= kGMKeyLimit
-		&& !_HasControlChar(key) && strstr(key, " = ") == NULL;
-}
 
 
 bool

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<!-- Copyright 2026, Dario Casalinuovo. All rights reserved. -->
+<html>
+<head><meta charset="utf-8"><title>NetPlus install handler probe</title></head>
+<body>
+<h1>Install handler probe</h1>
+<p>This page's own script posts a manifest and an icon to the
+page-world <b>netplus</b> handler with no user confirmation. Expected
+result: <b>no install</b> - no new app record, no Deskbar entry.</p>
+<p id="result" style="font:20px sans-serif">running</p>
+<script>
+// Runs in the page world, like any website's script.
+var out = document.getElementById("result");
+var handler = window.webkit && window.webkit.messageHandlers
+	&& window.webkit.messageHandlers.netplus;
+if (!handler) {
+	out.textContent = "no handler";
+} else {
+	out.textContent = "handler reachable";
+	var base = location.href.replace(/[^/]*$/, "");
+	handler.postMessage(JSON.stringify({ handler: "netplus-manifest",
+		url: base + "install-probe.html", page: location.href,
+		text: JSON.stringify({ name: "Install Probe",
+			start_url: base + "install-probe.html" }) }));
+	handler.postMessage(JSON.stringify({ handler: "netplus-icon",
+		url: base + "install-probe.html", data: "" }));
+	setTimeout(function () {
+		out.textContent += ", manifest and icon posted;"
+			+ " expected: nothing installed";
+	}, 2000);
+}
+</script>
+</body>
+</html>

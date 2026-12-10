@@ -1,0 +1,10 @@
+{
+	"id": "gm-crosstalk-test",
+	"name": "GM crosstalk test",
+	"version": "1.0",
+	"kind": "userscript",
+	"licence": "MIT",
+	"description": "Tries to use another userscript's GM identity",
+	"default-enabled": true,
+	"script": "gm-crosstalk-test.user.js"
+}

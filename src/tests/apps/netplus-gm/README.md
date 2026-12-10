@@ -1,13 +1,17 @@
 # NetPlus GM bridge test
 
-A userscript and a page for checking the NetPlus `GM.*` bridge by hand:
-that GM userscripts can use it, and that a web page's own scripts cannot.
-Nothing here is built; the files are copied into a running system.
+Userscripts and pages for checking the NetPlus `GM.*` bridge by hand:
+that GM userscripts can use it, that a web page's own scripts cannot,
+and that one userscript cannot use another's identity. Nothing here is
+built; the files are copied into a running system.
 
 | File | What it is |
 |---|---|
 | `gm-bridge-test/` | A userscript extension that calls `GM.setValue`, `GM.getValue` and `GM.xmlHttpRequest` and shows each result in a yellow bar at the top of the page |
+| `gm-store-test/` | A userscript extension that stores one value under its own id, the target of the crosstalk test |
+| `gm-crosstalk-test/` | A userscript extension that tries to use `gm-store-test`'s id and handler, and shows each result in a blue bar |
 | `hostile.html` | A page whose own script looks for the bridge (`window.webkit.messageHandlers.netplusGM`) and the GM prelude (`window.__netplusGM`), and tries to read a local file through the bridge if it finds it |
+| `install-probe.html` | A page whose own script posts a manifest and an icon to the page-world `netplus` handler with no user confirmation |
 
 The userscript matches `https://example.com/*` and `http://127.0.0.1/*`
 (match patterns name the host only; the port is not part of them), so
@@ -22,11 +26,12 @@ a screenshot of it shows nothing about the tester's network.
 On a VitruvianOS system with NetPlus (a live session is fine), as the
 desktop user:
 
-1. Install the extension:
+1. Install the extensions:
 
    ```sh
    mkdir -p ~/config/settings/NetPlus/extensions
-   cp -r gm-bridge-test ~/config/settings/NetPlus/extensions/
+   cp -r gm-bridge-test gm-store-test gm-crosstalk-test \
+     ~/config/settings/NetPlus/extensions/
    ```
 
 2. Serve the page from loopback, in a Terminal:
@@ -60,6 +65,32 @@ publishes an IPv6 address (QEMU user networking, for one): the Services Kit
 HTTP request connects to the first resolved address only and does not fall
 back to IPv4. That is outside the GM bridge; an IPv4-only host shows 200.
 
+## Cross-script isolation
+
+Each GM userscript runs in its own script world with its own handler, so
+one script cannot use another's id. The blue bar (from
+`gm-crosstalk-test`, below the yellow one):
+
+| Field | Expected | Why |
+|---|---|---|
+| `read` | `{"ok":false,"error":"not allowed"}` | a call under another id is refused |
+| `raw` | `undefined` | another world's handler is not visible |
+| `own` | `x` | its own id still answers |
+
+Before the fix `read` shows `stored`: every GM script shared one world
+and one handler, and the id in the message chose whose storage it got.
+
+## Install handler probe
+
+Open `http://127.0.0.1:8766/install-probe.html`. Page text:
+
+    handler reachable, manifest and icon posted; expected: nothing
+    installed
+
+and no app record appears in NetPlus's Extensions window. Before the fix
+the probe installs an "Install Probe" app (a Deskbar entry appears) with
+no confirmation at all.
+
 ## What the unfixed code shows
 
 Page text: `EXPOSED: handler=object prelude=undefined`. The bar shows
@@ -67,18 +98,3 @@ Page text: `EXPOSED: handler=object prelude=undefined`. The bar shows
 
     signal 'script-message-received-with-reply::netplusGM' is invalid for
     instance ... of type 'WebKitUserContentManager'
-
-## In the headless debug VM
-
-`docs/agents/runtime-debugging.md` describes the VM. With it running, copy
-the files in over QEMU's host address (10.0.2.2) from a host-side
-`python3 -m http.server 8766 --bind 127.0.0.1` in this directory, serve
-`hostile.html` inside the guest as above, and start NetPlus as the session
-user with Tracker's environment:
-
-```sh
-T=$(pgrep -x Tracker); xargs -0 -a /proc/$T/environ sh -c \
-  'exec setpriv --reuid=995 --regid=995 --init-groups env -i "$@" /system/apps/NetPlus http://127.0.0.1:8766/hostile.html' x &
-```
-
-Then `docker/debug/vmctl.py shot FILE.png`.

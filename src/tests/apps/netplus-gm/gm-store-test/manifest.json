@@ -1,0 +1,10 @@
+{
+	"id": "gm-store-test",
+	"name": "GM store test",
+	"version": "1.0",
+	"kind": "userscript",
+	"licence": "MIT",
+	"description": "Stores one value under its own id for the crosstalk test",
+	"default-enabled": true,
+	"script": "gm-store-test.user.js"
+}

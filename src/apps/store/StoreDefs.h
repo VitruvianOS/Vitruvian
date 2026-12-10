@@ -20,6 +20,7 @@
 //                      (while another is busy it is queued, FIFO)
 //   dequeue|<id>       drop a queued install/remove
 //   launch|<id>        Launch pressed for an installed app
+//                      (the native confirmation must be answered)
 //   search|<text>      search box (debounced by the page)
 //   more               next page of the current list
 //   info|<id>          detail view of an entry ("" to leave it)
@@ -41,7 +42,8 @@ enum {
 	kStoreMsgScriptDone		= 'stJs',
 	kStoreMsgCatalogFetched	= 'stCf',
 	kStoreMsgInstalledLoaded	= 'stIl',
-	kStoreMsgRepairAnswer	= 'stRa'
+	kStoreMsgRepairAnswer	= 'stRa',
+	kStoreMsgLaunchAnswer	= 'stLn'
 };
 
 

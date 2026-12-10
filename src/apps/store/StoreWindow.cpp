@@ -32,6 +32,7 @@
 #include <web/WebView.h>
 #include <web/WebDefs.h>
 #include <private/web/WebProfile.h>
+#include <private/web/WebNavigation.h>
 
 #include <cstdio>
 #include <cstdlib>
@@ -112,6 +113,14 @@ _jsonEscape(const BString& input)
 					char buffer[8];
 					snprintf(buffer, sizeof(buffer), "\\u%04x", c);
 					result << buffer;
+				} else if (c == 0xe2 && (unsigned char)p[1] == 0x80
+					&& ((unsigned char)p[2] == 0xa8
+						|| (unsigned char)p[2] == 0xa9)) {
+					// U+2028/U+2029 end a line in older
+					// JavaScript.
+					result << ((unsigned char)p[2] == 0xa8
+						? "\\u2028" : "\\u2029");
+					p += 2;
 				} else
 					result << (char)c;
 				break;
@@ -128,6 +137,20 @@ _dataDir()
 	if (env != NULL && env[0] != '\0')
 		return BString(env);
 	return BString(kDefaultDataDir);
+}
+
+
+// The store page is the inlined UI at its own base URL; while the
+// "store" handler is live the view may show nothing else. Vetoed link
+// clicks come back as B_WEB_PAGE_NEW_WINDOW and open in Net+.
+static bool
+_navigationAllowed(const char* url)
+{
+	return url != NULL
+		&& (strcmp(url, "file:///") == 0
+			|| strcmp(url, "about:blank") == 0
+			// Kit error page after a web process crash; no script.
+			|| strncmp(url, "vos-error:", 10) == 0);
 }
 
 
@@ -249,6 +272,7 @@ StoreWindow::StoreWindow(BRect frame, bool dryRun)
 	}
 	fWebView->SetTarget(BMessenger(this));
 	fWebView->AddScriptMessageHandler("store");
+	BPrivate::SetWebViewNavigationFilter(fWebView, &_navigationAllowed);
 
 	BLayoutBuilder::Group<>(this, B_VERTICAL, 0)
 		.Add(fWebView);
@@ -342,6 +366,45 @@ StoreWindow::MessageReceived(BMessage* message)
 			}
 			if (message->FindString(B_WEB_BODY_FIELD, &payload) == B_OK)
 				_DispatchPageAction(payload);
+			break;
+		}
+
+		case B_WEB_PAGE_NEW_WINDOW:
+		{
+			// External links leave the locked-down store view and
+			// open in Net+, the way WebMail opens its new windows.
+			const char* url = NULL;
+			if (message->FindString(B_WEB_URL_FIELD, &url) == B_OK
+				&& url != NULL && url[0] != '\0') {
+				int32 argc = 1;
+				const char* argv[] = { url };
+				be_roster->Launch(
+					"application/x-vnd.Vitruvian-NetPlus", argc,
+					argv);
+			}
+			break;
+		}
+
+		case kStoreMsgLaunchAnswer:
+		{
+			int32 button = 0;
+			message->FindInt32("which", &button);
+			StoreEntry* entry = fCatalog.FindById(fLaunchEntryId.String());
+			fLaunchEntryId = "";
+			if (button != 1 || entry == NULL)
+				break;
+			const char* launcher = _Launcher(entry);
+			entry_ref ref;
+			if (launcher != NULL && get_ref_for_path(launcher, &ref)
+					== B_OK) {
+				status_t status = be_roster->Launch(&ref);
+				if (status != B_OK && status != B_ALREADY_RUNNING) {
+					_SetStatus(BString(B_TRANSLATE(
+							"Could not launch %name%: "))
+						.ReplaceFirst("%name%", entry->fName)
+						<< strerror(status));
+				}
+			}
 			break;
 		}
 
@@ -716,16 +779,22 @@ StoreWindow::_DispatchPageAction(const char* payload)
 		fLimit += kPageSize;
 		_PushState();
 	} else if (action == "launch") {
+		// Like install|, a page must not start an app on its own;
+		// the user confirms in a native dialog first.
+		if (!fLaunchEntryId.IsEmpty())
+			return;
 		StoreEntry* entry = fCatalog.FindById(argument.String());
-		const char* launcher = entry != NULL ? _Launcher(entry) : NULL;
-		entry_ref ref;
-		if (launcher != NULL && get_ref_for_path(launcher, &ref) == B_OK) {
-			status_t status = be_roster->Launch(&ref);
-			if (status != B_OK && status != B_ALREADY_RUNNING) {
-				_SetStatus(BString(B_TRANSLATE("Could not launch %name%: "))
-					.ReplaceFirst("%name%", entry->fName) << strerror(status));
-			}
-		}
+		if (entry == NULL || _Launcher(entry) == NULL)
+			return;
+		fLaunchEntryId = entry->fId;
+		BString text = BString(B_TRANSLATE("Launch %name%?"))
+			.ReplaceFirst("%name%", entry->fName);
+		BAlert* alert = new BAlert(B_TRANSLATE("Store"), text.String(),
+			B_TRANSLATE("Cancel"), B_TRANSLATE("Launch"), NULL,
+			B_WIDTH_AS_USUAL, B_INFO_ALERT);
+		alert->SetShortcut(0, B_ESCAPE);
+		alert->Go(new BInvoker(new BMessage(kStoreMsgLaunchAnswer),
+			this));
 	} else if (action == "cancel") {
 		PostMessage(kMsgCancel);
 	} else if (action == "install" || action == "remove") {
@@ -1017,7 +1086,7 @@ StoreWindow::_AppendEntryJSON(BString& json, StoreEntry* entry)
 	}
 	json << "]";
 	if (!icon.IsEmpty())
-		json << ",\"icon\":\"" << icon << "\"";
+		json << ",\"icon\":\"" << _jsonEscape(icon) << "\"";
 	json << "}";
 }
 

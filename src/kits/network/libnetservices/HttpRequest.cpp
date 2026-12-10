@@ -11,6 +11,7 @@
 
 
 #include <HttpRequest.h>
+#include <HttpRequestPrivate.h>
 
 #include <arpa/inet.h>
 #include <stdio.h>
@@ -18,12 +19,15 @@
 #include <cstdlib>
 #include <deque>
 #include <new>
+#include <vector>
 
 #include <AutoDeleter.h>
+#include <AutoLocker.h>
 #include <Certificate.h>
 #include <Debug.h>
 #include <DynamicBuffer.h>
 #include <File.h>
+#include <Locker.h>
 #include <NetworkAddressResolver.h>
 #include <ProxySecureSocket.h>
 #include <Socket.h>
@@ -99,6 +103,77 @@ namespace BPrivate {
 };
 
 
+namespace BPrivate {
+namespace Network {
+
+
+// Per-request connect filters, in a side table keyed by request so the
+// request classes keep their layout. Few requests at a time.
+struct _HttpAddressFilterEntry {
+	const BHttpRequest*			fRequest;
+	BHttpRequestAddressFilter	fFilter;
+	void*						fCookie;
+};
+
+static BLocker sFilterLock("http address filters");
+static std::vector<_HttpAddressFilterEntry> sFilters;
+
+
+void
+BHttpRequestSetAddressFilter(BHttpRequest* request,
+	BHttpRequestAddressFilter filter, void* cookie)
+{
+	AutoLocker<BLocker> lock(sFilterLock);
+	for (size_t i = 0; i < sFilters.size(); i++) {
+		if (sFilters[i].fRequest != request)
+			continue;
+		if (filter == NULL)
+			sFilters.erase(sFilters.begin() + i);
+		else {
+			sFilters[i].fFilter = filter;
+			sFilters[i].fCookie = cookie;
+		}
+		return;
+	}
+	if (filter == NULL)
+		return;
+	_HttpAddressFilterEntry entry = {request, filter, cookie};
+	sFilters.push_back(entry);
+}
+
+
+// The filter registered for request, NULL when none; *cookie is set to
+// its cookie.
+static BHttpRequestAddressFilter
+_AddressFilterFor(const BHttpRequest* request, void** cookie)
+{
+	AutoLocker<BLocker> lock(sFilterLock);
+	for (size_t i = 0; i < sFilters.size(); i++) {
+		if (sFilters[i].fRequest == request) {
+			*cookie = sFilters[i].fCookie;
+			return sFilters[i].fFilter;
+		}
+	}
+	*cookie = NULL;
+	return NULL;
+}
+
+
+// Whether the request may connect to address: its filter has the last
+// word, and no filter means yes.
+static bool
+_ConnectAddressAllowed(BHttpRequest* request, const BNetworkAddress& address)
+{
+	void* cookie = NULL;
+	BHttpRequestAddressFilter filter = _AddressFilterFor(request, &cookie);
+	return filter == NULL || filter(address, cookie);
+}
+
+
+}
+}
+
+
 BHttpRequest::BHttpRequest(const BUrl& url, BDataIO* output, bool ssl,
 	const char* protocolName, BUrlProtocolListener* listener,
 	BUrlContext* context)
@@ -143,12 +218,22 @@ BHttpRequest::BHttpRequest(const BHttpRequest& other)
 	_ResetOptions();
 		// FIXME some options may be copied from other instead.
 	fSocket = NULL;
+
+	// A copy must not escape the connect gate of its original.
+	void* cookie = NULL;
+	BHttpRequestAddressFilter filter = _AddressFilterFor(&other, &cookie);
+	if (filter != NULL)
+		BHttpRequestSetAddressFilter(this, filter, cookie);
 }
 
 
 BHttpRequest::~BHttpRequest()
 {
 	Stop();
+
+	// The gate table is keyed by this pointer; drop the entry before
+	// the address can be reused by another request.
+	BHttpRequestSetAddressFilter(this, NULL, NULL);
 
 	delete fSocket;
 
@@ -581,7 +666,17 @@ BHttpRequest::_MakeRequest()
 
 		_EmitDebug(B_URL_PROTOCOL_DEBUG_TEXT, "Connection to %s on port %d.",
 			fUrl.Authority().String(), address.Port());
-		connectError = fSocket->Connect(address);
+		// The gate runs on the address connected to, not on the name:
+		// DNS may have answered a local address this time (rebinding).
+		// A refused address falls through to the next candidate below.
+		if (_ConnectAddressAllowed(this, address))
+			connectError = fSocket->Connect(address);
+		else {
+			_EmitDebug(B_URL_PROTOCOL_DEBUG_ERROR,
+				"Connect address %s refused by filter",
+				address.ToString().String());
+			connectError = B_NOT_ALLOWED;
+		}
 		if (connectError == B_OK)
 			break;
 

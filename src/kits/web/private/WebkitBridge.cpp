@@ -25,9 +25,12 @@
 #include <DataIO.h>
 #include <OS.h>
 #include <Url.h>
+#include <Referenceable.h>
+#include <UrlContext.h>
 #include <UrlProtocolRoster.h>
 #include <UrlRequest.h>
 #include <HttpRequest.h>
+#include <HttpRequestPrivate.h>
 #include <HttpResult.h>
 #include <wpe/webkit.h>
 #include <libsoup/soup.h>
@@ -1591,9 +1594,11 @@ public:
 
 /*!	The GM fetch only goes to the public web: http and https, to a host
 	that resolves to no local address. Returns an error for the reply, or
-	an empty string when the URL may be fetched. A name that resolves to a
-	public address now and a local one later (DNS rebinding) is not
-	covered; redirects are not followed for the same reason.
+	an empty string when the URL may be fetched. This only rejects early:
+	a name that resolves to a public address here and to a local one at
+	connect time (DNS rebinding) is caught by the connect gate
+	(_GMFetchAddressAllowed), not here. Redirects are not followed for
+	the same reason.
 */
 static std::string
 _GMCheckFetchTarget(const BUrl& url)
@@ -1663,11 +1668,29 @@ public:
 
 
 // One fetch's buffers; freed only once the request thread wound down
-// (the done sem), so nothing writes into freed state.
+// (the done sem), so nothing writes into freed state. refused records
+// that the connect gate turned a local address away.
 struct _GMFetchState {
 			_GMCappedOutput		output;
 			_GMFetchListener	listener;
+			bool				refused;
 };
+
+
+// Connect gate for one GM fetch: whatever DNS answered when the request
+// resolves, no local address may be reached (see _GMIsLocalAddress).
+// Rejects a candidate and lets the request try the next one, so every
+// candidate, retries included, passes through here before connecting.
+static bool
+_GMFetchAddressAllowed(const BNetworkAddress& address, void* cookie)
+{
+	auto* state = static_cast<_GMFetchState*>(cookie);
+	if (_GMIsLocalAddress(&address.SockAddr())) {
+		state->refused = true;
+		return false;
+	}
+	return true;
+}
 
 
 static std::string
@@ -1690,15 +1713,39 @@ _GMPerformFetch(const std::string& body)
 	if (!refused.empty())
 		return "{\"ok\":false,\"error\":\"" + refused + "\"}";
 	_GMFetchState* state = new _GMFetchState;
+	state->refused = false;
+	// A context of its own: no proxy another thread could set on the
+	// shared default, and no browser cookies.
+	BReference<BUrlContext> context(new(std::nothrow) BUrlContext, true);
+	if (!context.IsSet()) {
+		delete state;
+		return "{\"ok\":false,\"error\":\"no memory\"}";
+	}
 	BUrlRequest* request = BUrlProtocolRoster::MakeRequest(requestUrl,
-		&state->output, &state->listener);
+		&state->output, &state->listener, context.Get());
 	if (request == NULL) {
 		delete state;
 		return "{\"ok\":false,\"error\":\"unsupported url\"}";
 	}
+	// A proxy could fetch the intranet on its own; refuse rather than
+	// send the request through it.
+	if (request->Context() != NULL && request->Context()->UseProxy()) {
+		delete request;
+		delete state;
+		return "{\"ok\":false,\"error\":\"proxy not allowed\"}";
+	}
+	BHttpRequest* http = dynamic_cast<BHttpRequest*>(request);
+	if (http == NULL) {
+		delete request;
+		delete state;
+		return "{\"ok\":false,\"error\":\"unsupported url\"}";
+	}
 	// A redirect could lead to a local address the check above refused.
-	if (BHttpRequest* http = dynamic_cast<BHttpRequest*>(request))
-		http->SetFollowLocation(false);
+	http->SetFollowLocation(false);
+	// The check above only rejects early; DNS may answer a local address
+	// only when the request connects. Gate every address it connects to,
+	// retries included, on _GMIsLocalAddress.
+	BHttpRequestSetAddressFilter(http, _GMFetchAddressAllowed, state);
 
 	if (request->Run() < B_OK) {
 		delete request;
@@ -1729,8 +1776,14 @@ _GMPerformFetch(const std::string& body)
 		state->output.BufferLength());
 	bool success = state->listener.fSuccess;
 	int32 status = state->listener.fStatus;
+	bool gateRefused = state->refused;
 	delete request;
 	delete state;
+
+	// A gate refusal has no response of its own; say what failed when
+	// nothing else was reached.
+	if (!success && gateRefused)
+		return "{\"ok\":false,\"error\":\"local address not allowed\"}";
 
 	char header[128];
 	snprintf(header, sizeof(header), "{\"ok\":%s,\"status\":%d,",

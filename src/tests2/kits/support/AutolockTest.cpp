@@ -3,7 +3,8 @@
 // BAutolock takes a lock for as long as it is in scope. The BLocker case is
 // checked from three threads: one holds the lock and then deletes it, while
 // the other two wait for it inside a BAutolock and must be told they did not
-// get it.
+// get it. The BLooper case is checked from a thread of its own, so the looper
+// is owned by a thread other than the one that started it.
 
 #include <Autolock.h>
 #include <Locker.h>
@@ -78,14 +79,19 @@ TEST_CASE("BAutolock: with a BLooper", "[BAutolock][support]")
 	BLooper* looper = new BLooper();
 	looper->Run();
 
-	{
-		BAutolock autolock(looper);
-		CHECK(looper->IsLocked());
-		CHECK(looper->LockingThread() == find_thread(NULL));
-		CHECK(autolock.IsLocked());
-	}
+	ThreadedTest test;
 
-	CHECK(looper->LockingThread() != find_thread(NULL));
+	test.AddThread("locker", [looper]() {
+		{
+			BAutolock autolock(looper);
+			THREAD_CHECK(looper->IsLocked());
+			THREAD_CHECK(looper->LockingThread() == find_thread(NULL));
+			THREAD_CHECK(autolock.IsLocked());
+		}
+		THREAD_CHECK(looper->LockingThread() != find_thread(NULL));
+	});
+
+	test.Run();
 
 	looper->Lock();
 	looper->Quit();

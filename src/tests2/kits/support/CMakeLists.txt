@@ -1,3 +1,7 @@
+# The compression algorithms are private headers, and they include each other
+# by their bare names, so their directory has to be on the include path.
+UsePrivateHeaders(GLOBAL support)
+
 # Support Kit unit tests
 UnitTest(support-kit-tests
 	SOURCES
@@ -7,6 +11,7 @@ UnitTest(support-kit-tests
 	BlockCacheConcurrencyTest.cpp
 	BlockCacheTest.cpp
 	ByteOrderTest.cpp
+	CompressionTest.cpp
 	DateTimeTest.cpp
 	FindInstantiationFuncTest.cpp
 	InstantiateObjectTest.cpp

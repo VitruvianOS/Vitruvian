@@ -2862,7 +2862,7 @@ BMenu::_CalcFrame(BPoint where, bool* scrollOn)
 			fExtraMenuData->frameShiftedLeft = true;
 		}
 		else if (frame.left < screenFrame.left)
-			frame.OffsetBy(-frame.left, 0);
+			frame.OffsetBy(screenFrame.left - frame.left, 0);
 	} else if (superMenu->Layout() == B_ITEMS_IN_COLUMN) {
 		if (frame.right > screenFrame.right
 				|| superMenu->fExtraMenuData->frameShiftedLeft) {
@@ -2870,8 +2870,8 @@ BMenu::_CalcFrame(BPoint where, bool* scrollOn)
 			fExtraMenuData->frameShiftedLeft = true;
 		}
 
-		if (frame.left < 0)
-			frame.OffsetBy(-frame.left + 6, 0);
+		if (frame.left < screenFrame.left)
+			frame.OffsetBy(screenFrame.left - frame.left + 6, 0);
 
 		if (frame.bottom > screenFrame.bottom)
 			frame.OffsetBy(0, screenFrame.bottom - frame.bottom);

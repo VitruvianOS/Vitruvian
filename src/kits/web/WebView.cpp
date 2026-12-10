@@ -9,6 +9,7 @@
 #include <web/WebDefs.h>
 #include <web/WebExtensions.h>
 #include <private/web/WebProfile.h>
+#include <private/web/WebNavigation.h>
 
 #include <Alert.h>
 #include <Application.h>
@@ -135,6 +136,32 @@ BPrivate::SetWebViewProfile(BWebView* view, web_profile profile)
 {
 	std::lock_guard<std::mutex> lock(sProfileMutex);
 	sProfiles[view] = (int)profile;
+}
+
+
+// Navigation veto per view, set before the view is attached.
+static std::map<const BWebView*, BPrivate::web_navigation_filter>
+sNavFilters;
+
+
+static BPrivate::web_navigation_filter
+navigation_filter_of(const BWebView* view)
+{
+	std::lock_guard<std::mutex> lock(sProfileMutex);
+	auto it = sNavFilters.find(view);
+	return it != sNavFilters.end() ? it->second : nullptr;
+}
+
+
+void
+BPrivate::SetWebViewNavigationFilter(BWebView* view,
+	web_navigation_filter filter)
+{
+	std::lock_guard<std::mutex> lock(sProfileMutex);
+	if (filter != nullptr)
+		sNavFilters[view] = filter;
+	else
+		sNavFilters.erase(view);
 }
 
 
@@ -1163,6 +1190,16 @@ BWebView::AttachedToWindow()
 				msg.AddString(B_WEB_BODY_FIELD, body.c_str());
 				fTarget.SendMessage(&msg);
 			});
+	}
+
+	// App navigation veto, a pre-attach property like the profile.
+	BPrivate::web_navigation_filter navFilter
+		= navigation_filter_of(this);
+	if (navFilter != nullptr) {
+		fImpl->fBridge->onDecideNavigation
+			= [navFilter](const std::string& url) {
+				return navFilter(url.c_str());
+			};
 	}
 
 	// Extensions: the registry is app-owned; the bridge re-applies
@@ -2424,6 +2461,8 @@ BWebView::NotifyFullScreen(bool entered)
 #else // !HAS_WPE
 void
 BPrivate::SetWebViewProfile(BWebView*, web_profile) {}
+void
+BPrivate::SetWebViewNavigationFilter(BWebView*, web_navigation_filter) {}
 void
 BWebView::SetDefaultProfileDir(const char*) {}
 void

@@ -699,6 +699,26 @@ WebKitBridge::_OnDecidePolicy(WebKitWebView* view,
 				return TRUE;
 			}
 
+			// The host may lock the view to its own pages: the veto
+			// runs before any provisional load. A vetoed link click
+			// is offered like a new-window request so the host opens
+			// it outside the view.
+			if (type == WEBKIT_POLICY_DECISION_TYPE_NAVIGATION_ACTION
+				&& self->onDecideNavigation != nullptr
+				&& !self->onDecideNavigation(uri)) {
+				WebKitNavigationType navType
+					= webkit_navigation_action_get_navigation_type(
+						action);
+				if (navType == WEBKIT_NAVIGATION_TYPE_LINK_CLICKED
+					&& self->onNewWindowRequested != nullptr
+					&& (g_str_has_prefix(uri, "http:")
+						|| g_str_has_prefix(uri, "https:")
+						|| g_str_has_prefix(uri, "about:")))
+					self->onNewWindowRequested(uri);
+				webkit_policy_decision_ignore(decision);
+				return TRUE;
+			}
+
 			// A web page must not steer the frame at local files:
 			// file links work between local pages, never from the
 			// web. User navigation (address bar, history) passes.

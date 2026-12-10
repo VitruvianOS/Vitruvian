@@ -181,6 +181,11 @@ struct WebKitBridge {
 			// Main-frame navigation about to start (decide-policy,
 			// GLib thread): re-apply the page extension set.
 			std::function<void(const std::string&)>	onNavigationStarting;
+			// Navigation veto (decide-policy, GLib thread): false
+			// drops the navigation before any provisional load; a
+			// vetoed link click is then offered through
+			// onNewWindowRequested instead.
+			std::function<bool(const std::string&)>	onDecideNavigation;
 			// Cursor shape id (B_CURSOR_ID_*) for the current hit target.
 			std::function<void(int32)>				onCursorChanged;
 			// Cursor shape name from the page ("text", "pointer", ...);

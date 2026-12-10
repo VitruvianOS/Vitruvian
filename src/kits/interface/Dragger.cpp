@@ -732,18 +732,6 @@ BDragger::_BuildDefaultPopUp()
 {
 	fPopUp = new BPopUpMenu("Shelf", false, false, B_ITEMS_IN_COLUMN);
 
-	// About
-	BMessage* msg = new BMessage(B_ABOUT_REQUESTED);
-
-	const char* name = fTarget->Name();
-	if (name != NULL)
-		msg->AddString("target", name);
-
-	BString about(B_TRANSLATE("About %app" B_UTF8_ELLIPSIS));
-	about.ReplaceFirst("%app", name);
-
-	fPopUp->AddItem(new BMenuItem(about.String(), msg));
-	fPopUp->AddSeparatorItem();
 	fPopUp->AddItem(new BMenuItem(B_TRANSLATE("Remove replicant"),
 		new BMessage(kDeleteReplicant)));
 }

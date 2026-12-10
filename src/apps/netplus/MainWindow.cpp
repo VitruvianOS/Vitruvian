@@ -174,6 +174,7 @@ MainWindow::MainWindow(BRect frame, const char* url, bool privateWindow,
 	fSearchEngine(0),
 	fPwaMode(pwa != NULL && pwa->installed),
 	fPwaDisplay(kManifestDisplayStandalone),
+	fInstallPending(false),
 	fStore(nullptr)
 {
 	if (fPwaMode) {
@@ -283,6 +284,9 @@ MainWindow::_ApplySettings()
 	BString script("window.NETPLUS_SEARCH_TEMPLATE = '");
 	const char* templateURL = _SearchTemplate();
 	for (const char* c = templateURL; *c != '\0'; c++) {
+		// Control characters would end the JS string token early.
+		if ((unsigned char)*c < 0x20 || *c == 0x7f)
+			continue;
 		if (*c == '\'' || *c == '\\')
 			script << '\\';
 		script << *c;
@@ -1059,6 +1063,11 @@ MainWindow::MessageReceived(BMessage* message)
 			if (which != 0 || fWebView == nullptr)
 				break;
 
+			// From here the confirmed manifest is frozen and the
+			// icon reply may complete the install; a page cannot
+			// install one on its own.
+			fInstallPending = true;
+
 			// Icon goes through the page's own fetch so cookies
 			// and the proxy apply; the reply lands as a handler
 			// message with the bytes in base64.
@@ -1078,6 +1087,11 @@ MainWindow::MessageReceived(BMessage* message)
 			std::string script = "window.__netplusFetchIcon('";
 			for (size_t i = 0; i < iconUrl.size(); i++) {
 				char c = iconUrl[i];
+				// Control characters would end the JS string
+				// token early; the URL never legitimately has
+				// them.
+				if ((unsigned char)c < 0x20 || c == 0x7f)
+					continue;
 				if (c == '\'' || c == '\\')
 					script.push_back('\\');
 				script.push_back(c);
@@ -1123,6 +1137,10 @@ MainWindow::_HandleManifestMessage(BMessage* message)
 	if (manifest.startUrl.empty())
 		return;
 
+	// A confirmed install keeps the manifest the user saw.
+	if (fInstallPending)
+		return;
+
 	fManifest = manifest;
 	fManifestUrl = url;
 	fManifestPage = page;
@@ -1132,6 +1150,11 @@ MainWindow::_HandleManifestMessage(BMessage* message)
 void
 MainWindow::_HandleIconMessage(BMessage* message)
 {
+	// Only the reply to a confirmed install's icon fetch completes
+	// one; the page cannot start an install by posting here.
+	if (!fInstallPending)
+		return;
+
 	const char* body = nullptr;
 	if (message->FindString(B_WEB_BODY_FIELD, &body) != B_OK
 		|| body == nullptr)
@@ -1206,11 +1229,18 @@ MainWindow::_StartInstall()
 void
 MainWindow::_FinishInstall(const std::string& iconPath)
 {
+	// Terminal step of one install round.
+	fInstallPending = false;
+
 	std::string name = fManifest.name.empty() ? fManifest.shortName
 		: fManifest.name;
 	std::string startUrl = ResolveUrl(
 		fManifestUrl.empty() ? fManifestPage : fManifestUrl,
 		fManifest.startUrl);
+	// The entry relaunches at this URL: web pages only.
+	if (startUrl.rfind("http://", 0) != 0
+		&& startUrl.rfind("https://", 0) != 0)
+		return;
 	if (name.empty() || startUrl.empty())
 		return;
 

@@ -88,6 +88,9 @@ private:
 			WebAppManifest		fManifest;
 			std::string			fManifestUrl;
 			std::string			fManifestPage;
+			// Set once the user confirmed an install: the manifest
+			// freezes and the icon reply may complete it.
+			bool				fInstallPending;
 			InstalledAppStore*	fStore;
 };
 

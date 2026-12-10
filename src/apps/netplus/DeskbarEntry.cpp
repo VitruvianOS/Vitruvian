@@ -131,6 +131,25 @@ StampIcon(BNode* node, const char* iconPath)
 }
 
 
+// The entry name is a file name inside the deskbar menu directory: a
+// name with a separator or a dot component would place (or remove) the
+// link elsewhere. It comes from a web app manifest.
+static bool
+IsSafeEntryName(const char* name)
+{
+	if (name == NULL || name[0] == '\0' || strlen(name) > 200)
+		return false;
+	if (strcmp(name, ".") == 0 || strcmp(name, "..") == 0)
+		return false;
+	for (const char* c = name; *c != '\0'; c++) {
+		if (*c == '/' || *c == '\\' || (unsigned char)*c < 0x20
+			|| (unsigned char)*c == 0x7f)
+			return false;
+	}
+	return true;
+}
+
+
 } // namespace
 
 
@@ -184,7 +203,7 @@ status_t
 DeskbarEntry::Create(const char* name, const char* targetPath,
 	const char* iconPath)
 {
-	if (name == NULL || name[0] == '\0' || targetPath == NULL
+	if (!IsSafeEntryName(name) || targetPath == NULL
 		|| targetPath[0] == '\0')
 		return B_BAD_VALUE;
 
@@ -227,7 +246,7 @@ DeskbarEntry::Create(const char* name, const char* targetPath,
 status_t
 DeskbarEntry::Remove(const char* name)
 {
-	if (name == NULL || name[0] == '\0')
+	if (!IsSafeEntryName(name))
 		return B_BAD_VALUE;
 
 	BPath dir;

@@ -65,7 +65,9 @@ struct JsonReader {
 					case 'f': *into += '\f'; break;
 					case 'u':
 						// BMP escapes only; manifests stay ASCII.
-						if (at + 4 < end) {
+						if (at + 4 >= end)
+							return false;
+						{
 							char buffer[5] = {0};
 							memcpy(buffer, at + 1, 4);
 							unsigned code = 0;
@@ -301,7 +303,7 @@ _StripPort(const std::string& authority)
 		return authority;
 	size_t bracket = authority.find(']');
 	if (bracket != std::string::npos && bracket < colon)
-		return authority.substr(0, colon + 1);
+		return authority.substr(0, colon);
 	if (bracket == std::string::npos)
 		return authority.substr(0, colon);
 	return authority;
@@ -381,6 +383,73 @@ _ReadFile(const fs::path& path)
 	std::ostringstream buffer;
 	buffer << file.rdbuf();
 	return buffer.str();
+}
+
+
+/*!	An extension id is used as a directory name under the user root: only
+	letters, digits, '.', '_' and '-', and not "." or "..", so that no id
+	reaches outside it.
+*/
+static bool
+_IsSafeExtensionID(const char* id)
+{
+	if (id == NULL || id[0] == '\0' || strcmp(id, ".") == 0
+		|| strcmp(id, "..") == 0)
+		return false;
+	for (const char* c = id; *c != '\0'; c++) {
+		if (!isalnum((unsigned char)*c) && *c != '.' && *c != '_'
+			&& *c != '-')
+			return false;
+	}
+	return true;
+}
+
+
+// A manifest-supplied file name stays inside its extension folder: no
+// absolute path and no ".." component.
+static bool
+_IsSafeRelativeName(const std::string& name)
+{
+	if (name.empty() || name[0] == '/' || name[0] == '\\'
+		|| name.find('\\') != std::string::npos)
+		return false;
+	size_t start = 0;
+	while (true) {
+		size_t slash = name.find('/', start);
+		size_t end = slash == std::string::npos ? name.size() : slash;
+		if (name.substr(start, end - start) == "..")
+			return false;
+		if (slash == std::string::npos)
+			return true;
+		start = slash + 1;
+	}
+}
+
+
+// Ids and keys are written to files line by line and embedded in the
+// script wrapper; control characters would corrupt both.
+static bool
+_HasControlChar(const std::string& value)
+{
+	for (char c : value) {
+		if ((unsigned char)c < 0x20 || c == 0x7f)
+			return true;
+	}
+	return false;
+}
+
+
+// A directory name under the user root: no separators and no dot
+// component, so no name reaches outside it. Spaces are allowed (GM
+// access needs the stricter id above).
+static bool
+_IsSafeEntryName(const char* name)
+{
+	if (name == NULL || name[0] == '\0' || strcmp(name, ".") == 0
+		|| strcmp(name, "..") == 0)
+		return false;
+	return !_HasControlChar(name) && strchr(name, '/') == NULL
+		&& strchr(name, '\\') == NULL;
 }
 
 
@@ -510,6 +579,8 @@ BWebExtensions::_ScanRoot(const std::string& root, bool userOwned)
 		// The directory name is the identity: state, install and
 		// remove all key on it, a manifest id cannot redirect them.
 		extension.info.id = entry.path().filename().string();
+		if (_HasControlChar(extension.info.id))
+			continue;
 		extension.info.path = entry.path().string();
 		extension.info.userOwned = userOwned;
 		// Default until the manifest or state says otherwise.
@@ -544,6 +615,8 @@ BWebExtensions::_ScanRoot(const std::string& root, bool userOwned)
 				rules.push_back(rulesFile);
 			}
 			for (const auto& rule : rules) {
+				if (!_IsSafeRelativeName(rule))
+					continue;
 				fs::path rulesPath = entry.path() / rule;
 				if (!fs::exists(rulesPath, ec))
 					continue;
@@ -556,22 +629,33 @@ BWebExtensions::_ScanRoot(const std::string& root, bool userOwned)
 		} else if (extension.info.kind == "userscript") {
 			std::string script = "script.user.js";
 			reader.GetString("script", &script);
+			// The manifest names a file inside the folder only.
+			if (!_IsSafeRelativeName(script))
+				continue;
 			extension.source = _ReadFile(entry.path() / script);
 			if (extension.source.empty())
 				continue;
 			// The header fills gaps the manifest left open.
 			_ParseUserScriptHeader(extension.source, &extension);
-			// A userscript with no match applies wherever it runs.
-			if (extension.match.empty())
-				extension.match.push_back("<all_urls>");
+			// A userscript with no match applies to the web
+			// wherever it runs; local files need an explicit
+			// pattern.
+			if (extension.match.empty()) {
+				extension.match.push_back("http://*/*");
+				extension.match.push_back("https://*/*");
+			}
 		} else if (extension.info.kind == "user-style") {
 			std::string style = "style.css";
 			reader.GetString("style", &style);
+			if (!_IsSafeRelativeName(style))
+				continue;
 			extension.source = _ReadFile(entry.path() / style);
 			if (extension.source.empty())
 				continue;
-			if (extension.match.empty())
-				extension.match.push_back("<all_urls>");
+			if (extension.match.empty()) {
+				extension.match.push_back("http://*/*");
+				extension.match.push_back("https://*/*");
+			}
 		} else
 			continue;
 
@@ -854,8 +938,15 @@ BWebExtensions::InstallFromFolder(const char* sourcePath,
 	JsonReader reader = {json.data(), json.data() + json.size()};
 	std::string id;
 	reader.GetString("id", &id);
-	if (id.empty())
+	// The id names the directory under the user root: an unsafe one
+	// from the manifest cannot choose where the folder lands.
+	if (!_IsSafeEntryName(id.c_str()))
 		id = source.filename().string();
+	if (!_IsSafeEntryName(id.c_str())) {
+		if (errorInto != NULL)
+			*errorInto = "Unusable folder name";
+		return B_BAD_VALUE;
+	}
 	fs::path target = fs::path(fUserRoot) / id;
 	fs::create_directories(fUserRoot, ec);
 	fs::remove_all(target, ec);
@@ -875,7 +966,7 @@ status_t
 BWebExtensions::RemoveUserExtension(const char* id,
 	std::string* errorInto)
 {
-	if (id == NULL || fUserRoot.empty())
+	if (!_IsSafeEntryName(id) || fUserRoot.empty())
 		return B_BAD_VALUE;
 	fs::path target = fs::path(fUserRoot) / id;
 	std::error_code ec;
@@ -912,22 +1003,17 @@ _GMValuesPath(const std::string& userRoot, const std::string& id)
 }
 
 
-/*!	An extension id is used as a directory name under the user root: only
-	letters, digits, '.', '_' and '-', and not "." or "..", so that no id
-	reaches outside it.
-*/
+// GM storage is for preferences: keys name a line each (so no control
+// characters and no " = " inside), values stay well under the rewrite.
+static const size_t kGMKeyLimit = 256;
+static const size_t kGMValueLimit = 64 * 1024;
+
+
 static bool
-_IsSafeExtensionID(const char* id)
+_IsSafeGMKey(const char* key)
 {
-	if (id == NULL || id[0] == '\0' || strcmp(id, ".") == 0
-		|| strcmp(id, "..") == 0)
-		return false;
-	for (const char* c = id; *c != '\0'; c++) {
-		if (!isalnum((unsigned char)*c) && *c != '.' && *c != '_'
-			&& *c != '-')
-			return false;
-	}
-	return true;
+	return key != NULL && key[0] != '\0' && strlen(key) <= kGMKeyLimit
+		&& !_HasControlChar(key) && strstr(key, " = ") == NULL;
 }
 
 
@@ -950,7 +1036,7 @@ bool
 BWebExtensions::GetValue(const char* id, const char* key,
 	std::string* into) const
 {
-	if (!_IsSafeExtensionID(id) || key == NULL || into == NULL)
+	if (!_IsSafeExtensionID(id) || !_IsSafeGMKey(key) || into == NULL)
 		return false;
 	std::string userRoot;
 	{
@@ -980,7 +1066,9 @@ status_t
 BWebExtensions::SetValue(const char* id, const char* key,
 	const char* value)
 {
-	if (!_IsSafeExtensionID(id) || key == NULL || value == NULL)
+	if (!_IsSafeExtensionID(id) || !_IsSafeGMKey(key) || value == NULL)
+		return B_BAD_VALUE;
+	if (strlen(value) > kGMValueLimit)
 		return B_BAD_VALUE;
 	std::string userRoot;
 	{
@@ -1029,6 +1117,11 @@ BWebExtensions::ScriptsForURL(const char* url) const
 	for (const auto& extension : fExtensions) {
 		if (extension.info.kind != "userscript"
 			|| !_AppliesTo(extension, url))
+			continue;
+		// The id names the script world and the GM handler; one the
+		// bridge cannot bind to a handler stays out.
+		if (extension.usesGM
+			&& !_IsSafeExtensionID(extension.info.id.c_str()))
 			continue;
 		WebExtensionScript script;
 		script.id = extension.info.id;

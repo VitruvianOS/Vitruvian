@@ -243,6 +243,16 @@ foreach(_translator ${SYSTEM_TRANSLATORS})
     )
 endforeach()
 
+# The welcome page shows the book icon (also on its Desktop link).
+# BEOS:ICON is the 'VICN' type code followed by the HVIF data.
+file(READ "${CMAKE_SOURCE_DIR}/data/artwork/icons/Misc_Book.hvif" _WELCOME_ICON HEX)
+list(APPEND _ARRANGE_CMDS
+    COMMAND ${CMAKE_COMMAND} -E make_directory "${_FINAL}/system/data/welcome"
+    COMMAND ${CMAKE_COMMAND} -E touch "${_FINAL}/system/data/welcome/index.html"
+    COMMAND setfattr -n user.beos.BEOS:ICON -v "0x4e434956${_WELCOME_ICON}"
+        "${_FINAL}/system/data/welcome/index.html"
+)
+
 list(APPEND _ARRANGE_CMDS
     COMMAND tar --xattrs -cf "${_TAR}" -C "${_FINAL}" .
 )

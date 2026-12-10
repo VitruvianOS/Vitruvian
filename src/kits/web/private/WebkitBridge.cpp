@@ -873,11 +873,32 @@ WebKitBridge::_OnDecidePolicy(WebKitWebView* view,
 		bool attachment = disposition != NULL
 			&& g_ascii_strncasecmp(disposition, "attachment", 10) == 0;
 
-		// No in-tree PDF viewer: anything WebKit cannot render,
-		// PDFs included, becomes a download.
-		if (attachment
-			|| !webkit_response_policy_decision_is_mime_type_supported(
+		// Subframes (ads, trackers, empty 204 replies) never download.
+		if (!webkit_response_policy_decision_is_main_frame_main_resource(
 				response)) {
+			if (!webkit_response_policy_decision_is_mime_type_supported(
+					response))
+				webkit_policy_decision_ignore(decision);
+			else
+				webkit_policy_decision_use(decision);
+			return TRUE;
+		}
+		guint status = webkit_uri_response_get_status_code(uriResponse);
+		if (status == 204 || status == 205) {
+			webkit_policy_decision_ignore(decision);
+			return TRUE;
+		}
+
+		// No in-tree PDF viewer: anything WebKit cannot render,
+		// PDFs included, becomes a download. A missing or text type
+		// (service worker replies) is left to WebKit's sniffing.
+		const char* mime = webkit_uri_response_get_mime_type(uriResponse);
+		bool sniff = mime == NULL || mime[0] == '\0'
+			|| g_str_has_prefix(mime, "text/");
+		if (attachment
+			|| (!sniff
+				&& !webkit_response_policy_decision_is_mime_type_supported(
+					response))) {
 			webkit_policy_decision_download(decision);
 			return TRUE;
 		}

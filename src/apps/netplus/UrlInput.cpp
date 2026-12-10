@@ -267,3 +267,120 @@ BuildSearchURL(const char* query, int32_t engine)
 
 	return url.substr(0, marker) + encoded + url.substr(marker + 2);
 }
+
+
+std::string
+StripURLCredentials(const char* url)
+{
+	if (url == NULL)
+		return std::string();
+
+	std::string value(url);
+	size_t schemeEnd = value.find("://");
+	if (schemeEnd == std::string::npos)
+		return value;
+
+	size_t start = schemeEnd + 3;
+	size_t end = value.find_first_of("/?#", start);
+	if (end == std::string::npos)
+		end = value.size();
+
+	size_t at = value.find('@', start);
+	if (at != std::string::npos && at < end)
+		value.erase(start, at - start + 1);
+
+	return value;
+}
+
+
+void
+SplitURLForDisplay(const char* url, std::string* scheme, std::string* domain,
+	std::string* rest)
+{
+	std::string stripped = StripURLCredentials(url);
+
+	std::string schemePart;
+	size_t hostStart = 0;
+	size_t schemeEnd = stripped.find("://");
+	if (schemeEnd != std::string::npos) {
+		schemePart = stripped.substr(0, schemeEnd + 3);
+		hostStart = schemeEnd + 3;
+	}
+
+	size_t pathStart = stripped.find_first_of("/?#", hostStart);
+	std::string authority = stripped.substr(hostStart,
+		pathStart - hostStart);
+	std::string pathPart = pathStart == std::string::npos
+		? std::string() : stripped.substr(pathStart);
+
+	// A purely numeric port belongs to the rest; a bracketed IPv6
+	// literal or a lone colon keeps the authority intact.
+	std::string host = authority;
+	std::string tail;
+	if (!authority.empty() && authority[0] != '[') {
+		size_t colon = authority.rfind(':');
+		if (colon != std::string::npos && colon + 1 < authority.size()) {
+			bool port = true;
+			for (size_t i = colon + 1; i < authority.size(); i++) {
+				if (!isdigit((unsigned char)authority[i]))
+					port = false;
+			}
+			if (port) {
+				host = authority.substr(0, colon);
+				tail = authority.substr(colon);
+			}
+		}
+	}
+
+	// eTLD+1 approximation: whole host for IPv4, [IPv6], localhost
+	// and hosts with at most two labels, else the last two labels.
+	std::string domainPart = host;
+	if (!host.empty() && host[0] != '[' && !_IsDottedQuad(host)
+		&& host != "localhost") {
+		size_t lastDot = host.rfind('.');
+		if (lastDot != std::string::npos && lastDot > 0) {
+			size_t prevDot = host.rfind('.', lastDot - 1);
+			if (prevDot != std::string::npos)
+				domainPart = host.substr(prevDot + 1);
+		}
+	}
+
+	if (scheme != NULL)
+		*scheme = schemePart;
+	if (domain != NULL)
+		*domain = domainPart;
+	if (rest != NULL) {
+		// Labels in front of the domain, then port and path.
+		*rest = host.substr(0, host.size() - domainPart.size()) + tail
+			+ pathPart;
+	}
+}
+
+
+std::string
+WrapWwwURL(const char* canonicalUrl)
+{
+	if (canonicalUrl == NULL)
+		return std::string();
+
+	std::string url(canonicalUrl);
+	size_t schemeEnd = url.find("://");
+	if (schemeEnd == std::string::npos)
+		return url;
+
+	size_t hostStart = schemeEnd + 3;
+	size_t pathStart = url.find_first_of("/?#", hostStart);
+	std::string host = url.substr(hostStart, pathStart - hostStart);
+	if (host.compare(0, 4, "www.") == 0)
+		return url;
+
+	// Exactly two labels: "example.com" wraps, "a.b.c" and
+	// "localhost" do not.
+	size_t dot = host.find('.');
+	if (dot == std::string::npos || dot == 0 || dot + 1 >= host.size()
+		|| host.find('.', dot + 1) != std::string::npos) {
+		return url;
+	}
+
+	return url.substr(0, hostStart) + "www." + url.substr(hostStart);
+}

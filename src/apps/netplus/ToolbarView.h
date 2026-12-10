@@ -9,10 +9,14 @@
 #include <ToolBar.h>
 #include <View.h>
 
+#include <string>
+#include <vector>
+
 
 class BBitmap;
 class BButton;
 class BMessage;
+class BWebBookmarks;
 class HistoryStore;
 class UrlBarView;
 
@@ -28,7 +32,8 @@ class UrlBarView;
 class ToolbarView : public BView {
 public:
 								ToolbarView(BRect frame,
-									HistoryStore* history);
+									HistoryStore* history,
+									BWebBookmarks* bookmarks);
 	virtual						~ToolbarView();
 
 	virtual void				AttachedToWindow();
@@ -40,8 +45,21 @@ public:
 			void				SetCanGoForward(bool can);
 			void				SetDownloadsActive(int32 count);
 			void				SetSearchEngine(int32 engine);
+			// <0 hides the line.
+			void				SetLoadProgress(double progress);
+			void				HideSuggestions();
+			void				HideSuggestionsUnless(BView* target);
+
+			// UrlSecurityState value.
+			void				SetSecurityState(uint8 state);
+			void				SetBookmarked(bool bookmarked);
+			// Takes ownership; may be NULL.
+			void				SetPageIcon(BBitmap* icon);
+			void				SetPermissionLabels(
+									const std::vector<std::string>& labels);
 
 			void				FocusURL();
+			void				FocusURLSearch();
 
 private:
 			BToolBar*			fToolBar;

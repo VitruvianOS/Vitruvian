@@ -15,29 +15,40 @@
 #include "PanelMenuModel.h"
 #include "StatusBarView.h"
 #include "ToolbarView.h"
+#include "UrlBarView.h"
 #include "UrlInput.h"
 
 #include <WebDefs.h>
 #include <WebExtensions.h>
 #include <WebView.h>
+#include <private/web/WebPermissions.h>
 #include <private/web/WebProfile.h>
+#include <private/web/WebSecurity.h>
+#include <private/web/WebSiteData.h>
 #include <WebBookmarks.h>
 #include <WebSettings.h>
 #include <UrlNormalize.h>
 
 #include <Alert.h>
 #include <Application.h>
+#include <Bitmap.h>
+#include <BitmapStream.h>
 #include <Button.h>
 #include <Clipboard.h>
+#include <DataIO.h>
 #include <Entry.h>
 #include <Invoker.h>
 #include <LayoutBuilder.h>
+#include <MenuItem.h>
 #include <Messenger.h>
 #include <Path.h>
+#include <PopUpMenu.h>
 #include <Rect.h>
 #include <Screen.h>
 #include <String.h>
 #include <TextView.h>
+#include <TranslatorFormats.h>
+#include <TranslatorRoster.h>
 #include <View.h>
 #include <Window.h>
 
@@ -58,7 +69,8 @@ static const char* kInstallHandler = "netplus";
 
 // Discovers <link rel="manifest"> after each document loads, fetches
 // the manifest and posts it back; also exposes the icon fetch used
-// at install time. Engine-side fetch keeps cookies and the proxy.
+// at install time.
+// Engine-side fetch keeps cookies and the proxy.
 static const char* kInstallScript = (
 	"(function() {"
 	" var post = function(obj) {"
@@ -78,7 +90,7 @@ static const char* kInstallScript = (
 	"     page: location.href, text: t });"
 	"   }).catch(function() {});"
 	" };"
-	" window.__netplusFetchIcon = function(url) {"
+	" window.__netplusFetchIcon = function(url, kind) {"
 	"  fetch(url, { credentials: 'include' })"
 	"   .then(function(r) { return r.arrayBuffer(); })"
 	"   .then(function(b) {"
@@ -86,9 +98,11 @@ static const char* kInstallScript = (
 	"    var s = '';"
 	"    for (var i = 0; i < bytes.length; i++)"
 	"     s += String.fromCharCode(bytes[i]);"
-	"    post({ handler: 'netplus-icon', url: url, data: btoa(s) });"
+	"    post({ handler: 'netplus-icon', url: url,"
+	"     kind: kind || 'page', data: btoa(s) });"
 	"   }).catch(function() {"
-	"    post({ handler: 'netplus-icon', url: url, data: '' });"
+	"    post({ handler: 'netplus-icon', url: url,"
+	"     kind: kind || 'page', data: '' });"
 	"   });"
 	"  return true;"
 	" };"
@@ -121,6 +135,53 @@ _HostFromURL(const char* url)
 	if (colon != std::string::npos)
 		authority = authority.substr(0, colon);
 	return authority;
+}
+
+
+// State for the field's identity slot.
+static uint8
+_SecurityStateFor(const char* url, const BPrivate::WebTLSInfo& tls,
+	bool mixedContent)
+{
+	if (url != NULL) {
+		if (strncmp(url, "http://", 7) == 0)
+			return kUrlSecurityHttp;
+		if (strncmp(url, "https://", 8) == 0) {
+			if (tls.tlsError)
+				return kUrlSecurityCertError;
+			if (mixedContent)
+				return kUrlSecurityMixed;
+			return kUrlSecurityHttps;
+		}
+	}
+	return kUrlSecurityLocal;
+}
+
+
+// Labels of the granted permission bits (bit 0 = notifications).
+static std::vector<std::string>
+_PermissionLabels(uint32_t bits)
+{
+	std::vector<std::string> labels;
+	if ((bits & 1) != 0)
+		labels.push_back("Notifications");
+	return labels;
+}
+
+
+// Image bytes decoded through the translation kit; NULL on failure.
+static BBitmap*
+_BitmapFromBytes(const std::vector<uint8_t>& bytes)
+{
+	BMemoryIO io(bytes.data(), bytes.size());
+	BBitmapStream stream;
+	if (BTranslatorRoster::Default()->Translate(&io, NULL, NULL, &stream,
+		B_TRANSLATOR_BITMAP) != B_OK) {
+		return NULL;
+	}
+	BBitmap* bitmap = NULL;
+	stream.DetachBitmap(&bitmap);
+	return bitmap;
 }
 
 
@@ -175,7 +236,8 @@ MainWindow::MainWindow(BRect frame, const char* url, bool privateWindow,
 	fPwaMode(pwa != NULL && pwa->installed),
 	fPwaDisplay(kManifestDisplayStandalone),
 	fInstallPending(false),
-	fStore(nullptr)
+	fStore(nullptr),
+	fMixedContent(false)
 {
 	if (fPwaMode) {
 		fPwa = *pwa;
@@ -200,10 +262,33 @@ MainWindow::MainWindow(BRect frame, const char* url, bool privateWindow,
 		? url : settings->Homepage();
 	BPrivate::SetWebViewInitialURL(fWebView, startup);
 
+	// The app decides and records every permission request; a
+	// recorded grant is replayed without asking again.
+	BPrivate::SetWebViewPermissionHandler(fWebView,
+		[this](const char* origin, const char* type) -> bool {
+			std::string host = _HostFromURL(origin);
+			uint32_t bits = 0;
+			std::map<std::string, uint32_t>::iterator it
+				= fSitePermissions.find(host);
+			if (it != fSitePermissions.end())
+				bits = it->second;
+			if ((bits & 1) != 0)
+				return true;
+			BString text("Allow notifications from ");
+			text << host.c_str() << "?";
+			BAlert* alert = new BAlert("Notifications", text.String(),
+				"Deny", "Allow");
+			bool allow = alert->Go() == 1;
+			if (allow)
+				fSitePermissions[host] = bits | 1;
+			return allow;
+		});
+
 	if (!fPwaMode) {
 		_AddShortcuts();
 
-		fToolbar   = new ToolbarView(viewRect, &fHistory);
+		fToolbar   = new ToolbarView(viewRect, &fHistory,
+			NetPlusApp::Bookmarks());
 		fStatusBar = new StatusBarView(viewRect);
 
 		BLayoutBuilder::Group<>(this, B_VERTICAL, 0)
@@ -342,10 +427,54 @@ MainWindow::_UpdateNavState()
 }
 
 
+const char*
+MainWindow::CurrentURL() const
+{
+	return fWebView != NULL ? fWebView->CurrentURL() : "";
+}
+
+
+const char*
+MainWindow::CurrentTitle() const
+{
+	return fWebView != NULL ? fWebView->Title() : "";
+}
+
+
+void
+MainWindow::_UpdateSiteState()
+{
+	if (fWebView == NULL)
+		return;
+
+	BPrivate::WebTLSInfo tls;
+	BPrivate::GetWebViewTLSInfo(fWebView, &tls);
+
+	const char* url = fWebView->CurrentURL();
+	std::string host = _HostFromURL(url);
+	uint32_t bits = 0;
+	std::map<std::string, uint32_t>::const_iterator it
+		= fSitePermissions.find(host);
+	if (it != fSitePermissions.end())
+		bits = it->second;
+
+	if (fToolbar != NULL) {
+		fToolbar->SetSecurityState(
+			_SecurityStateFor(url, tls, fMixedContent));
+		fToolbar->SetBookmarked(
+			NetPlusApp::Bookmarks()->Contains(url));
+		fToolbar->SetPermissionLabels(_PermissionLabels(bits));
+	}
+}
+
+
 void
 MainWindow::_AddShortcuts()
 {
 	AddShortcut('L', B_COMMAND_KEY, new BMessage(MSG_OPEN_LOCATION));
+	AddShortcut('K', B_COMMAND_KEY, new BMessage(MSG_URL_SEARCH_MODE));
+	AddShortcut('D', B_OPTION_KEY, new BMessage(MSG_OPEN_LOCATION));
+	AddShortcut(B_F6_KEY, 0, new BMessage(MSG_OPEN_LOCATION));
 	AddShortcut('N', B_COMMAND_KEY, new BMessage(MSG_OPEN_WINDOW));
 	BMessage* privateWindow = new BMessage(MSG_OPEN_WINDOW);
 	privateWindow->AddBool("private", true);
@@ -446,6 +575,9 @@ MainWindow::FrameMoved(BPoint where)
 {
 	BWindow::FrameMoved(where);
 
+	if (fToolbar)
+		fToolbar->HideSuggestions();
+
 	// Open panels stay anchored to their toolbar button.
 	const BPoint delta = where - fLastOrigin;
 	fLastOrigin = where;
@@ -461,6 +593,25 @@ MainWindow::FrameMoved(BPoint where)
 			looper->Unlock();
 		}
 	}
+}
+
+
+
+void
+MainWindow::WindowActivated(bool active)
+{
+	BWindow::WindowActivated(active);
+	if (!active && fToolbar != NULL)
+		fToolbar->HideSuggestions();
+}
+
+
+void
+MainWindow::DispatchMessage(BMessage* message, BHandler* handler)
+{
+	if (message->what == B_MOUSE_DOWN && fToolbar != NULL)
+		fToolbar->HideSuggestionsUnless(dynamic_cast<BView*>(handler));
+	BWindow::DispatchMessage(message, handler);
 }
 
 
@@ -697,6 +848,22 @@ MainWindow::MessageReceived(BMessage* message)
 			if (fToolbar) fToolbar->FocusURL();
 			break;
 
+		case MSG_URL_SEARCH_MODE:
+			if (fToolbar) fToolbar->FocusURLSearch();
+			break;
+
+		case MSG_FOCUS_PAGE:
+			if (fWebView) fWebView->MakeFocus(true);
+			break;
+
+		case MSG_HISTORY_REMOVE:
+		{
+			const char* url = nullptr;
+			if (message->FindString("url", &url) == B_OK && url != nullptr)
+				fHistory.Remove(url);
+			break;
+		}
+
 		case MSG_OPEN_URL:
 		{
 			// The URL bar and the history rows both pass the final
@@ -714,6 +881,120 @@ MainWindow::MessageReceived(BMessage* message)
 			message->FindString("url", &url);
 			message->FindBool("private", &priv);
 			static_cast<NetPlusApp*>(be_app)->OpenWindow(url, priv);
+			break;
+		}
+
+		case MSG_SWITCH_TO_WINDOW:
+		{
+			const char* url = nullptr;
+			if (message->FindString("url", &url) != B_OK || url == nullptr)
+				break;
+			for (int32 i = 0; i < be_app->CountWindows(); i++) {
+				BWindow* window = be_app->WindowAt(i);
+				MainWindow* main = dynamic_cast<MainWindow*>(window);
+				if (main != NULL && strcmp(main->CurrentURL(), url) == 0) {
+					main->Activate(true);
+					break;
+				}
+			}
+			break;
+		}
+
+		case MSG_SHOW_SITE_INFO:
+		{
+			BPoint anchor;
+			message->FindPoint("anchor", &anchor);
+
+			BPrivate::WebTLSInfo tls;
+			BPrivate::GetWebViewTLSInfo(fWebView, &tls);
+			const char* url
+				= fWebView != NULL ? fWebView->CurrentURL() : "";
+			uint8 state = _SecurityStateFor(url, tls, fMixedContent);
+
+			BString host;
+			if (state == kUrlSecurityLocal)
+				host = url;
+			else
+				host << _HostFromURL(url).c_str();
+
+			BPopUpMenu menu("site info");
+			BMenuItem* item = new BMenuItem(host.String(), NULL);
+			item->SetEnabled(false);
+			menu.AddItem(item);
+
+			const char* connection = "Local page";
+			if (state == kUrlSecurityHttp)
+				connection = "Not encrypted (HTTP)";
+			else if (state == kUrlSecurityHttps)
+				connection = "Encrypted (HTTPS)";
+			else if (state == kUrlSecurityMixed)
+				connection = "Encrypted, with mixed content";
+			else if (state == kUrlSecurityCertError)
+				connection = "Certificate problem";
+			item = new BMenuItem(connection, NULL);
+			item->SetEnabled(false);
+			menu.AddItem(item);
+
+			if (tls.hasCertificate) {
+				BString issuer("Issuer: ");
+				issuer << tls.issuerName.c_str();
+				item = new BMenuItem(issuer.String(), NULL);
+				item->SetEnabled(false);
+				menu.AddItem(item);
+
+				BString valid("Valid: ");
+				valid << tls.validFrom.c_str() << " to "
+					<< tls.validUntil.c_str();
+				item = new BMenuItem(valid.String(), NULL);
+				item->SetEnabled(false);
+				menu.AddItem(item);
+			}
+
+			std::string pageHost = _HostFromURL(url);
+			uint32_t bits = 0;
+			std::map<std::string, uint32_t>::const_iterator it
+				= fSitePermissions.find(pageHost);
+			if (it != fSitePermissions.end())
+				bits = it->second;
+
+			std::vector<std::string> labels = _PermissionLabels(bits);
+			for (size_t i = 0; i < labels.size(); i++) {
+				BString label("Revoke ");
+				label << labels[i].c_str();
+				BMessage* revoke = new BMessage(MSG_SITE_REVOKE_PERM);
+				revoke->AddString("permission", labels[i].c_str());
+				menu.AddItem(new BMenuItem(label.String(), revoke));
+			}
+
+			menu.AddItem(new BMenuItem("Clear site data",
+				new BMessage(MSG_SITE_CLEAR_DATA)));
+			menu.Go(anchor);
+			break;
+		}
+
+		case MSG_SITE_REVOKE_PERM:
+		{
+			std::string host = _HostFromURL(
+				fWebView != NULL ? fWebView->CurrentURL() : "");
+			std::map<std::string, uint32_t>::iterator it
+				= fSitePermissions.find(host);
+			if (it != fSitePermissions.end()) {
+				it->second &= ~(uint32_t)1;
+				if (it->second == 0)
+					fSitePermissions.erase(it);
+			}
+			_UpdateSiteState();
+			break;
+		}
+
+		case MSG_SITE_CLEAR_DATA:
+		{
+			std::string host = _HostFromURL(
+				fWebView != NULL ? fWebView->CurrentURL() : "");
+			BPrivate::ClearWebViewWebsiteData(fWebView, host.c_str());
+			fSitePermissions.erase(host);
+			if (fWebView != NULL)
+				fWebView->Reload();
 			break;
 		}
 
@@ -809,6 +1090,10 @@ MainWindow::MessageReceived(BMessage* message)
 				_OpenURL(url);
 			break;
 		}
+
+		case MSG_BOOKMARKS_CHANGED:
+			_UpdateSiteState();
+			break;
 
 		case MSG_BOOKMARK_REMOVE:
 		{
@@ -943,6 +1228,7 @@ MainWindow::MessageReceived(BMessage* message)
 					windowTitle << title;
 					SetTitle(windowTitle.String());
 				}
+				fHistory.SetTitle(fWebView->CurrentURL(), title);
 			}
 			break;
 		}
@@ -958,20 +1244,29 @@ MainWindow::MessageReceived(BMessage* message)
 				_AddHistory(url);
 			}
 			_UpdateNavState();
+			_UpdateSiteState();
 			break;
 		}
 
 		case B_WEB_PAGE_PROGRESS_CHANGED:
 		{
 			double p = 0;
-			if (message->FindDouble(B_WEB_PROGRESS_FIELD, &p) == B_OK)
+			if (message->FindDouble(B_WEB_PROGRESS_FIELD, &p) == B_OK) {
 				if (fStatusBar) fStatusBar->SetProgress(p);
+				if (fToolbar)  fToolbar->SetLoadProgress(p);
+			}
 			break;
 		}
 
 		case B_WEB_PAGE_LOAD_FINISHED:
 			_UpdateNavState();
+			_UpdateSiteState();
 			if (fStatusBar) fStatusBar->ClearProgress();
+			if (fToolbar)  fToolbar->SetLoadProgress(-1);
+			// The page's own icon, when it declares one.
+			fWebView->EvaluateJavaScript(
+				"var l=document.querySelector('link[rel~=\"icon\"]');"
+				" l&&window.__netplusFetchIcon(l.href)", BMessenger(), 0);
 			break;
 
 		case B_WEB_PAGE_LOAD_FAILED:
@@ -981,6 +1276,7 @@ MainWindow::MessageReceived(BMessage* message)
 				&& fStatusBar && err != nullptr)
 				fStatusBar->SetStatusText(err);
 			_UpdateNavState();
+			if (fToolbar) fToolbar->SetLoadProgress(-1);
 			break;
 		}
 
@@ -1047,13 +1343,19 @@ MainWindow::MessageReceived(BMessage* message)
 
 		case B_WEB_SCRIPT_MESSAGE:
 		{
-			const char* handler = nullptr;
-			if (message->FindString(B_WEB_HANDLER_FIELD, &handler)
-				!= B_OK || handler == nullptr)
+			// B_WEB_HANDLER_FIELD carries the registered name
+			// "netplus"; the posts name themselves in the body.
+			const char* body = nullptr;
+			if (message->FindString(B_WEB_BODY_FIELD, &body) != B_OK
+				|| body == nullptr)
 				break;
-			if (strcmp(handler, "netplus-manifest") == 0)
+			size_t length = strlen(body);
+			std::string handler;
+			if (!ExtractJsonString(body, length, "handler", &handler))
+				break;
+			if (handler == "netplus-manifest")
 				_HandleManifestMessage(message);
-			else if (strcmp(handler, "netplus-icon") == 0)
+			else if (handler == "netplus-icon")
 				_HandleIconMessage(message);
 			break;
 		}
@@ -1102,7 +1404,7 @@ MainWindow::MessageReceived(BMessage* message)
 					script.push_back('\\');
 				script.push_back(c);
 			}
-			script.append("')");
+			script.append("', 'install')");
 			fWebView->EvaluateJavaScript(script.c_str(),
 				BMessenger(this), MSG_ICON_FETCH_JS);
 			break;
@@ -1156,17 +1458,35 @@ MainWindow::_HandleManifestMessage(BMessage* message)
 void
 MainWindow::_HandleIconMessage(BMessage* message)
 {
-	// Only the reply to a confirmed install's icon fetch completes
-	// one; the page cannot start an install by posting here.
-	if (!fInstallPending)
-		return;
-
 	const char* body = nullptr;
 	if (message->FindString(B_WEB_BODY_FIELD, &body) != B_OK
 		|| body == nullptr)
 		return;
 
 	size_t length = strlen(body);
+	std::string kind;
+	ExtractJsonString(body, length, "kind", &kind);
+
+	if (kind == "page") {
+		// The page's own icon for the field.
+		std::string data;
+		if (ExtractJsonString(body, length, "data", &data) && !data.empty()) {
+			std::vector<uint8_t> bytes;
+			if (Base64Decode(data.c_str(), data.size(), &bytes)) {
+				BBitmap* bitmap = _BitmapFromBytes(bytes);
+				if (bitmap != NULL && fToolbar != NULL)
+					fToolbar->SetPageIcon(bitmap);
+			}
+		}
+		return;
+	}
+
+	// Install path: only the reply to a confirmed install's icon
+	// fetch completes one; the page cannot start an install by
+	// posting here.
+	if (!fInstallPending)
+		return;
+
 	std::string data;
 	if (!ExtractJsonString(body, length, "data", &data) || data.empty()) {
 		// No icon this time; install still works, the entry just

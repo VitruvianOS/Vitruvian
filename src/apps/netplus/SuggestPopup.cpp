@@ -27,6 +27,19 @@ static const float kBorder = 1.0f;
 static const float kMinWidth = 200.0f;
 
 
+// Per-channel linear mix between two colours.
+static rgb_color
+_Blend(rgb_color from, rgb_color to, float amount)
+{
+	rgb_color color;
+	color.red = (uint8)(from.red + (to.red - from.red) * amount);
+	color.green = (uint8)(from.green + (to.green - from.green) * amount);
+	color.blue = (uint8)(from.blue + (to.blue - from.blue) * amount);
+	color.alpha = 255;
+	return color;
+}
+
+
 class SuggestPopupView : public BView {
 public:
 								SuggestPopupView(BRect frame,
@@ -38,15 +51,21 @@ public:
 									const BMessage* message);
 	virtual	BSize				PreferredSize();
 
-			void				SetContent(const std::vector<std::string>& urls,
+			void				SetContent(
+									const std::vector<SuggestMatch>& matches,
 									int32_t selection);
 
 private:
+			float				_LineHeight() const;
 			float				_RowHeight() const;
 			int32				RowAt(BPoint where) const;
+			void				_DrawLine(const char* text,
+									int32_t matchStart, int32_t matchLength,
+									BPoint where, rgb_color color,
+									rgb_color matchColor);
 
 			SuggestPopup*		fPopup;
-			std::vector<std::string>	fUrls;
+			std::vector<SuggestMatch>	fMatches;
 			int32				fSelection;
 			int32				fHover;
 };
@@ -65,29 +84,35 @@ SuggestPopupView::SuggestPopupView(BRect frame, SuggestPopup* popup)
 
 
 float
+SuggestPopupView::_LineHeight() const
+{
+	BFont font;
+	GetFont(&font);
+	font_height metrics;
+	font.GetHeight(&metrics);
+	return ceilf(metrics.ascent + metrics.descent);
+}
+
+
+float
 SuggestPopupView::_RowHeight() const
 {
 	BFont font;
 	GetFont(&font);
 	font_height metrics;
 	font.GetHeight(&metrics);
-	return ceilf(metrics.ascent + metrics.descent) + kRowInset;
+
+	// Two font lines plus the row padding.
+	return 2 * ceilf(metrics.ascent + metrics.descent) + kRowInset;
 }
 
 
 BSize
 SuggestPopupView::PreferredSize()
 {
-	BFont font;
-	GetFont(&font);
-
-	float maxLabel = kMinWidth;
-	for (size_t i = 0; i < fUrls.size(); i++)
-		maxLabel = std::max(maxLabel, font.StringWidth(fUrls[i].c_str()));
-
-	float width = maxLabel + 2 * kRowInset + kBorder * 2;
-	float height = kBorder * 2 + fUrls.size() * _RowHeight();
-	return BSize(ceilf(width), ceilf(height));
+	// The width is the field's; only the height comes from the rows.
+	float height = kBorder * 2 + fMatches.size() * _RowHeight();
+	return BSize(kMinWidth, ceilf(height));
 }
 
 
@@ -95,7 +120,7 @@ int32
 SuggestPopupView::RowAt(BPoint where) const
 {
 	float y = kBorder;
-	for (size_t i = 0; i < fUrls.size(); i++) {
+	for (size_t i = 0; i < fMatches.size(); i++) {
 		if (where.y < y + _RowHeight())
 			return (int32)i;
 		y += _RowHeight();
@@ -105,10 +130,10 @@ SuggestPopupView::RowAt(BPoint where) const
 
 
 void
-SuggestPopupView::SetContent(const std::vector<std::string>& urls,
+SuggestPopupView::SetContent(const std::vector<SuggestMatch>& matches,
 	int32_t selection)
 {
-	fUrls = urls;
+	fMatches = matches;
 	fSelection = selection;
 	fHover = -1;
 	Invalidate();
@@ -119,11 +144,12 @@ void
 SuggestPopupView::MouseDown(BPoint where)
 {
 	int32 row = RowAt(where);
-	if (row < 0 || row >= (int32)fUrls.size())
+	if (row < 0 || row >= (int32)fMatches.size())
 		return;
 
 	BMessage message(MSG_SUGGEST_ACCEPTED);
-	message.AddString("url", fUrls[row].c_str());
+	message.AddString("url", fMatches[row].text.c_str());
+	message.AddBool("switch", fMatches[row].kind == kSuggestWindow);
 	if (fPopup->fOwner->IsValid())
 		fPopup->fOwner->SendMessage(&message);
 }
@@ -150,6 +176,34 @@ SuggestPopupView::MouseMoved(BPoint where, uint32 transit,
 
 
 void
+SuggestPopupView::_DrawLine(const char* text, int32_t matchStart,
+	int32_t matchLength, BPoint where, rgb_color color, rgb_color matchColor)
+{
+	std::string value(text == NULL ? "" : text);
+	if (matchStart < 0 || matchLength <= 0
+		|| (size_t)(matchStart + matchLength) > value.size()) {
+		SetHighColor(color);
+		DrawString(value.c_str(), where);
+		return;
+	}
+
+	// Plain text with the matched run in the link colour.
+	std::string before = value.substr(0, matchStart);
+	std::string hit = value.substr(matchStart, matchLength);
+	std::string after = value.substr(matchStart + matchLength);
+
+	SetHighColor(color);
+	DrawString(before.c_str(), where);
+	where.x += StringWidth(before.c_str());
+	SetHighColor(matchColor);
+	DrawString(hit.c_str(), where);
+	where.x += StringWidth(hit.c_str());
+	SetHighColor(color);
+	DrawString(after.c_str(), where);
+}
+
+
+void
 SuggestPopupView::Draw(BRect updateRect)
 {
 	BRect bounds = Bounds();
@@ -158,7 +212,6 @@ SuggestPopupView::Draw(BRect updateRect)
 	GetFont(&font);
 	font_height metrics;
 	font.GetHeight(&metrics);
-	float textOffset = ceilf(metrics.ascent + kRowInset / 2);
 
 	rgb_color border = ui_color(B_MENU_BACKGROUND_COLOR);
 	border.red = (uint8)(border.red * 0.8f);
@@ -167,20 +220,54 @@ SuggestPopupView::Draw(BRect updateRect)
 	SetHighColor(border);
 	StrokeRect(bounds.InsetByCopy(0.5f, 0.5f));
 
+	rgb_color background = ui_color(B_MENU_BACKGROUND_COLOR);
+	rgb_color link = ui_color(B_LINK_TEXT_COLOR);
+
+	float lineHeight = _LineHeight();
+	float titleOffset = kRowInset / 2 + metrics.ascent;
+	float urlOffset = kRowInset / 2 + lineHeight + metrics.ascent;
+
 	float y = kBorder;
-	for (size_t i = 0; i < fUrls.size(); i++) {
+	for (size_t i = 0; i < fMatches.size(); i++) {
+		const SuggestMatch& match = fMatches[i];
 		BRect rowRect(kBorder, y, bounds.right - kBorder,
 			y + _RowHeight());
 
-		if (fHover == (int32)i || fSelection == (int32)i) {
+		bool active = fHover == (int32)i || fSelection == (int32)i;
+		rgb_color title;
+		rgb_color url;
+		if (active) {
 			SetHighColor(ui_color(B_MENU_SELECTED_BACKGROUND_COLOR));
 			FillRect(rowRect);
-			SetHighColor(ui_color(B_MENU_SELECTED_ITEM_TEXT_COLOR));
+			title = ui_color(B_MENU_SELECTED_ITEM_TEXT_COLOR);
 		} else
-			SetHighColor(ui_color(B_MENU_ITEM_TEXT_COLOR));
+			title = ui_color(B_MENU_ITEM_TEXT_COLOR);
+		url = _Blend(background, title, 0.65f);
 
-		BPoint where(rowRect.left + kRowInset, y + textOffset);
-		DrawString(fUrls[i].c_str(), where);
+		if (match.kind == kSuggestSearch) {
+			std::string label = "Search for \"";
+			label += match.text;
+			label += "\"";
+			// One line, centered in the row.
+			BPoint where(rowRect.left + kRowInset,
+				y + (lineHeight + kRowInset) / 2 + metrics.ascent);
+			SetHighColor(title);
+			DrawString(label.c_str(), where);
+		} else {
+			std::string titleText = match.title;
+			if (match.kind == kSuggestWindow) {
+				titleText = "Switch to window: ";
+				titleText += match.title;
+			}
+			SetHighColor(title);
+			DrawString(titleText.c_str(),
+				BPoint(rowRect.left + kRowInset, y + titleOffset));
+
+			_DrawLine(match.text.c_str(), match.matchStart,
+				match.matchLength,
+				BPoint(rowRect.left + kRowInset, y + urlOffset), url, link);
+		}
+
 		y += _RowHeight();
 	}
 }
@@ -211,18 +298,20 @@ SuggestPopup::~SuggestPopup()
 
 
 void
-SuggestPopup::Go(BPoint where)
+SuggestPopup::Go(BRect fieldFrame)
 {
 	if (!Lock())
 		return;
 
-	BSize size = fView->PreferredSize();
-	ResizeTo(size.width, size.height);
+	// Field-wide popup, anchored under the field.
+	float width = fieldFrame.Width();
+	float height = fView->PreferredSize().height;
+	ResizeTo(width, height);
 
 	// Keep the list on the screen it was opened on, flipping up when
 	// the anchor leaves no room below.
-	BRect frame(0, 0, size.width - 1, size.height - 1);
-	frame.OffsetTo(where);
+	BRect frame(0, 0, width - 1, height - 1);
+	frame.OffsetTo(fieldFrame.LeftBottom() + BPoint(0, 2));
 	BScreen screen(B_MAIN_SCREEN_ID);
 	BRect screenFrame = screen.Frame();
 	if (frame.bottom > screenFrame.bottom)
@@ -234,18 +323,25 @@ SuggestPopup::Go(BPoint where)
 	MoveTo(frame.LeftTop());
 
 	fView->Invalidate();
+	// Show/Hide nest; keep the count at one.
+	if (IsHidden())
+		Show();
 	Unlock();
-
-	Show();
 }
 
 
 void
-SuggestPopup::Update(const std::vector<std::string>& urls, int32_t selection)
+SuggestPopup::Update(const std::vector<SuggestMatch>& matches,
+	int32_t selection)
 {
 	BMessage message(kSuggestUpdate);
-	for (size_t i = 0; i < urls.size(); i++)
-		message.AddString("urls", urls[i].c_str());
+	for (size_t i = 0; i < matches.size(); i++) {
+		message.AddString("text", matches[i].text.c_str());
+		message.AddString("title", matches[i].title.c_str());
+		message.AddInt32("kind", (int32_t)matches[i].kind);
+		message.AddInt32("match_start", matches[i].matchStart);
+		message.AddInt32("match_length", matches[i].matchLength);
+	}
 	message.AddInt32("selection", selection);
 	PostMessage(&message);
 }
@@ -264,24 +360,41 @@ SuggestPopup::MessageReceived(BMessage* message)
 	switch (message->what) {
 		case kSuggestUpdate:
 		{
-			std::vector<std::string> urls;
-			const char* url = NULL;
+			std::vector<SuggestMatch> matches;
+			const char* text = NULL;
 			for (int32 i = 0;
-				message->FindString("urls", i, &url) == B_OK; i++) {
-				urls.push_back(url);
+				message->FindString("text", i, &text) == B_OK; i++) {
+				SuggestMatch match;
+				match.text = text;
+				match.historyIndex = -1;
+
+				int32 kind = kSuggestHistory;
+				message->FindInt32("kind", i, &kind);
+				match.kind = (SuggestKind)kind;
+
+				const char* title = NULL;
+				if (message->FindString("title", i, &title) == B_OK)
+					match.title = title;
+
+				match.matchStart = -1;
+				match.matchLength = -1;
+				message->FindInt32("match_start", i, &match.matchStart);
+				message->FindInt32("match_length", i, &match.matchLength);
+				matches.push_back(match);
 			}
 
 			int32 selection = -1;
 			message->FindInt32("selection", &selection);
 
-			if (urls.empty()) {
-				Hide();
+			if (matches.empty()) {
+				if (!IsHidden())
+					Hide();
 				break;
 			}
 
-			fView->SetContent(urls, selection);
+			fView->SetContent(matches, selection);
 			BSize size = fView->PreferredSize();
-			ResizeTo(size.width, size.height);
+			ResizeTo(Frame().Width(), size.height);
 			fView->Invalidate();
 			break;
 		}

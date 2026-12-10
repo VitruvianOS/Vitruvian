@@ -37,7 +37,8 @@ _LoadIcon(const uint8* hvif, size_t size)
 }
 
 
-ToolbarView::ToolbarView(BRect frame, HistoryStore* history)
+ToolbarView::ToolbarView(BRect frame, HistoryStore* history,
+	BWebBookmarks* bookmarks)
 	:
 	BView(frame, "toolbar", B_FOLLOW_LEFT_RIGHT | B_FOLLOW_TOP,
 		B_WILL_DRAW | B_FRAME_EVENTS),
@@ -65,6 +66,7 @@ ToolbarView::ToolbarView(BRect frame, HistoryStore* history)
 
 	fURLBar = new UrlBarView(BRect(0, 0, 0, 0));
 	fURLBar->SetHistorySource(history);
+	fURLBar->SetBookmarkSource(bookmarks);
 
 	BLayoutBuilder::Group<>(this, B_HORIZONTAL, 0)
 		.SetInsets(0)
@@ -157,18 +159,40 @@ ToolbarView::SetURL(const char* url)
 {
 	if (fURLBar != NULL)
 		fURLBar->SetText(url);
+}
 
-	// The scheme is all the security state the bridge exposes today;
-	// certificate details need TLS plumbing first.
-	uint8 security = 0;
-	if (url != NULL) {
-		if (BString(url).StartsWith("https:"))
-			security = 2;
-		else if (BString(url).StartsWith("http:"))
-			security = 1;
-	}
+
+void
+ToolbarView::SetSecurityState(uint8 state)
+{
 	if (fURLBar != NULL)
-		fURLBar->SetSecurityState(security);
+		fURLBar->SetSecurityState(state);
+}
+
+
+void
+ToolbarView::SetBookmarked(bool bookmarked)
+{
+	if (fURLBar != NULL)
+		fURLBar->SetBookmarked(bookmarked);
+}
+
+
+void
+ToolbarView::SetPageIcon(BBitmap* icon)
+{
+	if (fURLBar != NULL)
+		fURLBar->SetPageIcon(icon);
+	else
+		delete icon;
+}
+
+
+void
+ToolbarView::SetPermissionLabels(const std::vector<std::string>& labels)
+{
+	if (fURLBar != NULL)
+		fURLBar->SetPermissionLabels(labels);
 }
 
 
@@ -240,6 +264,35 @@ ToolbarView::SetSearchEngine(int32 engine)
 
 
 void
+ToolbarView::SetLoadProgress(double progress)
+{
+	if (fURLBar != NULL)
+		fURLBar->SetLoadProgress(progress);
+}
+
+
+void
+ToolbarView::HideSuggestions()
+{
+	if (fURLBar != NULL)
+		fURLBar->HideSuggestions();
+}
+
+
+void
+ToolbarView::HideSuggestionsUnless(BView* target)
+{
+	if (fURLBar == NULL)
+		return;
+	for (BView* v = target; v != NULL; v = v->Parent()) {
+		if (v == fURLBar)
+			return;
+	}
+	fURLBar->HideSuggestions();
+}
+
+
+void
 ToolbarView::FocusURL()
 {
 	if (fURLBar == NULL)
@@ -247,4 +300,12 @@ ToolbarView::FocusURL()
 
 	fURLBar->MakeFocus(true);
 	fURLBar->SelectAll();
+}
+
+
+void
+ToolbarView::FocusURLSearch()
+{
+	if (fURLBar != NULL)
+		fURLBar->FocusSearch();
 }

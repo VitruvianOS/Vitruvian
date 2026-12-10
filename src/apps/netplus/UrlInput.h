@@ -42,4 +42,26 @@ UrlInputKind		ClassifyUrlInput(const char* text,
 std::string			BuildSearchURL(const char* query, int32_t engine);
 
 
+// Drops "user:pass@" between scheme:// and the first '/'; anything
+// else comes back unchanged. Display and edit states never show the
+// credentials part of a URL.
+std::string			StripURLCredentials(const char* url);
+
+
+// Splits url for the bar's display state: scheme is "scheme://" or
+// "", domain is the registrable host (whole host for IPv4, [IPv6],
+// localhost and hosts with at most two labels, else the last two
+// labels), rest holds the labels in front of the domain plus the
+// port, path, query and fragment. The host stays ASCII; punycode is
+// never decoded.
+void				SplitURLForDisplay(const char* url,
+						std::string* scheme, std::string* domain,
+						std::string* rest);
+
+
+// Ctrl+Enter rule: a two-label host that does not start with "www."
+// gets it inserted after the scheme.
+std::string			WrapWwwURL(const char* canonicalUrl);
+
+
 #endif // _URL_INPUT_H

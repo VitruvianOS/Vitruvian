@@ -380,6 +380,53 @@ NetPlusApp::WindowClosed(MainWindow* window)
 }
 
 
+int32_t
+NetPlusApp::CountBrowserWindows() const
+{
+	int32_t count = 0;
+	for (int32 i = 0; i < CountWindows(); i++) {
+		BWindow* window = WindowAt(i);
+		if (window != NULL && dynamic_cast<MainWindow*>(window) != NULL)
+			count++;
+	}
+	return count;
+}
+
+
+const char*
+NetPlusApp::BrowserWindowURLAt(int32_t index) const
+{
+	int32_t current = 0;
+	for (int32 i = 0; i < CountWindows(); i++) {
+		BWindow* window = WindowAt(i);
+		if (window == NULL)
+			continue;
+		MainWindow* main = dynamic_cast<MainWindow*>(window);
+		if (main == NULL || current++ != index)
+			continue;
+		return main->CurrentURL();
+	}
+	return "";
+}
+
+
+const char*
+NetPlusApp::BrowserWindowTitleAt(int32_t index) const
+{
+	int32_t current = 0;
+	for (int32 i = 0; i < CountWindows(); i++) {
+		BWindow* window = WindowAt(i);
+		if (window == NULL)
+			continue;
+		MainWindow* main = dynamic_cast<MainWindow*>(window);
+		if (main == NULL || current++ != index)
+			continue;
+		return main->CurrentTitle();
+	}
+	return "";
+}
+
+
 void
 NetPlusApp::BroadcastSettingsChanged()
 {

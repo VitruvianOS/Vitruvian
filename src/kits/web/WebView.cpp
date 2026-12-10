@@ -10,6 +10,9 @@
 #include <web/WebExtensions.h>
 #include <private/web/WebProfile.h>
 #include <private/web/WebNavigation.h>
+#include <private/web/WebPermissions.h>
+#include <private/web/WebSecurity.h>
+#include <private/web/WebSiteData.h>
 
 #include <Alert.h>
 #include <Application.h>
@@ -162,6 +165,66 @@ BPrivate::SetWebViewNavigationFilter(BWebView* view,
 		sNavFilters[view] = filter;
 	else
 		sNavFilters.erase(view);
+}
+
+
+// Permission handler per view; the app decides and records.
+static std::map<const BWebView*, BPrivate::web_permission_handler>
+sPermissionHandlers;
+
+
+static BPrivate::web_permission_handler
+permission_handler_of(const BWebView* view)
+{
+	std::lock_guard<std::mutex> lock(sProfileMutex);
+	auto it = sPermissionHandlers.find(view);
+	return it != sPermissionHandlers.end() ? it->second : nullptr;
+}
+
+
+void
+BPrivate::SetWebViewPermissionHandler(BWebView* view,
+	web_permission_handler handler)
+{
+	std::lock_guard<std::mutex> lock(sProfileMutex);
+	if (handler != nullptr)
+		sPermissionHandlers[view] = handler;
+	else
+		sPermissionHandlers.erase(view);
+}
+
+
+// Bridges per view, for the security and site-data hooks.
+static std::map<const BWebView*, WebKitBridge*> sBridges;
+
+
+static WebKitBridge*
+bridge_of(const BWebView* view)
+{
+	std::lock_guard<std::mutex> lock(sProfileMutex);
+	auto it = sBridges.find(view);
+	return it != sBridges.end() ? it->second : nullptr;
+}
+
+
+void
+BPrivate::GetWebViewTLSInfo(BWebView* view, WebTLSInfo* info)
+{
+	if (info == NULL)
+		return;
+	*info = WebTLSInfo();
+	WebKitBridge* bridge = bridge_of(view);
+	if (bridge != NULL)
+		bridge->GetTLSInfo(info);
+}
+
+
+void
+BPrivate::ClearWebViewWebsiteData(BWebView* view, const char* origin)
+{
+	WebKitBridge* bridge = bridge_of(view);
+	if (bridge != NULL)
+		bridge->ClearWebsiteData(origin != NULL ? origin : "");
 }
 
 
@@ -628,6 +691,8 @@ BWebView::~BWebView()
 		std::lock_guard<std::mutex> lock(sProfileMutex);
 		sProfiles.erase(this);
 		sInitialURLs.erase(this);
+		sBridges.erase(this);
+		sPermissionHandlers.erase(this);
 	}
 	if (fImpl->fOwnsSession) {
 		SessionAdapter* session = fImpl->fSession;
@@ -799,6 +864,10 @@ BWebView::AttachedToWindow()
 		delete fImpl->fBridge;
 		fImpl->fBridge = NULL;
 		return;
+	}
+	{
+		std::lock_guard<std::mutex> lock(sProfileMutex);
+		sBridges[this] = fImpl->fBridge;
 	}
 
 	fImpl->fCompositor = fImpl->fBridge->compositor.get();
@@ -1269,6 +1338,10 @@ BWebView::DetachedFromWindow()
 	// Destroy bridge objects; order matters.
 	delete fImpl->fEventAdapter;
 	fImpl->fEventAdapter = NULL;
+	{
+		std::lock_guard<std::mutex> lock(sProfileMutex);
+		sBridges.erase(this);
+	}
 	delete fImpl->fBridge;
 	fImpl->fBridge = NULL;
 	fImpl->fCompositor = NULL;
@@ -1525,6 +1598,16 @@ BWebView::MessageReceived(BMessage* message)
 				}
 				case B_WEB_NOTIFICATION_ASK:
 				{
+					// The app decides and records when it
+					// routes the request.
+					BPrivate::web_permission_handler handler
+						= permission_handler_of(this);
+					if (handler != nullptr) {
+						finishDialog(state, handler(
+							site != NULL ? site : "",
+							"notifications"), "");
+						break;
+					}
 					BString message2("Allow notifications from ");
 					message2 << (site != NULL && site[0] != '\0'
 						? site : "this site") << "?";

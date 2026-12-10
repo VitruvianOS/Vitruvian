@@ -10,6 +10,9 @@
 #include <String.h>
 #include <Window.h>
 
+#include <map>
+#include <string>
+
 #include "DownloadsModel.h"
 #include "HistoryStore.h"
 #include "InstalledAppStore.h"
@@ -48,10 +51,18 @@ public:
 	virtual bool				QuitRequested();
 	virtual void				MessageReceived(BMessage* message);
 	virtual	void				FrameMoved(BPoint where);
+	virtual	void				WindowActivated(bool active);
+	virtual	void				DispatchMessage(BMessage* message,
+									BHandler* handler);
+
+			// The page values the web view holds; "" when none.
+			const char*			CurrentURL() const;
+			const char*			CurrentTitle() const;
 
 private:
 			void				_ApplySettings();
 			void				_UpdateNavState();
+			void				_UpdateSiteState();
 			void				_AddShortcuts();
 			void				_SetFullScreen(bool enter);
 			void				_OpenURL(const char* text);
@@ -93,6 +104,10 @@ private:
 			// freezes and the icon reply may complete it.
 			bool				fInstallPending;
 			InstalledAppStore*	fStore;
+			// Reported by the page's own script (approximate).
+			bool				fMixedContent;
+			// Key = host, bit 0 = notifications granted.
+			std::map<std::string, uint32_t>	fSitePermissions;
 };
 
 

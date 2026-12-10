@@ -12,22 +12,28 @@
 
 
 /*!	Session history: most recent first, no consecutive duplicates,
-	capped. Plain C++ so the autocomplete model and host tests can
-	read it without BViews.
+	capped. Each entry carries an optional page title. Plain C++ so
+	the autocomplete model and host tests can read it without BViews.
 */
 class HistoryStore {
 public:
 	static const int32_t kMaxEntries = 24;
 
-			void			Add(const char* url);
+			void			Add(const char* url,
+							const char* title = NULL);
+			void			SetTitle(const char* url,
+							const char* title);
+			void			Remove(const char* url);
 
 			int32_t			Count() const;
 			const char*		At(int32_t index) const;
+			const char*		TitleAt(int32_t index) const;
 
 			const std::vector<std::string>&	Entries() const;
 
 private:
 			std::vector<std::string>	fEntries;
+			std::vector<std::string>	fTitles;
 };
 
 

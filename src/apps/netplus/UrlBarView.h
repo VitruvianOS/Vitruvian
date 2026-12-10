@@ -13,9 +13,21 @@
 
 class BBitmap;
 class BMessage;
+class BWebBookmarks;
 class HistoryStore;
 class SuggestPopup;
 class UrlTextView;
+
+
+// Values for SetSecurityState, computed by the window from the
+// scheme and the TLS report.
+enum UrlSecurityState {
+	kUrlSecurityLocal = 0,
+	kUrlSecurityHttp = 1,
+	kUrlSecurityHttps = 2,
+	kUrlSecurityCertError = 3,
+	kUrlSecurityMixed = 4
+};
 
 
 /*!	Address field with an autocomplete dropdown and the connection
@@ -29,41 +41,66 @@ public:
 	virtual						~UrlBarView();
 
 	virtual void				DetachedFromWindow();
+	virtual void				Draw(BRect updateRect);
 	virtual void				MouseDown(BPoint where);
 	virtual void				MessageReceived(BMessage* message);
 	virtual	void				MakeFocus(bool focused = true);
 
 			void				SetHistorySource(HistoryStore* store);
+			void				SetBookmarkSource(BWebBookmarks* bookmarks);
 			void				SetSearchEngine(int32_t engine);
 
 			const char*			Text() const;
 			void				SetText(const char* text);
 			void				SelectAll();
+			void				FocusSearch();
+			void				HideSuggestions();
 
-			// 0 none/internal, 1 plain http, 2 https
+			// UrlSecurityState value.
 			void				SetSecurityState(uint8 state);
+			// <0 hides the line.
+			void				SetLoadProgress(double progress);
+			// Takes ownership; may be NULL.
+			void				SetPageIcon(BBitmap* icon);
+			void				SetBookmarked(bool bookmarked);
+			void				SetPermissionLabels(
+								const std::vector<std::string>& labels);
 
 private:
 			friend class UrlTextView;
 
 			void				_TextChanged();
 			void				_MoveSelection(int32_t delta);
+			void				_UpdateInlineCompletion();
 			void				_AcceptSuggestion(int32_t index);
 			void				_Submit();
+			void				_EscapePressed();
+			void				_ShowEditContextMenu(BPoint where);
 			void				_HideSuggestions();
-			void				_ShowInfo();
+			void				_DrawLock(BRect rect, bool closed);
 			BRect				_IconRect() const;
+			BRect				_StarRect() const;
+			BRect				_PermRect(int32_t index) const;
+			void				_ApplyDisplayFormat();
+			void				_ApplyEditFormat();
 
 			UrlTextView*		fTextView;
 			SuggestPopup*		fPopup;
 			SuggestModel		fModel;
 			HistoryStore*		fHistory;
-			BBitmap*			fSecureIcon;
-			BBitmap*			fInsecureIcon;
+			BWebBookmarks*		fBookmarks;
+			BBitmap*			fPageIcon;
 			int32				fSelection;
 			int32_t				fSearchEngine;
 			uint8				fSecurity;
 			bool				fBlockNotify;
+			bool				fBookmarked;
+			bool				fSearchMode;
+			bool				fInlineActive;
+			double				fProgress;
+			std::string			fPageURL;
+			std::string			fInlineLatched;
+			std::vector<std::string>	fPermissions;
 };
 
 

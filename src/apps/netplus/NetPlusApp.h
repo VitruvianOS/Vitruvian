@@ -39,6 +39,11 @@ public:
 			// when the last window is gone.
 			void				WindowClosed(MainWindow* window);
 
+			// Open browser windows in window order.
+			int32_t				CountBrowserWindows() const;
+			const char*			BrowserWindowURLAt(int32_t index) const;
+			const char*			BrowserWindowTitleAt(int32_t index) const;
+
 			void				BroadcastSettingsChanged();
 			void				BroadcastBookmarksChanged();
 			void				BroadcastExtensionsChanged();

@@ -522,6 +522,8 @@ WebKitBridge::_ConnectSignals()
 		G_CALLBACK(_OnLoadChanged), this);
 	g_signal_connect(webView, "load-failed",
 		G_CALLBACK(_OnLoadFailed), this);
+	g_signal_connect(webView, "load-failed-with-tls-errors",
+		G_CALLBACK(_OnLoadFailedTLSErrors), this);
 	g_signal_connect(webView, "notify::title",
 		G_CALLBACK(_OnNotifyTitle), this);
 	g_signal_connect(webView, "notify::estimated-load-progress",
@@ -581,6 +583,10 @@ WebKitBridge::_OnLoadChanged(WebKitWebView* view, WebKitLoadEvent event,
 		case WEBKIT_LOAD_STARTED:
 		{
 			self->fCrashReported = false;
+			{
+				std::lock_guard<std::mutex> lock(self->fStateMutex);
+				self->tlsInfo = BPrivate::WebTLSInfo();
+			}
 			const char* uri = webkit_web_view_get_uri(view);
 			std::string url = uri ? uri : "";
 			{
@@ -595,11 +601,13 @@ WebKitBridge::_OnLoadChanged(WebKitWebView* view, WebKitLoadEvent event,
 
 		case WEBKIT_LOAD_COMMITTED:
 			self->_UpdateCachedNavState();
+			self->_UpdateTLSInfo();
 			break;
 
 		case WEBKIT_LOAD_FINISHED:
 		{
 			self->_UpdateCachedNavState();
+			self->_UpdateTLSInfo();
 			{
 				std::lock_guard<std::mutex> lock(self->fStateMutex);
 				self->fCachedIsLoading = false;
@@ -631,6 +639,63 @@ WebKitBridge::_OnLoadFailed(WebKitWebView* view, WebKitLoadEvent event,
 	}
 	if (self->onLoadFailed)
 		self->onLoadFailed(message);
+}
+
+
+void
+WebKitBridge::_OnLoadFailedTLSErrors(WebKitWebView* view,
+	const gchar* failingURI, GTlsCertificate* certificate,
+	GTlsCertificateFlags errors, gpointer data)
+{
+	auto* self = static_cast<WebKitBridge*>(data);
+	std::lock_guard<std::mutex> lock(self->fStateMutex);
+	self->tlsInfo.tlsError = true;
+	self->tlsInfo.tlsFlags = (uint32_t)errors;
+	if (certificate != NULL)
+		self->tlsInfo.hasCertificate = true;
+}
+
+
+void
+WebKitBridge::_UpdateTLSInfo()
+{
+	// Called on the GLib thread once the load commits.
+	GTlsCertificate* certificate = NULL;
+	GTlsCertificateFlags flags = G_TLS_CERTIFICATE_NO_FLAGS;
+	BPrivate::WebTLSInfo info;
+	info.hasCertificate = webkit_web_view_get_tls_info(webView,
+		&certificate, &flags) && certificate != NULL;
+	info.tlsFlags = (uint32_t)flags;
+
+	if (certificate != NULL) {
+		gchar* issuer = g_tls_certificate_get_issuer_name(certificate);
+		gchar* subject = g_tls_certificate_get_subject_name(certificate);
+		info.issuerName = issuer != NULL ? issuer : "";
+		info.subjectName = subject != NULL ? subject : "";
+		g_free(issuer);
+		g_free(subject);
+
+		GDateTime* from
+			= g_tls_certificate_get_not_valid_before(certificate);
+		GDateTime* until
+			= g_tls_certificate_get_not_valid_after(certificate);
+		if (from != NULL) {
+			gchar* text = g_date_time_format(from, "%Y-%m-%d %H:%M");
+			info.validFrom = text != NULL ? text : "";
+			g_free(text);
+			g_date_time_unref(from);
+		}
+		if (until != NULL) {
+			gchar* text = g_date_time_format(until, "%Y-%m-%d %H:%M");
+			info.validUntil = text != NULL ? text : "";
+			g_free(text);
+			g_date_time_unref(until);
+		}
+	}
+
+	std::lock_guard<std::mutex> lock(fStateMutex);
+	info.tlsError = tlsInfo.tlsError;
+	tlsInfo = info;
 }
 
 
@@ -1081,6 +1146,16 @@ WebKitBridge::IsLoading() const
 }
 
 
+void
+WebKitBridge::GetTLSInfo(BPrivate::WebTLSInfo* out) const
+{
+	if (out == NULL)
+		return;
+	std::lock_guard<std::mutex> lock(fStateMutex);
+	*out = tlsInfo;
+}
+
+
 //	#pragma mark - Mutating calls (marshalled to GLib thread)
 
 
@@ -1199,6 +1274,83 @@ WebKitBridge::EvaluateJS(const std::string& script,
 					cbArgs->cb("", true);
 				}
 				delete cbArgs;
+			}, a);
+		return G_SOURCE_REMOVE;
+	}, a);
+}
+
+
+void
+WebKitBridge::ClearWebsiteData(const std::string& origin)
+{
+	struct Args {
+		WebKitWebView* v;
+		std::string origin;
+	};
+	auto* a = new Args{webView, origin};
+	ProcessManager::Instance().InvokeOnGLibThread([](void* d) -> gboolean {
+		auto* a = static_cast<Args*>(d);
+		WebKitNetworkSession* session
+			= webkit_web_view_get_network_session(a->v);
+		WebKitWebsiteDataManager* manager = session != NULL
+			? webkit_network_session_get_website_data_manager(session)
+			: NULL;
+		if (manager == NULL
+			|| webkit_website_data_manager_is_ephemeral(manager)) {
+			delete a;
+			return G_SOURCE_REMOVE;
+		}
+
+		webkit_website_data_manager_fetch(manager,
+			WEBKIT_WEBSITE_DATA_ALL, NULL,
+			[](GObject* object, GAsyncResult* result, gpointer cbData) {
+				auto* a = static_cast<Args*>(cbData);
+				WebKitWebsiteDataManager* manager
+					= WEBKIT_WEBSITE_DATA_MANAGER(object);
+				GError* error = NULL;
+				GList* data = webkit_website_data_manager_fetch_finish(
+					manager, result, &error);
+				if (error != NULL) {
+					g_error_free(error);
+					delete a;
+					return;
+				}
+
+				// Keep the matching sites only; an empty origin
+				// clears everything.
+				GList* kept = NULL;
+				for (GList* item = data; item != NULL; item = item->next) {
+					WebKitWebsiteData* site
+						= (WebKitWebsiteData*)item->data;
+					const char* name
+						= webkit_website_data_get_name(site);
+					if (a->origin.empty()
+						|| (name != NULL && a->origin == name)) {
+						kept = g_list_append(kept, site);
+					} else
+						webkit_website_data_unref(site);
+				}
+				g_list_free(data);
+
+				if (kept == NULL) {
+					delete a;
+					return;
+				}
+
+				webkit_website_data_manager_remove(manager,
+					WEBKIT_WEBSITE_DATA_ALL, kept, NULL,
+					[](GObject* object, GAsyncResult* result,
+						gpointer cbData) {
+						GError* error = NULL;
+						webkit_website_data_manager_remove_finish(
+							WEBKIT_WEBSITE_DATA_MANAGER(object),
+							result, &error);
+						if (error != NULL)
+							g_error_free(error);
+						g_list_free_full((GList*)cbData,
+							(GDestroyNotify)webkit_website_data_unref);
+					}, kept);
+				delete a;
 			}, a);
 		return G_SOURCE_REMOVE;
 	}, a);

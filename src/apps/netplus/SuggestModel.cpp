@@ -5,6 +5,7 @@
 
 
 #include "SuggestModel.h"
+#include "UrlInput.h"
 
 #include <ctype.h>
 
@@ -20,38 +21,124 @@ _Lower(const std::string& text)
 }
 
 
+static std::string
+_Trim(const char* text)
+{
+	if (text == NULL)
+		return std::string();
+
+	std::string value(text);
+	size_t start = value.find_first_not_of(" \t\r\n");
+	if (start == std::string::npos)
+		return std::string();
+	size_t end = value.find_last_not_of(" \t\r\n");
+	return value.substr(start, end - start + 1);
+}
+
+
 int32_t
-SuggestModel::Update(const char* input,
-	const std::vector<std::string>& history)
+SuggestModel::Update(const char* input, const SuggestSources& sources)
 {
 	fMatches.clear();
 
-	std::string needle = input == NULL ? std::string() : _Lower(input);
+	std::string trimmed = _Trim(input);
+	std::string needle = _Lower(trimmed);
 	if (needle.empty())
 		return 0;
 
+	// Candidates in source order: history (most recent first), then
+	// bookmarks, then windows.
+	std::vector<SuggestMatch> candidates;
+
+	if (sources.historyUrls != NULL) {
+		for (size_t i = 0; i < sources.historyUrls->size(); i++) {
+			SuggestMatch match;
+			match.text = (*sources.historyUrls)[i];
+			match.historyIndex = (int32_t)i;
+			match.kind = kSuggestHistory;
+			match.matchStart = -1;
+			match.matchLength = -1;
+			if (sources.historyTitles != NULL
+				&& i < sources.historyTitles->size()) {
+				match.title = (*sources.historyTitles)[i];
+			}
+			candidates.push_back(match);
+		}
+	}
+
+	const std::vector<std::pair<std::string, std::string> >* lists[2]
+		= { sources.bookmarks, sources.windows };
+	SuggestKind kinds[2] = { kSuggestBookmark, kSuggestWindow };
+	for (int32_t list = 0; list < 2; list++) {
+		if (lists[list] == NULL)
+			continue;
+		for (size_t i = 0; i < lists[list]->size(); i++) {
+			SuggestMatch match;
+			match.text = (*lists[list])[i].first;
+			match.title = (*lists[list])[i].second;
+			match.historyIndex = -1;
+			match.kind = kinds[list];
+			match.matchStart = -1;
+			match.matchLength = -1;
+			candidates.push_back(match);
+		}
+	}
+
+	// Ranking: prefix matches first, substring after, source order
+	// kept inside each group.
+	std::vector<SuggestMatch> prefix;
 	std::vector<SuggestMatch> substring;
-	for (size_t i = 0; i < history.size(); i++) {
-		std::string entry = history[i];
-		std::string lowered = _Lower(entry);
+	for (size_t i = 0; i < candidates.size(); i++) {
+		SuggestMatch match = candidates[i];
+		std::string lowered = _Lower(match.text);
 
 		// The typed text itself is not a suggestion.
 		if (lowered == needle)
 			continue;
 
-		SuggestMatch match;
-		match.text = entry;
-		match.historyIndex = (int32_t)i;
+		int32_t start = (int32_t)lowered.find(needle);
+		if (start < 0)
+			continue;
+		match.matchStart = start;
+		match.matchLength = (int32_t)needle.size();
 
-		if (lowered.compare(0, needle.size(), needle) == 0)
-			fMatches.push_back(match);
-		else if (lowered.find(needle) != std::string::npos)
+		if (start == 0)
+			prefix.push_back(match);
+		else
 			substring.push_back(match);
 	}
 
-	for (size_t i = 0; i < substring.size()
-		&& (int32_t)fMatches.size() < kMaxMatches; i++) {
-		fMatches.push_back(substring[i]);
+	// The search row leads for plain words.
+	if (ClassifyUrlInput(trimmed.c_str(), NULL) == kUrlInputSearch) {
+		SuggestMatch match;
+		match.text = trimmed;
+		match.historyIndex = -1;
+		match.kind = kSuggestSearch;
+		match.matchStart = -1;
+		match.matchLength = -1;
+		fMatches.push_back(match);
+	}
+
+	// Caps: few window and bookmark rows, kMaxMatches rows total.
+	int32_t bookmarkRows = 0;
+	int32_t windowRows = 0;
+	const std::vector<SuggestMatch>* groups[2] = { &prefix, &substring };
+	for (int32_t pass = 0; pass < 2; pass++) {
+		const std::vector<SuggestMatch>& group = *groups[pass];
+		for (size_t i = 0; i < group.size(); i++) {
+			const SuggestMatch& match = group[i];
+			if ((int32_t)fMatches.size() >= kMaxMatches)
+				break;
+			if (match.kind == kSuggestBookmark && bookmarkRows >= 2)
+				continue;
+			if (match.kind == kSuggestWindow && windowRows >= 2)
+				continue;
+			if (match.kind == kSuggestBookmark)
+				bookmarkRows++;
+			else if (match.kind == kSuggestWindow)
+				windowRows++;
+			fMatches.push_back(match);
+		}
 	}
 
 	if ((int32_t)fMatches.size() > kMaxMatches)
@@ -70,7 +157,8 @@ SuggestModel::Count() const
 const SuggestMatch&
 SuggestModel::MatchAt(int32_t index) const
 {
-	static const SuggestMatch kEmpty = { std::string(), 0 };
+	static const SuggestMatch kEmpty
+		= { std::string(), -1, kSuggestHistory, std::string(), -1, -1 };
 	if (index < 0 || index >= (int32_t)fMatches.size())
 		return kEmpty;
 	return fMatches[index];

@@ -10,6 +10,8 @@
 #include <Rect.h>
 #include <Window.h>
 
+#include "SuggestModel.h"
+
 #include <string>
 #include <vector>
 
@@ -20,7 +22,8 @@ class SuggestPopupView;
 
 enum {
 	kSuggestUpdate = 'sgup'
-		// "urls" string array plus "selection" int32
+		// "text"/"title" string arrays plus "kind", "match_start",
+		// "match_length" and "selection" int32
 };
 
 
@@ -37,12 +40,13 @@ public:
 	virtual bool				QuitRequested();
 	virtual void				MessageReceived(BMessage* message);
 
-			// where: screen point the list opens under, clamped to
-			// the screen the way BMenu::_CalcFrame does.
-			void				Go(BPoint where);
+			// fieldFrame: the field's frame in screen coordinates.
+			// The list opens under it, field-wide, clamped to the
+			// screen the way BMenu::_CalcFrame does.
+			void				Go(BRect fieldFrame);
 
-			void				Update(const std::vector<std::string>& urls,
-									int32_t selection);
+			void				Update(const std::vector<SuggestMatch>&
+									matches, int32_t selection);
 
 private:
 	friend class SuggestPopupView;

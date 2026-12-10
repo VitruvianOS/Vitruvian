@@ -56,7 +56,23 @@ enum {
 	// site state for the window's current host.
 	MSG_SITE_EXT_TOGGLE = 'xtst',
 	// Reader mode: run the reader extension's toggle on the page.
-	MSG_READER_TOGGLE	= 'rdrm'
+	MSG_READER_TOGGLE	= 'rdrm',
+	// Escape twice: drop focus to the page.
+	MSG_FOCUS_PAGE		= 'fpgs',
+	// Ctrl+K: focus the bar in search mode.
+	MSG_URL_SEARCH_MODE	= 'ubsm',
+	// Bar context menu: paste the clipboard and go.
+	MSG_PASTE_AND_GO	= 'pngs',
+	// Identity button; "anchor" BPoint in screen coords.
+	MSG_SHOW_SITE_INFO	= 'sinf',
+	// Identity menu: drop this site's stored data.
+	MSG_SITE_CLEAR_DATA	= 'scld',
+	// Identity menu; "permission" string.
+	MSG_SITE_REVOKE_PERM = 'srpm',
+	// Suggestion row; "url" string.
+	MSG_HISTORY_REMOVE	= 'hsrm',
+	// Suggestion row; "url" string.
+	MSG_SWITCH_TO_WINDOW = 'swwn'
 };
 
 

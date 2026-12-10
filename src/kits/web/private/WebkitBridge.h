@@ -13,6 +13,7 @@
 #endif
 
 #include <web/WebExtensions.h>
+#include <private/web/WebSecurity.h>
 
 #include <atomic>
 #include <functional>
@@ -94,6 +95,11 @@ struct WebKitBridge {
 			std::string			Title() const;
 			double				LoadProgress() const;
 			bool				IsLoading() const;
+			void				GetTLSInfo(BPrivate::WebTLSInfo* out) const;
+
+			// Drops the stored site data of one origin on the GLib
+			// thread; an empty origin clears every site.
+			void				ClearWebsiteData(const std::string& origin);
 
 			// Coalesced: only the latest size reaches the GLib thread.
 			void				Resize(int width, int height);
@@ -230,6 +236,8 @@ private:
 			void				_UnregisterSite();
 			void				_UpdateSite(const char* uri);
 			void				_UpdateCachedNavState();
+			// GLib thread only: refreshes tlsInfo from the view.
+			void				_UpdateTLSInfo();
 
 			// GLib thread only.
 			void				_ApplyPageExtensions(
@@ -262,6 +270,8 @@ private:
 			bool				fCachedIsLoading;
 			bool				fCachedCanGoBack;
 			bool				fCachedCanGoForward;
+			// TLS state of the current document.
+			BPrivate::WebTLSInfo	tlsInfo;
 
 			// Latest requested size (width << 32 | height) and whether a
 			// GLib task is already queued to apply it.
@@ -339,6 +349,9 @@ private:
 						gpointer);
 	static void		_OnLoadFailed(WebKitWebView*, WebKitLoadEvent,
 						const gchar*, GError*, gpointer);
+	static void		_OnLoadFailedTLSErrors(WebKitWebView*,
+						const gchar*, GTlsCertificate*,
+						GTlsCertificateFlags, gpointer);
 };
 
 

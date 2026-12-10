@@ -2,6 +2,18 @@
 # Create the standard Desktop shortcuts.
 # Runs once per user (marker: ~/config/settings/first_login).
 mkdir -p "$HOME/Desktop"
+
+# Tracker keeps a link's position on the Desktop folder, so set it before
+# the link appears: the disk and Trash come first, Samples and Welcome last.
+place() {
+	setfattr -n "user.beos._trk/l_pinfo_le:$1" -v "0x$2" "$HOME/Desktop" \
+		2>/dev/null || true
+}
+place System  5457415200000000000000000000000000000000000052430000f041
+place home    5457415200000000000000000000000000000000000096430000f041
+place Samples 54574152000000000000000000000000000000000000c3430000f041
+place Welcome 54574152000000000000000000000000000000000000f0430000f041
+
 ln -sfn ..      "$HOME/Desktop/home"
 ln -sfn /system "$HOME/Desktop/System"
 ln -sfn /system/data/samples "$HOME/Desktop/Samples"

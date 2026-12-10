@@ -144,15 +144,20 @@ static std::string sDefaultProfileDir;
 // window, so its events must not fan out once per view.
 static BMessenger sDownloadTarget;
 
-// GM.* shim for userscripts: every call answers through the
-// netplusGM script message handler's reply promise.
+// GM.* shim for userscripts: every call answers through its extension's
+// netplusGM.<id> script message handler's reply promise.
 static const char* kGMPreludeSource =
 	"window.__netplusGM = (function () {\n"
 	"	function post(ext, method, args) {\n"
+	"		var handler\n"
+	"			= window.webkit.messageHandlers['netplusGM.' + ext];\n"
+	"		if (!handler)\n"
+	"			return Promise.resolve(\n"
+	"				{ ok: false, error: 'not allowed' });\n"
 	"		var payload = { ext: ext, method: method };\n"
 	"		for (var k in (args || {}))\n"
 	"			if (k !== 'ext' && k !== 'method') payload[k] = args[k];\n"
-	"		return window.webkit.messageHandlers.netplusGM\n"
+	"		return handler\n"
 	"			.postMessage(JSON.stringify(payload))\n"
 	"			.then(function (text) {\n"
 	"				try { return JSON.parse(text); }\n"
@@ -504,13 +509,12 @@ struct BWebView::WebViewImpl {
 			return;
 		std::vector<WebExtensionScript> scripts
 			= fExtensions->ScriptsForURL(url.c_str());
-		if (fExtensions->UsesGM(url.c_str())) {
-			WebExtensionScript prelude;
-			prelude.id = "__gm";
-			prelude.source = kGMPreludeSource;
-			prelude.atDocumentStart = true;
-			prelude.isolated = true;
-			scripts.insert(scripts.begin(), prelude);
+		// The prelude rides in front of each GM script: each one has
+		// its own world, so each world needs its own copy.
+		for (auto& script : scripts) {
+			if (script.isolated)
+				script.source = std::string(kGMPreludeSource)
+					+ script.source;
 		}
 		std::vector<WebExtensionStyle> styles
 			= fExtensions->StylesForURL(url.c_str());

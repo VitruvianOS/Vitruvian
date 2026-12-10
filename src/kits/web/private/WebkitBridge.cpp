@@ -40,6 +40,7 @@
 #include <netinet/in.h>
 #include <sys/socket.h>
 
+#include <cctype>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -49,9 +50,11 @@
 #include <vector>
 
 
-// The script world GM userscripts and their prelude run in. It shares the
-// page's DOM but not its JavaScript globals, so pages cannot reach what is
-// registered for it (the netplusGM message handler).
+// The stem of the script worlds GM userscripts and their prelude run
+// in, one world per extension ("<stem>.<id>"). A world shares the
+// page's DOM but not its JavaScript globals: pages cannot reach what is
+// registered for it (the netplusGM.* message handler), and one
+// userscript cannot reach another's.
 static const char* const kUserscriptWorld = "netplus-userscripts";
 
 
@@ -60,6 +63,14 @@ static const char* const kUserscriptWorld = "netplus-userscripts";
 struct WebKitBridge::ScriptMessageBinding {
 	std::function<void(const std::string&)>	callback;
 	std::string								name;
+};
+
+
+// One GM message handler and the extension id it serves: the id rides
+// to the call so the body cannot name another extension.
+struct WebKitBridge::GMMessageBinding {
+	WebKitBridge*	self;
+	std::string		id;
 };
 
 
@@ -192,8 +203,7 @@ WebKitBridge::WebKitBridge(int width, int height, SessionAdapter* session,
 	fExtensionGeneration(0),
 	fBlockedCount(0),
 	fAlive(std::make_shared<std::atomic<bool> >(true)),
-	fGMExtensions(NULL),
-	fGMHandlerRegistered(false)
+	fGMExtensions(NULL)
 {
 	log_info("WebKitBridge: creating (size %dx%d)", width, height);
 	ProcessManager::Instance().InvokeOnGLibThreadSync([&]() {
@@ -658,8 +668,9 @@ WebKitBridge::_OnNotifyURI(WebKitWebView* view, GParamSpec*, gpointer data)
 
 
 gboolean
-WebKitBridge::_OnDecidePolicy(WebKitWebView*, WebKitPolicyDecision* decision,
-	WebKitPolicyDecisionType type, gpointer data)
+WebKitBridge::_OnDecidePolicy(WebKitWebView* view,
+	WebKitPolicyDecision* decision, WebKitPolicyDecisionType type,
+	gpointer data)
 {
 	auto* self = static_cast<WebKitBridge*>(data);
 
@@ -684,6 +695,28 @@ WebKitBridge::_OnDecidePolicy(WebKitWebView*, WebKitPolicyDecision* decision,
 					self->onNewWindowRequested(uri);
 				webkit_policy_decision_ignore(decision);
 				return TRUE;
+			}
+
+			// A web page must not steer the frame at local files:
+			// file links work between local pages, never from the
+			// web. User navigation (address bar, history) passes.
+			if (g_str_has_prefix(uri, "file:")) {
+				WebKitNavigationType navType
+					= webkit_navigation_action_get_navigation_type(
+						action);
+				if (navType == WEBKIT_NAVIGATION_TYPE_LINK_CLICKED
+					|| navType == WEBKIT_NAVIGATION_TYPE_FORM_SUBMITTED) {
+					const char* current
+						= webkit_web_view_get_uri(view);
+					if (current != NULL
+						&& (g_str_has_prefix(current, "http:")
+							|| g_str_has_prefix(current, "https:"))) {
+						log_info("WebKitBridge: blocked %s",
+							"file link from web page");
+						webkit_policy_decision_ignore(decision);
+						return TRUE;
+					}
+				}
 			}
 
 			// Extract host from URI for domain blocking.
@@ -711,9 +744,14 @@ WebKitBridge::_OnDecidePolicy(WebKitWebView*, WebKitPolicyDecision* decision,
 
 		// Popups and target=_blank open in a host window: WebKit never
 		// creates the new view itself, so the decision is always ignored
-		// and the host is asked to open the URL.
+		// and the host is asked to open the URL. Web pages may pop up
+		// web pages only: a file: popup would make the host display a
+		// local file on the page's say-so.
 		if (type == WEBKIT_POLICY_DECISION_TYPE_NEW_WINDOW_ACTION) {
-			if (self->onNewWindowRequested && uri)
+			if (self->onNewWindowRequested && uri != nullptr
+				&& (g_str_has_prefix(uri, "http:")
+					|| g_str_has_prefix(uri, "https:")
+					|| g_str_has_prefix(uri, "about:")))
 				self->onNewWindowRequested(uri);
 			webkit_policy_decision_ignore(decision);
 			return TRUE;
@@ -1244,22 +1282,40 @@ WebKitBridge::RegisterScriptMessageHandler(const std::string& name,
 void
 WebKitBridge::SetGMExtensions(BWebExtensions* extensions)
 {
+	// Only views with an extension registry get a GM.* channel; the
+	// handlers register per extension when its scripts are applied.
 	fGMExtensions = extensions;
-	if (extensions == NULL || fGMHandlerRegistered)
-		return;
-	fGMHandlerRegistered = true;
+}
 
-	// Only views with an extension registry get the GM.* channel.
-	ProcessManager::Instance().InvokeOnGLibThreadSync([this]() {
-		WebKitUserContentManager* ucm
-			= webkit_web_view_get_user_content_manager(webView);
-		// GM.* calls answer synchronously through the reply API. Only the
-		// userscript world sees the handler: page scripts must not reach it.
-		webkit_user_content_manager_register_script_message_handler_with_reply(
-			ucm, "netplusGM", kUserscriptWorld);
-		g_signal_connect(ucm, "script-message-with-reply-received::netplusGM",
-			G_CALLBACK(_OnGMMessage), this);
-	});
+
+// Registers the with-reply handler for one GM extension, bound to its
+// own script world, so a call serves that extension's id alone. GLib
+// thread.
+void
+WebKitBridge::_EnsureGMHandler(const std::string& ext)
+{
+	for (const auto& binding : fGMMessageBindings) {
+		if (binding->id == ext)
+			return;
+	}
+	auto owned = std::make_unique<GMMessageBinding>();
+	owned->self = this;
+	owned->id = ext;
+	GMMessageBinding* binding = owned.get();
+	fGMMessageBindings.push_back(std::move(owned));
+
+	WebKitUserContentManager* ucm
+		= webkit_web_view_get_user_content_manager(webView);
+	std::string world = std::string(kUserscriptWorld) + "." + ext;
+	std::string name = "netplusGM." + ext;
+	// GM.* calls answer synchronously through the reply API; only the
+	// extension's own world sees the handler. Connect before the name
+	// registers so no call can race the connection.
+	std::string signal = "script-message-with-reply-received::" + name;
+	g_signal_connect(ucm, signal.c_str(), G_CALLBACK(_OnGMMessage),
+		binding);
+	webkit_user_content_manager_register_script_message_handler_with_reply(
+		ucm, name.c_str(), world.c_str());
 }
 
 
@@ -1327,14 +1383,23 @@ WebKitBridge::_ApplyPageExtensions(
 		WebKitUserScriptInjectionTime when = script.atDocumentStart
 			? WEBKIT_USER_SCRIPT_INJECT_AT_DOCUMENT_START
 			: WEBKIT_USER_SCRIPT_INJECT_AT_DOCUMENT_END;
-		// GM scripts run in their own world, the only one that can reach
-		// netplusGM; the rest share the page world as before.
-		WebKitUserScript* userScript = script.isolated
-			? webkit_user_script_new_for_world(script.source.c_str(),
-				WEBKIT_USER_CONTENT_INJECT_TOP_FRAME, when, kUserscriptWorld,
-				nullptr, nullptr)
-			: webkit_user_script_new(script.source.c_str(),
-				WEBKIT_USER_CONTENT_INJECT_TOP_FRAME, when, nullptr, nullptr);
+		// GM scripts run in their own world per extension, the only one
+		// that can reach their netplusGM.<id> handler; the rest share
+		// the page world as before.
+		WebKitUserScript* userScript = NULL;
+		if (script.isolated) {
+			std::string world = std::string(kUserscriptWorld)
+				+ "." + script.id;
+			_EnsureGMHandler(script.id);
+			userScript = webkit_user_script_new_for_world(
+				script.source.c_str(),
+				WEBKIT_USER_CONTENT_INJECT_TOP_FRAME, when,
+				world.c_str(), nullptr, nullptr);
+		} else {
+			userScript = webkit_user_script_new(script.source.c_str(),
+				WEBKIT_USER_CONTENT_INJECT_TOP_FRAME, when,
+				nullptr, nullptr);
+		}
 		webkit_user_content_manager_add_script(ucm, userScript);
 		newScripts[key] = userScript;
 	}
@@ -1519,46 +1584,157 @@ _GMEscapeJSON(const std::string& in)
 
 
 // Minimal reader for the flat {key: "string-or-number"} GM payloads.
+// Only top-level keys count: a "url" or "key" inside a string value or
+// a nested object must not shadow the real one.
+static bool
+_GMReadString(const std::string& body, size_t* pos, std::string* into)
+{
+	if (*pos >= body.size() || body[*pos] != '"')
+		return false;
+	(*pos)++;
+	into->clear();
+	while (*pos < body.size() && body[*pos] != '"') {
+		char c = body[(*pos)++];
+		if (c != '\\') {
+			*into += c;
+			continue;
+		}
+		if (*pos >= body.size())
+			return false;
+		char esc = body[(*pos)++];
+		switch (esc) {
+			case 'n': *into += '\n'; break;
+			case 'r': *into += '\r'; break;
+			case 't': *into += '\t'; break;
+			case 'b': *into += '\b'; break;
+			case 'f': *into += '\f'; break;
+			case 'u': {
+				if (body.size() - *pos < 4)
+					return false;
+				unsigned code = 0;
+				for (int i = 0; i < 4; i++) {
+					char hex = body[(*pos)++];
+					code <<= 4;
+					if (hex >= '0' && hex <= '9')
+						code |= (unsigned)(hex - '0');
+					else if (hex >= 'a' && hex <= 'f')
+						code |= (unsigned)(hex - 'a' + 10);
+					else if (hex >= 'A' && hex <= 'F')
+						code |= (unsigned)(hex - 'A' + 10);
+					else
+						return false;
+				}
+				// UTF-8; code points past the BMP stay out
+				// of GM payloads and come back as '?'.
+				if (code < 0x80)
+					*into += (char)code;
+				else if (code < 0x800) {
+					*into += (char)(0xC0 | (code >> 6));
+					*into += (char)(0x80 | (code & 0x3F));
+				} else if (code < 0x10000) {
+					*into += (char)(0xE0 | (code >> 12));
+					*into += (char)(0x80 | ((code >> 6) & 0x3F));
+					*into += (char)(0x80 | (code & 0x3F));
+				} else
+					*into += '?';
+				break;
+			}
+			default: *into += esc; break;
+		}
+	}
+	if (*pos >= body.size())
+		return false;
+	(*pos)++;
+	return true;
+}
+
+
+// Skips one JSON value at *pos; false on malformed input.
+static bool
+_GMSkipValue(const std::string& body, size_t* pos)
+{
+	while (*pos < body.size() && isspace((unsigned char)body[*pos]))
+		(*pos)++;
+	if (*pos >= body.size())
+		return false;
+	char c = body[*pos];
+	if (c == '"') {
+		std::string scratch;
+		return _GMReadString(body, pos, &scratch);
+	}
+	if (c == '{' || c == '[') {
+		char close = c == '{' ? '}' : ']';
+		int depth = 0;
+		while (*pos < body.size()) {
+			char d = body[*pos];
+			if (d == '"') {
+				std::string scratch;
+				if (!_GMReadString(body, pos, &scratch))
+					return false;
+				continue;
+			}
+			if (d == c)
+				depth++;
+			else if (d == close) {
+				depth--;
+				if (depth == 0) {
+					(*pos)++;
+					return true;
+				}
+			}
+			(*pos)++;
+		}
+		return false;
+	}
+	while (*pos < body.size() && body[*pos] != ',' && body[*pos] != '}'
+		&& body[*pos] != ']' && !isspace((unsigned char)body[*pos]))
+		(*pos)++;
+	return true;
+}
+
+
 static std::string
 _GMJsonString(const std::string& body, const char* key, size_t from = 0)
 {
-	std::string needle = std::string("\"") + key + "\"";
-	size_t pos = body.find(needle, from);
-	if (pos == std::string::npos)
-		return std::string();
-	pos = body.find(':', pos + needle.size());
-	if (pos == std::string::npos)
-		return std::string();
-	pos++;
-	while (pos < body.size() && (body[pos] == ' ' || body[pos] == '\t'
-		|| body[pos] == '\n' || body[pos] == '\r'))
+	size_t pos = from;
+	while (pos < body.size() && body[pos] != '{')
 		pos++;
 	if (pos >= body.size())
 		return std::string();
-	if (body[pos] == '"') {
-		std::string value;
+	pos++;
+	while (true) {
+		while (pos < body.size() && (isspace((unsigned char)body[pos])
+			|| body[pos] == ','))
+			pos++;
+		if (pos >= body.size() || body[pos] == '}')
+			return std::string();
+		std::string name;
+		if (!_GMReadString(body, &pos, &name))
+			return std::string();
+		while (pos < body.size() && isspace((unsigned char)body[pos]))
+			pos++;
+		if (pos >= body.size() || body[pos] != ':')
+			return std::string();
 		pos++;
-		while (pos < body.size() && body[pos] != '"') {
-			if (body[pos] == '\\' && pos + 1 < body.size()) {
-				pos++;
-				switch (body[pos]) {
-					case 'n': value += '\n'; break;
-					case 'r': value += '\r'; break;
-					case 't': value += '\t'; break;
-					default: value += body[pos]; break;
-				}
-				pos++;
-				continue;
+		while (pos < body.size() && isspace((unsigned char)body[pos]))
+			pos++;
+		if (name == key) {
+			if (pos < body.size() && body[pos] == '"') {
+				std::string value;
+				if (_GMReadString(body, &pos, &value))
+					return value;
+				return std::string();
 			}
-			value += body[pos++];
+			size_t end = pos;
+			while (end < body.size() && body[end] != ','
+				&& body[end] != '}' && body[end] != ']'
+				&& !isspace((unsigned char)body[end]))
+				end++;
+			return body.substr(pos, end - pos);
 		}
-		return value;
+		if (!_GMSkipValue(body, &pos))
+			return std::string();
 	}
-	size_t end = pos;
-	while (end < body.size() && body[end] != ',' && body[end] != '}'
-		&& body[end] != ' ' && body[end] != '\n' && body[end] != '\r')
-		end++;
-	return body.substr(pos, end - pos);
 }
 
 
@@ -1583,6 +1759,13 @@ _GMIsLocalAddress(const struct sockaddr* address)
 		const struct in6_addr& a
 			= ((const struct sockaddr_in6*)address)->sin6_addr;
 		if (IN6_IS_ADDR_V4MAPPED(&a)) {
+			struct sockaddr_in v4 = {};
+			v4.sin_family = AF_INET;
+			memcpy(&v4.sin_addr, &a.s6_addr[12], 4);
+			return _GMIsLocalAddress((const struct sockaddr*)&v4);
+		}
+		// IPv4-compatible (::a.b.c.d) hides a v4 address just as well.
+		if (memcmp(&a, &in6addr_any, 12) == 0) {
 			struct sockaddr_in v4 = {};
 			v4.sin_family = AF_INET;
 			memcpy(&v4.sin_addr, &a.s6_addr[12], 4);
@@ -1634,6 +1817,45 @@ _GMCheckFetchTarget(const BUrl& url)
 }
 
 
+// Bounds a GM fetch response: a hostile server must not fill memory
+// through the bridge. A write past the cap fails and aborts the
+// transfer.
+static const size_t kGMFetchLimit = 4 * 1024 * 1024;
+
+
+class _GMCappedOutput : public BMallocIO {
+public:
+								_GMCappedOutput()
+									:
+									fOverflow(false)
+								{
+								}
+
+	virtual	ssize_t				WriteAt(off_t position,
+									const void* buffer, size_t size)
+								{
+									if (position < 0
+										|| (uint64)position + size
+											> kGMFetchLimit) {
+										fOverflow = true;
+										return B_ERROR;
+									}
+									return BMallocIO::WriteAt(position,
+										buffer, size);
+								}
+
+			bool				fOverflow;
+};
+
+
+// One fetch's buffers, on the heap: after a timeout the request thread
+// keeps them, since it may still be writing when the reply goes out.
+struct _GMFetchState {
+			_GMCappedOutput		output;
+			_GMFetchListener	listener;
+};
+
+
 static std::string
 _GMPerformFetch(const std::string& body)
 {
@@ -1648,38 +1870,55 @@ _GMPerformFetch(const std::string& body)
 	if (!method.empty() && method != "GET" && method != "HEAD")
 		return "{\"ok\":false,\"error\":\"method unsupported\"}";
 
-	BMallocIO output;
 	BUrl requestUrl;
 	requestUrl.SetUrlString(BString(url.c_str()), true);
 	std::string refused = _GMCheckFetchTarget(requestUrl);
 	if (!refused.empty())
 		return "{\"ok\":false,\"error\":\"" + refused + "\"}";
-	_GMFetchListener listener;
+	_GMFetchState* state = new _GMFetchState;
 	BUrlRequest* request = BUrlProtocolRoster::MakeRequest(requestUrl,
-		&output, &listener);
-	if (request == NULL)
+		&state->output, &state->listener);
+	if (request == NULL) {
+		delete state;
 		return "{\"ok\":false,\"error\":\"unsupported url\"}";
+	}
 	// A redirect could lead to a local address the check above refused.
 	if (BHttpRequest* http = dynamic_cast<BHttpRequest*>(request))
 		http->SetFollowLocation(false);
 
 	if (request->Run() < B_OK) {
 		delete request;
+		delete state;
 		return "{\"ok\":false,\"error\":\"start failed\"}";
 	}
 	// Ten seconds is the userscript-manager norm; a stuck fetch must
 	// not wedge the UI thread for longer.
-	status_t wait = acquire_sem_etc(listener.fDone, 1, B_TIMEOUT, 10000000);
+	status_t wait = acquire_sem_etc(state->listener.fDone, 1, B_TIMEOUT,
+		10000000);
 	if (wait != B_OK) {
+		// Stop() only sets a flag: the request thread may still be
+		// writing to state. Give it a moment to wind down; when it
+		// does not, the pair stays with it and the response cap
+		// bounds what a stuck fetch holds.
 		request->Stop();
-		delete request;
+		if (acquire_sem_etc(state->listener.fDone, 1, B_TIMEOUT,
+				1000000) == B_OK) {
+			delete request;
+			delete state;
+		}
 		return "{\"ok\":false,\"error\":\"timeout\"}";
 	}
-	std::string text(static_cast<const char*>(output.Buffer()),
-		output.BufferLength());
-	bool success = listener.fSuccess;
-	int32 status = listener.fStatus;
+	if (state->output.fOverflow) {
+		delete request;
+		delete state;
+		return "{\"ok\":false,\"error\":\"response too large\"}";
+	}
+	std::string text(static_cast<const char*>(state->output.Buffer()),
+		state->output.BufferLength());
+	bool success = state->listener.fSuccess;
+	int32 status = state->listener.fStatus;
 	delete request;
+	delete state;
 
 	char header[128];
 	snprintf(header, sizeof(header), "{\"ok\":%s,\"status\":%d,",
@@ -1690,15 +1929,15 @@ _GMPerformFetch(const std::string& body)
 
 
 std::string
-WebKitBridge::_HandleGMCall(const std::string& body)
+WebKitBridge::_HandleGMCall(const std::string& ext, const std::string& body)
 {
 	std::string method = _GMJsonString(body, "method");
-	std::string ext = _GMJsonString(body, "ext");
 	if (method.empty())
 		return "{\"ok\":false,\"error\":\"no method\"}";
 
-	// Only an installed, enabled GM userscript may use the bridge, and
-	// only under its own id (which also names its storage directory).
+	// The id comes from the handler the call arrived on, never from the
+	// body: it names the storage directory. Only an installed, enabled
+	// GM userscript may use the bridge.
 	if (fGMExtensions == NULL || !fGMExtensions->AllowsGM(ext.c_str()))
 		return "{\"ok\":false,\"error\":\"not allowed\"}";
 
@@ -1714,7 +1953,9 @@ WebKitBridge::_HandleGMCall(const std::string& body)
 	if (method == "setValue") {
 		std::string key = _GMJsonString(body, "key");
 		std::string value = _GMJsonString(body, "value");
-		fGMExtensions->SetValue(ext.c_str(), key.c_str(), value.c_str());
+		if (fGMExtensions->SetValue(ext.c_str(), key.c_str(),
+				value.c_str()) != B_OK)
+			return "{\"ok\":false,\"error\":\"rejected\"}";
 		return "{\"ok\":true}";
 	}
 	return "{\"ok\":false,\"error\":\"unknown method\"}";
@@ -1725,9 +1966,9 @@ gboolean
 WebKitBridge::_OnGMMessage(WebKitUserContentManager*, JSCValue* value,
 	WebKitScriptMessageReply* reply, gpointer data)
 {
-	auto* self = static_cast<WebKitBridge*>(data);
+	auto* binding = static_cast<WebKitBridge::GMMessageBinding*>(data);
 	gchar* text = jsc_value_to_string(value);
-	std::string response = self->_HandleGMCall(
+	std::string response = binding->self->_HandleGMCall(binding->id,
 		text != nullptr ? text : "");
 	g_free(text);
 

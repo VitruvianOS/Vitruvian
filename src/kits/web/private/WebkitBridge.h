@@ -37,6 +37,7 @@ struct WebKitBridge {
 	// Completes in the .cpp; public so the GObject trampoline can
 	// name it.
 	struct	ScriptMessageBinding;
+	struct	GMMessageBinding;
 	struct	ResourceWatch;
 
 								WebKitBridge(int width, int height,
@@ -230,7 +231,11 @@ private:
 									const std::vector<WebExtensionScript>& scripts,
 									const std::vector<WebExtensionStyle>& styles,
 									const std::vector<WebExtensionFilter>& filters);
-			std::string			_HandleGMCall(const std::string& body);
+			std::string			_HandleGMCall(const std::string& ext,
+									const std::string& body);
+			// GLib thread only: the with-reply handler for one GM
+			// extension, bound to its own script world.
+			void				_EnsureGMHandler(const std::string& ext);
 
 			bool				fValid;
 			// crash and terminated can both fire for one crash: the
@@ -256,6 +261,8 @@ private:
 	// Script message handler bindings; the user content manager
 	// keeps the raw pointer, this owns the objects.
 			std::vector<std::unique_ptr<ScriptMessageBinding> >	fScriptBindings;
+	// GM handler bindings, one per userscript id.
+			std::vector<std::unique_ptr<GMMessageBinding> >	fGMMessageBindings;
 
 			// GLib thread only: scripts in the content manager, keyed
 			// by content so a re-add replaces instead of stacking.
@@ -280,7 +287,6 @@ private:
 			std::shared_ptr<std::atomic<bool> >	fAlive;
 			// GM.* storage host; not owned.
 			BWebExtensions*		fGMExtensions;
-			bool				fGMHandlerRegistered;
 
 			std::function<bool(const std::string&)>
 									fNotificationPermissionHandler;

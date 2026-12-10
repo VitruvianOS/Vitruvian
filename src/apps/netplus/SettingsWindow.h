@@ -31,9 +31,11 @@ private:
 			void				_LoadFromSettings();
 			void				_ApplyAndSave();
 			void				_UpdateCustomTemplateEnabled();
+			void				_UpdateHomepageEnabled(bool fill);
 
 			BTextControl*		fHomepage;
 			BMenuField*			fSearchEngine;
+			BMenuField*			fHomeChoice;
 			BTextControl*		fCustomTemplate;
 			BTextControl*		fDownloadDir;
 			BButton*			fBrowseButton;

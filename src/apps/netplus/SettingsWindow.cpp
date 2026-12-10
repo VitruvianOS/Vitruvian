@@ -35,6 +35,17 @@ static const uint32 kMsgBrowse = 'stbr';
 static const uint32 kMsgBrowseDone = 'stbd';
 static const uint32 kMsgClearData = 'stcl';
 static const uint32 kMsgEngineChanged = 'stec';
+static const uint32 kMsgHomeChanged = 'sthc';
+
+static const struct {
+	const char*	label;
+	const char*	url;
+} kHomeChoices[] = {
+	{ "NetPlus start page", "vos-about:" },
+	{ "DuckDuckGo", "https://duckduckgo.com/" },
+	{ "Wikipedia", "https://www.wikipedia.org/" },
+	{ "Custom", NULL },
+};
 
 static SettingsWindow* sInstance = NULL;
 
@@ -75,7 +86,15 @@ SettingsWindow::SettingsWindow(BRect frame)
 	fClearDataButton(NULL),
 	fBrowsePanel(NULL)
 {
-	fHomepage = new BTextControl("Homepage", "", NULL);
+	BPopUpMenu* homes = new BPopUpMenu("homes");
+	for (const auto& choice : kHomeChoices) {
+		BMenuItem* item = new BMenuItem(choice.label,
+			new BMessage(kMsgHomeChanged));
+		item->SetTarget(this);
+		homes->AddItem(item);
+	}
+	fHomeChoice = new BMenuField("Homepage", homes);
+	fHomepage = new BTextControl("Homepage URL", "", NULL);
 	fCustomTemplate = new BTextControl("Custom search URL (%s = query)", "", NULL);
 
 	BPopUpMenu* engines = new BPopUpMenu("engines");
@@ -122,6 +141,7 @@ SettingsWindow::SettingsWindow(BRect frame)
 
 	BLayoutBuilder::Group<>(this, B_VERTICAL, B_USE_SMALL_SPACING)
 		.SetInsets(B_USE_DEFAULT_SPACING)
+		.Add(fHomeChoice)
 		.Add(fHomepage)
 		.Add(fSearchEngine)
 		.Add(fCustomTemplate)
@@ -147,6 +167,7 @@ SettingsWindow::SettingsWindow(BRect frame)
 		.End();
 
 	_UpdateCustomTemplateEnabled();
+	_UpdateHomepageEnabled(false);
 
 	ResizeToPreferred();
 	CenterIn(frame);
@@ -166,6 +187,15 @@ SettingsWindow::_LoadFromSettings()
 	BWebSettings* settings = NetPlusApp::Settings();
 
 	fHomepage->SetText(settings->Homepage());
+	BMenu* homes = fHomeChoice->Menu();
+	int32 home = B_COUNT_OF(kHomeChoices) - 1;
+	for (int32 i = 0; i < home; i++) {
+		if (strcmp(settings->Homepage(), kHomeChoices[i].url) == 0) {
+			home = i;
+			break;
+		}
+	}
+	homes->ItemAt(home)->SetMarked(true);
 
 	const char* engine = settings->SearchEngine();
 	BMenu* menu = fSearchEngine->Menu();
@@ -220,6 +250,20 @@ SettingsWindow::_UpdateCustomTemplateEnabled()
 
 
 void
+SettingsWindow::_UpdateHomepageEnabled(bool fill)
+{
+	BMenu* homes = fHomeChoice->Menu();
+	int32 index = homes->IndexOf(homes->FindMarked());
+	if (index < 0)
+		return;
+	const char* url = kHomeChoices[index].url;
+	fHomepage->SetEnabled(url == NULL);
+	if (fill && url != NULL)
+		fHomepage->SetText(url);
+}
+
+
+void
 SettingsWindow::_ApplyAndSave()
 {
 	BWebSettings* settings = NetPlusApp::Settings();
@@ -263,6 +307,10 @@ SettingsWindow::MessageReceived(BMessage* message)
 	switch (message->what) {
 		case kMsgEngineChanged:
 			_UpdateCustomTemplateEnabled();
+			break;
+
+		case kMsgHomeChanged:
+			_UpdateHomepageEnabled(true);
 			break;
 
 		case kMsgOK:

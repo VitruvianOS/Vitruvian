@@ -358,7 +358,9 @@ modeset_cvt_mode(drmModeModeInfo *m, int hdisplay, int vdisplay)
 	const double kMinVsyncBp = 550.0;
 	const double kC = 30.0, kM = 300.0;
 	int vsync;
+	const int width = hdisplay;
 
+	/* Timings use the 8-aligned width; the visible width stays exact. */
 	hdisplay -= hdisplay % 8;
 	if (vdisplay * 4 / 3 == hdisplay)
 		vsync = 4;
@@ -388,7 +390,7 @@ modeset_cvt_mode(drmModeModeInfo *m, int hdisplay, int vdisplay)
 
 	memset(m, 0, sizeof(*m));
 	m->clock = (uint32_t)(htotal / hperiod * 1000.0) / 250 * 250;
-	m->hdisplay = hdisplay;
+	m->hdisplay = width;
 	m->hsync_start = hdisplay + hfront;
 	m->hsync_end = m->hsync_start + hsync;
 	m->htotal = htotal;
@@ -400,7 +402,7 @@ modeset_cvt_mode(drmModeModeInfo *m, int hdisplay, int vdisplay)
 		+ 0.5);
 	m->flags = DRM_MODE_FLAG_NHSYNC | DRM_MODE_FLAG_PVSYNC;
 	m->type = MODESET_TYPE_SYNTH;
-	snprintf(m->name, sizeof(m->name), "%dx%d", hdisplay, vdisplay);
+	snprintf(m->name, sizeof(m->name), "%dx%d", width, vdisplay);
 }
 
 
@@ -454,6 +456,33 @@ modeset_find_prop(int fd, uint32_t object, uint32_t type, const char *name)
 }
 
 
+static void
+modeset_test_detach_planes(int fd, drmModeAtomicReq *req, uint32_t crtc)
+{
+	drmModePlaneRes *res = drmModeGetPlaneResources(fd);
+	if (res == NULL)
+		return;
+	for (uint32_t i = 0; i < res->count_planes; i++) {
+		uint32_t id = res->planes[i];
+		drmModePlane *plane = drmModeGetPlane(fd, id);
+		if (plane == NULL)
+			continue;
+		if (plane->crtc_id == crtc) {
+			uint32_t fb = modeset_find_prop(fd, id, DRM_MODE_OBJECT_PLANE,
+				"FB_ID");
+			uint32_t pc = modeset_find_prop(fd, id, DRM_MODE_OBJECT_PLANE,
+				"CRTC_ID");
+			if (fb && pc) {
+				drmModeAtomicAddProperty(req, id, fb, 0);
+				drmModeAtomicAddProperty(req, id, pc, 0);
+			}
+		}
+		drmModeFreePlane(plane);
+	}
+	drmModeFreePlaneResources(res);
+}
+
+
 int
 modeset_test_mode(int fd, uint32_t connector, uint32_t crtc,
 	const drmModeModeInfo *mode)
@@ -480,6 +509,8 @@ modeset_test_mode(int fd, uint32_t connector, uint32_t crtc,
 		drmModeAtomicAddProperty(req, connector, connCrtc, crtc);
 		drmModeAtomicAddProperty(req, crtc, active, 1);
 		drmModeAtomicAddProperty(req, crtc, modeId, blob);
+		/* Older Intel needs the primary to cover the CRTC: test planeless. */
+		modeset_test_detach_planes(fd, req, crtc);
 		ret = drmModeAtomicCommit(fd, req, DRM_MODE_ATOMIC_TEST_ONLY
 			| DRM_MODE_ATOMIC_ALLOW_MODESET, NULL);
 		drmModeAtomicFree(req);

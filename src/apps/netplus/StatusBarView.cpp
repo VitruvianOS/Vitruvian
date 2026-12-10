@@ -34,7 +34,7 @@ StatusBarView::StatusBarView(BRect frame)
 	fStatusText->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
 
 	BLayoutBuilder::Group<>(this, B_HORIZONTAL, B_USE_HALF_ITEM_SPACING)
-		.SetInsets(B_USE_SMALL_SPACING)
+		.SetInsets(B_USE_SMALL_SPACING, 1, B_USE_SMALL_SPACING, 1)
 		.Add(fStatusText, 1.0f)
 		.Add(fProgressBar);
 }

@@ -730,11 +730,8 @@ NetworkStatusView::_ShowMenu(BPoint where)
 	_BuildDebugDialogMenu(menu);
 #endif
 
-	menu->AddSeparatorItem();
-	menu->AddItem(new BMenuItem("About NetworkStatus" B_UTF8_ELLIPSIS,
-		new BMessage(B_ABOUT_REQUESTED)));
-
 	if (fInDeskbar) {
+		menu->AddSeparatorItem();
 		menu->AddItem(new BMenuItem("Quit", new BMessage(B_QUIT_REQUESTED)));
 	}
 

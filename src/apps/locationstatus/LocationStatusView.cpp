@@ -306,12 +306,11 @@ LocationStatusView::_ShowMenu(BPoint where)
 		menu->AddItem(new BMenuItem(B_TRANSLATE("Remove from Deskbar"),
 			new BMessage(kMsgRemoveFromDeskbar)));
 
-	menu->AddSeparatorItem();
-	menu->AddItem(new BMenuItem(B_TRANSLATE("About"),
-		new BMessage(B_ABOUT_REQUESTED)));
-	if (fInDeskbar)
+	if (fInDeskbar) {
+		menu->AddSeparatorItem();
 		menu->AddItem(new BMenuItem(B_TRANSLATE("Quit"),
 			new BMessage(B_QUIT_REQUESTED)));
+	}
 
 	menu->SetTargetForItems(this);
 	ConvertToScreen(&where);

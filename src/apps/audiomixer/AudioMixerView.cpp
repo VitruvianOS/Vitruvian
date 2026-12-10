@@ -566,9 +566,6 @@ AudioMixerView::_ShowContextMenu(BPoint where)
 		B_TRANSLATE("Media preferences" B_UTF8_ELLIPSIS),
 		new BMessage(kMsgOpenMediaPrefs)));
 
-	menu.AddSeparatorItem();
-	menu.AddItem(new BMenuItem(B_TRANSLATE("About AudioMixer" B_UTF8_ELLIPSIS),
-		new BMessage(B_ABOUT_REQUESTED)));
 
 	menu.AddSeparatorItem();
 	menu.AddItem(new BMenuItem(

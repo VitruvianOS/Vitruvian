@@ -789,13 +789,10 @@ BluetoothStatusView::_ShowMenu(BPoint where)
 	_BuildDebugDialogMenu(menu);
 #endif
 
-	menu->AddSeparatorItem();
-	item = new BMenuItem("About" B_UTF8_ELLIPSIS,
-		new BMessage(B_ABOUT_REQUESTED));
-	menu->AddItem(item);
-
-	if (fInDeskbar)
+	if (fInDeskbar) {
+		menu->AddSeparatorItem();
 		menu->AddItem(new BMenuItem("Quit", new BMessage(B_QUIT_REQUESTED)));
+	}
 
 	menu->SetTargetForItems(this);
 	ConvertToScreen(&where);

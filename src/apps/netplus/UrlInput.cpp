@@ -10,10 +10,14 @@
 #include <vector>
 
 
+// The settings window's built-in engines, in the same order.
 static const SearchEngine kEngines[] = {
 	{ "DuckDuckGo", "https://duckduckgo.com/?q=%s" },
-	{ "Wikipedia", "https://en.wikipedia.org/w/index.php?search=%s" },
 	{ "Startpage", "https://www.startpage.com/sp/search?query=%s" },
+	{ "Brave Search", "https://search.brave.com/search?q=%s" },
+	{ "Google", "https://www.google.com/search?q=%s" },
+	{ "Bing", "https://www.bing.com/search?q=%s" },
+	{ "Wikipedia", "https://en.wikipedia.org/wiki/Special:Search?search=%s" },
 };
 
 

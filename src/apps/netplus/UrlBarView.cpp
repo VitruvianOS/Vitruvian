@@ -506,6 +506,29 @@ UrlBarView::MessageReceived(BMessage* message)
 			break;
 		}
 
+		case MSG_SUGGEST_SEARCH_WITH:
+		{
+			int32 engine = -1;
+			message->FindInt32("engine", &engine);
+			if (engine < 0 || engine >= CountSearchEngines())
+				break;
+
+			const char* text = fTextView->Text();
+			if (text == NULL || text[0] == '\0')
+				break;
+
+			// One search with the picked engine; the setting is
+			// left alone.
+			std::string url = BuildSearchURL(text,
+				SearchEngineAt(engine).urlTemplate);
+			SetText(url.c_str());
+			BMessage open(MSG_OPEN_URL);
+			open.AddString("url", url.c_str());
+			Window()->PostMessage(&open);
+			_HideSuggestions();
+			break;
+		}
+
 		case MSG_PASTE_AND_GO:
 		{
 			std::string text;
@@ -718,6 +741,8 @@ UrlBarView::_TextChanged()
 	if (fPopup == NULL)
 		fPopup = new SuggestPopup(BMessenger(this));
 
+	fPopup->SetSearchEngine(_SearchEngineIndex());
+
 	BRect fieldFrame = Bounds();
 	ConvertToScreen(&fieldFrame);
 	fPopup->Go(fieldFrame);
@@ -816,6 +841,17 @@ UrlBarView::_AcceptSuggestion(int32_t index)
 	BMessage open(MSG_OPEN_URL);
 	open.AddString("url", url.c_str());
 	Window()->PostMessage(&open);
+}
+
+
+int32_t
+UrlBarView::_SearchEngineIndex() const
+{
+	for (int32_t i = 0; i < CountSearchEngines(); i++) {
+		if (fSearchTemplate == SearchEngineAt(i).urlTemplate)
+			return i;
+	}
+	return -1;
 }
 
 

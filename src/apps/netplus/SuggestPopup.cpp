@@ -6,6 +6,7 @@
 
 #include "SuggestPopup.h"
 #include "NetPlusMessages.h"
+#include "UrlInput.h"
 
 #include <Font.h>
 #include <InterfaceDefs.h>
@@ -25,6 +26,8 @@
 static const float kRowInset = 6.0f;
 static const float kBorder = 1.0f;
 static const float kMinWidth = 200.0f;
+static const float kLabelPad = 4.0f;
+static const char* kEngineCaption = "Search with:";
 
 
 // Per-channel linear mix between two colours.
@@ -55,19 +58,28 @@ public:
 									const std::vector<SuggestMatch>& matches,
 									int32_t selection);
 
+			void				SetSearchEngine(int32_t index);
+
 private:
 			float				_LineHeight() const;
 			float				_RowHeight() const;
+			float				_SearchRowHeight() const;
 			int32				RowAt(BPoint where) const;
+			int32				EngineAt(BPoint where) const;
+			BRect				_EngineRect(int32_t index) const;
 			void				_DrawLine(const char* text,
 									int32_t matchStart, int32_t matchLength,
 									BPoint where, rgb_color color,
 									rgb_color matchColor);
+			void				_DrawSearchRow(BRect bounds,
+									rgb_color line);
 
 			SuggestPopup*		fPopup;
 			std::vector<SuggestMatch>	fMatches;
 			int32				fSelection;
 			int32				fHover;
+			int32				fSearchEngine;
+			int32				fEngineHover;
 };
 
 
@@ -77,7 +89,9 @@ SuggestPopupView::SuggestPopupView(BRect frame, SuggestPopup* popup)
 		| B_FULL_UPDATE_ON_RESIZE),
 	fPopup(popup),
 	fSelection(-1),
-	fHover(-1)
+	fHover(-1),
+	fSearchEngine(-1),
+	fEngineHover(-1)
 {
 	SetViewUIColor(B_MENU_BACKGROUND_COLOR);
 }
@@ -107,11 +121,25 @@ SuggestPopupView::_RowHeight() const
 }
 
 
+float
+SuggestPopupView::_SearchRowHeight() const
+{
+	BFont font;
+	GetFont(&font);
+	font_height metrics;
+	font.GetHeight(&metrics);
+
+	// One font line plus the row padding.
+	return ceilf(metrics.ascent + metrics.descent) + kRowInset;
+}
+
+
 BSize
 SuggestPopupView::PreferredSize()
 {
 	// The width is the field's; only the height comes from the rows.
-	float height = kBorder * 2 + fMatches.size() * _RowHeight();
+	float height = kBorder * 2 + fMatches.size() * _RowHeight()
+		+ _SearchRowHeight();
 	return BSize(kMinWidth, ceilf(height));
 }
 
@@ -129,6 +157,48 @@ SuggestPopupView::RowAt(BPoint where) const
 }
 
 
+BRect
+SuggestPopupView::_EngineRect(int32_t index) const
+{
+	if (index < 0 || index >= CountSearchEngines())
+		return BRect();
+
+	BFont font;
+	GetFont(&font);
+
+	// Label boxes left to right, after the caption.
+	float top = kBorder + fMatches.size() * _RowHeight();
+	float x = kBorder + kRowInset;
+	x += font.StringWidth(kEngineCaption) + kRowInset;
+
+	for (int32 i = 0; i <= index; i++) {
+		float width = font.StringWidth(SearchEngineAt(i).name)
+			+ 2 * kLabelPad;
+		BRect rect(x, top + kBorder, x + width,
+			top + _SearchRowHeight() - kBorder);
+		if (i == index)
+			return rect;
+		x += width;
+	}
+	return BRect();
+}
+
+
+int32
+SuggestPopupView::EngineAt(BPoint where) const
+{
+	float top = kBorder + fMatches.size() * _RowHeight();
+	if (where.y < top || where.y >= top + _SearchRowHeight())
+		return -1;
+
+	for (int32 i = 0; i < CountSearchEngines(); i++) {
+		if (_EngineRect(i).Contains(where))
+			return i;
+	}
+	return -1;
+}
+
+
 void
 SuggestPopupView::SetContent(const std::vector<SuggestMatch>& matches,
 	int32_t selection)
@@ -136,6 +206,18 @@ SuggestPopupView::SetContent(const std::vector<SuggestMatch>& matches,
 	fMatches = matches;
 	fSelection = selection;
 	fHover = -1;
+	fEngineHover = -1;
+	Invalidate();
+}
+
+
+void
+SuggestPopupView::SetSearchEngine(int32_t index)
+{
+	if (fSearchEngine == index)
+		return;
+
+	fSearchEngine = index;
 	Invalidate();
 }
 
@@ -143,6 +225,17 @@ SuggestPopupView::SetContent(const std::vector<SuggestMatch>& matches,
 void
 SuggestPopupView::MouseDown(BPoint where)
 {
+	int32 engine = EngineAt(where);
+	if (engine >= 0) {
+		// One search with the picked engine; the setting is
+		// left alone.
+		BMessage message(MSG_SUGGEST_SEARCH_WITH);
+		message.AddInt32("engine", engine);
+		if (fPopup->fOwner->IsValid())
+			fPopup->fOwner->SendMessage(&message);
+		return;
+	}
+
 	int32 row = RowAt(where);
 	if (row < 0 || row >= (int32)fMatches.size())
 		return;
@@ -160,16 +253,19 @@ SuggestPopupView::MouseMoved(BPoint where, uint32 transit,
 	const BMessage* message)
 {
 	if (transit == B_OUTSIDE_VIEW) {
-		if (fHover != -1) {
+		if (fHover != -1 || fEngineHover != -1) {
 			fHover = -1;
+			fEngineHover = -1;
 			Invalidate();
 		}
 		return;
 	}
 
 	int32 row = RowAt(where);
-	if (row != fHover) {
+	int32 engine = row < 0 ? EngineAt(where) : -1;
+	if (row != fHover || engine != fEngineHover) {
 		fHover = row;
+		fEngineHover = engine;
 		Invalidate();
 	}
 }
@@ -200,6 +296,53 @@ SuggestPopupView::_DrawLine(const char* text, int32_t matchStart,
 	where.x += StringWidth(hit.c_str());
 	SetHighColor(color);
 	DrawString(after.c_str(), where);
+}
+
+
+void
+SuggestPopupView::_DrawSearchRow(BRect bounds, rgb_color line)
+{
+	BFont font;
+	GetFont(&font);
+	font_height metrics;
+	font.GetHeight(&metrics);
+
+	float top = kBorder + fMatches.size() * _RowHeight();
+	float y = top + (_SearchRowHeight() - ceilf(metrics.ascent
+		+ metrics.descent)) / 2 + metrics.ascent;
+
+	rgb_color item = ui_color(B_MENU_ITEM_TEXT_COLOR);
+	rgb_color caption = _Blend(ui_color(B_MENU_BACKGROUND_COLOR), item,
+		0.65f);
+	SetHighColor(caption);
+	DrawString(kEngineCaption, BPoint(kBorder + kRowInset, y));
+
+	// One label per engine; the current one is bold, the one under
+	// the pointer sits on the selected background.
+	BFont labelFont(font);
+	for (int32 i = 0; i < CountSearchEngines(); i++) {
+		BRect rect = _EngineRect(i);
+		bool current = i == fSearchEngine;
+		bool hover = i == fEngineHover;
+		rgb_color color = item;
+		if (hover) {
+			SetHighColor(ui_color(B_MENU_SELECTED_BACKGROUND_COLOR));
+			FillRect(rect);
+			color = ui_color(B_MENU_SELECTED_ITEM_TEXT_COLOR);
+		} else if (current)
+			color = ui_color(B_LINK_TEXT_COLOR);
+
+		labelFont.SetFace(current ? B_BOLD_FACE : B_REGULAR_FACE);
+		SetFont(&labelFont);
+		SetHighColor(color);
+		DrawString(SearchEngineAt(i).name,
+			BPoint(rect.left + kLabelPad, y));
+	}
+	SetFont(&font);
+
+	SetHighColor(line);
+	StrokeLine(BPoint(bounds.left + 0.5f, top + 0.5f),
+		BPoint(bounds.right - 0.5f, top + 0.5f));
 }
 
 
@@ -270,6 +413,8 @@ SuggestPopupView::Draw(BRect updateRect)
 
 		y += _RowHeight();
 	}
+
+	_DrawSearchRow(bounds, border);
 }
 
 
@@ -344,6 +489,17 @@ SuggestPopup::Update(const std::vector<SuggestMatch>& matches,
 	}
 	message.AddInt32("selection", selection);
 	PostMessage(&message);
+}
+
+
+void
+SuggestPopup::SetSearchEngine(int32_t index)
+{
+	if (!Lock())
+		return;
+
+	fView->SetSearchEngine(index);
+	Unlock();
 }
 
 

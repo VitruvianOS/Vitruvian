@@ -75,6 +75,9 @@ private:
 			void				_MoveSelection(int32_t delta);
 			void				_UpdateInlineCompletion();
 			void				_AcceptSuggestion(int32_t index);
+			// Engine whose template the bar searches with; -1 when
+			// none matches.
+			int32_t				_SearchEngineIndex() const;
 			void				_Submit();
 			void				_EscapePressed();
 			void				_ShowEditContextMenu(BPoint where);

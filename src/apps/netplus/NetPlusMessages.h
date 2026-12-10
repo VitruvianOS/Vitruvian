@@ -39,6 +39,9 @@ enum {
 	MSG_DOWNLOADS		= 'dlst',
 	MSG_DOWNLOAD_OPEN	= 'dlop',
 	MSG_SUGGEST_ACCEPTED = 'sgac',
+	// Suggestion popup's "Search with" row; "engine" int32 index
+	// into the UrlInput engine list.
+	MSG_SUGGEST_SEARCH_WITH = 'sgsw',
 	MSG_INSTALL_APP		= 'inpa',
 	MSG_INSTALL_CONFIRM = 'incf',
 	MSG_ICON_FETCHED	= 'icfl',

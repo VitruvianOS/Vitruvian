@@ -29,8 +29,7 @@
 #include <cstdio>
 
 
-static const uint32 kMsgOK = 'stok';
-static const uint32 kMsgCancel = 'stca';
+static const uint32 kMsgApply = 'stap';
 static const uint32 kMsgBrowse = 'stbr';
 static const uint32 kMsgBrowseDone = 'stbd';
 static const uint32 kMsgClearData = 'stcl';
@@ -94,8 +93,8 @@ SettingsWindow::SettingsWindow(BRect frame)
 		homes->AddItem(item);
 	}
 	fHomeChoice = new BMenuField("Homepage", homes);
-	fHomepage = new BTextControl("Homepage URL", "", NULL);
-	fCustomTemplate = new BTextControl("Custom search URL (%s = query)", "", NULL);
+	fHomepage = new BTextControl("Homepage URL", "", new BMessage(kMsgApply));
+	fCustomTemplate = new BTextControl("Custom search URL (%s = query)", "", new BMessage(kMsgApply));
 
 	BPopUpMenu* engines = new BPopUpMenu("engines");
 	const char* kEngines[] = {
@@ -110,32 +109,31 @@ SettingsWindow::SettingsWindow(BRect frame)
 	}
 	fSearchEngine = new BMenuField("Search engine", engines);
 
-	fDownloadDir = new BTextControl("Download folder", "", NULL);
+	fDownloadDir = new BTextControl("Download folder", "", new BMessage(kMsgApply));
 	fBrowseButton = new BButton("Browse", new BMessage(kMsgBrowse));
-	fAskDownload = new BCheckBox("Ask where to save each download", NULL);
-	fJavaScript = new BCheckBox("Enable JavaScript", NULL);
-	fImages = new BCheckBox("Load images", NULL);
-	fUserAgentSuffix = new BTextControl("User-agent suffix", "", NULL);
-	fBlockedDomains = new BTextControl("Blocked domains (comma list)", "", NULL);
+	fAskDownload = new BCheckBox("Ask where to save each download", new BMessage(kMsgApply));
+	fJavaScript = new BCheckBox("Enable JavaScript", new BMessage(kMsgApply));
+	fImages = new BCheckBox("Load images", new BMessage(kMsgApply));
+	fUserAgentSuffix = new BTextControl("User-agent suffix", "", new BMessage(kMsgApply));
+	fBlockedDomains = new BTextControl("Blocked domains (comma list)", "", new BMessage(kMsgApply));
 	fPrivateBrowsing = new BCheckBox(
-		"Private browsing (no cookies or history kept)", NULL);
-	fZoomDefault = new BTextControl("Default zoom (1.00 = 100%)", "", NULL);
+		"Private browsing (no cookies or history kept)", new BMessage(kMsgApply));
+	fZoomDefault = new BTextControl("Default zoom (1.00 = 100%)", "", new BMessage(kMsgApply));
 	BPopUpMenu* autoplay = new BPopUpMenu("autoplay");
 	const char* kAutoplay[] = { "Allow", "Allow without sound", "Never" };
 	for (const char* name : kAutoplay)
-		autoplay->AddItem(new BMenuItem(name, NULL));
+		autoplay->AddItem(new BMenuItem(name, new BMessage(kMsgApply)));
 	fAutoplay = new BMenuField("Media autoplay", autoplay);
 	BStringView* autoplayNote = new BStringView("autoplay note",
 		"Autoplay changes apply to new windows only.");
 	autoplayNote->SetFont(be_plain_font);
 	autoplayNote->SetHighUIColor(B_PANEL_TEXT_COLOR, B_DARKEN_1_TINT);
-	fRestoreSession = new BCheckBox("Restore the last page on start", NULL);
+	fRestoreSession = new BCheckBox("Restore the last page on start", new BMessage(kMsgApply));
 	fClearDataButton = new BButton("Clear browsing data",
 		new BMessage(kMsgClearData));
 
-	BButton* okButton = new BButton("OK", new BMessage(kMsgOK));
-	BButton* cancelButton = new BButton("Cancel", new BMessage(kMsgCancel));
-	okButton->MakeDefault(true);
+	BButton* closeButton = new BButton("Close",
+		new BMessage(B_QUIT_REQUESTED));
 
 	_LoadFromSettings();
 
@@ -162,8 +160,7 @@ SettingsWindow::SettingsWindow(BRect frame)
 		.Add(fClearDataButton)
 		.AddStrut(B_USE_SMALL_SPACING)
 		.AddGroup(B_HORIZONTAL, B_USE_SMALL_SPACING)
-			.Add(okButton)
-			.Add(cancelButton)
+			.Add(closeButton)
 		.End();
 
 	_UpdateCustomTemplateEnabled();
@@ -307,19 +304,16 @@ SettingsWindow::MessageReceived(BMessage* message)
 	switch (message->what) {
 		case kMsgEngineChanged:
 			_UpdateCustomTemplateEnabled();
+			_ApplyAndSave();
 			break;
 
 		case kMsgHomeChanged:
 			_UpdateHomepageEnabled(true);
-			break;
-
-		case kMsgOK:
 			_ApplyAndSave();
-			Close();
 			break;
 
-		case kMsgCancel:
-			Close();
+		case kMsgApply:
+			_ApplyAndSave();
 			break;
 
 		case kMsgBrowse:
@@ -342,6 +336,7 @@ SettingsWindow::MessageReceived(BMessage* message)
 				BPath path(&ref);
 				if (path.InitCheck() == B_OK)
 					fDownloadDir->SetText(path.Path());
+				_ApplyAndSave();
 			}
 			break;
 		}
@@ -371,5 +366,7 @@ SettingsWindow::MessageReceived(BMessage* message)
 bool
 SettingsWindow::QuitRequested()
 {
+	// Text typed without Enter is kept too.
+	_ApplyAndSave();
 	return true;
 }

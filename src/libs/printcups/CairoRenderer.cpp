@@ -43,6 +43,7 @@ struct SavedState {
 	float		fontSize;
 	pattern		stipple;
 	float		scale;
+	float		pictureScale;
 };
 
 static const int kMaxSavedStates = 32;
@@ -53,6 +54,7 @@ struct CairoState {
 	// Device scale times the scale the picture asked for with SetScale().
 	float		scale;
 	float		baseScale;
+	float		pictureScale;
 	float		penX;
 	float		penY;
 	float		originX;
@@ -78,16 +80,12 @@ ToX(const CairoState* s, float x)
 static double
 ToY(const CairoState* s, float y)
 {
-	// BeOS y grows downward, and so does a cairo PDF surface (origin at the
-	// top left): no flip anywhere.
+	// BeOS y grows downward like a cairo PDF surface: no flip.
 	return (y - s->originY) * s->scale;
 }
 
 
-// Paint for fills and strokes: the pattern picks the high colour (solid
-// high), the low colour (solid low) or a blend of the two. Fills such as
-// FillRect(rect, B_SOLID_LOW) clear a background; painting them in the high
-// colour instead blacks the page out.
+// The pattern picks the high colour, the low colour or a blend of the two.
 static void
 SetSourcePaint(CairoState* s)
 {
@@ -543,6 +541,7 @@ cb_push_state(void* user)
 		saved.fontSize = s->fontSize;
 		saved.stipple = s->stipple;
 		saved.scale = s->scale;
+		saved.pictureScale = s->pictureScale;
 	}
 }
 
@@ -561,6 +560,7 @@ cb_pop_state(void* user)
 		s->fontSize = saved.fontSize;
 		s->stipple = saved.stipple;
 		s->scale = saved.scale;
+		s->pictureScale = saved.pictureScale;
 	}
 }
 
@@ -682,11 +682,12 @@ cb_set_stipple_pattern(void* user, pattern p)
 static void
 cb_set_scale(void* user, float scale)
 {
-	// Apps such as BePDF draw at a higher resolution and shrink the view
-	// with SetScale(1 / n); every coordinate and size that follows is in
-	// that scaled space.
+	// Legacy SetScale composes with the enclosing state's scale.
 	CairoState* s = static_cast<CairoState*>(user);
-	s->scale = s->baseScale * (scale > 0 ? scale : 1.0f);
+	float stateScale = s->savedCount > 0
+		? s->saved[s->savedCount - 1].pictureScale : 1.0f;
+	s->pictureScale = stateScale * (scale > 0 ? scale : 1.0f);
+	s->scale = s->baseScale * s->pictureScale;
 }
 
 
@@ -1137,6 +1138,7 @@ InitCairoState(CairoState* s, cairo_t* cairo, float scale)
 	s->cairo = cairo;
 	s->scale = scale > 0 ? scale : 1.0f;
 	s->baseScale = s->scale;
+	s->pictureScale = 1.0f;
 	s->foreColor.red = 0;
 	s->foreColor.green = 0;
 	s->foreColor.blue = 0;
@@ -1202,8 +1204,7 @@ printcups_render_pages_pdf(const char* pdfPath, BList* pages,
 		if (i > 0)
 			cairo_show_page(cairo);
 
-		// The callbacks apply `scale` themselves; cairo's PDF surface is
-		// already y-down like BeOS, so the page needs no transform.
+		// The callbacks apply `scale` themselves; the surface is y-down.
 		cairo_save(cairo);
 
 		cairo_set_source_rgb(cairo, 1, 1, 1);
@@ -1223,6 +1224,7 @@ printcups_render_pages_pdf(const char* pdfPath, BList* pages,
 				(offsetY + pic->where.y) * scale);
 
 			state.scale = state.baseScale;
+			state.pictureScale = 1.0f;
 			state.savedCount = 0;
 			state.originX = 0;
 			state.originY = 0;

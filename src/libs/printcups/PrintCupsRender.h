@@ -28,10 +28,7 @@ struct SpooledPage {
 };
 
 
-// offsetX/offsetY: where the printable area starts on the paper (the page
-// margins). Apps draw into the printable rect and hand BPrintJob::DrawView()
-// a position relative to its top left, so pictures are placed at
-// offset + where.
+// offsetX/offsetY: where the printable area starts on the paper (page margins).
 extern status_t	printcups_render_pages_pdf(const char* pdfPath, BList* pages,
 					float paperWidth, float paperHeight, float scale,
 					const char* title, float offsetX = 0, float offsetY = 0);

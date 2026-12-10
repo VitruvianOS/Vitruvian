@@ -416,28 +416,21 @@ printcups_submit_spool(const char* spoolPath, BMessage* settings,
 		printer[0] = '\0';
 	if (printer[0] == '\0') {
 		if (bridge.DefaultQueue(printer, sizeof(printer)) != B_OK
-			|| printer[0] == '\0') {
-			fprintf(stderr, "printcups: no default queue\n");
+			|| printer[0] == '\0')
 			return B_ERROR;
-		}
 	}
 
 	printcups_queue_info info;
-	if (bridge.QueueInfo(printer, &info) != B_OK) {
-		fprintf(stderr, "printcups: queue '%s' not available\n", printer);
+	if (bridge.QueueInfo(printer, &info) != B_OK)
 		return B_ERROR;
-	}
 
 	BList pages;
 	BMessage spoolSettings;
 	int32 pageCount = 0;
 	status_t status = ReadSpoolFile(spoolPath, &pages, &spoolSettings,
 		&pageCount);
-	if (status != B_OK) {
-		fprintf(stderr, "printcups: cannot read spool file %s: %s\n",
-			spoolPath, strerror(status));
+	if (status != B_OK)
 		return status;
-	}
 
 	// Merge caller settings over spool settings (caller wins on conflicts).
 	BMessage merged(spoolSettings);
@@ -485,20 +478,16 @@ printcups_submit_spool(const char* spoolPath, BMessage* settings,
 	BString pdfPath(spoolPath);
 	pdfPath << ".pdf";
 
-	// The printable area starts at the page margins; apps position their
-	// pictures relative to it.
+	// Pictures are relative to the printable rect; else the queue margins.
 	float offsetX = info.margin_left;
 	float offsetY = info.margin_top;
 	BRect printable;
-	if (merged.FindRect(PSRV_FIELD_PRINTABLE_RECT, &printable) == B_OK
-		&& (printable.left > 0 || printable.top > 0)) {
+	if (merged.FindRect(PSRV_FIELD_PRINTABLE_RECT, &printable) == B_OK) {
 		offsetX = printable.left;
 		offsetY = printable.top;
 	}
 
-	// The page setup's paper wins over the queue's default: choosing
-	// landscape or another size changes how applications lay their pages out,
-	// and the PDF has to be the same shape or the content is squeezed.
+	// The page setup's paper wins over the queue's default.
 	float paperWidth = info.paper_width;
 	float paperHeight = info.paper_height;
 	BRect paperRect;
@@ -518,11 +507,8 @@ printcups_submit_spool(const char* spoolPath, BMessage* settings,
 		printcups_free_page(static_cast<SpooledPage*>(pages.ItemAt(i)));
 	pages.MakeEmpty();
 
-	if (status != B_OK) {
-		fprintf(stderr, "printcups: PDF rendering failed: %s\n",
-			strerror(status));
+	if (status != B_OK)
 		return B_ERROR;
-	}
 
 	// The print dialog asked for a destination for the virtual PDF printer:
 	// hand the rendered file over as it is, cups-pdf would only drop it in

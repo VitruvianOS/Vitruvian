@@ -6,6 +6,7 @@
 #include "WebMailStrings.h"
 #include "MailView.h"
 #include <private/web/WebProfile.h>
+#include <private/web/WebNavigation.h>
 #include <MailProviders.h>
 #include "UnreadParser.h"
 #include "WebMailMessages.h"
@@ -18,9 +19,11 @@
 
 #include <stdio.h>
 
+#include <cctype>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <string>
 
 
 namespace {
@@ -79,6 +82,208 @@ JsString(const char* text)
 }
 
 
+// Minimal readers for the flat message bodies, the top-level-only
+// pattern of WebkitBridge.cpp's _GMReadString: a key inside a string
+// value or a nested object must not shadow the real one.
+static bool
+JsonReadString(const std::string& body, size_t* pos, std::string* into)
+{
+	if (*pos >= body.size() || body[*pos] != '"')
+		return false;
+	(*pos)++;
+	into->clear();
+	while (*pos < body.size() && body[*pos] != '"') {
+		char c = body[(*pos)++];
+		if (c != '\\') {
+			*into += c;
+			continue;
+		}
+		if (*pos >= body.size())
+			return false;
+		char esc = body[(*pos)++];
+		switch (esc) {
+			case 'n': *into += '\n'; break;
+			case 'r': *into += '\r'; break;
+			case 't': *into += '\t'; break;
+			case 'b': *into += '\b'; break;
+			case 'f': *into += '\f'; break;
+			case 'u': {
+				if (body.size() - *pos < 4)
+					return false;
+				unsigned code = 0;
+				for (int i = 0; i < 4; i++) {
+					char hex = body[(*pos)++];
+					code <<= 4;
+					if (hex >= '0' && hex <= '9')
+						code |= (unsigned)(hex - '0');
+					else if (hex >= 'a' && hex <= 'f')
+						code |= (unsigned)(hex - 'a' + 10);
+					else if (hex >= 'A' && hex <= 'F')
+						code |= (unsigned)(hex - 'A' + 10);
+					else
+						return false;
+				}
+				if (code < 0x80)
+					*into += (char)code;
+				else if (code < 0x800) {
+					*into += (char)(0xC0 | (code >> 6));
+					*into += (char)(0x80 | (code & 0x3F));
+				} else if (code < 0x10000) {
+					*into += (char)(0xE0 | (code >> 12));
+					*into += (char)(0x80 | ((code >> 6) & 0x3F));
+					*into += (char)(0x80 | (code & 0x3F));
+				} else
+					*into += '?';
+				break;
+			}
+			default: *into += esc; break;
+		}
+	}
+	if (*pos >= body.size())
+		return false;
+	(*pos)++;
+	return true;
+}
+
+
+static bool
+JsonSkipValue(const std::string& body, size_t* pos)
+{
+	while (*pos < body.size() && isspace((unsigned char)body[*pos]))
+		(*pos)++;
+	if (*pos >= body.size())
+		return false;
+	char c = body[*pos];
+	if (c == '"') {
+		std::string scratch;
+		return JsonReadString(body, pos, &scratch);
+	}
+	if (c == '{' || c == '[') {
+		char close = c == '{' ? '}' : ']';
+		int depth = 0;
+		while (*pos < body.size()) {
+			char d = body[*pos];
+			if (d == '"') {
+				std::string scratch;
+				if (!JsonReadString(body, pos, &scratch))
+					return false;
+				continue;
+			}
+			if (d == c)
+				depth++;
+			else if (d == close) {
+				depth--;
+				if (depth == 0) {
+					(*pos)++;
+					return true;
+				}
+			}
+			(*pos)++;
+		}
+		return false;
+	}
+	while (*pos < body.size() && body[*pos] != ',' && body[*pos] != '}'
+		&& body[*pos] != ']' && !isspace((unsigned char)body[*pos]))
+		(*pos)++;
+	return true;
+}
+
+
+// The top-level value for key: a string's contents or the raw token
+// (number, true/false/null); "" when the key is absent.
+static std::string
+JsonField(const std::string& body, const char* key)
+{
+	size_t pos = 0;
+	while (pos < body.size() && body[pos] != '{')
+		pos++;
+	if (pos >= body.size())
+		return std::string();
+	pos++;
+	while (true) {
+		while (pos < body.size() && (isspace((unsigned char)body[pos])
+			|| body[pos] == ','))
+			pos++;
+		if (pos >= body.size() || body[pos] == '}')
+			return std::string();
+		std::string name;
+		if (!JsonReadString(body, &pos, &name))
+			return std::string();
+		while (pos < body.size() && isspace((unsigned char)body[pos]))
+			pos++;
+		if (pos >= body.size() || body[pos] != ':')
+			return std::string();
+		pos++;
+		while (pos < body.size() && isspace((unsigned char)body[pos]))
+			pos++;
+		if (name == key) {
+			if (pos < body.size() && body[pos] == '"') {
+				std::string value;
+				if (JsonReadString(body, &pos, &value))
+					return value;
+				return std::string();
+			}
+			size_t end = pos;
+			while (end < body.size() && body[end] != ','
+				&& body[end] != '}' && body[end] != ']'
+				&& !isspace((unsigned char)body[end]))
+				end++;
+			return body.substr(pos, end - pos);
+		}
+		if (!JsonSkipValue(body, &pos))
+			return std::string();
+	}
+}
+
+
+// Strict integer token: the badge count clamps to 0..99999 and
+// anything non-numeric is ignored entirely.
+static bool
+JsonCount(const std::string& token, int32* out)
+{
+	if (token.empty())
+		return false;
+	size_t at = 0;
+	bool negative = false;
+	if (token[0] == '-') {
+		negative = true;
+		at = 1;
+	}
+	if (at >= token.size())
+		return false;
+	long long value = 0;
+	for (; at < token.size(); at++) {
+		if (token[at] < '0' || token[at] > '9')
+			return false;
+		if (value < 99999)
+			value = value * 10 + (token[at] - '0');
+	}
+	if (negative)
+		value = 0;
+	if (value > 99999)
+		value = 99999;
+	*out = (int32)value;
+	return true;
+}
+
+
+// The native view shows the bundled UI and nothing else: while the
+// "webmail" handler is live no other page may load in it. Vetoed link
+// clicks come back as B_WEB_PAGE_NEW_WINDOW and open in Net+.
+static bool
+NavigationAllowed(const char* url)
+{
+	if (url == NULL)
+		return false;
+	return strncmp(url, "vos-mail:", 9) == 0
+		|| strcmp(url, "about:blank") == 0
+		// Mail bodies render in the sandboxed iframe.
+		|| strcmp(url, "about:srcdoc") == 0
+		// Kit error page after a web process crash; no script.
+		|| strncmp(url, "vos-error:", 10) == 0;
+}
+
+
 } // namespace
 
 
@@ -94,6 +299,12 @@ MailView::MailView(const Account& account)
 {
 	fWebView = new BWebView(Bounds(), "mail-webview");
 	BPrivate::SetWebViewProfile(fWebView, BPrivate::B_WEB_PROFILE_MINIMAL);
+	if (fNative) {
+		// Web accounts show the provider's own webmail and need
+		// their navigation; the native view stays on its page.
+		BPrivate::SetWebViewNavigationFilter(fWebView,
+			&NavigationAllowed);
+	}
 	fWebView->SetViewColor(ui_color(B_PANEL_BACKGROUND_COLOR));
 	AddChild(fWebView);
 }
@@ -111,7 +322,7 @@ MailView::AttachedToWindow()
 	BView::AttachedToWindow();
 
 	BMessenger windowMessenger(Window());
-	fWebView->SetTarget(windowMessenger);
+	fWebView->SetTarget(BMessenger(this, Window()));
 	fWebView->AddScriptMessageHandler("webmail");
 
 	if (fNative && fSession == NULL) {
@@ -136,6 +347,18 @@ MailView::AttachedToWindow()
 	}
 
 	ResizeTo(Bounds().Width(), Bounds().Height());
+}
+
+
+void
+MailView::MessageReceived(BMessage* message)
+{
+	// The web view targets this view so a post is never taken for
+	// another account's page; everything else goes to the window.
+	if (message->what == B_WEB_SCRIPT_MESSAGE)
+		HandleScriptMessage(message);
+	else
+		Window()->PostMessage(message);
 }
 
 
@@ -240,46 +463,39 @@ MailView::HandleScriptMessage(BMessage* message)
 	if (message->FindString(B_WEB_BODY_FIELD, &body) != B_OK || body == NULL)
 		return;
 
+	std::string text(body);
 	BString json(body);
 
 	// Web accounts post the badge count; the native UI posts commands.
-	if (json.IFindFirst("\"badge\"") >= 0) {
-		int32 countAt = json.IFindFirst("count");
-		if (countAt >= 0) {
-			int32 colon = json.FindFirst(':', countAt);
-			if (colon >= 0) {
-				int32 unread = atoi(json.String() + colon + 1);
-				SetUnread(unread);
-				BMessage update(MSG_ACCOUNT_UNREAD);
-				update.AddString(WEBMAIL_ACCOUNT_ID_FIELD,
-					fAccount.id.String());
-				update.AddInt32(WEBMAIL_UNREAD_FIELD, unread);
-				Window()->PostMessage(&update);
-			}
-		}
+	// The actual "type" and "cmd" values pick the branch: subject or
+	// body text must never decide which command runs.
+	std::string type = JsonField(text, "type");
+	if (type == "badge") {
+		int32 unread = 0;
+		if (!JsonCount(JsonField(text, "count"), &unread))
+			return;
+		SetUnread(unread);
+		BMessage update(MSG_ACCOUNT_UNREAD);
+		update.AddString(WEBMAIL_ACCOUNT_ID_FIELD, fAccount.id.String());
+		update.AddInt32(WEBMAIL_UNREAD_FIELD, unread);
+		Window()->PostMessage(&update);
 		return;
 	}
 
 	if (fSession == NULL)
 		return;
 
-	// {cmd:"..."} routing; the compose payload carries its own
-	// sub-fields, extracted with simple key scans (the UI and the
-	// session share this tiny vocabulary).
-	if (json.IFindFirst("\"folders\"") >= 0) {
+	std::string cmd = JsonField(text, "cmd");
+	if (cmd == "folders") {
 		fSession->RequestFolders();
-	} else if (json.IFindFirst("\"headers\"") >= 0) {
+	} else if (cmd == "headers") {
 		fSession->RequestHeaders(fCurrentFolder.Length() > 0
 			? fCurrentFolder : "INBOX", 1, 50);
-	} else if (json.IFindFirst("\"message\"") >= 0) {
-		int32 uidAt = json.IFindFirst("uid");
-		if (uidAt >= 0) {
-			int32 colon = json.FindFirst(':', uidAt);
-			if (colon >= 0)
-				fSession->RequestMessage(fCurrentFolder,
-					(uint32)atoi(json.String() + colon + 1));
-		}
-	} else if (json.IFindFirst("\"delete\"") >= 0) {
+	} else if (cmd == "message") {
+		std::string uid = JsonField(text, "uid");
+		if (!uid.empty())
+			fSession->RequestMessage(fCurrentFolder, (uint32)atoi(uid.c_str()));
+	} else if (cmd == "delete") {
 		int32 uidAt = json.IFindFirst("\"uids\"");
 		std::vector<uint32> uids;
 		while (uidAt >= 0) {
@@ -302,21 +518,14 @@ MailView::HandleScriptMessage(BMessage* message)
 		}
 		if (uids.size() > 0)
 			fSession->DeleteMessages(fCurrentFolder, uids);
-	} else if (json.IFindFirst("\"search\"") >= 0) {
-		int32 at = json.IFindFirst("criteria");
-		if (at >= 0) {
-			int32 quote = json.FindFirst('"', at);
-			int32 close = quote != B_ERROR
-				? json.FindFirst('"', quote + 1) : B_ERROR;
-			if (quote >= 0 && close > quote) {
-				fSession->Search(fCurrentFolder,
-					StringMid(json, quote + 1, close - quote - 1));
-			}
-		}
-	} else if (json.IFindFirst("\"send\"") >= 0
-		|| json.IFindFirst("\"draft\"") >= 0) {
+	} else if (cmd == "search") {
+		fSession->Search(fCurrentFolder,
+			JsonField(text, "criteria").c_str());
+	} else if (cmd == "send" || cmd == "draft") {
 		// The full compose object is JSON; the session builds MIME
-		// from the MailCompose below. Extract the plain fields.
+		// from the MailCompose below. The compose payload carries its
+		// own sub-fields, extracted with simple key scans (the UI and
+		// the session share this tiny vocabulary).
 		MailCompose compose;
 		compose.fromAddress = fAccount.address;
 		compose.fromName = fAccount.identityName;
@@ -363,11 +572,11 @@ MailView::HandleScriptMessage(BMessage* message)
 		addressList("\"to\"", compose.to);
 		addressList("\"cc\"", compose.cc);
 		addressList("\"bcc\"", compose.bcc);
-		if (json.IFindFirst("\"draft\"") >= 0)
+		if (cmd == "draft")
 			fSession->SaveDraft(compose);
 		else
 			fSession->SendMessage(compose);
-	} else if (json.IFindFirst("\"pickAttachment\"") >= 0) {
+	} else if (cmd == "pickAttachment") {
 		// Attachment picking: the file panel runs on the window
 		// thread; the result comes back through MSG_COMPOSE_REQUESTED
 		// and lands in the compose form via evaluate.

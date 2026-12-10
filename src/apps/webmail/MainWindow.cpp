@@ -494,21 +494,9 @@ MainWindow::MessageReceived(BMessage* message)
 			}
 			break;
 		}
-		case B_WEB_SCRIPT_MESSAGE:
-		{
-			// The handler name tells us which view posted; the
-			// webmail handler is per-view, so route by the current
-			// view (one native view at a time is the v1 rule) and by
-			// URL for web views.
-			const char* handler = NULL;
-			message->FindString(B_WEB_HANDLER_FIELD, &handler);
-			if (handler != NULL && strcmp(handler, "webmail") == 0) {
-				MailView* view = _CurrentView();
-				if (view != NULL)
-					view->HandleScriptMessage(message);
-			}
-			break;
-		}
+		// B_WEB_SCRIPT_MESSAGE is not handled here: each view's web
+		// view targets its MailView, so a post is always taken for
+		// that account's page and never for another view's.
 		case B_WEB_PAGE_NEW_WINDOW:
 		{
 			const char* url = NULL;

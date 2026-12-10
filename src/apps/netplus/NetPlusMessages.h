@@ -37,6 +37,7 @@ enum {
 	MSG_ZOOM_OUT		= 'zmou',
 	MSG_ZOOM_RESET		= 'zmrz',
 	MSG_DOWNLOADS		= 'dlst',
+	MSG_DOWNLOAD_OPEN	= 'dlop',
 	MSG_SUGGEST_ACCEPTED = 'sgac',
 	MSG_SET_ENGINE		= 'engs',
 	MSG_INSTALL_APP		= 'inpa',

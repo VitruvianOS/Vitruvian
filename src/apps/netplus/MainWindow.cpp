@@ -44,6 +44,7 @@
 #include <Path.h>
 #include <PopUpMenu.h>
 #include <Rect.h>
+#include <Roster.h>
 #include <Screen.h>
 #include <String.h>
 #include <TextView.h>
@@ -616,6 +617,54 @@ MainWindow::DispatchMessage(BMessage* message, BHandler* handler)
 
 
 void
+MainWindow::_ShowDownloadsMenu(BPoint anchor, const BRect& toggle)
+{
+	if (fAppMenu != nullptr) {
+		fAppMenu->PostMessage(B_QUIT_REQUESTED);
+		return;
+	}
+
+	PanelMenuModel model;
+	int32_t root = model.AddPage("Downloads");
+	int32 count = fDownloadsModel.Count();
+	if (count == 0)
+		model.AddActionRow(root, "No downloads", 0, NULL, NULL, -1, false);
+	// Newest first, the last five.
+	for (int32 i = count - 1; i >= 0 && i >= count - 5; i--) {
+		const DownloadRecord& item = fDownloadsModel.ItemAt(i);
+		BString label(item.filename.c_str());
+		switch (item.state) {
+			case kDownloadStateActive:
+				if (item.totalBytes > 0) {
+					label << " (" << (int32)(item.receivedBytes * 100
+						/ item.totalBytes) << "%)";
+				} else
+					label << " (downloading)";
+				break;
+			case kDownloadStateFailed:
+				label << " (failed)";
+				break;
+			case kDownloadStateCancelled:
+				label << " (cancelled)";
+				break;
+			default:
+				break;
+		}
+		bool done = item.state == kDownloadStateFinished;
+		model.AddActionRow(root, label.String(), MSG_DOWNLOAD_OPEN, NULL,
+			item.destination.c_str(), -1, done);
+	}
+	model.AddSeparatorRow(root);
+	model.AddActionRow(root, "Show All Downloads", MSG_SHOW_DOWNLOADS,
+		"Ctrl+J");
+
+	fAppMenu = new PanelMenu(model, BMessenger(this));
+	fAppMenuWindow = BMessenger(fAppMenu);
+	fAppMenu->Go(anchor, toggle);
+}
+
+
+void
 MainWindow::_ShowAppMenu(BPoint anchor, const BRect& toggle)
 {
 	if (fAppMenu != nullptr) {
@@ -1183,8 +1232,27 @@ MainWindow::MessageReceived(BMessage* message)
 			break;
 
 		case MSG_DOWNLOADS:
-			DownloadsWindow::ShowWindow(fWebView);
+		{
+			BPoint anchor;
+			if (message->FindPoint("anchor", &anchor) != B_OK) {
+				DownloadsWindow::ShowWindow(fWebView);
+				break;
+			}
+			BRect toggle(0, 0, -1, -1);
+			message->FindRect("toggle", &toggle);
+			_ShowDownloadsMenu(anchor, toggle);
 			break;
+		}
+
+		case MSG_DOWNLOAD_OPEN:
+		{
+			const char* path;
+			entry_ref ref;
+			if (message->FindString("url", &path) == B_OK
+				&& get_ref_for_path(path, &ref) == B_OK)
+				be_roster->Launch(&ref);
+			break;
+		}
 
 		case MSG_PANEL_NEW_WINDOW:
 		{

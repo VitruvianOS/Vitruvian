@@ -52,6 +52,8 @@ public:
 	virtual void				MessageReceived(BMessage* message);
 	virtual	void				FrameMoved(BPoint where);
 	virtual	void				WindowActivated(bool active);
+			void				_ShowDownloadsMenu(BPoint anchor,
+									const BRect& toggle);
 	virtual	void				DispatchMessage(BMessage* message,
 									BHandler* handler);
 

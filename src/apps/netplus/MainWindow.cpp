@@ -289,12 +289,12 @@ MainWindow::MainWindow(BRect frame, const char* url, bool privateWindow,
 
 		fToolbar   = new ToolbarView(viewRect, &fHistory,
 			NetPlusApp::Bookmarks());
-		fStatusBar = new StatusBarView(viewRect);
+		fStatusBar = new StatusBarView();
 
 		BLayoutBuilder::Group<>(this, B_VERTICAL, 0)
 			.Add(fToolbar)
-			.Add(fWebView, 1.0f)
-			.Add(fStatusBar);
+			.Add(fWebView, 1.0f);
+		fWebView->AddChild(fStatusBar);
 	} else if (fPwaDisplay == kManifestDisplayMinimalUi) {
 		// minimal-ui keeps a back/reload strip and nothing else.
 		BView* chrome = new BView(viewRect, "pwachrome", B_FOLLOW_NONE, 0);
@@ -517,7 +517,7 @@ MainWindow::_SetFullScreen(bool enter)
 		if (fToolbar != NULL)
 			fToolbar->Hide();
 		if (fStatusBar != NULL)
-			fStatusBar->Hide();
+			fStatusBar->SetStatusText(NULL);
 
 		BRect screen = BScreen(this).Frame();
 		SetLook(B_NO_BORDER_WINDOW_LOOK);
@@ -534,8 +534,6 @@ MainWindow::_SetFullScreen(bool enter)
 		ResizeTo(fSavedFrame.Width(), fSavedFrame.Height());
 		if (fToolbar != NULL)
 			fToolbar->Show();
-		if (fStatusBar != NULL)
-			fStatusBar->Show();
 	}
 	fFullScreen = enter;
 
@@ -1092,23 +1090,6 @@ MainWindow::MessageReceived(BMessage* message)
 					BMessenger(), 0);
 			break;
 
-		case B_WEB_PAGE_BLOCKED_COUNT:
-		{
-			if (fStatusBar == NULL)
-				break;
-			int32 blocked = 0;
-			message->FindInt32(B_WEB_BLOCKED_COUNT_FIELD, &blocked);
-			if (blocked > 0) {
-				BString text(fStatusBase.String());
-				if (text.Length() > 0)
-					text << "  ";
-				text << blocked << " blocked or failed";
-				fStatusBar->SetStatusText(text.String());
-			} else
-				fStatusBar->SetStatusText(fStatusBase.String());
-			break;
-		}
-
 		case MSG_BOOKMARK_ADD:
 		{
 			BWebBookmarks* bookmarks = NetPlusApp::Bookmarks();
@@ -1283,9 +1264,7 @@ MainWindow::MessageReceived(BMessage* message)
 			const char* url = nullptr;
 			if (message->FindString(B_WEB_URL_FIELD, &url) == B_OK
 				&& url != nullptr) {
-				fStatusBase = url;
 				if (fToolbar)    fToolbar->SetURL(url);
-				if (fStatusBar)  fStatusBar->SetStatusText(url);
 				_AddHistory(url);
 			}
 			_UpdateNavState();
@@ -1297,7 +1276,6 @@ MainWindow::MessageReceived(BMessage* message)
 		{
 			double p = 0;
 			if (message->FindDouble(B_WEB_PROGRESS_FIELD, &p) == B_OK) {
-				if (fStatusBar) fStatusBar->SetProgress(p);
 				if (fToolbar)  fToolbar->SetLoadProgress(p);
 			}
 			break;
@@ -1306,7 +1284,6 @@ MainWindow::MessageReceived(BMessage* message)
 		case B_WEB_PAGE_LOAD_FINISHED:
 			_UpdateNavState();
 			_UpdateSiteState();
-			if (fStatusBar) fStatusBar->ClearProgress();
 			if (fToolbar)  fToolbar->SetLoadProgress(-1);
 			// The page's own icon, when it declares one.
 			fWebView->EvaluateJavaScript(
@@ -1333,7 +1310,7 @@ MainWindow::MessageReceived(BMessage* message)
 				if (link != nullptr && link[0] != '\0')
 					fStatusBar->SetStatusText(link);
 				else
-					fStatusBar->SetStatusText(fStatusBase.String());
+					fStatusBar->SetStatusText(NULL);
 			}
 			break;
 		}

@@ -6,25 +6,24 @@
 #define STATUS_BAR_VIEW_H
 
 
-#include <StatusBar.h>
-#include <StringView.h>
+#include <String.h>
 #include <View.h>
 
 
+// Link and error text floating over the page's bottom-left corner;
+// hidden while there is nothing to say.
 class StatusBarView : public BView {
 public:
-								StatusBarView(BRect frame);
+								StatusBarView();
 	virtual						~StatusBarView();
 
-	virtual void				AttachedToWindow();
+	virtual void				Draw(BRect updateRect);
 
-			void				SetProgress(double progress);
 			void				SetStatusText(const char* text);
-			void				ClearProgress();
+			void				Relayout();
 
 private:
-			BStatusBar*			fProgressBar;
-			BStringView*		fStatusText;
+			BString				fText;
 };
 
 

@@ -6,37 +6,18 @@
 
 #include "StatusBarView.h"
 
-#include <LayoutBuilder.h>
-#include <StatusBar.h>
-#include <StringView.h>
+#include <algorithm>
+#include <math.h>
 
 
-StatusBarView::StatusBarView(BRect frame)
+StatusBarView::StatusBarView()
 	:
-	BView(frame, "statusbar", B_FOLLOW_LEFT_RIGHT | B_FOLLOW_BOTTOM,
-		B_WILL_DRAW),
-	fProgressBar(nullptr),
-	fStatusText(nullptr)
+	BView(BRect(0, 0, 0, 0), "statusbar", B_FOLLOW_LEFT | B_FOLLOW_BOTTOM,
+		B_WILL_DRAW | B_FULL_UPDATE_ON_RESIZE)
 {
-	SetViewColor(ui_color(B_PANEL_BACKGROUND_COLOR));
-
-	fProgressBar = new BStatusBar("progress");
-	fProgressBar->SetBarColor(make_color(80, 140, 220, 255));
-	fProgressBar->SetExplicitMinSize(BSize(150, B_SIZE_UNSET));
-	fProgressBar->SetExplicitMaxSize(BSize(200, B_SIZE_UNSET));
-	fProgressBar->Hide();
-
-	fStatusText = new BStringView("status", "");
-	// A hovered link can be thousands of pixels wide; left to size the
-	// layout it stretched the web view far past the window.
-	fStatusText->SetTruncation(B_TRUNCATE_MIDDLE);
-	fStatusText->SetExplicitMinSize(BSize(0, B_SIZE_UNSET));
-	fStatusText->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
-
-	BLayoutBuilder::Group<>(this, B_HORIZONTAL, B_USE_HALF_ITEM_SPACING)
-		.SetInsets(B_USE_SMALL_SPACING, 1, B_USE_SMALL_SPACING, 1)
-		.Add(fStatusText, 1.0f)
-		.Add(fProgressBar);
+	SetViewUIColor(B_PANEL_BACKGROUND_COLOR);
+	SetHighUIColor(B_PANEL_TEXT_COLOR);
+	Hide();
 }
 
 
@@ -44,40 +25,52 @@ StatusBarView::~StatusBarView() = default;
 
 
 void
-StatusBarView::AttachedToWindow()
+StatusBarView::Draw(BRect updateRect)
 {
-	BView::AttachedToWindow();
-}
+	BRect bounds = Bounds();
+	SetHighUIColor(B_PANEL_BACKGROUND_COLOR, B_DARKEN_2_TINT);
+	StrokeLine(bounds.LeftTop(), bounds.RightTop());
+	StrokeLine(bounds.RightTop(), bounds.RightBottom());
 
-
-void
-StatusBarView::SetProgress(double progress)
-{
-	if (fProgressBar->IsHidden())
-		fProgressBar->Show();
-
-	float newVal = (float)(progress * 100.0);
-	fProgressBar->Update(newVal - fProgressBar->CurrentValue());
-
-	if (progress >= 1.0)
-		ClearProgress();
+	font_height metrics;
+	GetFontHeight(&metrics);
+	BString text(fText);
+	TruncateString(&text, B_TRUNCATE_MIDDLE, bounds.Width() - 8);
+	SetHighUIColor(B_PANEL_TEXT_COLOR);
+	DrawString(text.String(), BPoint(4, 2 + ceilf(metrics.ascent)));
 }
 
 
 void
 StatusBarView::SetStatusText(const char* text)
 {
-	if (fStatusText) fStatusText->SetText(text);
+	fText = text != NULL ? text : "";
+	if (fText.IsEmpty()) {
+		if (!IsHidden())
+			Hide();
+		return;
+	}
+	Relayout();
+	Invalidate();
+	if (IsHidden())
+		Show();
 }
 
 
 void
-StatusBarView::ClearProgress()
+StatusBarView::Relayout()
 {
-	if (fProgressBar) {
-		fProgressBar->Reset();
-		fProgressBar->Hide();
-	}
-	if (fStatusText)
-		fStatusText->SetText("");
+	BView* parent = Parent();
+	if (parent == NULL || fText.IsEmpty())
+		return;
+
+	// Sized to the text, at most half the page wide.
+	font_height metrics;
+	GetFontHeight(&metrics);
+	float height = ceilf(metrics.ascent + metrics.descent) + 4;
+	BRect page = parent->Bounds();
+	float width = std::min(ceilf(StringWidth(fText.String())) + 9,
+		floorf(page.Width() / 2));
+	MoveTo(page.left, page.bottom - height + 1);
+	ResizeTo(width, height - 1);
 }

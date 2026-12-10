@@ -88,7 +88,6 @@ private:
 			BRect				fSavedFrame;
 			window_look			fSavedLook;
 			float				fSavedLimits[4];
-			BString				fStatusBase;
 			PanelMenu*			fAppMenu;
 			BPoint				fLastOrigin;
 			BMessenger			fAppMenuWindow;

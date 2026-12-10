@@ -132,8 +132,15 @@ ToolbarView::MessageReceived(BMessage* message)
 			BPoint point = button->Bounds().LeftBottom() + BPoint(0, 1);
 			button->ConvertToScreen(&point);
 
+			// The panel needs the button's rect too: a press on it
+			// must toggle the open panel, not close it out from
+			// under the toggle message that follows on mouse-up.
+			BRect toggle = button->Bounds();
+			button->ConvertToScreen(&toggle);
+
 			BMessage show(message->what);
 			show.AddPoint("anchor", point);
+			show.AddRect("toggle", toggle);
 			Window()->PostMessage(&show);
 			break;
 		}

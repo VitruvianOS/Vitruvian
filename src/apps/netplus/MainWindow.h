@@ -57,7 +57,8 @@ private:
 			void				_OpenURL(const char* text);
 			const char*			_SearchTemplate() const;
 			void				_AddHistory(const char* url);
-			void				_ShowAppMenu(BPoint anchor);
+			void				_ShowAppMenu(BPoint anchor,
+									const BRect& toggle);
 			void				_HandleDownloadMessage(BMessage* message);
 			void				_RefreshDownloadUI();
 			void				_HandleManifestMessage(BMessage* message);

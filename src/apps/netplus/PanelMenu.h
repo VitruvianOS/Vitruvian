@@ -34,7 +34,9 @@ public:
 
 			// where: screen point the panel opens under, top-left
 			// aligned and clamped the way BMenu::_CalcFrame does.
-			void				Go(BPoint where);
+			// toggle: screen rect of the button that opened it; a
+			// press there toggles instead of counting as outside.
+			void				Go(BPoint where, const BRect& toggle);
 
 			const PanelMenuModel&	Model() const;
 
@@ -56,6 +58,7 @@ private:
 			PanelMenuTrackData*	fTrack;
 			thread_id			fTrackThread;
 			BPoint				fAnchor;
+			BSize				fMinSize;
 };
 
 

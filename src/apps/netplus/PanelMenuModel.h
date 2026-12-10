@@ -15,7 +15,6 @@ enum PanelMenuRowType {
 	kPanelMenuRowAction,
 	kPanelMenuRowSubPage,
 	kPanelMenuRowSeparator,
-	kPanelMenuRowSectionLabel,
 };
 
 
@@ -49,12 +48,11 @@ public:
 									uint32_t messageWhat,
 									const char* shortcut = NULL,
 									const char* payload = NULL,
-									int32_t icon = -1);
+									int32_t icon = -1,
+									bool enabled = true);
 			void			AddSubPageRow(int32_t page, const char* label,
 									int32_t subPage, int32_t icon = -1);
 			void			AddSeparatorRow(int32_t page);
-			void			AddSectionLabelRow(int32_t page,
-									const char* label);
 
 			int32_t			CurrentPage() const;
 			const char*		CurrentTitle() const;
@@ -71,7 +69,7 @@ public:
 
 			enum SelectResult {
 				kSelectNone,
-					// separator or section label row
+					// separator row, or an action that cannot act
 				kSelectInvoke,
 					// leaf action: invoke messageWhat with payload
 				kSelectPush

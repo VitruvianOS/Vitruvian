@@ -40,7 +40,7 @@ PanelMenuModel::AddPage(const char* title)
 void
 PanelMenuModel::AddActionRow(int32_t page, const char* label,
 	uint32_t messageWhat, const char* shortcut, const char* payload,
-	int32_t icon)
+	int32_t icon, bool enabled)
 {
 	if (page < 0 || page >= (int32_t)fPages.size())
 		return;
@@ -54,6 +54,7 @@ PanelMenuModel::AddActionRow(int32_t page, const char* label,
 	if (payload != NULL)
 		row.payload = payload;
 	row.icon = icon;
+	row.enabled = enabled;
 	fPages[page].rows.push_back(row);
 }
 
@@ -82,20 +83,6 @@ PanelMenuModel::AddSeparatorRow(int32_t page)
 
 	PanelMenuRow row;
 	row.type = kPanelMenuRowSeparator;
-	fPages[page].rows.push_back(row);
-}
-
-
-void
-PanelMenuModel::AddSectionLabelRow(int32_t page, const char* label)
-{
-	if (page < 0 || page >= (int32_t)fPages.size())
-		return;
-
-	PanelMenuRow row;
-	row.type = kPanelMenuRowSectionLabel;
-	row.label = label != NULL ? label : "";
-	row.enabled = false;
 	fPages[page].rows.push_back(row);
 }
 

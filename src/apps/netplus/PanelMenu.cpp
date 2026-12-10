@@ -48,6 +48,10 @@ struct PanelMenuTrackData {
 	BMessenger			panel;
 	BLocker				lock;
 	BRect				frame;
+		// the panel's own frame, refreshed on every page switch
+	BRect				toggle;
+		// the opener button: its press toggles the panel, so the
+		// tracker must not treat it as a click elsewhere
 	std::atomic<bool>	quit;
 
 	PanelMenuTrackData() : lock("panel menu track"), quit(false) {}
@@ -191,10 +195,7 @@ PanelMenuView::MouseDown(BPoint where)
 {
 	int32 row = _RowAt(where);
 	if (row == -2) {
-		// Only the left part of the header is the back button, the
-		// rest is the page title.
-		if (where.x < kBorder + 3 * kRowInset + StringWidth(kBackArrow))
-			fMenu->_Back();
+		fMenu->_Back();
 		return;
 	}
 	if (row >= 0)
@@ -219,9 +220,19 @@ PanelMenuView::MouseMoved(BPoint where, uint32 transit,
 void
 PanelMenuView::KeyDown(const char* bytes, int32 numBytes)
 {
-	if (numBytes == 1 && bytes[0] == B_ESCAPE) {
-		Window()->PostMessage(B_QUIT_REQUESTED);
-		return;
+	if (numBytes == 1) {
+		if (bytes[0] == B_ESCAPE) {
+			Window()->PostMessage(B_QUIT_REQUESTED);
+			return;
+		}
+		if (bytes[0] == B_LEFT_ARROW || bytes[0] == B_BACKSPACE) {
+			// Step back to the page below; on the root page the
+			// key keeps its normal meaning.
+			if (fMenu->Model().CanGoBack()) {
+				fMenu->_Back();
+				return;
+			}
+		}
 	}
 	BView::KeyDown(bytes, numBytes);
 }
@@ -293,11 +304,13 @@ PanelMenuView::Draw(BRect updateRect)
 
 		bool selectable = row.type == kPanelMenuRowAction
 			|| row.type == kPanelMenuRowSubPage;
-		if (selectable && fHover == i) {
+		if (selectable && row.enabled && fHover == i) {
 			SetHighColor(ui_color(B_MENU_SELECTED_BACKGROUND_COLOR));
 			FillRect(rowRect);
 			SetHighColor(ui_color(B_MENU_SELECTED_ITEM_TEXT_COLOR));
-		} else if (row.type == kPanelMenuRowSectionLabel) {
+		} else if (selectable && !row.enabled) {
+			// A row that cannot act (Back with nothing to go back
+			// to) reads as off instead of looking like a label.
 			SetHighColor(ui_color(B_MENU_ITEM_TEXT_COLOR));
 			rgb_color gray = HighColor();
 			gray.red = (uint8)(gray.red * 0.6f);
@@ -377,26 +390,12 @@ PanelMenu::Model() const
 
 
 void
-PanelMenu::Go(BPoint where)
+PanelMenu::Go(BPoint where, const BRect& toggle)
 {
 	fAnchor = where;
+	// Size, screen clamp and tracker rect in one place: a page
+	// switch below runs the same path again.
 	_UpdateLayout();
-
-	// Clamp the panel the way BMenu::_CalcFrame does: keep it on the
-	// screen it was opened on, flipping up or left when the anchor
-	// leaves no room below or right.
-	BScreen screen(B_MAIN_SCREEN_ID);
-	BRect screenFrame = screen.Frame();
-	BRect frame = Frame();
-	if (frame.bottom > screenFrame.bottom)
-		frame.OffsetBy(0, screenFrame.bottom - frame.bottom);
-	else if (frame.top < screenFrame.top)
-		frame.OffsetBy(0, screenFrame.top - frame.top);
-	if (frame.right > screenFrame.right)
-		frame.OffsetBy(screenFrame.right - frame.right, 0);
-	else if (frame.left < screenFrame.left)
-		frame.OffsetBy(screenFrame.left - frame.left, 0);
-	MoveTo(frame.LeftTop());
 
 	Show();
 	Activate();
@@ -409,10 +408,12 @@ PanelMenu::Go(BPoint where)
 	}
 
 	// Close on click-outside: wait for the opening click to finish,
-	// then watch for the next press that lands off the panel.
+	// then watch for the next press that lands off the panel and
+	// off the button that opened it.
 	fTrack = new PanelMenuTrackData;
 	fTrack->panel = BMessenger(this);
 	fTrack->frame = Frame();
+	fTrack->toggle = toggle;
 	fTrackThread = spawn_thread(_TrackEntry, "panel menu tracker",
 		B_DISPLAY_PRIORITY, fTrack);
 	if (fTrackThread >= B_OK)
@@ -457,20 +458,49 @@ PanelMenu::_UpdateLayout()
 	if (!Lock())
 		return;
 
+	// Never shrink below a page already shown: a sub-page that pulls
+	// the panel away from the pointer turns the next click into a
+	// click outside.
 	BSize size = fView->PreferredSize();
-	Unlock();
+	size.width = std::max(size.width, fMinSize.width);
+	size.height = std::max(size.height, fMinSize.height);
+	fMinSize = size;
 
-	ResizeTo(size.width, size.height);
-
-	// Keep the top edge on the anchor and the left edge aligned; the
-	// caller clamps the final placement to the screen.
+	// Clamp the panel the way BMenu::_CalcFrame does: keep it on the
+	// screen it was opened on, flipping up or left when the anchor
+	// leaves no room below or right. A page switch changes the size,
+	// so the clamp belongs here and not only in Go(): without it the
+	// panel walks off screen as soon as a page is taller or wider
+	// than the space under the anchor.
 	BRect frame(0, 0, size.width - 1, size.height - 1);
 	frame.OffsetTo(fAnchor);
+	BScreen screen(B_MAIN_SCREEN_ID);
+	BRect screenFrame = screen.Frame();
+	if (frame.bottom > screenFrame.bottom)
+		frame.OffsetBy(0, screenFrame.bottom - frame.bottom);
+	else if (frame.top < screenFrame.top)
+		frame.OffsetBy(0, screenFrame.top - frame.top);
+	if (frame.right > screenFrame.right)
+		frame.OffsetBy(screenFrame.right - frame.right, 0);
+	else if (frame.left < screenFrame.left)
+		frame.OffsetBy(screenFrame.left - frame.left, 0);
+
+	ResizeTo(size.width, size.height);
 	MoveTo(frame.LeftTop());
 
-	if (Lock()) {
-		fView->Invalidate();
-		Unlock();
+	BRect finalFrame = Frame();
+	fView->Invalidate();
+	Unlock();
+
+	// The click-outside tracker decides "outside" from this rect.
+	// It used to be written once in Go() and only on FrameMoved,
+	// so after a page switch it still held the root page's frame:
+	// a press inside the panel but outside that stale rect quit
+	// the panel the moment the button went down, and the view's
+	// own mouse handling never saw the click.
+	if (fTrack != NULL) {
+		BAutolock _(fTrack->lock);
+		fTrack->frame = finalFrame;
 	}
 }
 
@@ -529,11 +559,28 @@ PanelMenu::_TrackEntry(void* data)
 		snooze(20000);
 	} while (buttons != 0 && !track->quit);
 
+	// Act on a new press only: a press held across a page switch lands
+	// outside the resized panel and is not a click outside.
+	uint32 previous = 0;
 	while (!track->quit) {
 		get_mouse(&point, &buttons);
-		if ((buttons & B_PRIMARY_MOUSE_BUTTON) != 0) {
-			BAutolock _(track->lock);
-			if (!track->frame.Contains(point)) {
+		bool pressed = (buttons & B_PRIMARY_MOUSE_BUTTON) != 0
+			&& (previous & B_PRIMARY_MOUSE_BUTTON) == 0;
+		previous = buttons;
+		if (pressed) {
+			// A press on the opener's own button is its toggle, not
+			// a click elsewhere: quitting here would clear the
+			// owner's panel pointer before the button's message
+			// arrives, and the toggle would then open a fresh panel
+			// instead of closing this one. Test before sending, the
+			// lock must not be held while messaging the panel.
+			bool outside;
+			{
+				BAutolock _(track->lock);
+				outside = !track->frame.Contains(point)
+					&& !track->toggle.Contains(point);
+			}
+			if (outside) {
 				track->panel.SendMessage(B_QUIT_REQUESTED);
 				break;
 			}

@@ -465,7 +465,7 @@ MainWindow::FrameMoved(BPoint where)
 
 
 void
-MainWindow::_ShowAppMenu(BPoint anchor)
+MainWindow::_ShowAppMenu(BPoint anchor, const BRect& toggle)
 {
 	if (fAppMenu != nullptr) {
 		fAppMenu->PostMessage(B_QUIT_REQUESTED);
@@ -474,11 +474,12 @@ MainWindow::_ShowAppMenu(BPoint anchor)
 
 	// Firefox/Chrome panel layout: window actions on top, page
 	// actions with zoom next, History drills into a sub-page, the
-	// application entries sit at the bottom.
+	// application entries sit at the bottom. The groups are told
+	// apart by rules alone, and a page that would hold no row is
+	// never offered.
 	PanelMenuModel model;
 	int32_t root = model.AddPage("Main menu");
 
-	model.AddSectionLabelRow(root, "Tab and window");
 	model.AddActionRow(root, "New Window", MSG_PANEL_NEW_WINDOW,
 		"Ctrl+N");
 	model.AddActionRow(root, "Open Location" B_UTF8_ELLIPSIS,
@@ -487,22 +488,23 @@ MainWindow::_ShowAppMenu(BPoint anchor)
 		"Ctrl+Shift+N");
 	model.AddSeparatorRow(root);
 
-	model.AddSectionLabelRow(root, "Page");
-	model.AddActionRow(root, "Back", MSG_NAV_BACK, "Ctrl+Left");
-	model.AddActionRow(root, "Forward", MSG_NAV_FORWARD, "Ctrl+Right");
+	// Back and Forward only claim to act when the view can go
+	// there; the model carries the disabled state.
+	model.AddActionRow(root, "Back", MSG_NAV_BACK, "Ctrl+Left", NULL,
+		-1, fWebView != NULL && fWebView->CanGoBack());
+	model.AddActionRow(root, "Forward", MSG_NAV_FORWARD, "Ctrl+Right",
+		NULL, -1, fWebView != NULL && fWebView->CanGoForward());
 	model.AddActionRow(root, "Reload", MSG_NAV_RELOAD, "Ctrl+R");
 	model.AddActionRow(root, "Stop", MSG_NAV_STOP);
 	model.AddActionRow(root, "Home", MSG_NAV_HOME, "Ctrl+H");
 	model.AddActionRow(root, "Reader Mode", MSG_READER_TOGGLE);
 	model.AddSeparatorRow(root);
 
-	model.AddSectionLabelRow(root, "Zoom");
 	model.AddActionRow(root, "Zoom In", MSG_ZOOM_IN, "Ctrl++");
 	model.AddActionRow(root, "Zoom Out", MSG_ZOOM_OUT, "Ctrl+-");
 	model.AddActionRow(root, "Reset Zoom", MSG_ZOOM_RESET, "Ctrl+0");
 	model.AddSeparatorRow(root);
 
-	model.AddSectionLabelRow(root, "Search engine");
 	for (int32 i = 0; i < CountSearchEngines(); i++) {
 		char payload[16];
 		snprintf(payload, sizeof(payload), "%d", i);
@@ -513,17 +515,19 @@ MainWindow::_ShowAppMenu(BPoint anchor)
 	}
 	model.AddSeparatorRow(root);
 
-	int32_t history = model.AddPage("History");
-	model.AddSubPageRow(root, "History", history);
+	// Nothing to drill into without history: drop the sub-page row
+	// rather than show a page of nothing, and keep the rule above
+	// doing the separating for the next group.
 	const std::vector<std::string>& entries = fHistory.Entries();
-	if (entries.empty())
-		model.AddSectionLabelRow(history, "No recent pages");
-	for (size_t i = 0; i < entries.size(); i++) {
-		model.AddActionRow(history, entries[i].c_str(), MSG_OPEN_URL,
-			nullptr, entries[i].c_str());
+	if (!entries.empty()) {
+		int32_t history = model.AddPage("History");
+		model.AddSubPageRow(root, "History", history);
+		for (size_t i = 0; i < entries.size(); i++) {
+			model.AddActionRow(history, entries[i].c_str(),
+				MSG_OPEN_URL, nullptr, entries[i].c_str());
+		}
+		model.AddSeparatorRow(root);
 	}
-
-	model.AddSeparatorRow(root);
 
 	BWebBookmarks* bookmarks = NetPlusApp::Bookmarks();
 	int32_t bookmarkPage = model.AddPage("Bookmarks");
@@ -531,6 +535,8 @@ MainWindow::_ShowAppMenu(BPoint anchor)
 	model.AddActionRow(bookmarkPage, "Add Bookmark", MSG_BOOKMARK_ADD,
 		"Ctrl+D");
 	if (bookmarks->Count() > 0) {
+		// Same rule as History: the remove page only exists while
+		// there is a bookmark to remove.
 		int32_t removePage = model.AddPage("Remove Bookmark");
 		model.AddSubPageRow(bookmarkPage, "Remove Bookmark", removePage);
 		model.AddSeparatorRow(bookmarkPage);
@@ -544,23 +550,22 @@ MainWindow::_ShowAppMenu(BPoint anchor)
 	model.AddSeparatorRow(root);
 
 	if (fManifest.IsValid()) {
-		model.AddSectionLabelRow(root, "Web app");
 		model.AddActionRow(root, "Install as app", MSG_INSTALL_APP);
 		model.AddSeparatorRow(root);
 	}
 
 	// Extensions for the current site: each row flips the
-	// disabled-on-this-site exception for that extension.
+	// disabled-on-this-site exception for that extension. Without a
+	// single row the rule goes too, so no two groups end up touching.
 	BWebExtensions* extensions = NetPlusApp::Extensions();
 	std::string siteHost = _HostFromURL(fWebView != NULL
 		? fWebView->CurrentURL() : NULL);
 	if (extensions != NULL && !siteHost.empty()) {
-		int32 activeCount = 0;
+		int32 rows = 0;
 		std::vector<WebExtensionInfo> list = extensions->List();
 		for (const auto& info : list) {
 			if (!info.enabled || !info.available)
 				continue;
-			activeCount++;
 			bool offHere = extensions->IsDisabledOnSite(
 				info.id.c_str(), siteHost.c_str());
 			BString label(info.name.c_str());
@@ -568,20 +573,12 @@ MainWindow::_ShowAppMenu(BPoint anchor)
 				: " (on for this site)");
 			model.AddActionRow(root, label.String(),
 				MSG_SITE_EXT_TOGGLE, NULL, info.id.c_str());
+			rows++;
 		}
-		if (activeCount == 0)
-			model.AddSectionLabelRow(root, "No extensions enabled");
-		int32 blocked = fWebView->BlockedRequestCount();
-		if (blocked > 0) {
-			BString blockedLabel;
-			blockedLabel << blocked
-				<< " requests blocked or failed";
-			model.AddSectionLabelRow(root, blockedLabel.String());
-		}
-		model.AddSeparatorRow(root);
+		if (rows > 0)
+			model.AddSeparatorRow(root);
 	}
 
-	model.AddSectionLabelRow(root, "Application");
 	model.AddActionRow(root, "Downloads", MSG_SHOW_DOWNLOADS, "Ctrl+J");
 	model.AddActionRow(root, "Extensions" B_UTF8_ELLIPSIS, MSG_SHOW_EXTENSIONS);
 	model.AddActionRow(root, "Settings" B_UTF8_ELLIPSIS, MSG_SHOW_SETTINGS);
@@ -590,7 +587,7 @@ MainWindow::_ShowAppMenu(BPoint anchor)
 
 	fAppMenu = new PanelMenu(model, BMessenger(this));
 	fAppMenuWindow = BMessenger(fAppMenu);
-	fAppMenu->Go(anchor);
+	fAppMenu->Go(anchor, toggle);
 }
 
 
@@ -747,10 +744,13 @@ MainWindow::MessageReceived(BMessage* message)
 
 		case MSG_SITE_EXT_TOGGLE:
 		{
+			// The panel carries the id in "url", the name every
+			// other sender of this message uses.
 			const char* id = NULL;
 			BWebExtensions* extensions = NetPlusApp::Extensions();
 			if (extensions == NULL || fWebView == NULL
-				|| message->FindString("id", &id) != B_OK)
+				|| (message->FindString("url", &id) != B_OK
+					&& message->FindString("id", &id) != B_OK))
 				break;
 			std::string host = _HostFromURL(fWebView->CurrentURL());
 			if (host.empty())
@@ -881,8 +881,14 @@ MainWindow::MessageReceived(BMessage* message)
 		case MSG_APP_MENU:
 		{
 			BPoint anchor;
-			if (message->FindPoint("anchor", &anchor) == B_OK)
-				_ShowAppMenu(anchor);
+			if (message->FindPoint("anchor", &anchor) != B_OK)
+				break;
+			// Absent from older senders; an empty rect simply never
+			// matches a press and the panel tracks outside clicks
+			// the way it always did.
+			BRect toggle(0, 0, -1, -1);
+			message->FindRect("toggle", &toggle);
+			_ShowAppMenu(anchor, toggle);
 			break;
 		}
 

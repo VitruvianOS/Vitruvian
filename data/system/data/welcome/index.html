@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welcome to V\OS</title>
+<style>
+:root { --bg:#f7f7f5; --fg:#1d1d1f; --muted:#5a5a60; --card:#fff; --line:#e2e2e0; --accent:#2a5bd7; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#17171a; --fg:#ececef; --muted:#a0a0a8; --card:#212126; --line:#33333a; --accent:#7ea2ff; }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg);
+  font:16px/1.55 "Noto Sans", "DejaVu Sans", sans-serif; }
+main { max-width:860px; margin:0 auto; padding:48px 20px 64px; }
+header { display:flex; align-items:center; gap:20px; margin-bottom:32px; }
+header img { width:72px; height:auto; }
+h1 { font-size:2rem; margin:0; }
+h2 { font-size:1.15rem; margin:0 0 6px; }
+p.lead { color:var(--muted); margin:4px 0 0; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:14px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; }
+.card p { margin:0; color:var(--muted); }
+section { margin-top:36px; }
+a { color:var(--accent); }
+.donate { border-color:var(--accent); }
+footer { margin-top:48px; color:var(--muted); font-size:.9rem; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <img src="logo.png" alt="">
+  <div>
+    <h1>Welcome to V\OS</h1>
+    <p class="lead">A desktop built on ideas of speed and simplicity, inspired by the BeOS, that runs on top of the Linux kernel.</p>
+  </div>
+</header>
+
+<section>
+<h2>Where to start</h2>
+<div class="grid">
+  <div class="card"><h2>Deskbar</h2><p>The bar in the corner of the screen. Its menu opens applications and preferences, and it lists the windows you have open.</p></div>
+  <div class="card"><h2>Tracker</h2><p>The file manager and desktop. Open your home folder from the Desktop icon, or from the Deskbar menu.</p></div>
+  <div class="card"><h2>Store</h2><p>Install more applications, and keep the ones you have up to date.</p></div>
+  <div class="card"><h2>Preferences</h2><p>Screen, keyboard, network, appearance and the rest live in the Deskbar menu under Preferences.</p></div>
+  <div class="card"><h2>Accounts</h2><p>Add your mail and online accounts once, and the applications that need them will find them.</p></div>
+  <div class="card"><h2>Installer</h2><p>Running from the live image? The Installer puts V\OS on a disk when you are ready.</p></div>
+</div>
+</section>
+
+<section>
+<h2>Help and community</h2>
+<div class="grid">
+  <div class="card"><p><a href="https://docs.v-os.dev">Documentation</a>: guides for using and developing on V\OS.</p></div>
+  <div class="card"><p><a href="https://discourse.v-os.dev/">Forum</a>: ask questions, share what you made and follow the discussion.</p></div>
+  <div class="card"><p><a href="https://t.me/vitruvian_official_chat">Telegram chat</a>: talk with users and developers.</p></div>
+  <div class="card"><p><a href="https://t.me/vitruvian_official">Telegram updates</a>: announcements and project news.</p></div>
+  <div class="card"><p><a href="https://www.freelists.org/list/vitruvian">Mailing list</a>: development discussion by email.</p></div>
+  <div class="card"><p><a href="https://github.com/VitruvianOS/Vitruvian">Source code</a>: the code on GitHub, open to pull requests.</p></div>
+  <div class="card"><p><a href="https://github.com/VitruvianOS/Vitruvian/issues">Report a problem</a>: tell us what broke and how to see it happen.</p></div>
+  <div class="card"><p><a href="https://v-os.dev">v-os.dev</a>: news and downloads.</p></div>
+</div>
+</section>
+
+<section>
+<div class="card donate">
+  <h2>Support the project</h2>
+  <p>V\OS is made by volunteers in their spare time. If you like it, a small donation helps pay for servers and keeps the developers going. <a href="https://v-os.dev/donate/">Donate</a></p>
+</div>
+</section>
+
+<footer>You can open this page again from the Welcome icon on the Desktop.</footer>
+</main>
+</body>
+</html>

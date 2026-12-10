@@ -231,6 +231,7 @@ ImageIncludeDir("data/system/data/fonts" "/system/data/")
 ImageIncludeDir("data/system/data/samples" "/system/data/")
 ImageIncludeDir("data/system/data/KeyboardLayouts" "/system/data/")
 ImageIncludeDir("data/system/data/sounds" "/system/data/")
+ImageIncludeDir("data/system/data/welcome" "/system/data/")
 
 # NetPlus starter extensions ship as their own apt package, so the
 # store can update them without an OS upgrade.

@@ -1,16 +1,8 @@
 #!/bin/sh
-
-welcomeURL="\
-	https://www.haiku-os.org/docs/welcome/welcome_en.html"
-welcomeDir=/system/documentation/welcome/
-welcomeFile=$welcomeDir/welcome_en.html
-localizedWelcomeFile=$welcomeDir/welcome_"$LANG".html
-
-if [ -f $localizedWelcomeFile ]; then
-	open file://$localizedWelcomeFile
-elif [ -f $welcomeFile ]; then
-	open $welcomeFile
-else
-	open $welcomeURL
+# Open the V\OS welcome page; --first-run also opens the website and the
+# donate page, behind it.
+page=file:///system/data/welcome/index.html
+if [ "$1" = "--first-run" ]; then
+	exec /system/apps/NetPlus https://v-os.dev/donate/ https://v-os.dev/ "$page"
 fi
-
+exec /system/apps/NetPlus "$page"

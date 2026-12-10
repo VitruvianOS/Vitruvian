@@ -1,0 +1,4 @@
+#!/bin/sh
+# Once per user: welcome page, website and donate page in NetPlus.
+setsid /bin/welcome --first-run >/dev/null 2>&1 </dev/null &
+exit 0

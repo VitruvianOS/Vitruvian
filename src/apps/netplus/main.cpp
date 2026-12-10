@@ -15,6 +15,7 @@
 #include <Entry.h>
 #include <Messenger.h>
 #include <Path.h>
+#include <Screen.h>
 #include <String.h>
 
 #include <web/UrlNormalize.h>
@@ -24,9 +25,16 @@
 #include <web/WebBookmarks.h>
 #include <web/WebSettings.h>
 
+#include <algorithm>
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
+
+
+static const float kWindowWidth = 1000;
+static const float kWindowHeight = 700;
+static const float kCascadeX = 60;
+static const float kCascadeY = 45;
 #include <unistd.h>
 
 
@@ -202,8 +210,8 @@ NetPlusApp::ArgvReceived(int32 argc, char** argv)
 		// A link opened while running (e.g. /bin/open) gets a window.
 		if (fReady)
 			OpenWindow(argv[i], fSettings->PrivateBrowsing());
-		else if (fStartupURL.IsEmpty())
-			fStartupURL = argv[i];
+		else
+			fStartupURLs.Add(argv[i]);
 	}
 }
 
@@ -241,16 +249,18 @@ NetPlusApp::RefsReceived(BMessage* message)
 
 	InstalledApp app;
 	if (!_LookupInstalled(ref.name, &app)) {
-		// A document (an .html file): open it as a file URL.
-		BPath path(&ref);
+		// A document (an .html file): open it as a file URL. Resolve a
+		// link so the page's relative resources load from its real folder.
+		BEntry entry(&ref, true);
+		BPath path(&entry);
 		if (path.InitCheck() != B_OK)
 			return;
 		BString url("file://");
 		url << path.Path();
 		if (fReady)
 			OpenWindow(url.String(), fSettings->PrivateBrowsing());
-		else if (fStartupURL.IsEmpty())
-			fStartupURL = url;
+		else
+			fStartupURLs.Add(url);
 		return;
 	}
 
@@ -309,7 +319,26 @@ NetPlusApp::ReadyToRun()
 		return;
 	}
 
-	const char* url = fStartupURL.String();
+	int32 count = fStartupURLs.CountStrings();
+	if (count > 0) {
+		// Several URLs cascade as one group centred on screen, the last
+		// one in front; tabs and toolbars of the others stay visible.
+		BRect screen = BScreen().Frame();
+		float width = kWindowWidth + (count - 1) * kCascadeX;
+		float height = kWindowHeight + (count - 1) * kCascadeY;
+		BPoint where(std::max(screen.left + 8, screen.left
+				+ (screen.Width() - width) / 2),
+			std::max(screen.top + 32, screen.top
+				+ (screen.Height() - height) / 2));
+		for (int32 i = 0; i < count; i++) {
+			OpenWindow(fStartupURLs.StringAt(i).String(),
+				fSettings->PrivateBrowsing(), NULL, count > 1 ? &where : NULL);
+			where += BPoint(kCascadeX, kCascadeY);
+		}
+		return;
+	}
+
+	const char* url = "";
 	BString restoreURL;
 	if (url[0] == '\0' && fSettings->RestoreSession()) {
 		auto it = fSettings->Values().find(kLastURLKey);
@@ -324,12 +353,17 @@ NetPlusApp::ReadyToRun()
 
 void
 NetPlusApp::OpenWindow(const char* url, bool privateWindow,
-	const PwaLaunchInfo* pwa)
+	const PwaLaunchInfo* pwa, const BPoint* where)
 {
-	BRect frame(100, 100, 1100, 800);
+	BRect frame(0, 0, kWindowWidth, kWindowHeight);
+	if (where != NULL)
+		frame.OffsetTo(*where);
+	else {
+		int32 step = fWindowCount % 8;
+		frame.OffsetTo(100 + step * kCascadeX, 100 + step * kCascadeY);
+	}
 	MainWindow* window = new MainWindow(frame, url, privateWindow, pwa);
-	// later windows keep their cascade offset
-	if (fWindowCount == 0 && pwa == NULL)
+	if (fWindowCount == 0 && pwa == NULL && where == NULL)
 		window->CenterOnScreen();
 	fWindowCount++;
 	window->Show();

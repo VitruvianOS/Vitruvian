@@ -38,6 +38,7 @@
 #include <arpa/inet.h>
 #include <netdb.h>
 #include <netinet/in.h>
+#include <pthread.h>
 #include <sys/socket.h>
 
 #include <cctype>
@@ -203,7 +204,8 @@ WebKitBridge::WebKitBridge(int width, int height, SessionAdapter* session,
 	fExtensionGeneration(0),
 	fBlockedCount(0),
 	fAlive(std::make_shared<std::atomic<bool> >(true)),
-	fGMExtensions(NULL)
+	fGMExtensions(NULL),
+	fGMFetchCount(0)
 {
 	log_info("WebKitBridge: creating (size %dx%d)", width, height);
 	ProcessManager::Instance().InvokeOnGLibThreadSync([&]() {
@@ -1520,8 +1522,8 @@ WebKitBridge::_OnResourceFailed(WebKitWebResource*, GError*, gpointer data)
 using namespace BPrivate::Network;
 
 
-// Synchronous single-shot fetch for GM.xmlHttpRequest; runs on the
-// GLib thread and blocks it for the duration, like script dialogs.
+// Single-shot fetch for GM.xmlHttpRequest; blocks its fetch thread for
+// the duration, never the GLib thread.
 class _GMFetchListener : public BUrlProtocolListener {
 public:
 								_GMFetchListener()
@@ -1848,8 +1850,8 @@ public:
 };
 
 
-// One fetch's buffers, on the heap: after a timeout the request thread
-// keeps them, since it may still be writing when the reply goes out.
+// One fetch's buffers; freed only once the request thread wound down
+// (the done sem), so nothing writes into freed state.
 struct _GMFetchState {
 			_GMCappedOutput		output;
 			_GMFetchListener	listener;
@@ -1891,21 +1893,19 @@ _GMPerformFetch(const std::string& body)
 		delete state;
 		return "{\"ok\":false,\"error\":\"start failed\"}";
 	}
-	// Ten seconds is the userscript-manager norm; a stuck fetch must
-	// not wedge the UI thread for longer.
+	// Ten seconds is the userscript-manager norm; this runs on a
+	// fetch thread, so the wait costs the page nothing.
 	status_t wait = acquire_sem_etc(state->listener.fDone, 1, B_TIMEOUT,
 		10000000);
 	if (wait != B_OK) {
 		// Stop() only sets a flag: the request thread may still be
-		// writing to state. Give it a moment to wind down; when it
-		// does not, the pair stays with it and the response cap
-		// bounds what a stuck fetch holds.
+		// writing to state. Wait it out here — a fetch thread may
+		// block — then free both; the response cap bounds what a
+		// stuck fetch holds.
 		request->Stop();
-		if (acquire_sem_etc(state->listener.fDone, 1, B_TIMEOUT,
-				1000000) == B_OK) {
-			delete request;
-			delete state;
-		}
+		acquire_sem(state->listener.fDone);
+		delete request;
+		delete state;
 		return "{\"ok\":false,\"error\":\"timeout\"}";
 	}
 	if (state->output.fOverflow) {
@@ -1928,21 +1928,27 @@ _GMPerformFetch(const std::string& body)
 }
 
 
+// Only an installed, enabled GM userscript may use the bridge. The id
+// comes from the handler the call arrived on, never from the body: it
+// names the storage directory.
+bool
+WebKitBridge::_GMAllowed(const std::string& ext) const
+{
+	return fGMExtensions != NULL && fGMExtensions->AllowsGM(ext.c_str());
+}
+
+
 std::string
 WebKitBridge::_HandleGMCall(const std::string& ext, const std::string& body)
 {
 	std::string method = _GMJsonString(body, "method");
 	if (method.empty())
 		return "{\"ok\":false,\"error\":\"no method\"}";
-
-	// The id comes from the handler the call arrived on, never from the
-	// body: it names the storage directory. Only an installed, enabled
-	// GM userscript may use the bridge.
-	if (fGMExtensions == NULL || !fGMExtensions->AllowsGM(ext.c_str()))
+	if (!_GMAllowed(ext))
 		return "{\"ok\":false,\"error\":\"not allowed\"}";
 
-	if (method == "xmlHttpRequest")
-		return _GMPerformFetch(body);
+	// xmlHttpRequest answers from its fetch thread; _OnGMMessage
+	// dispatches it before this runs.
 	if (method == "getValue") {
 		std::string key = _GMJsonString(body, "key");
 		std::string value;
@@ -1962,20 +1968,111 @@ WebKitBridge::_HandleGMCall(const std::string& ext, const std::string& body)
 }
 
 
+// At most this many GM fetches in flight per bridge; past it the page
+// hears "busy" at once.
+static const int kGMFetchConcurrency = 4;
+
+
+// One in-flight GM fetch: the reply the GLib thread kept alive and
+// what answers it. Owned by the fetch thread, freed by the completion
+// on the GLib thread.
+struct _GMFetchJob {
+	WebKitScriptMessageReply*			reply;
+	JSCContext*							context;
+	WebKitBridge*						bridge;
+	std::shared_ptr<std::atomic<bool> >	alive;
+	std::string							body;
+	std::string							response;
+};
+
+
+// Answers one GM call and drops nothing: the caller releases its
+// reply ref once this returned.
+static void
+_GMSendReply(WebKitScriptMessageReply* reply, JSCContext* context,
+	const std::string& response)
+{
+	JSCValue* result = jsc_value_new_string(context, response.c_str());
+	webkit_script_message_reply_return_value(reply, result);
+	g_object_unref(result);
+}
+
+
+// Runs one GM fetch off the GLib thread; the reply is answered from
+// the GLib thread once the fetch finished.
+void*
+WebKitBridge::_GMFetchThreadEntry(void* data)
+{
+	auto* job = static_cast<_GMFetchJob*>(data);
+	job->response = _GMPerformFetch(job->body);
+	ProcessManager::Instance().InvokeOnGLibThread([](void* d) -> gboolean {
+		auto* job = static_cast<_GMFetchJob*>(d);
+		// The bridge may be gone by now; the shared flag makes the
+		// test safe and a late completion only releases the reply.
+		if (job->alive->load()) {
+			job->bridge->fGMFetchCount--;
+			_GMSendReply(job->reply, job->context, job->response);
+		}
+		webkit_script_message_reply_unref(job->reply);
+		g_object_unref(job->context);
+		delete job;
+		return G_SOURCE_REMOVE;
+	}, job);
+	return NULL;
+}
+
+
 gboolean
 WebKitBridge::_OnGMMessage(WebKitUserContentManager*, JSCValue* value,
 	WebKitScriptMessageReply* reply, gpointer data)
 {
 	auto* binding = static_cast<WebKitBridge::GMMessageBinding*>(data);
 	gchar* text = jsc_value_to_string(value);
-	std::string response = binding->self->_HandleGMCall(binding->id,
-		text != nullptr ? text : "");
+	std::string body = text != nullptr ? text : "";
 	g_free(text);
+	WebKitBridge* self = binding->self;
 
-	JSCContext* context = jsc_value_get_context(value);
-	JSCValue* result = jsc_value_new_string(context, response.c_str());
-	webkit_script_message_reply_return_value(reply, result);
-	g_object_unref(result);
+	// xmlHttpRequest must not block the GLib thread: the reply and the
+	// message context are kept alive, the fetch runs on its own thread
+	// and answers when it finishes. getValue and setValue stay
+	// synchronous.
+	if (_GMJsonString(body, "method") == "xmlHttpRequest") {
+		if (!self->_GMAllowed(binding->id)) {
+			_GMSendReply(reply, jsc_value_get_context(value),
+				"{\"ok\":false,\"error\":\"not allowed\"}");
+			return TRUE;
+		}
+		if (self->fGMFetchCount >= kGMFetchConcurrency) {
+			_GMSendReply(reply, jsc_value_get_context(value),
+				"{\"ok\":false,\"error\":\"busy\"}");
+			return TRUE;
+		}
+		self->fGMFetchCount++;
+		auto* job = new _GMFetchJob;
+		job->reply = webkit_script_message_reply_ref(reply);
+		job->context = static_cast<JSCContext*>(g_object_ref(
+			jsc_value_get_context(value)));
+		job->bridge = self;
+		job->alive = self->fAlive;
+		job->body = std::move(body);
+		pthread_t thread;
+		if (pthread_create(&thread, nullptr, _GMFetchThreadEntry, job)
+				!= 0) {
+			// No thread to fetch on: tell the page at once.
+			self->fGMFetchCount--;
+			_GMSendReply(job->reply, job->context,
+				"{\"ok\":false,\"error\":\"busy\"}");
+			webkit_script_message_reply_unref(job->reply);
+			g_object_unref(job->context);
+			delete job;
+			return TRUE;
+		}
+		pthread_detach(thread);
+		return TRUE;
+	}
+
+	std::string response = self->_HandleGMCall(binding->id, body);
+	_GMSendReply(reply, jsc_value_get_context(value), response);
 	return TRUE;
 }
 

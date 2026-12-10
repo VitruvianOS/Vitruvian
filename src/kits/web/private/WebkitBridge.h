@@ -233,6 +233,14 @@ private:
 									const std::vector<WebExtensionFilter>& filters);
 			std::string			_HandleGMCall(const std::string& ext,
 									const std::string& body);
+			// Only an installed, enabled GM userscript may use the
+			// bridge; the id comes from the handler the call arrived
+			// on, never from the body: it names the storage
+			// directory.
+			bool				_GMAllowed(const std::string& ext) const;
+			// One GM fetch on its own thread; takes a _GMFetchJob
+			// and answers the reply from the GLib thread.
+	static	void*				_GMFetchThreadEntry(void* data);
 			// GLib thread only: the with-reply handler for one GM
 			// extension, bound to its own script world.
 			void				_EnsureGMHandler(const std::string& ext);
@@ -287,6 +295,10 @@ private:
 			std::shared_ptr<std::atomic<bool> >	fAlive;
 			// GM.* storage host; not owned.
 			BWebExtensions*		fGMExtensions;
+			// GM fetches in flight, capped so a page cannot flood
+			// the bridge; started and finished on the GLib thread
+			// only, so no lock.
+			int32_t				fGMFetchCount;
 
 			std::function<bool(const std::string&)>
 									fNotificationPermissionHandler;

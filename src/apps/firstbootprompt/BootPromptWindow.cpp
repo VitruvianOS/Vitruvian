@@ -255,11 +255,9 @@ BootPromptWindow::BootPromptWindow()
 	fSetupButton = new BButton("setup", "",
 		new BMessage(MSG_SETUP_INSTALL));
 	fSetupButton->SetIcon(&setupIcon);
-	if (access("/etc/vos/live", F_OK) != 0 || !root_is_persistent_rw()) {
+	if (access("/etc/vos/live", F_OK) != 0 || !root_is_persistent_rw())
 		fSetupButton->Hide();
-		fTryItButton->MakeDefault(true);
-	} else
-		fSetupButton->MakeDefault(true);
+	fTryItButton->MakeDefault(true);
 
 	data = (const uint8_t*)res->LoadResource('VICN', "Language", &size);
 	IconView* languageIcon = new IconView(B_LARGE_ICON);
@@ -506,9 +504,9 @@ BootPromptWindow::_UpdateStrings()
 			"Installed disk: three buttons follow this text.");
 	}
 	fInfoTextView->SetText(intro.String());
-	fTryItButton->SetLabel(B_TRANSLATE("Try V\\OS"));
+	fTryItButton->SetLabel(B_TRANSLATE("Try it now"));
 	fInstallButton->SetLabel(B_TRANSLATE("Install"));
-	fSetupButton->SetLabel(B_TRANSLATE("Setup this install"));
+	fSetupButton->SetLabel(B_TRANSLATE("Setup"));
 
 	fLanguagesLabelView->SetText(B_TRANSLATE("Language"));
 	fKeymapsMenuLabel->SetText(B_TRANSLATE("Keymap"));

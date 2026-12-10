@@ -14,6 +14,8 @@
 #include <FilePanel.h>
 #include <LayoutBuilder.h>
 #include <Message.h>
+
+#include <math.h>
 #include <Path.h>
 #include <ScrollView.h>
 #include <String.h>
@@ -67,6 +69,10 @@ ExtensionsWindow::ExtensionsWindow(BRect frame)
 		.Add(fInstallButton);
 
 	_RebuildList();
+
+	float scale = be_plain_font->Size() / 12.0f;
+	ResizeTo(floorf(380 * scale), floorf(300 * scale));
+	CenterIn(frame);
 }
 
 

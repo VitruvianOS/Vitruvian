@@ -57,7 +57,7 @@ SettingsWindow::ShowWindow(BRect frame)
 SettingsWindow::SettingsWindow(BRect frame)
 	:
 	BWindow(frame, "NetPlus Settings", B_TITLED_WINDOW,
-		B_NOT_MINIMIZABLE | B_NOT_RESIZABLE),
+		B_NOT_MINIMIZABLE | B_NOT_RESIZABLE | B_AUTO_UPDATE_SIZE_LIMITS),
 	fHomepage(NULL),
 	fSearchEngine(NULL),
 	fCustomTemplate(NULL),
@@ -147,6 +147,9 @@ SettingsWindow::SettingsWindow(BRect frame)
 		.End();
 
 	_UpdateCustomTemplateEnabled();
+
+	ResizeToPreferred();
+	CenterIn(frame);
 }
 
 

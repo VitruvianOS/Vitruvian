@@ -44,7 +44,7 @@ public:
 			void				SetCanGoBack(bool can);
 			void				SetCanGoForward(bool can);
 			void				SetDownloadsActive(int32 count);
-			void				SetSearchEngine(int32 engine);
+			void				SetSearchTemplate(const char* urlTemplate);
 			// <0 hides the line.
 			void				SetLoadProgress(double progress);
 			void				HideSuggestions();

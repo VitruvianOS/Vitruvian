@@ -94,7 +94,6 @@ private:
 			BMessenger			fAppMenuWindow;
 			DownloadsModel		fDownloadsModel;
 			HistoryStore		fHistory;
-			int32				fSearchEngine;
 
 			bool				fPwaMode;
 			ManifestDisplayMode	fPwaDisplay;

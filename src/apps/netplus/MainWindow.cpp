@@ -233,7 +233,6 @@ MainWindow::MainWindow(BRect frame, const char* url, bool privateWindow,
 	fSavedFrame(frame),
 	fAppMenu(nullptr),
 	fLastOrigin(frame.LeftTop()),
-	fSearchEngine(0),
 	fPwaMode(pwa != NULL && pwa->installed),
 	fPwaDisplay(kManifestDisplayStandalone),
 	fInstallPending(false),
@@ -349,6 +348,8 @@ MainWindow::_ApplySettings()
 {
 	BWebSettings* settings = NetPlusApp::Settings();
 
+	if (fToolbar != NULL)
+		fToolbar->SetSearchTemplate(_SearchTemplate());
 	fWebView->SetJavaScriptEnabled(settings->JavaScriptEnabled());
 	fWebView->SetImagesEnabled(settings->ImagesEnabled());
 
@@ -705,15 +706,6 @@ MainWindow::_ShowAppMenu(BPoint anchor, const BRect& toggle)
 	model.AddActionRow(root, "Reset Zoom", MSG_ZOOM_RESET, "Ctrl+0");
 	model.AddSeparatorRow(root);
 
-	for (int32 i = 0; i < CountSearchEngines(); i++) {
-		char payload[16];
-		snprintf(payload, sizeof(payload), "%d", i);
-		const char* label = SearchEngineAt(i).name;
-		// These pick the URL bar's search engine; mark the current one.
-		model.AddActionRow(root, label, MSG_SET_ENGINE,
-			i == fSearchEngine ? "\xe2\x9c\x93" : NULL, payload);
-	}
-	model.AddSeparatorRow(root);
 
 	// Nothing to drill into without history: drop the sub-page row
 	// rather than show a page of nothing, and keep the rule above
@@ -1194,21 +1186,6 @@ MainWindow::MessageReceived(BMessage* message)
 				text->SelectAll();
 			else if (fWebView)
 				fWebView->SelectAll();
-			break;
-		}
-
-		case MSG_SET_ENGINE:
-		{
-			const char* payload = nullptr;
-			if (message->FindString("url", &payload) != B_OK
-				|| payload == nullptr)
-				break;
-			int32 engine = atoi(payload);
-			if (engine < 0 || engine >= CountSearchEngines())
-				break;
-			fSearchEngine = engine;
-			if (fToolbar != nullptr)
-				fToolbar->SetSearchEngine(engine);
 			break;
 		}
 

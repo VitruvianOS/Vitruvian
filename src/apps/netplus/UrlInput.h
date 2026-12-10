@@ -40,6 +40,8 @@ UrlInputKind		ClassifyUrlInput(const char* text,
 
 // Builds the engine's search URL for query, percent-encoded.
 std::string			BuildSearchURL(const char* query, int32_t engine);
+std::string			BuildSearchURL(const char* query,
+						const std::string& urlTemplate);
 
 
 // Drops "user:pass@" between scheme:// and the first '/'; anything

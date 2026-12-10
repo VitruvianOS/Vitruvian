@@ -258,7 +258,14 @@ ClassifyUrlInput(const char* text, std::string* canonicalUrl)
 std::string
 BuildSearchURL(const char* query, int32_t engine)
 {
-	std::string url = SearchEngineAt(engine).urlTemplate;
+	return BuildSearchURL(query, SearchEngineAt(engine).urlTemplate);
+}
+
+
+std::string
+BuildSearchURL(const char* query, const std::string& urlTemplate)
+{
+	std::string url = urlTemplate;
 	std::string encoded = _PercentEncode(query == NULL ? "" : query);
 
 	size_t marker = url.find("%s");

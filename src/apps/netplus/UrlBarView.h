@@ -8,6 +8,8 @@
 
 #include <View.h>
 
+#include <string>
+
 #include "SuggestModel.h"
 
 
@@ -48,7 +50,7 @@ public:
 
 			void				SetHistorySource(HistoryStore* store);
 			void				SetBookmarkSource(BWebBookmarks* bookmarks);
-			void				SetSearchEngine(int32_t engine);
+			void				SetSearchTemplate(const char* urlTemplate);
 
 			const char*			Text() const;
 			void				SetText(const char* text);
@@ -91,7 +93,7 @@ private:
 			BWebBookmarks*		fBookmarks;
 			BBitmap*			fPageIcon;
 			int32				fSelection;
-			int32_t				fSearchEngine;
+			std::string			fSearchTemplate;
 			uint8				fSecurity;
 			bool				fBlockNotify;
 			bool				fBookmarked;

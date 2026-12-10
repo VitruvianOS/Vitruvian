@@ -256,7 +256,6 @@ UrlBarView::UrlBarView(BRect frame)
 	fBookmarks(NULL),
 	fPageIcon(NULL),
 	fSelection(-1),
-	fSearchEngine(0),
 	fSecurity(0),
 	fBlockNotify(false),
 	fBookmarked(false),
@@ -549,9 +548,9 @@ UrlBarView::SetBookmarkSource(BWebBookmarks* bookmarks)
 
 
 void
-UrlBarView::SetSearchEngine(int32_t engine)
+UrlBarView::SetSearchTemplate(const char* urlTemplate)
 {
-	fSearchEngine = engine;
+	fSearchTemplate = urlTemplate != NULL ? urlTemplate : "";
 }
 
 
@@ -811,7 +810,7 @@ UrlBarView::_AcceptSuggestion(int32_t index)
 
 	std::string url = match.text;
 	if (match.kind == kSuggestSearch)
-		url = BuildSearchURL(match.text.c_str(), fSearchEngine);
+		url = BuildSearchURL(match.text.c_str(), fSearchTemplate);
 
 	SetText(url.c_str());
 	BMessage open(MSG_OPEN_URL);
@@ -836,7 +835,7 @@ UrlBarView::_Submit()
 		return;
 	// Ctrl+K forces the query even for URL-shaped input.
 	if (kind == kUrlInputSearch || fSearchMode)
-		url = BuildSearchURL(fTextView->Text(), fSearchEngine);
+		url = BuildSearchURL(fTextView->Text(), fSearchTemplate);
 	fSearchMode = false;
 
 	SetText(url.c_str());

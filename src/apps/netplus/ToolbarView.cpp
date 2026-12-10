@@ -257,10 +257,10 @@ ToolbarView::SetDownloadsActive(int32 count)
 
 
 void
-ToolbarView::SetSearchEngine(int32 engine)
+ToolbarView::SetSearchTemplate(const char* urlTemplate)
 {
 	if (fURLBar != NULL)
-		fURLBar->SetSearchEngine(engine);
+		fURLBar->SetSearchTemplate(urlTemplate);
 }
 
 

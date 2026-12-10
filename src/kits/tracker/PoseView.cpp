@@ -781,6 +781,26 @@ BPoseView::StringWidth(const char* str, int32 len) const
 }
 
 
+
+static bool
+LinkPoseInfoAttr(Model* model, BDirectory* parent, BString* attr,
+	BString* foreignAttr)
+{
+	if (!model->IsSymLink() || model->EntryRef() == NULL)
+		return false;
+
+	BEntry entry(model->EntryRef());
+	if (entry.GetParent(parent) != B_OK)
+		return false;
+
+	attr->SetToFormat("%s%s:%s", kAttrLinkPoseInfoPrefix, kEndianSuffix,
+		model->EntryRef()->name);
+	foreignAttr->SetToFormat("%s%s:%s", kAttrLinkPoseInfoPrefix,
+		kForeignEndianSuffix, model->EntryRef()->name);
+	return true;
+}
+
+
 void
 BPoseView::SavePoseLocations(BRect* frameIfDesktop)
 {
@@ -816,6 +836,10 @@ BPoseView::SavePoseLocations(BRect* frameIfDesktop)
 		&& targetEntry.SetTo(targetModel->EntryRef()) == B_OK) {
 		targetEntry.GetPath(&targetPath);
 	}
+
+	BDirectory linkParent;
+	BString linkAttr;
+	BString linkAttrForeign;
 
 	int32 poseCount = fPoseList->CountItems();
 	for (int32 index = 0; index < poseCount; index++) {
@@ -893,6 +917,12 @@ BPoseView::SavePoseLocations(BRect* frameIfDesktop)
 						// nuke opposite endianness
 						deskDir.RemoveAttr(kAttrExtendedDisksPoseInfoForeign);
 					}
+				}
+			} else if (LinkPoseInfoAttr(model, &linkParent, &linkAttr,
+					&linkAttrForeign)) {
+				if (linkParent.WriteAttr(linkAttr.String(), B_RAW_TYPE, 0,
+						&poseInfo, sizeof(poseInfo)) == sizeof(poseInfo)) {
+					linkParent.RemoveAttr(linkAttrForeign.String());
 				}
 			} else {
 				model->WriteAttrKillForeign(kAttrPoseInfo,
@@ -3129,10 +3159,20 @@ BPoseView::ReadPoseInfo(Model* model, PoseInfo* poseInfo)
 		return;
 
 	ReadAttrResult result = kReadAttrFailed;
+	bool storedOnParent = false;
+
+	BDirectory linkParent;
+	BString linkAttr;
+	BString linkAttrForeign;
 
 	// special case the "root" disks icon
 	// as well as the Trash on Desktop
-	if (model->IsRoot() || (model->IsTrash() && IsVolumesRoot())) {
+	if (LinkPoseInfoAttr(model, &linkParent, &linkAttr, &linkAttrForeign)) {
+		result = ReadAttr(&linkParent, linkAttr.String(),
+			linkAttrForeign.String(), B_RAW_TYPE, 0, poseInfo,
+			sizeof(*poseInfo), &PoseInfo::EndianSwap);
+		storedOnParent = true;
+	} else if (model->IsRoot() || (model->IsTrash() && IsVolumesRoot())) {
 		BDirectory desktopDir;
 		if (FSGetDeskDir(&desktopDir) == B_OK) {
 			const char* poseInfoAttr = model->IsTrash()
@@ -3182,6 +3222,9 @@ BPoseView::ReadPoseInfo(Model* model, PoseInfo* poseInfo)
 		poseInfo->fInvisible = false;
 	} else if (TargetModel() == NULL) {
 		poseInfo->fInitedDirectory = -1LL;
+	} else if (storedOnParent) {
+		// The attribute lives on this directory, so it belongs here.
+		poseInfo->fInitedDirectory = TargetModel()->NodeRef()->vnode();
 	} else {
 		// Prefer the reboot-stable kAttrPoseInfoDir path; fall back to the
 		// legacy vnode id compare when a node has no path attribute.

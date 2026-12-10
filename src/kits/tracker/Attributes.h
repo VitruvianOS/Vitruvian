@@ -101,6 +101,9 @@ namespace BPrivate {
 // Pose's parent-directory path, separate from the raw PoseInfo blob so it
 // survives a reboot (PoseInfo's vnode ids don't).
 #define kAttrPoseInfoDir					"_trk/pinfo_dir"
+// A symlink cannot carry user attributes, so its PoseInfo lives on the
+// parent directory under this prefix, endian suffix and ":<link name>".
+#define kAttrLinkPoseInfoPrefix				"_trk/l_pinfo"
 
 #define kAttrHidden							"SYS:HIDDEN"
 #define kAttrDisksPoseInfo_be				"_trk/d_pinfo"

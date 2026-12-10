@@ -854,9 +854,9 @@ MainWindow::MessageReceived(BMessage* message)
 		case B_ABOUT_REQUESTED:
 		{
 			BAlert* alert = new BAlert("About NetPlus",
-				"NetPlus Browser v0.5\n"
-				"WPE WebKit + Vitruvian\n"
-				"\n\xa9 2026 VitruvianOS Project",
+				"NetPlus Browser 0.7\n"
+				"WPE WebKit + V\\OS\n"
+				"\nCopyright (c) Dario Casalinuovo",
 				"OK");
 			alert->Go(nullptr);
 			break;

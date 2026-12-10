@@ -321,6 +321,7 @@ AccessibilityView::MessageReceived(BMessage* message)
 		case kMsgCursorOverride:
 			fSettings.cursor_override
 				= fCursorOverride->Value() == B_CONTROL_ON;
+			fCursorScale->SetEnabled(fSettings.cursor_override);
 			_ApplyCursorScale(fSettings);
 			_SaveSettings();
 			break;

@@ -48,7 +48,7 @@ ExtensionsWindow::ShowWindow(BRect frame)
 ExtensionsWindow::ExtensionsWindow(BRect frame)
 	:
 	BWindow(frame, "NetPlus Extensions", B_TITLED_WINDOW,
-		B_NOT_MINIMIZABLE),
+		B_NOT_MINIMIZABLE | B_AUTO_UPDATE_SIZE_LIMITS),
 	fScroll(NULL),
 	fList(NULL),
 	fInstallButton(NULL),
@@ -71,7 +71,7 @@ ExtensionsWindow::ExtensionsWindow(BRect frame)
 	_RebuildList();
 
 	float scale = be_plain_font->Size() / 12.0f;
-	ResizeTo(floorf(380 * scale), floorf(300 * scale));
+	ResizeTo(floorf(400 * scale), floorf(300 * scale));
 	CenterIn(frame);
 }
 

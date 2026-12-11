@@ -36,7 +36,7 @@ set(SYSTEM_APPS
 	PrintOMatic
 	ResEdit
 	SerialConnect
-	#Screenshot
+	Screenshot
 	ShowImage
 	SoundRecorder
 	Store

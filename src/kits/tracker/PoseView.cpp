@@ -3452,8 +3452,14 @@ BPoseView::SetViewMode(uint32 newMode)
 	SnapAllPosesToGrid();
 
 	SortPoses();
-	if (newMode != kListMode)
+	if (newMode != kListMode) {
+		// remapped poses moved without updating the vertical list
+		fVSPoseList->MakeEmpty();
+		int32 count = fPoseList->CountItems();
+		for (int32 index = 0; index < count; index++)
+			AddToVSList(fPoseList->ItemAt(index));
 		RecalcExtent();
+	}
 
 	UpdateScrollRange();
 	SetScrollBarsTo(newOrigin);
@@ -10038,7 +10044,8 @@ BPoseView::SortPoses()
 	PRINT(("===================\n"));
 #endif
 
-	PoseList* poseList = CurrentPoseList();
+	// never the vertical list: drawing and hit testing need it by location
+	PoseList* poseList = IsFiltering() ? fFilteredPoseList : fPoseList;
 	BPose** poses = reinterpret_cast<BPose**>(poseList->AsBList()->Items());
 	std::stable_sort(poses, &poses[poseList->CountItems()], PoseComparator(this));
 }

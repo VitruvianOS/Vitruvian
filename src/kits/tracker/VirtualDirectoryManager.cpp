@@ -16,6 +16,8 @@
 
 #include <Directory.h>
 #include <File.h>
+#include <FindDirectory.h>
+#include <Path.h>
 #include <StringList.h>
 
 #include <AutoDeleter.h>
@@ -268,7 +270,7 @@ public:
 		while (it.HasNext()) {
 			BDriverParameter parameter = it.Next();
 			for (int32 i = 0; i < parameter.CountValues(); i++)
-				fDirectoryPaths.Add(parameter.ValueAt(i));
+				fDirectoryPaths.Add(_ResolvePath(parameter.ValueAt(i)));
 		}
 
 		// update file time and check whether something has changed
@@ -290,6 +292,23 @@ public:
 	}
 
 private:
+	// Descriptors name the user's config folder by its legacy path.
+	static BString _ResolvePath(const char* path)
+	{
+		static const char* const kLegacyConfig = "/home/config";
+		size_t length = strlen(kLegacyConfig);
+		if (strncmp(path, kLegacyConfig, length) != 0
+			|| (path[length] != '\0' && path[length] != '/'))
+			return BString(path);
+
+		BPath config;
+		if (find_directory(B_USER_CONFIG_DIRECTORY, &config) != B_OK)
+			return BString(path);
+		BString resolved(config.Path());
+		resolved << (path + length);
+		return resolved;
+	}
+
 	typedef std::map<BString, VirtualDirectoryManager::Info*> InfoMap;
 
 private:
@@ -463,13 +482,18 @@ VirtualDirectoryManager::TranslateDirectoryEntry(
 		}
 
 		// create the definition file
-		const node_ref& directoryRef
-			= parentInfo->ChildDefinitionsDirectoryRef();
-		NotOwningEntryRef entryRef(directoryRef, _entryRef.name);
-
+		// By path: a (dev, ino) directory ref does not resolve here.
+		BPath definitionPath(kTemporaryDefinitionFileBaseDirectoryPath,
+			parentInfo->Id());
+		definitionPath.Append(_entryRef.name);
 		BFile definitionFile;
-		status_t error = definitionFile.SetTo(&entryRef,
+		status_t error = definitionFile.SetTo(definitionPath.Path(),
 			B_WRITE_ONLY | B_CREATE_FILE | B_ERASE_FILE);
+		if (error != B_OK)
+			return error;
+
+		entry_ref entryRef;
+		error = get_ref_for_path(definitionPath.Path(), &entryRef);
 		if (error != B_OK)
 			return error;
 

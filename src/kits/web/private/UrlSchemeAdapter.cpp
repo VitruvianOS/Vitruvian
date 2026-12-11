@@ -205,6 +205,9 @@ UrlSchemeAdapter::_HandleVosAbout(WebKitURISchemeRequest* request, gpointer)
 		"<a href='https://discourse.v-os.dev/'>"
 		"<svg width='40' height='40' viewBox='0 0 24 24' fill='none' stroke='#3a6ea5' stroke-width='1.8' stroke-linejoin='round'><path d='M4 5h16v11H10l-4 4v-4H4z'/><path d='M8 9h8M8 12h5'/></svg>"
 		"Forum</a>"
+		"<a href='https://v-os.dev/donate/'>"
+		"<svg width='40' height='40' viewBox='0 0 24 24' fill='none' stroke='#3a6ea5' stroke-width='1.8' stroke-linejoin='round'><path d='M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z'/></svg>"
+		"Donate</a>"
 		"</div>"
 		"</body></html>");
 }

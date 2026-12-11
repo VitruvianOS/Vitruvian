@@ -2637,11 +2637,13 @@ BPoseView::MessageReceived(BMessage* message)
 		}
 
 		case kCleanupAll:
-			Cleanup(true);
+			if (!TrackerSettings().SnapToGrid())
+				Cleanup(true);
 			break;
 
 		case kCleanup:
-			Cleanup();
+			if (!TrackerSettings().SnapToGrid())
+				Cleanup();
 			break;
 
 		case kEditQuery:

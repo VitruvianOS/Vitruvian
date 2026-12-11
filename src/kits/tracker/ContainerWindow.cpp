@@ -2643,7 +2643,8 @@ BContainerWindow::AddWindowContextMenu(BMenu* menu)
 		menu->AddSeparatorItem();
 	}
 
-	if (PoseView()->IsDesktopView()) // "Clean up" on Desktop
+	if (PoseView()->IsDesktopView() && !TrackerSettings().SnapToGrid())
+		// "Clean up" on Desktop
 		menu->AddItem(Shortcuts()->CleanupItem());
 	// else "Arrange by >" menu inserted here,
 	// see UpdateMenu() and SetupArrangeByMenu()
@@ -3509,7 +3510,8 @@ BContainerWindow::NewArrangeByMenu()
 	menu->AddItem(Shortcuts()->ReverseOrderItem());
 	menu->AddSeparatorItem();
 
-	menu->AddItem(Shortcuts()->CleanupItem());
+	if (!TrackerSettings().SnapToGrid())
+		menu->AddItem(Shortcuts()->CleanupItem());
 
 	return new BMenuItem(menu);
 }

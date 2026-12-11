@@ -67,6 +67,7 @@ private:
 			void				_UpdateSiteState();
 			void				_AddShortcuts();
 			void				_SetFullScreen(bool enter);
+			void				_FitWindowToImage(const char* size);
 			void				_OpenURL(const char* text);
 			const char*			_SearchTemplate() const;
 			void				_AddHistory(const char* url);
@@ -90,6 +91,9 @@ private:
 			float				fSavedLimits[4];
 			PanelMenu*			fAppMenu;
 			BPoint				fLastOrigin;
+			// The frame size while nobody resized the window by
+			// hand; the image fit only runs against it.
+			BSize				fExpectedSize;
 			BMessenger			fAppMenuWindow;
 			DownloadsModel		fDownloadsModel;
 			HistoryStore		fHistory;

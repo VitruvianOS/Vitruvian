@@ -114,6 +114,37 @@ static const char* kInstallScript = (
 	"})();"
 );
 
+// Image documents only: the reply carries "widthxheight" so the
+// window can fit itself, and the leftover space gets a neutral
+// look while we are at it. Runs in the page's world: declare no
+// globals, a page may own the names.
+static const char* kImageFitScript = (
+	"(function() {"
+	" var type = document.contentType || '';"
+	" if (type.indexOf('image/') !== 0)"
+	"  return '';"
+	" var img = document.querySelector('img');"
+	" if (img == null || !img.naturalWidth)"
+	"  return '';"
+	" if (document.getElementById('netplus-image-fit') == null) {"
+	"  var style = document.createElement('style');"
+	"  style.id = 'netplus-image-fit';"
+	"  style.textContent = 'html,body{height:100%;margin:0;}'"
+	"   + 'body{background:#2b2b2b;display:flex;align-items:center;'"
+	"   + 'justify-content:center;}'"
+	"   + 'img{max-width:100%;max-height:100%;}';"
+	"  (document.head || document.documentElement).appendChild(style);"
+	" }"
+	" return img.naturalWidth + 'x' + img.naturalHeight;"
+	"})()"
+);
+
+// The image fit keeps this much screen edge around the window and
+// never hands the page less room than this.
+static const float kImageFitMargin = 40;
+static const float kImageFitMinWidth = 400;
+static const float kImageFitMinHeight = 300;
+
 
 static std::string
 _HostFromURL(const char* url)
@@ -247,6 +278,9 @@ MainWindow::MainWindow(BRect frame, const char* url, bool privateWindow,
 	}
 
 	BRect viewRect(0, 0, Bounds().Width(), Bounds().Height());
+
+	// The image fit backs off once the frame leaves this size.
+	fExpectedSize = Bounds().Size();
 
 	fWebView   = new BWebView(viewRect, "webview");
 	fWebView->SetTarget(BMessenger(this));
@@ -542,6 +576,51 @@ MainWindow::_SetFullScreen(bool enter)
 	Layout(true);
 	Sync();
 	fWebView->NotifyFullScreen(enter);
+}
+
+
+void
+MainWindow::_FitWindowToImage(const char* size)
+{
+	// One document per window: the fit belongs to that single tab,
+	// and only while the frame still sits at the size it opened
+	// with. A hand on the resize handle ends it for good.
+	if (fWebView == nullptr || fFullScreen
+		|| Bounds().Size() != fExpectedSize)
+		return;
+
+	float imageWidth = 0;
+	float imageHeight = 0;
+	if (sscanf(size, "%fx%f", &imageWidth, &imageHeight) != 2
+		|| imageWidth <= 0 || imageHeight <= 0)
+		return;
+
+	BRect screen = BScreen(this).Frame();
+	BRect bounds = Bounds();
+	BRect view = fWebView->Frame();
+
+	// What the window holds but the page is chrome; the page gets
+	// the image at the zoom it is laid out with, at least the
+	// minimum room, at most the screen.
+	float zoom = fWebView->ZoomLevel();
+	float width = std::max(imageWidth * zoom, kImageFitMinWidth)
+		+ bounds.Width() - view.Width();
+	float height = std::max(imageHeight * zoom, kImageFitMinHeight)
+		+ bounds.Height() - view.Height();
+	width = std::min(width, screen.Width() - kImageFitMargin);
+	height = std::min(height, screen.Height() - kImageFitMargin);
+
+	// It grows down and right: pull the frame back onto the screen.
+	BPoint origin = Frame().LeftTop();
+	origin.x = std::min(std::max(origin.x, screen.left),
+		screen.right - width);
+	origin.y = std::min(std::max(origin.y, screen.top),
+		screen.bottom - height);
+
+	ResizeTo(width, height);
+	MoveTo(origin);
+	Layout(true);
+	fExpectedSize = Bounds().Size();
 }
 
 
@@ -1294,6 +1373,10 @@ MainWindow::MessageReceived(BMessage* message)
 				"'link[rel~=\"icon\"]');"
 				"if(e&&typeof window.__netplusFetchIcon==='function')"
 				"window.__netplusFetchIcon(e.href);})()", BMessenger(), 0);
+			// An image document reports its size back; the reply
+			// fits the window and carries the stylesheet.
+			fWebView->EvaluateJavaScript(kImageFitScript,
+				BMessenger(this), MSG_IMAGE_FIT_JS);
 			break;
 
 		case B_WEB_PAGE_LOAD_FAILED:
@@ -1442,6 +1525,15 @@ MainWindow::MessageReceived(BMessage* message)
 		case MSG_ICON_FETCH_JS:
 			// Trigger only; the bytes arrive via the handler.
 			break;
+
+		case MSG_IMAGE_FIT_JS:
+		{
+			const char* size = nullptr;
+			if (message->FindString(B_WEB_SCRIPT_RESULT_FIELD,
+					&size) == B_OK && size != nullptr)
+				_FitWindowToImage(size);
+			break;
+		}
 
 		default:
 			BWindow::MessageReceived(message);

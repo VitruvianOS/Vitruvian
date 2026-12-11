@@ -46,6 +46,9 @@ enum {
 	MSG_INSTALL_CONFIRM = 'incf',
 	MSG_ICON_FETCHED	= 'icfl',
 	MSG_ICON_FETCH_JS	= 'icjs',
+	// Image documents: EvaluateJavaScript reply, "widthxheight"
+	// string in the result field.
+	MSG_IMAGE_FIT_JS	= 'imgf',
 	// Extensions window and per-site toggles.
 	MSG_SHOW_EXTENSIONS = 'xtrw',
 	// The registry changed; re-apply to the view and refresh the

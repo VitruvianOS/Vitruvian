@@ -172,6 +172,49 @@ void ReadWriteTester::Commit2()
 }
 
 /*
+	status_t Commit()
+	@case 3
+	@results		Commit() returns B_OK
+				data bigger than BMessage's pass-by-area threshold
+				(40 KB) reaches the registrar and comes back intact
+ */
+void ReadWriteTester::Commit3()
+{
+  BApplication app("application/x-vnd.clipboardtest");
+  BClipboard clipA("Commit3");
+  BClipboard clipB("Commit3");
+  BMessage *data;
+  const ssize_t kSize = 64 * 1024;
+  char *buffer = new char[kSize];
+  const void *readBack;
+  ssize_t size;
+
+  for (ssize_t i = 0; i < kSize; i++)
+    buffer[i] = (char)i;
+
+  if ( clipA.Lock() )
+  {
+    clipA.Clear();
+    if ( (data = clipA.Data()) )
+    {
+      data->AddData("application/octet-stream", B_MIME_TYPE, buffer, kSize);
+      CHK(clipA.Commit() == B_OK);
+    }
+    clipA.Unlock();
+  }
+  if ( clipB.Lock() )
+  {
+    CHK((data = clipB.Data()) != NULL);
+    CHK(data->FindData("application/octet-stream", B_MIME_TYPE, &readBack,
+      &size) == B_OK);
+    CHK(size == kSize);
+    CHK(memcmp(readBack, buffer, kSize) == 0);
+    clipB.Unlock();
+  }
+  delete[] buffer;
+}
+
+/*
 	BMessage *Data()
 	@case 1
 	@results		Data() returns NULL
@@ -355,6 +398,7 @@ Test* ReadWriteTester::Suite()
 	ADD_TEST4(BClipboard, SuiteOfTests, ReadWriteTester, Revert2);
 	ADD_TEST4(BClipboard, SuiteOfTests, ReadWriteTester, Commit1);
 	ADD_TEST4(BClipboard, SuiteOfTests, ReadWriteTester, Commit2);
+	ADD_TEST4(BClipboard, SuiteOfTests, ReadWriteTester, Commit3);
 	ADD_TEST4(BClipboard, SuiteOfTests, ReadWriteTester, Data1);
 	ADD_TEST4(BClipboard, SuiteOfTests, ReadWriteTester, Data2);
 	ADD_TEST4(BClipboard, SuiteOfTests, ReadWriteTester, DataSource1);

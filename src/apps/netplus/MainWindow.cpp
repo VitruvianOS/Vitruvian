@@ -367,8 +367,9 @@ MainWindow::_ApplySettings()
 	fWebView->SetDownloadDirectory(dir);
 	fWebView->SetAskDownloadLocation(settings->AskDownloadLocation());
 
-	// The start page search box follows the configured engine.
-	BString script("window.NETPLUS_SEARCH_TEMPLATE = '");
+	// The start page search box follows the configured engine. The
+	// prefixed name keeps third-party pages clear of it.
+	BString script("window.__netplusSearchTemplate = '");
 	const char* templateURL = _SearchTemplate();
 	for (const char* c = templateURL; *c != '\0'; c++) {
 		// Control characters would end the JS string token early.
@@ -1085,7 +1086,8 @@ MainWindow::MessageReceived(BMessage* message)
 			// without it just ignores the call.
 			if (fWebView != NULL)
 				fWebView->EvaluateJavaScript(
-					"if (window.__netplusReader)"
+					"if (typeof window.__netplusReader"
+					"==='function')"
 					" window.__netplusReader();",
 					BMessenger(), 0);
 			break;
@@ -1417,7 +1419,9 @@ MainWindow::MessageReceived(BMessage* message)
 				_FinishInstall(std::string());
 				break;
 			}
-			std::string script = "window.__netplusFetchIcon('";
+			std::string script =
+				"if (typeof window.__netplusFetchIcon"
+				"==='function')window.__netplusFetchIcon('";
 			for (size_t i = 0; i < iconUrl.size(); i++) {
 				char c = iconUrl[i];
 				// Control characters would end the JS string

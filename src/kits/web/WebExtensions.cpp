@@ -872,7 +872,9 @@ BWebExtensions::ScriptsForURL(const char* url) const
 			// GM scripts run in the userscript world with the GM
 			// prelude; the wrapper binds the GM object to this
 			// extension's id.
-			script.source = "if (window.__netplusGM) (function (GM) {"
+			script.source = "if (typeof window.__netplusGM"
+				" === 'object' && window.__netplusGM)"
+				" (function (GM) {"
 				+ extension.source
 				+ "\n})(window.__netplusGM.wrap(\""
 				+ extension.info.id + "\"));";

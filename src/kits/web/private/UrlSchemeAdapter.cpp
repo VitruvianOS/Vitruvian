@@ -153,7 +153,7 @@ UrlSchemeAdapter::_HandleVosError(WebKitURISchemeRequest* request, gpointer)
 void
 UrlSchemeAdapter::_HandleVosAbout(WebKitURISchemeRequest* request, gpointer)
 {
-	// The search box reads NETPLUS_SEARCH_TEMPLATE, which NetPlus
+	// The search box reads __netplusSearchTemplate, which NetPlus
 	// injects as a user script so the page follows the engine from
 	// the settings.
 	_FinishWithHTML(request,
@@ -186,7 +186,7 @@ UrlSchemeAdapter::_HandleVosAbout(WebKitURISchemeRequest* request, gpointer)
 		"</svg>"
 		"<p class='ver'>Version 0.7</p>"
 		"<form onsubmit=\"event.preventDefault();"
-		"var t = window.NETPLUS_SEARCH_TEMPLATE"
+		"var t = window.__netplusSearchTemplate"
 		" || 'https://duckduckgo.com/?q=%s';"
 		"var q = encodeURIComponent(this.q.value);"
 		"if (!q) return;"

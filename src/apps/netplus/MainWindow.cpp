@@ -1285,10 +1285,13 @@ MainWindow::MessageReceived(BMessage* message)
 			_UpdateNavState();
 			_UpdateSiteState();
 			if (fToolbar)  fToolbar->SetLoadProgress(-1);
-			// The page's own icon, when it declares one.
+			// The page's own icon, when it declares one. Runs in the page's
+			// world: declare no globals, a page may own the names.
 			fWebView->EvaluateJavaScript(
-				"var l=document.querySelector('link[rel~=\"icon\"]');"
-				" l&&window.__netplusFetchIcon(l.href)", BMessenger(), 0);
+				"(function(){var e=document.querySelector("
+				"'link[rel~=\"icon\"]');"
+				"if(e&&typeof window.__netplusFetchIcon==='function')"
+				"window.__netplusFetchIcon(e.href);})()", BMessenger(), 0);
 			break;
 
 		case B_WEB_PAGE_LOAD_FAILED:

@@ -1613,13 +1613,20 @@ MainWindow::_FinishInstall(const std::string& iconPath)
 		return;
 	}
 
+	// The id the store kept is the one the entry has to hand back.
+	InstalledApp stored = record;
+	int32_t storedIndex = store.IndexOfEntryName(name.c_str());
+	if (storedIndex >= 0)
+		stored = store.At(storedIndex);
+
 	std::string self = _SelfPath();
 	if (self.empty()) {
 		fprintf(stderr, "NetPlus: could not resolve own path\n");
 		return;
 	}
 
-	status_t error = DeskbarEntry::Create(name.c_str(), self.c_str(),
+	status_t error = DeskbarEntry::Create(name.c_str(),
+		stored.id.c_str(), self.c_str(),
 		iconPath.empty() ? NULL : iconPath.c_str());
 	if (error != B_OK) {
 		fprintf(stderr, "NetPlus: Deskbar entry failed: %ld\n",

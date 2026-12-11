@@ -10,11 +10,12 @@
 #include <SupportDefs.h>
 
 
-/*!	The Deskbar Applications menu reads its menu_entries folder: a
-	directory of symlinks, one per entry, each launched by refs. An
-	installed PWA is exactly that: a symlink named after the app,
-	pointing at the NetPlus binary, whose own node carries the
-	manifest icon (BNode on a link ref does not traverse it).
+/*!	The Deskbar Applications menu is a directory of entries, one per
+	app, each run as its own file. An installed PWA is a small launcher
+	named after the app that re-runs NetPlus with --pwa=<id>: the roster
+	resolves a link to its target before launch, so the entry cannot
+	pass its identity any other way. The entry node carries the
+	manifest icon.
 */
 class DeskbarEntry {
 public:
@@ -24,10 +25,16 @@ public:
 			// its records and cached icons.
 	static	status_t	WebAppStorePath(BPath* into);
 
-			// Links name to targetPath and, when iconPath is given
-			// (a PNG), stamps it onto the link node.
-	static	status_t	Create(const char* name, const char* targetPath,
-							const char* iconPath);
+			// Moves the links the old install left in
+			// settings/deskbar/menu_entries into the Applications
+			// folder and drops that directory; a no-op otherwise.
+	static	void		MigrateLegacyEntries();
+
+			// Writes the launcher for id (from the store) running
+			// targetPath, and, when iconPath is given (a PNG),
+			// stamps it onto the entry node.
+	static	status_t	Create(const char* name, const char* id,
+							const char* targetPath, const char* iconPath);
 	static	status_t	Remove(const char* name);
 };
 

@@ -91,6 +91,24 @@ and no app record appears in NetPlus's Extensions window. Before the fix
 the probe installs an "Install Probe" app (a Deskbar entry appears) with
 no confirmation at all.
 
+## Installed entry
+
+After an install through NetPlus's own "Install ... as an app?" alert:
+
+- the entry sits under the Deskbar's Applications menu, in
+  `~/config/settings/deskbar/menu/Applications`;
+  `~/config/settings/deskbar/menu_entries` does not exist, because
+  while it does it replaces the whole system menu
+- the entry is a launcher, not a link to the NetPlus binary: it re-runs
+  NetPlus with `--pwa=<id>` and carries the manifest icon
+- clicking it opens the app's start URL instead of a plain NetPlus
+  window, and opens one more such window when NetPlus already runs
+
+An entry installed before this fix, a link left in
+`~/config/settings/deskbar/menu_entries`, is moved into the
+Applications folder the next time NetPlus starts or installs and the
+emptied directory is dropped, which gives the menu back.
+
 ## What the unfixed code shows
 
 Page text: `EXPOSED: handler=object prelude=undefined`. The bar shows

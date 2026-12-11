@@ -15,11 +15,12 @@
 #include <Node.h>
 #include <NodeInfo.h>
 #include <String.h>
-#include <SymLink.h>
 #include <TranslationUtils.h>
 
+#include <limits.h>
 #include <stdio.h>
 #include <string.h>
+#include <unistd.h>
 
 
 namespace {
@@ -150,6 +151,53 @@ IsSafeEntryName(const char* name)
 }
 
 
+// Single-quoted shell word, so a path or an id stays one argument.
+void
+AppendShellWord(BString* into, const char* value)
+{
+	*into << "'";
+	for (const char* c = value; *c != '\0'; c++) {
+		if (*c == '\'')
+			*into << "'\\''";
+		else
+			*into << *c;
+	}
+	*into << "'";
+}
+
+
+// A link of the old menu_entries directory that resolves at this
+// binary: a moved or reinstalled NetPlus keeps its name.
+bool
+PointsAtNetPlus(BEntry* link)
+{
+	char self[PATH_MAX];
+	ssize_t length = readlink("/proc/self/exe", self, sizeof(self) - 1);
+	if (length <= 0)
+		return false;
+	self[length] = '\0';
+
+	BPath path;
+	if (link->GetPath(&path) != B_OK)
+		return false;
+
+	char target[PATH_MAX];
+	length = readlink(path.Path(), target, sizeof(target) - 1);
+	if (length <= 0)
+		return false;
+	target[length] = '\0';
+
+	if (strcmp(target, self) == 0)
+		return true;
+
+	const char* targetName = strrchr(target, '/');
+	const char* selfName = strrchr(self, '/');
+	targetName = targetName != NULL ? targetName + 1 : target;
+	selfName = selfName != NULL ? selfName + 1 : self;
+	return strcmp(targetName, selfName) == 0;
+}
+
+
 } // namespace
 
 
@@ -159,21 +207,70 @@ DeskbarEntry::EntryDirectory(BPath* into, bool create)
 	if (into == NULL)
 		return B_BAD_VALUE;
 
-	status_t error = find_directory(B_USER_SETTINGS_DIRECTORY, into,
-		create);
+	// The user Applications folder is one of the directories the system
+	// menu descriptor aggregates, so the entry turns up under
+	// Applications and the system menu stays in place. The old
+	// settings/deskbar/menu_entries directory must never be created:
+	// while it exists it takes the place of that descriptor.
+	status_t error = find_directory(B_USER_DESKBAR_DIRECTORY, into, create);
 	if (error != B_OK)
 		return error;
-	error = into->Append("deskbar");
-	if (error != B_OK)
-		return error;
-	if (create)
-		create_directory(into->Path(), 0755);
-	error = into->Append("menu_entries");
+	error = into->Append("Applications");
 	if (error != B_OK)
 		return error;
 	if (create)
 		create_directory(into->Path(), 0755);
 	return B_OK;
+}
+
+
+void
+DeskbarEntry::MigrateLegacyEntries()
+{
+	// One-time repair: the old install wrote its links into
+	// <settings>/deskbar/menu_entries, a directory that stands in for
+	// the system menu descriptor while it exists. Move our links into
+	// the Applications folder and drop the directory when it holds
+	// nothing else. One entry that is not ours leaves it all alone.
+	BPath legacy;
+	if (find_directory(B_USER_SETTINGS_DIRECTORY, &legacy, false) != B_OK)
+		return;
+	if (legacy.Append("deskbar") != B_OK
+		|| legacy.Append("menu_entries") != B_OK)
+		return;
+
+	BEntry legacyEntry(legacy.Path());
+	if (!legacyEntry.Exists() || !legacyEntry.IsDirectory())
+		return;
+
+	BDirectory directory(legacy.Path());
+	if (directory.InitCheck() != B_OK)
+		return;
+
+	BEntry entry;
+	while (directory.GetNextEntry(&entry) == B_OK) {
+		if (!entry.IsSymLink() || !PointsAtNetPlus(&entry))
+			return;
+	}
+	directory.Rewind();
+
+	BPath destination;
+	if (EntryDirectory(&destination, true) != B_OK)
+		return;
+
+	while (directory.GetNextEntry(&entry) == B_OK) {
+		BPath linkPath;
+		BPath newPath(destination);
+		char name[B_FILE_NAME_LENGTH];
+		if (entry.GetPath(&linkPath) != B_OK
+			|| entry.GetName(name) != B_OK
+			|| newPath.Append(name) != B_OK)
+			continue;
+		rename(linkPath.Path(), newPath.Path());
+	}
+
+	// Fails and so stops short when anything is left in the directory.
+	rmdir(legacy.Path());
 }
 
 
@@ -200,11 +297,11 @@ DeskbarEntry::WebAppStorePath(BPath* into)
 
 
 status_t
-DeskbarEntry::Create(const char* name, const char* targetPath,
+DeskbarEntry::Create(const char* name, const char* id, const char* targetPath,
 	const char* iconPath)
 {
-	if (!IsSafeEntryName(name) || targetPath == NULL
-		|| targetPath[0] == '\0')
+	if (!IsSafeEntryName(name) || id == NULL || id[0] == '\0'
+		|| targetPath == NULL || targetPath[0] == '\0')
 		return B_BAD_VALUE;
 
 	BPath dir;
@@ -212,7 +309,10 @@ DeskbarEntry::Create(const char* name, const char* targetPath,
 	if (error != B_OK)
 		return error;
 
-	// Relinking an existing entry: drop the old link first.
+	MigrateLegacyEntries();
+
+	// Relinking an existing entry: drop the old one first, so a leftover
+	// link is never written through onto its target.
 	Remove(name);
 
 	BDirectory directory(dir.Path());
@@ -220,14 +320,31 @@ DeskbarEntry::Create(const char* name, const char* targetPath,
 	if (error != B_OK)
 		return error;
 
-	BSymLink link;
-	error = directory.CreateSymLink(name, targetPath, &link);
+	// The Deskbar runs the entry's own file, and the roster hands a
+	// resolved link over without its name, so the app id travels as an
+	// argument the entry makes itself.
+	BString script("#!/bin/sh\nexec ");
+	AppendShellWord(&script, targetPath);
+	script << " --pwa=";
+	AppendShellWord(&script, id);
+	script << '\n';
+
+	BFile file;
+	error = directory.CreateFile(name, &file, false);
+	if (error != B_OK)
+		return error;
+	if (file.Write(script.String(), script.Length()) != script.Length()) {
+		BEntry leftover(&directory, name, false);
+		leftover.Remove();
+		return B_ERROR;
+	}
+	error = file.SetPermissions(0755);
 	if (error != B_OK)
 		return error;
 
 	if (iconPath != NULL && iconPath[0] != '\0') {
-		// BNode on a link ref stays on the link itself, so the
-		// icon is the entry's, not NetPlus's.
+		// Stamped on the entry node, so the menu shows the app's
+		// icon rather than the binary's.
 		BEntry entry(&directory, name, false);
 		if (entry.InitCheck() == B_OK) {
 			entry_ref ref;

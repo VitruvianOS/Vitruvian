@@ -11,7 +11,7 @@
 #include <vector>
 
 
-/*!	One installed web app record: what the Deskbar symlink and the
+/*!	One installed web app record: what the Deskbar entry and the
 	standalone window need to come back later.
 */
 struct InstalledApp {
@@ -43,7 +43,7 @@ public:
 
 			int32_t		IndexOf(const char* id) const;
 
-	// Launch lookup: the Deskbar symlink carries the app name, the
+	// Launch lookup: a ref of the entry still carries its name, the
 	// --pwa= switch may carry either the name or the id.
 			int32_t		IndexOfEntryName(const char* name) const;
 

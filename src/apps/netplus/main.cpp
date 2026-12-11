@@ -43,29 +43,6 @@ static const char* kBookmarksFileName = "bookmarks.html";
 static const char* kLastURLKey = "last_session_url";
 static const char* kPackagedExtensionsDir = "/system/data/netplus/extensions";
 
-static std::string
-_SelfPath()
-{
-	char buffer[1024];
-	ssize_t length = readlink("/proc/self/exe", buffer,
-		sizeof(buffer) - 1);
-	if (length <= 0)
-		return std::string();
-	buffer[length] = '\0';
-	return std::string(buffer);
-}
-
-
-static std::string
-_BaseName(const std::string& path)
-{
-	size_t slash = path.rfind('/');
-	if (slash == std::string::npos)
-		return path;
-	return path.substr(slash + 1);
-}
-
-
 static bool
 _LookupInstalled(const char* entryName, InstalledApp* into)
 {
@@ -192,6 +169,9 @@ NetPlusApp::_LoadBookmarks()
 void
 NetPlusApp::ArgvReceived(int32 argc, char** argv)
 {
+	// An installed entry runs its own launcher, which re-runs NetPlus
+	// with --pwa=<id>; a resolved ref never carries the entry's name.
+	bool launchedApp = false;
 	for (int32 i = 1; i < argc; i++) {
 		if (strncmp(argv[i], "--pwa=", 6) == 0) {
 			InstalledApp app;
@@ -202,6 +182,7 @@ NetPlusApp::ArgvReceived(int32 argc, char** argv)
 				fPwa.startUrl = app.startUrl;
 				fPwa.display = app.display;
 				fPwa.iconPath = app.iconPath;
+				launchedApp = true;
 			}
 			continue;
 		}
@@ -213,6 +194,11 @@ NetPlusApp::ArgvReceived(int32 argc, char** argv)
 		else
 			fStartupURLs.Add(argv[i]);
 	}
+
+	// A fresh launch has these arguments before ReadyToRun and opens its
+	// window there; a second entry while running has to open one here.
+	if (launchedApp && fReady)
+		OpenWindow(fPwa.startUrl.c_str(), false, &fPwa);
 }
 
 
@@ -241,8 +227,9 @@ NetPlusApp::MessageReceived(BMessage* message)
 void
 NetPlusApp::RefsReceived(BMessage* message)
 {
-	// The Deskbar entry launches by refs: the symlink's name is the
-	// installed app's name.
+	// An installed entry launches with --pwa=; a ref only still names
+	// the app when the entry file itself is handed over, e.g. dropped.
+	// Anything else is a document.
 	entry_ref ref;
 	if (message->FindRef("refs", &ref) != B_OK)
 		return;
@@ -281,6 +268,9 @@ NetPlusApp::RefsReceived(BMessage* message)
 void
 NetPlusApp::ReadyToRun()
 {
+	// Put back the Deskbar menu an older install had taken over.
+	DeskbarEntry::MigrateLegacyEntries();
+
 	_CreateDirs();
 	_LoadSettings();
 	_LoadBookmarks();
@@ -299,20 +289,9 @@ NetPlusApp::ReadyToRun()
 	// events through the app so they arrive once, not once per window.
 	BWebView::SetDownloadTarget(BMessenger(this));
 
-	if (!fPwa.installed) {
-		// A menu symlink launch delivers argv[0] as the link path.
-		InstalledApp app;
-		std::string base = _BaseName(_SelfPath());
-		if (!base.empty() && _LookupInstalled(base.c_str(), &app)) {
-			fPwa.installed = true;
-			fPwa.id = app.id;
-			fPwa.name = app.name;
-			fPwa.startUrl = app.startUrl;
-			fPwa.display = app.display;
-			fPwa.iconPath = app.iconPath;
-		}
-	}
-
+	// An installed entry is identified through --pwa= in ArgvReceived,
+	// which runs first; argv[0] and refs here are the resolved binary
+	// and carry no entry name to recover.
 	fReady = true;
 	if (fPwa.installed) {
 		OpenWindow(fPwa.startUrl.c_str(), false, &fPwa);

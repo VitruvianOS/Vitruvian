@@ -193,6 +193,18 @@ foreach(_app ${SYSTEM_APPS})
     )
 endforeach()
 
+foreach(_app ${SYSTEM_APPS_UNLISTED})
+    list(APPEND _ARRANGE_CMDS
+        COMMAND cp -a "${_FLAT}/${_app}" "${_FINAL}/system/apps/${_app}"
+    )
+endforeach()
+
+foreach(_app ${SYSTEM_APPS_PREFS})
+    list(APPEND _ARRANGE_CMDS
+        COMMAND cp -a "${_FLAT}/${_app}" "${_FINAL}/system/apps/${_app}"
+    )
+endforeach()
+
 foreach(_app ${DESKBAR_DEMOS_TARGETS})
     list(APPEND _ARRANGE_CMDS
         COMMAND cp -a "${_FLAT}/${_app}" "${_FINAL}/system/apps/${_app}"
@@ -259,7 +271,7 @@ list(APPEND _ARRANGE_CMDS
 
 add_custom_target(apps_attrs ALL
     ${_ARRANGE_CMDS}
-    DEPENDS ${SYSTEM_APPS} ${DESKBAR_DEMOS_TARGETS} ${DESKBAR_APPLETS} ${CORE_APPLICATIONS} ${SYSTEM_SERVERS} ${SYSTEM_PREFERENCES_TARGETS} ${TRACKER_ADDONS} ${SYSTEM_TRANSLATORS} web
+    DEPENDS ${SYSTEM_APPS} ${SYSTEM_APPS_UNLISTED} ${SYSTEM_APPS_PREFS} ${DESKBAR_DEMOS_TARGETS} ${DESKBAR_APPLETS} ${CORE_APPLICATIONS} ${SYSTEM_SERVERS} ${SYSTEM_PREFERENCES_TARGETS} ${TRACKER_ADDONS} ${SYSTEM_TRANSLATORS} web
     COMMENT "Packaging app attrs"
 )
 

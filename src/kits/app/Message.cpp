@@ -1595,6 +1595,18 @@ BMessage::_Reference()
 	set_area_protection(fHeader->message_area, B_READ_AREA);
 
 	uint8* address = (uint8*)areaInfo.address;
+	if (address == NULL) {
+		// An area transferred from another team (_SendMessage()) is not
+		// mapped here yet: map it by cloning, and drop the transferred id.
+		void* mapped = NULL;
+		area_id clone = clone_area("BMessage data", &mapped, B_ANY_ADDRESS,
+			B_READ_AREA, fHeader->message_area);
+		if (clone < 0)
+			return clone;
+		delete_area(fHeader->message_area);
+		fHeader->message_area = clone;
+		address = (uint8*)mapped;
+	}
 
 	fFields = (field_header*)address;
 	fData = address + fHeader->field_count * sizeof(field_header);
@@ -1826,11 +1838,16 @@ BMessage::Unflatten(BDataIO* stream)
 
 	status_t valid = _ValidateMessage();
 	if (valid != B_OK) {
-		// Raw free only, see _ValidateMessage().
-		free(fFields);
-		fFields = NULL;
-		free(fData);
-		fData = NULL;
+		// Raw free only, see _ValidateMessage(). Fields and data passed by
+		// area point into it, not into the heap.
+		if (fHeader->message_area >= 0)
+			_Dereference();
+		else {
+			free(fFields);
+			fFields = NULL;
+			free(fData);
+			fData = NULL;
+		}
 		free(fHeader);
 		fHeader = NULL;
 		_InitHeader();

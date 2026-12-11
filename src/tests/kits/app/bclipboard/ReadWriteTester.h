@@ -32,6 +32,7 @@ class ReadWriteTester : public TestCase
 		void Revert2();
 		void Commit1();
 		void Commit2();
+		void Commit3();
 		void Data1();
 		void Data2();
 		void DataSource1();

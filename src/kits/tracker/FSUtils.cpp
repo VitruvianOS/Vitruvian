@@ -2790,6 +2790,23 @@ CalcItemsAndSize(CopyLoopControl* loopControl,
 //
 // Other volumes (external mounts): <mount>/.Trash-<uid>/files/.
 
+// Stat first, create_directory walks from "/" on every call.
+static status_t
+_open_trash_dir(BDirectory* trashDir, const char* filesDir, const char* infoDir)
+{
+	struct stat st;
+	if (stat(filesDir, &st) != 0 || !S_ISDIR(st.st_mode)
+		|| stat(infoDir, &st) != 0 || !S_ISDIR(st.st_mode)) {
+		if (create_directory(filesDir, 0700) != B_OK)
+			return B_IO_ERROR;
+		if (create_directory(infoDir, 0700) != B_OK)
+			return B_IO_ERROR;
+	}
+
+	return trashDir->SetTo(filesDir);
+}
+
+
 static status_t
 _get_home_trash_dir(BDirectory* trashDir)
 {
@@ -2812,12 +2829,7 @@ _get_home_trash_dir(BDirectory* trashDir)
 	BPath filesDir(dataHome.Path(), "Trash/files");
 	BPath infoDir(dataHome.Path(), "Trash/info");
 
-	if (create_directory(filesDir.Path(), 0700) != B_OK)
-		return B_IO_ERROR;
-	if (create_directory(infoDir.Path(), 0700) != B_OK)
-		return B_IO_ERROR;
-
-	return trashDir->SetTo(filesDir.Path());
+	return _open_trash_dir(trashDir, filesDir.Path(), infoDir.Path());
 }
 
 
@@ -2833,12 +2845,7 @@ _get_topdir_trash_dir(BDirectory* trashDir, dev_t dev)
 	BPath filesDir(perUser.String(), "files");
 	BPath infoDir(perUser.String(), "info");
 
-	if (create_directory(filesDir.Path(), 0700) != B_OK)
-		return B_IO_ERROR;
-	if (create_directory(infoDir.Path(), 0700) != B_OK)
-		return B_IO_ERROR;
-
-	return trashDir->SetTo(filesDir.Path());
+	return _open_trash_dir(trashDir, filesDir.Path(), infoDir.Path());
 }
 
 

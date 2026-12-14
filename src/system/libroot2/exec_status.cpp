@@ -22,6 +22,8 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
+#include <AutoDeleter.h>
+
 
 namespace BKernelPrivate {
 
@@ -43,6 +45,7 @@ _GetElfInterpreter(const char* path, char* buffer, size_t size)
 	int fd = open(path, O_RDONLY);
 	if (fd < 0)
 		return -1;
+	FileDescriptorCloser fdCloser(fd);
 
 	uint8 ident[EI_NIDENT];
 	ssize_t bytesRead = read(fd, ident, sizeof(ident));
@@ -50,7 +53,6 @@ _GetElfInterpreter(const char* path, char* buffer, size_t size)
 		|| ident[EI_MAG0] != ELFMAG0 || ident[EI_MAG1] != ELFMAG1
 		|| ident[EI_MAG2] != ELFMAG2 || ident[EI_MAG3] != ELFMAG3
 		|| ident[EI_DATA] != ELFDATA2LSB) {
-		close(fd);
 		return -1;
 	}
 
@@ -61,7 +63,6 @@ _GetElfInterpreter(const char* path, char* buffer, size_t size)
 	if (ident[EI_CLASS] == ELFCLASS64) {
 		Elf64_Ehdr header;
 		if (pread(fd, &header, sizeof(header), 0) != (ssize_t)sizeof(header)) {
-			close(fd);
 			return -1;
 		}
 		phoff = header.e_phoff;
@@ -71,7 +72,6 @@ _GetElfInterpreter(const char* path, char* buffer, size_t size)
 	} else if (ident[EI_CLASS] == ELFCLASS32) {
 		Elf32_Ehdr header;
 		if (pread(fd, &header, sizeof(header), 0) != (ssize_t)sizeof(header)) {
-			close(fd);
 			return -1;
 		}
 		phoff = header.e_phoff;
@@ -79,12 +79,10 @@ _GetElfInterpreter(const char* path, char* buffer, size_t size)
 		phnum = header.e_phnum;
 		phdrSize = sizeof(Elf32_Phdr);
 	} else {
-		close(fd);
 		return -1;
 	}
 
 	if (phentsize < phdrSize || phnum == 0 || phnum > 1024) {
-		close(fd);
 		return -1;
 	}
 
@@ -125,7 +123,6 @@ _GetElfInterpreter(const char* path, char* buffer, size_t size)
 		break;
 	}
 
-	close(fd);
 	return result;
 }
 
@@ -150,15 +147,14 @@ CheckDynamicLoader(const char* path, char* detail, size_t detailSize)
 	int pipeFd[2];
 	if (pipe2(pipeFd, O_CLOEXEC) != 0)
 		return B_OK;
+	FileDescriptorCloser pipeReadCloser(pipeFd[0]);
+	FileDescriptorCloser pipeWriteCloser(pipeFd[1]);
 
 	// Raw clone, not fork(): the child only execs, and fork() would run the
 	// atfork handlers, opening /dev/nexus for a team that never lives.
 	pid_t pid = syscall(SYS_clone, SIGCHLD, 0, NULL, NULL, 0);
-	if (pid < 0) {
-		close(pipeFd[0]);
-		close(pipeFd[1]);
+	if (pid < 0)
 		return B_OK;
-	}
 
 	if (pid == 0) {
 		// async-signal-safe only: this parent may be multi-threaded
@@ -172,7 +168,8 @@ CheckDynamicLoader(const char* path, char* detail, size_t detailSize)
 		_exit(127);
 	}
 
-	close(pipeFd[1]);
+	// The read loop below waits for EOF, so the parent's copy must go now.
+	pipeWriteCloser.Delete();
 
 	// the loader names the offending library first; the head is enough
 	char buffer[2048];
@@ -186,7 +183,6 @@ CheckDynamicLoader(const char* path, char* detail, size_t detailSize)
 		if (total >= sizeof(buffer) - 1)
 			break;
 	}
-	close(pipeFd[0]);
 	buffer[total] = '\0';
 
 	int status;
@@ -252,16 +248,6 @@ WaitForExecStatus(int fd, bigtime_t timeout)
 		if (bytesRead == (ssize_t)sizeof(status))
 			return status;
 	}
-}
-
-
-void
-CloseExecStatusPipe(int readFd, int writeFd)
-{
-	if (readFd >= 0)
-		close(readFd);
-	if (writeFd >= 0)
-		close(writeFd);
 }
 
 

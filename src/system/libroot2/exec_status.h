@@ -23,9 +23,6 @@ status_t	CheckDynamicLoader(const char* path, char* detail,
 // execs (B_OK, the CLOEXEC write end closed) or it reports a failure status.
 status_t	WaitForExecStatus(int fd, bigtime_t timeout);
 
-// Closes both ends after a failed or abandoned load.
-void		CloseExecStatusPipe(int readFd, int writeFd);
-
 
 }
 

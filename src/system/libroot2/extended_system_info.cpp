@@ -9,6 +9,8 @@
 #include <util/KMessage.h>
 #include <VRefCache.h>
 
+#include <AutoDeleter.h>
+
 #include "proc_read.h"
 
 
@@ -27,9 +29,9 @@ get_extended_team_info(team_id teamID, uint32 flags, KMessage& info)
 
 	int commFd = proc_dir_open_file(&dir, "comm");
 	if (commFd >= 0) {
+		FileDescriptorCloser commFdCloser(commFd);
 		if (proc_read_all(commFd, name, sizeof(name)) <= 0)
 			name[0] = '\0';
-		close(commFd);
 
 		size_t len = strlen(name);
 		if (len > 0 && name[len - 1] == '\n')
@@ -57,35 +59,25 @@ get_extended_team_info(team_id teamID, uint32 flags, KMessage& info)
 	proc_dir_close(&dir);
 	if (cwdFd < 0)
 		return B_ERROR;
+	FileDescriptorCloser cwdFdCloser(cwdFd);
 
 	struct stat cwdStat;
-	if (fstat(cwdFd, &cwdStat) != 0) {
-		close(cwdFd);
+	if (fstat(cwdFd, &cwdStat) != 0)
 		return B_ERROR;
-	}
 
-	if (info.AddString("name", name) != B_OK) {
-		close(cwdFd);
+	if (info.AddString("name", name) != B_OK)
 		return B_ERROR;
-	}
 
-	if (info.AddString("cwd path", cwdBuffer) != B_OK) {
-		close(cwdFd);
+	if (info.AddString("cwd path", cwdBuffer) != B_OK)
 		return B_ERROR;
-	}
 
-	if (info.AddInt64("cwd device", (int64)cwdStat.st_dev) != B_OK) {
-		close(cwdFd);
+	if (info.AddInt64("cwd device", (int64)cwdStat.st_dev) != B_OK)
 		return B_ERROR;
-	}
 
-	if (info.AddInt64("cwd directory", (int64)cwdStat.st_ino) != B_OK) {
-		close(cwdFd);
+	if (info.AddInt64("cwd directory", (int64)cwdStat.st_ino) != B_OK)
 		return B_ERROR;
-	}
 
 	BPrivate::vref_handle h = BPrivate::VRefCache::AcquireFromFd(cwdFd);
-	close(cwdFd);
 	if (h.id < 0)
 		return B_ERROR;
 

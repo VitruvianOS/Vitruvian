@@ -22,6 +22,9 @@
 #include <sys/stat.h>
 #include <sys/wait.h>
 
+#include <AutoDeleter.h>
+#include <AutoDeleterPosix.h>
+
 #include <new>
 #include <map>
 #include <set>
@@ -433,10 +436,10 @@ IsEntrylessElf(const char* path)
 	int fd = open(path, O_RDONLY | O_CLOEXEC);
 	if (fd < 0)
 		return false;
+	FileDescriptorCloser fdCloser(fd);
 
 	unsigned char buffer[sizeof(Elf64_Ehdr)];
 	ssize_t length = read(fd, buffer, sizeof(buffer));
-	close(fd);
 	if (length < (ssize_t)sizeof(Elf32_Ehdr)
 		|| memcmp(buffer, ELFMAG, SELFMAG) != 0) {
 		return false;
@@ -487,6 +490,8 @@ Team::LoadImage(int32 argc, const char** argv, const char** envp,
 	int statusPipe[2] = { -1, -1 };
 	if (_execStatusFd != NULL && pipe2(statusPipe, O_CLOEXEC) != 0)
 		return B_NO_MORE_FDS;
+	FileDescriptorCloser statusPipeReadCloser(statusPipe[0]);
+	FileDescriptorCloser statusPipeWriteCloser(statusPipe[1]);
 
 	TRACE("LoadImage: about to clone(), gNexus=%d gNexusArea=%d gNexusNodeMonitor=%d\n",
 		gNexus, gNexusArea, gNexusNodeMonitor);
@@ -495,7 +500,6 @@ Team::LoadImage(int32 argc, const char** argv, const char** envp,
 	if (pid == -1) {
 		TRACE("load_image: clone failed: %s\n", strerror(errno));
 		fprintf(stderr, "load_image: clone failed: %s\n", strerror(errno));
-		CloseExecStatusPipe(statusPipe[0], statusPipe[1]);
 		return errno == EAGAIN ? B_NO_MORE_TEAMS : B_ERROR;
 	}
 
@@ -572,9 +576,6 @@ Team::LoadImage(int32 argc, const char** argv, const char** envp,
 		_exit(127);
 	}
 
-	if (statusPipe[1] >= 0)
-		close(statusPipe[1]);
-
 	int nexus = BKernelPrivate::Team::GetNexusDescriptor();
 	// Creator-side registration: nexus pre-creates the child's team, so a
 	// resume_thread() that lands before the child opens /dev/nexus is kept.
@@ -587,7 +588,6 @@ Team::LoadImage(int32 argc, const char** argv, const char** envp,
 		pthread_mutex_lock(&gDetachedPidsLock);
 		TrackDetachedPidLocked(pid);
 		pthread_mutex_unlock(&gDetachedPidsLock);
-		CloseExecStatusPipe(statusPipe[0], -1);
 		return B_BAD_THREAD_ID;
 	}
 
@@ -598,7 +598,7 @@ Team::LoadImage(int32 argc, const char** argv, const char** envp,
 	}
 
 	if (_execStatusFd != NULL)
-		*_execStatusFd = statusPipe[0];
+		*_execStatusFd = statusPipeReadCloser.Detach();
 
 	TRACE("load_image: success\n");
 	return id;
@@ -632,10 +632,10 @@ _get_team_usage_info(team_id team, int32 who, team_usage_info* info, size_t size
 		proc_dir_close(&dir);
 		return B_BAD_TEAM_ID;
 	}
+	FileDescriptorCloser fdCloser(fd);
 
 	char buffer[1024];
 	ssize_t dataRead = proc_read_all(fd, buffer, sizeof(buffer));
-	close(fd);
 	struct proc_stat_info stat;
 	if (dataRead <= 0 || !proc_parse_stat(buffer, &stat)) {
 		proc_dir_close(&dir);
@@ -655,10 +655,15 @@ _get_team_usage_info(team_id team, int32 who, team_usage_info* info, size_t size
 	int taskFd = proc_dir_open_file(&dir, "task");
 	proc_dir_close(&dir);
 	if (taskFd >= 0) {
+		FileDescriptorCloser taskFdCloser(taskFd);
 		unsigned long long sumNs = 0;
 		bool any = false;
 		DIR* tasks = fdopendir(taskFd);
 		if (tasks != NULL) {
+			DirCloser tasksCloser(tasks);
+			// closedir() owns the descriptor fdopendir() took over.
+			taskFdCloser.Detach();
+
 			struct dirent* entry;
 			while ((entry = readdir(tasks)) != NULL) {
 				if (entry->d_name[0] < '0' || entry->d_name[0] > '9')
@@ -671,9 +676,7 @@ _get_team_usage_info(team_id team, int32 who, team_usage_info* info, size_t size
 					any = true;
 				}
 			}
-			closedir(tasks);
-		} else
-			close(taskFd);
+		}
 
 		if (any && sumNs / 1000 > tickUs) {
 			proc_split_cpu_time(sumNs / 1000, stat.utimeTicks,
@@ -744,6 +747,7 @@ _GetTeamInfoFrom(int dirFd, const char* prefix, team_id id, team_info* info,
 	int statusFd = _OpenPrefixed(dirFd, prefix, "status");
 	if (statusFd < 0)
 		return B_BAD_TEAM_ID;
+	FileDescriptorCloser statusFdCloser(statusFd);
 
 	if (proc_read_all(statusFd, buffer, sizeof(buffer)) > 0) {
 		struct proc_status_info status;
@@ -757,15 +761,14 @@ _GetTeamInfoFrom(int dirFd, const char* prefix, team_id id, team_info* info,
 			info->parent = (team_id)status.ppid;
 		}
 	}
-	close(statusFd);
 
 	info->argc = 0;
 	info->args[0] = '\0';
 
 	int cmdFd = _OpenPrefixed(dirFd, prefix, "cmdline");
 	if (cmdFd >= 0) {
+		FileDescriptorCloser cmdFdCloser(cmdFd);
 		ssize_t length = proc_read_all(cmdFd, buffer, sizeof(buffer));
-		close(cmdFd);
 
 		if (length > 0) {
 			int argc = 0;
@@ -838,10 +841,10 @@ _GetTeamInfoFrom(int dirFd, const char* prefix, team_id id, team_info* info,
 
 	int statFd = _OpenPrefixed(dirFd, prefix, "stat");
 	if (statFd >= 0) {
+		FileDescriptorCloser statFdCloser(statFd);
 		char statBuffer[1024];
 		ssize_t length = proc_read_all(statFd, statBuffer,
 			sizeof(statBuffer));
-		close(statFd);
 
 		struct proc_stat_info stat;
 		if (length > 0 && proc_parse_stat(statBuffer, &stat)) {
@@ -1027,13 +1030,11 @@ _kern_process_info(pid_t process, int32 which)
 			proc_dir_close(&dir);
 			if (fd < 0)
 				return -1;
+			FileDescriptorCloser fdCloser(fd);
 
 			char buffer[1024];
-			if (proc_read_all(fd, buffer, sizeof(buffer)) <= 0) {
-				close(fd);
+			if (proc_read_all(fd, buffer, sizeof(buffer)) <= 0)
 				return -1;
-			}
-			close(fd);
 
 			struct proc_status_info status;
 			if (!proc_parse_status(buffer, &status))

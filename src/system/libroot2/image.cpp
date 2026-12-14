@@ -19,6 +19,8 @@
 #include <sys/sysmacros.h>
 #include <unistd.h>
 
+#include <AutoDeleter.h>
+
 #include <map>
 #include <string>
 #include <vector>
@@ -878,27 +880,22 @@ private:
 		int fd = open(path, O_RDONLY | O_NONBLOCK | O_NOCTTY | O_CLOEXEC);
 		if (fd < 0)
 			return;
+		FileDescriptorCloser fdCloser(fd);
+
 		struct stat st;
-		if (fstat(fd, &st) != 0 || !S_ISREG(st.st_mode)) {
-			close(fd);
+		if (fstat(fd, &st) != 0 || !S_ISREG(st.st_mode))
 			return;
-		}
 
 		ElfW(Ehdr) ehdr;
 		if (pread(fd, &ehdr, sizeof(ehdr), 0) != sizeof(ehdr)
-			|| memcmp(ehdr.e_ident, ELFMAG, SELFMAG) != 0) {
-			close(fd);
+			|| memcmp(ehdr.e_ident, ELFMAG, SELFMAG) != 0)
 			return;
-		}
 
 		std::vector<ElfW(Phdr)> phdrs(ehdr.e_phnum);
 		if (pread(fd, phdrs.data(), sizeof(ElfW(Phdr)) * ehdr.e_phnum,
 				ehdr.e_phoff)
-				!= (ssize_t)(sizeof(ElfW(Phdr)) * ehdr.e_phnum)) {
-			close(fd);
+				!= (ssize_t)(sizeof(ElfW(Phdr)) * ehdr.e_phnum))
 			return;
-		}
-		close(fd);
 
 		_FillLoadPhdrs(phdrs.data(), ehdr.e_phnum, base, info);
 	}
@@ -929,6 +926,7 @@ private:
 				return B_BAD_TEAM_ID;
 			return B_ERROR;
 		}
+		FileDescriptorCloser fdCloser(fd);
 
 		// Read once: the seq_file regenerates when seeked, which duplicates
 		// or skips records across successive calls. Capped allocation.
@@ -936,10 +934,9 @@ private:
 		size_t used = 0;
 		if (!proc_slurp(fd, &buffer, &used, kMaxMapsBytes)) {
 			int error = errno;
-			close(fd);
 			return error == EOVERFLOW ? B_NO_MEMORY : B_ERROR;
 		}
-		close(fd);
+		MemoryDeleter bufferDeleter(buffer);
 
 		std::vector<char*> lines;
 		char* cursor = buffer;
@@ -989,7 +986,6 @@ private:
 				images.push_back(image);
 		}
 
-		free(buffer);
 		return B_OK;
 	}
 

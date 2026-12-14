@@ -35,7 +35,9 @@ static const float kPillHeight = 22.0f;
 static const float kPillGap = 6.0f;
 
 static const char* kHatNames[9] = {
-	"Center", "N", "NE", "E", "SE", "S", "SW", "W", "NW"
+	B_TRANSLATE_MARK("Center"), B_TRANSLATE_MARK("N"), B_TRANSLATE_MARK("NE"),
+	B_TRANSLATE_MARK("E"), B_TRANSLATE_MARK("SE"), B_TRANSLATE_MARK("S"),
+	B_TRANSLATE_MARK("SW"), B_TRANSLATE_MARK("W"), B_TRANSLATE_MARK("NW")
 };
 
 
@@ -383,7 +385,13 @@ TestPanel::Refresh(BJoystick* joystick, const CalibrationSettings& calibration)
 				if (i > 0)
 					text << "   ";
 				uint8 value = hats[i] <= 8 ? hats[i] : 0;
-				text << "Hat " << i << ": " << kHatNames[value];
+				BString entry(B_TRANSLATE("Hat %index%: %direction%"));
+				BString index;
+				index << i;
+				entry.ReplaceFirst("%index%", index);
+				entry.ReplaceFirst("%direction%",
+					B_TRANSLATE(kHatNames[value]));
+				text << entry;
 			}
 			if (strcmp(fHatView->Text(), text.String()) != 0)
 				fHatView->SetText(text.String());

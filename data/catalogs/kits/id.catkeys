@@ -1,4 +1,4 @@
-1	indonesian	x-vnd.vos-libbe	2599604529
+1	indonesian	x-vnd.vos-libbe	1481802963
 All Rights Reserved.	AboutWindow		Hak Cipta dilindungi undang-undang.
 gold master	AboutWindow		master emas
 Undo	TextView		Batal
@@ -25,7 +25,7 @@ Paste	TextView		Tempel
 OK	AboutWindow		OKE
 %s MiB/s	StringForRate	units per second	%s MiB/d
 %s TiB	StringForSize	size unit	%s TiB
-Default Haiku window decorator.	Default decorator about box		Dekorator window bawaan Haiku.
+Default V\\OS window decorator.	Default decorator about box		Dekorator window bawaan V\\OS.
 %s GiB	StringForSize	size unit	%s GiB
 %s B	StringForSize	size unit, narrow space	%s B
 Remove replicant	Dragger		Hapus replicant

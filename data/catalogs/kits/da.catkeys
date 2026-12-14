@@ -1,4 +1,4 @@
-1	danish	x-vnd.vos-libbe	2491350405
+1	danish	x-vnd.vos-libbe	1373548839
 All Rights Reserved.	AboutWindow		Alle rettigheder forbeholdes.
 gold master	AboutWindow		guldmaster
 Undo	TextView		Fortryd
@@ -20,7 +20,7 @@ Can't delete this replicant from its original application. Life goes on.	Dragger
 Error	ZombieReplicantView		Fejl
 Paste	TextView		Indsæt
 OK	AboutWindow		O.k.
-Default Haiku window decorator.	Default decorator about box		Standard Haiku-vinduesdekoratør.
+Default V\\OS window decorator.	Default decorator about box		Standard V\\OS-vinduesdekoratør.
 Remove replicant	Dragger		Fjern replikant
 Version	AboutWindow		Version
 Red:	ColorControl		Rød:

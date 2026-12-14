@@ -1,4 +1,4 @@
-1	portuguese	x-vnd.vos-libbe	3818857331
+1	portuguese	x-vnd.vos-libbe	2701055765
 All Rights Reserved.	AboutWindow		Todos os Direitos Reservados.
 gold master	AboutWindow		gold master
 Undo	TextView		Desfazer
@@ -24,7 +24,7 @@ Paste	TextView		Colar
 OK	AboutWindow		OK
 %s MiB/s	StringForRate	units per second	%s MiB/s
 %s TiB	StringForSize	size unit	%s TiB
-Default Haiku window decorator.	Default decorator about box		O decorador de janelas predefinido do Haiku.
+Default V\\OS window decorator.	Default decorator about box		O decorador de janelas predefinido do V\\OS.
 %s GiB	StringForSize	size unit	%s GiB
 %s B	StringForSize	size unit, narrow space	%s B
 Remove replicant	Dragger		Remover replicante

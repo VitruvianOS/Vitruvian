@@ -1,4 +1,4 @@
-1	italian	x-vnd.vos-libbe	310849835
+1	italian	x-vnd.vos-libbe	3488015565
 All Rights Reserved.	AboutWindow		Tutti i diritti riservati.
 gold master	AboutWindow		gold master
 Undo	TextView		Annulla
@@ -25,7 +25,7 @@ Paste	TextView		Incolla
 OK	AboutWindow		OK
 %s MiB/s	StringForRate	units per second	%s MiB/s
 %s TiB	StringForSize	size unit	%s TiB
-Default Haiku window decorator.	Default decorator about box		Decoratore di finestre predefinito di Haiku. 
+Default V\\OS window decorator.	Default decorator about box		Decoratore di finestre predefinito di V\\OS. 
 %s GiB	StringForSize	size unit	%s GiB
 %s B	StringForSize	size unit, narrow space	%s B
 Remove replicant	Dragger		Rimuovi il replicante

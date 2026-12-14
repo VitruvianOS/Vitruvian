@@ -1,4 +1,4 @@
-1	czech	x-vnd.vos-libbe	310849835
+1	czech	x-vnd.vos-libbe	3488015565
 All Rights Reserved.	AboutWindow		Všechna práva vyhrazena.
 gold master	AboutWindow		zlatý mistr
 Undo	TextView		Zpět
@@ -25,7 +25,7 @@ Paste	TextView		Vložit
 OK	AboutWindow		OK
 %s MiB/s	StringForRate	units per second	%s MiB/s
 %s TiB	StringForSize	size unit	%s TiB
-Default Haiku window decorator.	Default decorator about box		Výchozí dekoratér oken Haiku.
+Default V\\OS window decorator.	Default decorator about box		Výchozí dekoratér oken V\\OS.
 %s GiB	StringForSize	size unit	%s GiB
 %s B	StringForSize	size unit, narrow space	%s B
 Remove replicant	Dragger		Odebrat replikanta

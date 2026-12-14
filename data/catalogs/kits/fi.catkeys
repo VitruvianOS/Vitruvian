@@ -1,4 +1,4 @@
-1	finnish	x-vnd.vos-libbe	310849835
+1	finnish	x-vnd.vos-libbe	3488015565
 All Rights Reserved.	AboutWindow		All Rights Reserved.
 gold master	AboutWindow		gold master
 Undo	TextView		Peru
@@ -25,7 +25,7 @@ Paste	TextView		Liitä
 OK	AboutWindow		Valmis
 %s MiB/s	StringForRate	units per second	%s Mebitavua/s
 %s TiB	StringForSize	size unit	%s Tebitavua
-Default Haiku window decorator.	Default decorator about box		Oletus Haiku-ikkunakoristemaalari.
+Default V\\OS window decorator.	Default decorator about box		Oletus V\\OS-ikkunakoristemaalari.
 %s GiB	StringForSize	size unit	%s Gibitavua
 %s B	StringForSize	size unit, narrow space	%s tavua
 Remove replicant	Dragger		Poista kopio

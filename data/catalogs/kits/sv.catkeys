@@ -1,4 +1,4 @@
-1	swedish	x-vnd.vos-libbe	310849835
+1	swedish	x-vnd.vos-libbe	3488015565
 All Rights Reserved.	AboutWindow		Alla rättigheter resarverade.
 gold master	AboutWindow		guld mästare
 Undo	TextView		Ångra
@@ -25,7 +25,7 @@ Paste	TextView		Klistra in
 OK	AboutWindow		OK
 %s MiB/s	StringForRate	units per second	%s MiB/s
 %s TiB	StringForSize	size unit	%s TiB
-Default Haiku window decorator.	Default decorator about box		Standard Haiku window decorator.
+Default V\\OS window decorator.	Default decorator about box		Standard V\\OS window decorator.
 %s GiB	StringForSize	size unit	%s GiB
 %s B	StringForSize	size unit, narrow space	%s B
 Remove replicant	Dragger		Ta bort replikant

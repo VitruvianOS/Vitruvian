@@ -1,4 +1,4 @@
-1	ukrainian	x-vnd.vos-libbe	310849835
+1	ukrainian	x-vnd.vos-libbe	3488015565
 All Rights Reserved.	AboutWindow		Всі права захищені.
 gold master	AboutWindow		золотий майстер
 Undo	TextView		Вікат дії
@@ -25,7 +25,7 @@ Paste	TextView		Вставити
 OK	AboutWindow		ОК
 %s MiB/s	StringForRate	units per second	%s MБ/с
 %s TiB	StringForSize	size unit	%s TБ
-Default Haiku window decorator.	Default decorator about box		Декоратор вікон Haiku за замовчуванням.
+Default V\\OS window decorator.	Default decorator about box		Декоратор вікон V\\OS за замовчуванням.
 %s GiB	StringForSize	size unit	%s ГБ
 %s B	StringForSize	size unit, narrow space	%s Б
 Remove replicant	Dragger		Прибрати реплікант

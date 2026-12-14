@@ -1,4 +1,4 @@
-1	english	x-vnd.vos-libbe	2599604529
+1	english	x-vnd.vos-libbe	1481802963
 All Rights Reserved.	AboutWindow		保留所有权利
 gold master	AboutWindow		最终测试版
 Undo	TextView		撤销
@@ -25,7 +25,7 @@ Paste	TextView		粘贴
 OK	AboutWindow		确定
 %s MiB/s	StringForRate	units per second	%s MiB/s
 %s TiB	StringForSize	size unit	%s TiB
-Default Haiku window decorator.	Default decorator about box		默认 Haiku 窗口主题。
+Default V\\OS window decorator.	Default decorator about box		默认 V\\OS 窗口主题。
 %s GiB	StringForSize	size unit	%s GiB
 %s B	StringForSize	size unit, narrow space	%s B
 Remove replicant	Dragger		删除克隆控件

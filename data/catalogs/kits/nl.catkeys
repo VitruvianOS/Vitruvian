@@ -1,4 +1,4 @@
-1	dutch; flemish	x-vnd.vos-libbe	2491350405
+1	dutch; flemish	x-vnd.vos-libbe	1373548839
 All Rights Reserved.	AboutWindow		Alle rechten voorbehouden.
 gold master	AboutWindow		gold master
 Undo	TextView		Ongedaan maken
@@ -20,7 +20,7 @@ Can't delete this replicant from its original application. Life goes on.	Dragger
 Error	ZombieReplicantView		Fout
 Paste	TextView		Plakken
 OK	AboutWindow		OK
-Default Haiku window decorator.	Default decorator about box		Standaard Haiku venster decoratie.
+Default V\\OS window decorator.	Default decorator about box		Standaard V\\OS venster decoratie.
 Remove replicant	Dragger		Replica verwijderen
 Version	AboutWindow		Versie
 Red:	ColorControl		Rood:

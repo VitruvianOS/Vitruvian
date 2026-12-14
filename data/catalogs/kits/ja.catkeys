@@ -1,4 +1,4 @@
-1	japanese	x-vnd.vos-libbe	310849835
+1	japanese	x-vnd.vos-libbe	3488015565
 All Rights Reserved.	AboutWindow		All Rights Reserved.
 gold master	AboutWindow		ゴールデンマスター
 Undo	TextView		元に戻す
@@ -25,7 +25,7 @@ Paste	TextView		貼り付け
 OK	AboutWindow		OK
 %s MiB/s	StringForRate	units per second	%s MiB/s
 %s TiB	StringForSize	size unit	%s TiB
-Default Haiku window decorator.	Default decorator about box		デフォルトの Haiku ウィンドウデコレーター。
+Default V\\OS window decorator.	Default decorator about box		デフォルトの V\\OS ウィンドウデコレーター。
 %s GiB	StringForSize	size unit	%s GiB
 %s B	StringForSize	size unit, narrow space	%s B
 Remove replicant	Dragger		レプリカントの削除

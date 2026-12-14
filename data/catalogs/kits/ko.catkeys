@@ -1,4 +1,4 @@
-1	korean	x-vnd.vos-libbe	2599604529
+1	korean	x-vnd.vos-libbe	1481802963
 All Rights Reserved.	AboutWindow		All Rights Reserved.
 gold master	AboutWindow		골드 마스터
 Undo	TextView		실행취소
@@ -25,7 +25,7 @@ Paste	TextView		붙여넣기
 OK	AboutWindow		확인
 %s MiB/s	StringForRate	units per second	%s MiB/s
 %s TiB	StringForSize	size unit	%s TiB
-Default Haiku window decorator.	Default decorator about box		기본 Haiku 윈도우 테마.
+Default V\\OS window decorator.	Default decorator about box		기본 V\\OS 윈도우 테마.
 %s GiB	StringForSize	size unit	%s GiB
 %s B	StringForSize	size unit, narrow space	%s B
 Remove replicant	Dragger		레플리컨트 제거

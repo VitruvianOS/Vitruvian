@@ -1,4 +1,4 @@
-1	turkish	x-vnd.vos-libbe	310849835
+1	turkish	x-vnd.vos-libbe	3488015565
 All Rights Reserved.	AboutWindow		Tüm hakları saklıdır.
 gold master	AboutWindow		altın kopya
 Undo	TextView		Geri al
@@ -25,7 +25,7 @@ Paste	TextView		Yapıştır
 OK	AboutWindow		Tamam
 %s MiB/s	StringForRate	units per second	%s MiB/sn
 %s TiB	StringForSize	size unit	%s TiB
-Default Haiku window decorator.	Default decorator about box		Saptanmış Haiku pencere dekorcusu.
+Default V\\OS window decorator.	Default decorator about box		Saptanmış V\\OS pencere dekorcusu.
 %s GiB	StringForSize	size unit	%s GiB
 %s B	StringForSize	size unit, narrow space	%s B
 Remove replicant	Dragger		Yineleneni kaldır

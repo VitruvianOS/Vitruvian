@@ -1,4 +1,4 @@
-1	catalan; valencian	x-vnd.vos-libbe	310849835
+1	catalan; valencian	x-vnd.vos-libbe	3488015565
 All Rights Reserved.	AboutWindow		Tots els drets reservats.
 gold master	AboutWindow		candidat
 Undo	TextView		Desfés
@@ -25,7 +25,7 @@ Paste	TextView		Enganxa
 OK	AboutWindow		D'acord
 %s MiB/s	StringForRate	units per second	%s MiB/s
 %s TiB	StringForSize	size unit	%s TiB
-Default Haiku window decorator.	Default decorator about box		Decorador de finestres per defecte del Haiku
+Default V\\OS window decorator.	Default decorator about box		Decorador de finestres per defecte del V\\OS
 %s GiB	StringForSize	size unit	%s GiB
 %s B	StringForSize	size unit, narrow space	%s B
 Remove replicant	Dragger		Suprimeix el replicant

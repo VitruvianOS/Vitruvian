@@ -664,15 +664,6 @@ int modeset_setup_dev(int fd, drmModeRes *res, drmModeConnector *conn,
 		return -EFAULT;
 	}
 
-	for (int i = 0; i < conn->count_modes; i++) {
-		fprintf(stderr, "mode %ux%u%s%s\n",
-			conn->modes[i].hdisplay, conn->modes[i].vdisplay,
-			(conn->modes[i].type & DRM_MODE_TYPE_PREFERRED)
-				? " [preferred]" : "",
-			(conn->modes[i].type & DRM_MODE_TYPE_USERDEF)
-				? " [cmdline]" : "");
-	}
-
 	const drmModeModeInfo* picked = modeset_pick_mode(fd, conn);
 	if (picked == NULL) {
 		fprintf(stderr, "no usable mode for connector %u\n",
@@ -903,7 +894,6 @@ int modeset_create_fb(int fd, struct modeset_dev *dev)
 		return -errno;
 	}
 
-	printf("offset %llu\n", (unsigned long long)mreq.offset);
 	dev->map = mmap(0, dev->size, PROT_READ | PROT_WRITE, MAP_SHARED,
 		        fd, mreq.offset);
 	if (dev->map == MAP_FAILED) {

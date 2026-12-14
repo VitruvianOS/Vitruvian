@@ -540,7 +540,7 @@ BAlert::_CreateTypeIcon()
 	if (Type() == B_EMPTY_ALERT)
 		return NULL;
 
-	// The icons are in the app_server resources
+	// The icons are in the libbe resources
 	BBitmap* icon = NULL;
 
 	// Which icon are we trying to load?

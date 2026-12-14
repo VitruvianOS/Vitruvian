@@ -9,6 +9,7 @@ AddOn(
 	RDEF
 	CountryFlags.rdef
 	LanguageFlags.rdef
+	AlertIcons.rdef
 )
 
 UsePrivateHeaders(be app interface kernel print shared locale libroot shared system)

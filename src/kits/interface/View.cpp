@@ -1632,7 +1632,9 @@ BView::DragMessage(BMessage* message, BBitmap* image,
 		BMessage::Private::CollectSendBufferCaps(buffer, &dragCaps,
 			&dragCapCount);
 
-		if (dragCapCount > 1024) {
+		// nexus PORT_MAX_MESSAGE_CAPS
+		static const size_t kMaxMessageCaps = 4096;
+		if (dragCapCount > kMaxMessageCaps) {
 			// Refuse before sending, a failed flush would leave the
 			// half-built request queued.
 			fprintf(stderr, "BView::DragMessage() - too many references\n");

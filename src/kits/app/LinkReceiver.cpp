@@ -20,7 +20,10 @@
 #include <string.h>
 #include <new>
 
+#include <vector>
+
 #include <ServerProtocol.h>
+#include <VRefCache.h>
 #include <String.h>
 #include <Region.h>
 #include <GradientLinear.h>
@@ -234,13 +237,67 @@ LinkReceiver::AdjustReplyBuffer(bigtime_t timeout)
 }
 
 
+// Consumes the message at the head of the port that is too large for the
+// receive buffer, releasing its caps, so one bad message cannot wedge the port.
+static status_t
+discard_head_message(port_id port)
+{
+	ssize_t size = port_buffer_size_etc(port, B_RELATIVE_TIMEOUT, 0);
+	if (size < 0)
+		return size;
+
+	char* buffer = (char*)malloc(size > 0 ? size : 1);
+	if (buffer == NULL)
+		return B_NO_MEMORY;
+	std::vector<port_cap_out> caps(16);
+	status_t status;
+	for (;;) {
+		int32 code;
+		size_t bytes = size;
+		size_t count = caps.size();
+		status = read_port_with_caps(port, &code, buffer, &bytes,
+			caps.data(), &count, B_RELATIVE_TIMEOUT, 0);
+		if (status == B_INTERRUPTED)
+			continue;
+		if (status == B_BUFFER_OVERFLOW && count > caps.size()) {
+			caps.resize(count);
+			continue;
+		}
+		if (status >= 0)
+			count = count < caps.size() ? count : caps.size();
+		else
+			count = 0;
+		if (count > 0) {
+			std::vector<BPrivate::vref_ticket> tickets(count);
+			BPrivate::VRefCache::AdoptCaps(caps.data(), count,
+				tickets.data());
+			for (size_t i = 0; i < count; i++) {
+				if (caps[i].kind == B_PORT_CAP_VREF
+						&& tickets[i] != BPrivate::B_INVALID_VREF_TICKET) {
+					BPrivate::VRefCache::Release(caps[i].vref_id_,
+						tickets[i]);
+				}
+			}
+		}
+		break;
+	}
+	free(buffer);
+	return status < 0 ? status : B_OK;
+}
+
+
 status_t
 LinkReceiver::ReadFromPort(bigtime_t timeout)
 {
 	// we are here so it means we finished reading the buffer contents
 	ResetBuffer();
 
-	status_t err = AdjustReplyBuffer(timeout);
+	status_t err;
+	while ((err = AdjustReplyBuffer(timeout)) == B_ERROR) {
+		// message larger than we accept: drop it and keep serving
+		if (discard_head_message(fReceivePort) != B_OK)
+			return err;
+	}
 	if (err < B_OK)
 		return err;
 
@@ -250,36 +307,82 @@ LinkReceiver::ReadFromPort(bigtime_t timeout)
 	STRACE(("info: LinkReceiver reading port %ld.\n", fReceivePort));
 	while (true) {
 		if (fCapAware) {
-			// Best-effort cap pickup; overflow degrades to no-caps.
+			// The kernel reports the needed sizes, grow and retry.
 			size_t bufSz = fRecvBufferSize;
-			port_cap_out localCaps[16];
-			size_t capCount = 16;
+			port_cap_out stackCaps[16];
+			port_cap_out* caps = stackCaps;
+			size_t capsCapacity = 16;
+			size_t capCount = 0;
 			uint32 flags = (timeout != B_INFINITE_TIMEOUT)
 				? B_TIMEOUT : 0;
 			bigtime_t to = (timeout != B_INFINITE_TIMEOUT)
 				? timeout : B_INFINITE_TIMEOUT;
-			do {
+			for (;;) {
 				bufSz = fRecvBufferSize;
-				capCount = 16;
+				capCount = capsCapacity;
 				bytesRead = read_port_with_caps(fReceivePort, &code,
-					fRecvBuffer, &bufSz, localCaps, &capCount,
-					flags, to);
-			} while (bytesRead == B_INTERRUPTED);
+					fRecvBuffer, &bufSz, caps, &capCount, flags, to);
+				if (bytesRead == B_INTERRUPTED)
+					continue;
+				if (bytesRead != B_BUFFER_OVERFLOW)
+					break;
+
+				bool grew = false;
+				if (capCount > capsCapacity) {
+					port_cap_out* bigger = (port_cap_out*)malloc(
+						capCount * sizeof(port_cap_out));
+					if (bigger == NULL) {
+						bytesRead = B_NO_MEMORY;
+						break;
+					}
+					if (caps != stackCaps)
+						free(caps);
+					caps = bigger;
+					capsCapacity = capCount;
+					grew = true;
+				}
+				if (bufSz > (size_t)fRecvBufferSize
+						&& bufSz <= kMaxBufferSize) {
+					char* buffer = (char*)malloc(bufSz);
+					if (buffer == NULL) {
+						bytesRead = B_NO_MEMORY;
+						break;
+					}
+					free(fRecvBuffer);
+					fRecvBuffer = buffer;
+					fRecvBufferSize = bufSz;
+					grew = true;
+				}
+				if (!grew)
+					break;
+			}
+
+			free(fReceivedCaps);
+			fReceivedCaps = NULL;
+			fReceivedCapCount = 0;
+			fReceivedCapCapacity = 0;
+
 			if (bytesRead >= 0) {
 				bytesRead = (ssize_t)bufSz;
 				if (capCount > 0) {
-					port_cap_out* grown = (port_cap_out*)malloc(
-						capCount * sizeof(port_cap_out));
-					if (grown != NULL) {
-						memcpy(grown, localCaps,
+					if (caps != stackCaps) {
+						fReceivedCaps = caps;
+						caps = stackCaps;
+					} else {
+						fReceivedCaps = (port_cap_out*)malloc(
 							capCount * sizeof(port_cap_out));
-						free(fReceivedCaps);
-						fReceivedCaps = grown;
+						if (fReceivedCaps != NULL)
+							memcpy(fReceivedCaps, stackCaps,
+								capCount * sizeof(port_cap_out));
+					}
+					if (fReceivedCaps != NULL) {
 						fReceivedCapCount = capCount;
 						fReceivedCapCapacity = capCount;
 					}
 				}
 			}
+			if (caps != stackCaps)
+				free(caps);
 		} else if (timeout != B_INFINITE_TIMEOUT) {
 			do {
 				bytesRead = read_port_etc(fReceivePort, &code, fRecvBuffer,

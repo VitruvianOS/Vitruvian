@@ -3,6 +3,7 @@
  * Distributed under the terms of the GPL License.
  */
 
+#include <Catalog.h>
 #include <pwd.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -21,6 +22,10 @@
 #include <WindowPrivate.h>
 #include <kernel/util/KMessage.h>
 #include <LaunchDaemonDefs.h>
+
+
+#undef B_TRANSLATION_CONTEXT
+#define B_TRANSLATION_CONTEXT "LoginWindow"
 
 
 static const char* kAppSignature = "application/x-vnd.vos-login";
@@ -79,7 +84,7 @@ LoginWindow::LoginWindow(bool unlockMode)
 	BRect boxFrame(Bounds());
 	boxFrame.InsetBy(10, 10);
 	BBox* box = new BBox(boxFrame, "box", B_FOLLOW_NONE);
-	box->SetLabel(unlockMode ? "Screen locked" : "Log in");
+	box->SetLabel(unlockMode ? B_TRANSLATE("Screen locked") : B_TRANSLATE("Log in"));
 	top->AddChild(box);
 
 	// Pre-fill with our own login name unless we are vos_login.
@@ -94,23 +99,23 @@ LoginWindow::LoginWindow(bool unlockMode)
 	if (unlockMode) {
 		// Unlock is only for the session user; the name is not editable.
 		fUser = NULL;
-		fPassword = new BTextControl(r, "password", "Password:", "", NULL,
+		fPassword = new BTextControl(r, "password", B_TRANSLATE("Password:"), "", NULL,
 			B_FOLLOW_NONE);
 		fPassword->TextView()->HideTyping(true);
-		fPassword->SetDivider(be_plain_font->StringWidth("Password:") + 12);
+		fPassword->SetDivider(be_plain_font->StringWidth(B_TRANSLATE("Password:")) + 12);
 		box->AddChild(fPassword);
 		r.OffsetBy(0, 32);
 	} else {
-		fUser = new BTextControl(r, "user", "Username:", defaultUser, NULL,
+		fUser = new BTextControl(r, "user", B_TRANSLATE("Username:"), defaultUser, NULL,
 			B_FOLLOW_NONE);
-		fUser->SetDivider(be_plain_font->StringWidth("Password:") + 12);
+		fUser->SetDivider(be_plain_font->StringWidth(B_TRANSLATE("Password:")) + 12);
 		box->AddChild(fUser);
 
 		r.OffsetBy(0, 32);
-		fPassword = new BTextControl(r, "password", "Password:", "", NULL,
+		fPassword = new BTextControl(r, "password", B_TRANSLATE("Password:"), "", NULL,
 			B_FOLLOW_NONE);
 		fPassword->TextView()->HideTyping(true);
-		fPassword->SetDivider(be_plain_font->StringWidth("Password:") + 12);
+		fPassword->SetDivider(be_plain_font->StringWidth(B_TRANSLATE("Password:")) + 12);
 		box->AddChild(fPassword);
 		r.OffsetBy(0, 32);
 	}
@@ -120,7 +125,8 @@ LoginWindow::LoginWindow(bool unlockMode)
 	box->AddChild(fStatus);
 
 	fLoginButton = new BButton(BRect(300, 130, 380, 155), "login",
-		unlockMode ? "Unlock" : "Log in", new BMessage(kMsgLogin),
+		unlockMode ? B_TRANSLATE("Unlock") : B_TRANSLATE("Log in"),
+		new BMessage(kMsgLogin),
 		B_FOLLOW_NONE);
 	fLoginButton->MakeDefault(true);
 	box->AddChild(fLoginButton);
@@ -146,7 +152,7 @@ LoginWindow::MessageReceived(BMessage* msg)
 				? fUser->Text() : NULL);
 			const char* pass = fPassword->Text();
 			if (!fUnlockMode && (user == NULL || *user == '\0')) {
-				_ShowError("Enter a user name.");
+				_ShowError(B_TRANSLATE("Enter a user name."));
 				break;
 			}
 			// Enter in the user field moves on to the password.
@@ -156,22 +162,21 @@ LoginWindow::MessageReceived(BMessage* msg)
 				break;
 			}
 			fLoginButton->SetEnabled(false);
-			fStatus->SetText(fUnlockMode ? "Authenticating..."
-				: "Authenticating...");
+			fStatus->SetText(B_TRANSLATE("Authenticating" B_UTF8_ELLIPSIS));
 
 			if (fUnlockMode) {
 				struct passwd* self = getpwuid(getuid());
 				user = (self != NULL && self->pw_name != NULL)
 					? self->pw_name : NULL;
 				if (user == NULL) {
-					_ShowError("No session user.");
+					_ShowError(B_TRANSLATE("No session user."));
 					fLoginButton->SetEnabled(true);
 					break;
 				}
 				status_t s = _SendUnlockAuth(user, pass);
 				fPassword->SetText("");
 				if (s != B_OK) {
-					_ShowError("Authentication failed.");
+					_ShowError(B_TRANSLATE("Authentication failed."));
 					fLoginButton->SetEnabled(true);
 					break;
 				}
@@ -183,7 +188,7 @@ LoginWindow::MessageReceived(BMessage* msg)
 			status_t s = _SendAuthRequest(user, pass);
 			fPassword->SetText("");
 			if (s != B_OK) {
-				_ShowError("Authentication failed.");
+				_ShowError(B_TRANSLATE("Authentication failed."));
 				fLoginButton->SetEnabled(true);
 				break;
 			}
@@ -194,7 +199,7 @@ LoginWindow::MessageReceived(BMessage* msg)
 		case kMsgCancel:
 			if (fUnlockMode) {
 				// No escape from the lock screen.
-				_ShowError("Screen is locked.");
+				_ShowError(B_TRANSLATE("Screen is locked."));
 				break;
 			}
 			be_app->PostMessage(B_QUIT_REQUESTED);

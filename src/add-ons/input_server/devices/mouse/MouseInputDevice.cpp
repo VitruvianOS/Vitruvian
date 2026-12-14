@@ -269,6 +269,8 @@ private:
 			friend class MouseInputDevice;
 
 			char*				_BuildShortName() const;
+			const char*			_HardwareName() const;
+			void				_SetName(const BString& name);
 
 	static	status_t			_ControlThreadEntry(void* arg);
 			void				_ControlThread();
@@ -977,6 +979,25 @@ MouseDevice::_BuildShortName() const
 	name << index;
 
 	return strdup(name.String());
+}
+
+
+const char*
+MouseDevice::_HardwareName() const
+{
+	if (fEvdevHandle != NULL)
+		return libevdev_get_name(fEvdevHandle);
+	if (fUseLibinput && fLibinputDev != NULL)
+		return libinput_device_get_name(fLibinputDev);
+	return NULL;
+}
+
+
+void
+MouseDevice::_SetName(const BString& name)
+{
+	free(fDeviceRef.name);
+	fDeviceRef.name = strdup(name.String());
 }
 
 
@@ -2823,6 +2844,29 @@ MouseInputDevice::_AddDevice(const char* path)
 	if (classifyStatus != B_OK) {
 		delete device;
 		return classifyStatus;
+	}
+
+	// Settings are saved under the device's name, so take it from the
+	// hardware: the event node's number changes with the port and the order
+	// of discovery.
+	const char* hardware = device->_HardwareName();
+	if (hardware != NULL && hardware[0] != '\0') {
+		BString base(hardware);
+		base.Trim();
+		if (device->IsTouchpad() && !_NameSaysTouchpad(base))
+			base << " Touchpad";
+
+		// two of the same model get a number
+		BString name(base);
+		int32 number = 2;
+		for (int32 i = 0; i < fDevices.CountItems(); i++) {
+			if (name == fDevices.ItemAt(i)->DeviceRef()->name) {
+				name = base;
+				name << ' ' << number++;
+				i = -1;
+			}
+		}
+		device->_SetName(name);
 	}
 
 	if (!fDevices.AddItem(device)) {

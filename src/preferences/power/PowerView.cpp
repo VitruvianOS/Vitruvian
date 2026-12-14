@@ -391,6 +391,8 @@ PowerView::AttachedToWindow()
 		&& fDriverInterface->GetBatteryCount() > 0;
 	fBatteryCriticalMenu->SetEnabled(hasBattery);
 	fNotificationsCheckBox->SetEnabled(hasBattery);
+	// Without a battery an installed item can only be removed.
+	fDeskbarCheckBox->SetEnabled(hasBattery || fDeskbarCheckBox->Value() == B_CONTROL_ON);
 
 	BMenuField* menus[] = { fPowerKeyMenu, fRebootKeyMenu, fSuspendKeyMenu,
 		fHibernateKeyMenu, fLidMenu, fIdleMenu, fDisplayOffMenu,

@@ -121,6 +121,9 @@ PowerStatusView::_Init()
 	fPercent = 1.0;
 	fTimeLeft = 0;
 
+	fHasBattery = false;
+	memset(&fBatteryInfo, 0, sizeof(fBatteryInfo));
+
 	fHasNotifiedLowBattery = false;
 
 	add_system_beep_event("Battery critical");
@@ -596,6 +599,11 @@ PowerStatusView::ToMessage(BMessage* archive) const
 void
 PowerStatusView::_GetBatteryInfo(int batteryID, battery_info* batteryInfo)
 {
+	if (fDriverInterface == NULL) {
+		memset(batteryInfo, 0, sizeof(battery_info));
+		return;
+	}
+
 	if (batteryID >= 0) {
 		fDriverInterface->GetBatteryInfo(batteryID, batteryInfo);
 	} else {
@@ -740,9 +748,11 @@ PowerStatusReplicant::~PowerStatusReplicant()
 			fExtendedWindow = NULL;
 	}
 
-	fDriverInterface->StopWatching(this);
-	fDriverInterface->Disconnect();
-	fDriverInterface->ReleaseReference();
+	if (fDriverInterface != NULL) {
+		fDriverInterface->StopWatching(this);
+		fDriverInterface->Disconnect();
+		fDriverInterface->ReleaseReference();
+	}
 
 	_SaveSettings();
 }
@@ -881,6 +891,10 @@ PowerStatusReplicant::_AboutRequested()
 void
 PowerStatusReplicant::_Init()
 {
+	fExtendedWindow = NULL;
+	fMessengerExist = false;
+	fExtWindowMessenger = NULL;
+
 	fDriverInterface = new ACPIDriverInterface;
 	if (fDriverInterface->Connect() != B_OK) {
 		delete fDriverInterface;
@@ -899,10 +913,6 @@ PowerStatusReplicant::_Init()
 		_Quit();
 		return;
 	}
-
-	fExtendedWindow = NULL;
-	fMessengerExist = false;
-	fExtWindowMessenger = NULL;
 
 	fDriverInterface->StartWatching(this);
 }
@@ -975,6 +985,9 @@ PowerStatusReplicant::_SaveSettings()
 void
 PowerStatusReplicant::_OpenExtendedWindow()
 {
+	if (fDriverInterface == NULL)
+		return;
+
 	if (!fExtendedWindow) {
 		fExtendedWindow = new ExtendedInfoWindow(fDriverInterface);
 		fExtWindowMessenger = new BMessenger(NULL, fExtendedWindow);

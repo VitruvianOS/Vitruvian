@@ -25,6 +25,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <unistd.h>
 
 #include <AppDefs.h>
@@ -643,6 +644,11 @@ MouseDevice::_Classify()
 		close(fd);
 		return B_BAD_TYPE;
 	}
+
+	// Events become the messages' "when", which counts as system_time() does;
+	// the kernel stamps them with the calendar clock unless told otherwise.
+	if (libevdev_set_clock_id(evdev, CLOCK_BOOTTIME) != 0)
+		LOG_ERROR("MouseDevice: cannot set the event clock of %s\n", fPath.String());
 
 	struct stat st;
 	if (fstat(fd, &st) == 0)

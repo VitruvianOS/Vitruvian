@@ -5,6 +5,8 @@
 
 #include "ShareListItem.h"
 
+#include <Catalog.h>
+
 
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "NetworkShares"
@@ -34,11 +36,11 @@ ShareListItem::UpdateItemText()
 		<< VosNetworkSharesModeName(spec.mode) << "]";
 
 	if (fEntry.mounted)
-		text << "  mounted";
+		text << "  " << B_TRANSLATE("mounted");
 	else if (fEntry.unreachable)
-		text << "  unreachable";
+		text << "  " << B_TRANSLATE("unreachable");
 	else
-		text << "  not mounted";
+		text << "  " << B_TRANSLATE("not mounted");
 
 	SetText(text.String());
 }

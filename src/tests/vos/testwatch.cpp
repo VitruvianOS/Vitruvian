@@ -19,6 +19,7 @@
  */
 
 
+#include <Directory.h>
 #include <Entry.h>
 #include <Handler.h>
 #include <Looper.h>
@@ -163,8 +164,35 @@ watch_three_ways(BLooper* looper, const char* dir, const char* tag,
 		fflush(stdout);
 
 		label.SetToFormat("watch_node.directory.%s", tag);
-		report(label.String(), watch_node(&ref, B_WATCH_DIRECTORY,
-			BMessenger(nodeHandler, looper)));
+		// TESTWATCH_TRACKER: the flags Tracker's pose view uses.
+		bool trackerFlags = getenv("TESTWATCH_TRACKER") != NULL;
+		report(label.String(), watch_node(&ref, trackerFlags
+			? (B_WATCH_DIRECTORY | B_WATCH_CHILDREN | B_WATCH_NAME
+				| B_WATCH_STAT | B_WATCH_INTERIM_STAT | B_WATCH_ATTR)
+			: B_WATCH_DIRECTORY, BMessenger(nodeHandler, looper)));
+		if (trackerFlags) {
+			printf("INFO|%s|tracker flags, no per-file watches\n", tag);
+			fflush(stdout);
+			return;
+		}
+
+		// Per-file watches too, as Tracker's pose view installs them.
+		BDirectory dirObj(dir);
+		BEntry child;
+		int32 files = 0;
+		while (dirObj.GetNextEntry(&child) == B_OK) {
+			node_ref cref;
+			if (child.GetNodeRef(&cref) == B_OK
+				&& watch_node(&cref, B_WATCH_STAT | B_WATCH_ATTR
+					| B_WATCH_NAME, BMessenger(nodeHandler, looper)) == B_OK)
+				files++;
+		}
+		if (getenv("TESTWATCH_STOP") != NULL) {
+			report("watch_node.stop.dir", watch_node(&ref,
+				B_STOP_WATCHING, BMessenger(nodeHandler, looper)));
+		}
+		printf("INFO|%s|watched %d files\n", tag, (int)files);
+		fflush(stdout);
 	}
 }
 

@@ -7,7 +7,10 @@
 #include <OS.h>
 
 #include <pthread.h>
+#include <sys/stat.h>
+#include <sys/sysmacros.h>
 #include <sys/vfs.h>
+#include <unistd.h>
 
 #include "disk_monitor.h"
 #include "fs_type_filter.h"
@@ -85,9 +88,24 @@ _kern_stop_watching(dev_t device, ino_t node, port_id port, uint32 token)
 	if (nodeMonitor < 0)
 		return B_ENTRY_NOT_FOUND;
 
+	// The kernel keys marks by the real (s_dev, i_ino); the caller holds
+	// the virtual device and a vref id. s_dev is (major << 20) | minor.
+	if (device != get_vref_dev())
+		return B_BAD_VALUE;
+
+	int nodeFD = BPrivate::VRefCache::OpenPath(node);
+	if (nodeFD < 0)
+		return B_ENTRY_NOT_FOUND;
+
+	struct stat st;
+	int statResult = fstat(nodeFD, &st);
+	close(nodeFD);
+	if (statResult != 0)
+		return B_ENTRY_NOT_FOUND;
+
 	struct nexus_unwatch_fd req = {
-		.device = (uint64_t)device,
-		.node = (uint64_t)node,
+		.device = ((uint64_t)major(st.st_dev) << 20) | minor(st.st_dev),
+		.node = (uint64_t)st.st_ino,
 		.port = port,
 		.token = token
 	};

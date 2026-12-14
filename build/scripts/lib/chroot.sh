@@ -334,6 +334,8 @@ EOF
         printf 'force-unsafe-io\n' \
           | sudo tee "$_chroot_dir/etc/dpkg/dpkg.cfg.d/vos-build-unsafe-io" >/dev/null
     fi
+    # One UTF-8 locale per shipped catalog language (zh_Hans/zh_Hant map to zh_CN/zh_TW).
+    _vos_locale_gen='en_US.UTF-8 UTF-8\nen_CA.UTF-8 UTF-8\nen_GB.UTF-8 UTF-8\nbe_BY.UTF-8 UTF-8\nca_ES.UTF-8 UTF-8\ncs_CZ.UTF-8 UTF-8\nda_DK.UTF-8 UTF-8\nde_DE.UTF-8 UTF-8\nel_GR.UTF-8 UTF-8\nes_ES.UTF-8 UTF-8\nfi_FI.UTF-8 UTF-8\nfr_FR.UTF-8 UTF-8\nhr_HR.UTF-8 UTF-8\nhu_HU.UTF-8 UTF-8\nid_ID.UTF-8 UTF-8\nit_IT.UTF-8 UTF-8\nja_JP.UTF-8 UTF-8\nko_KR.UTF-8 UTF-8\nlt_LT.UTF-8 UTF-8\nnb_NO.UTF-8 UTF-8\nnl_NL.UTF-8 UTF-8\npl_PL.UTF-8 UTF-8\npt_BR.UTF-8 UTF-8\npt_PT.UTF-8 UTF-8\nro_RO.UTF-8 UTF-8\nru_RU.UTF-8 UTF-8\nsk_SK.UTF-8 UTF-8\nsv_SE.UTF-8 UTF-8\nth_TH.UTF-8 UTF-8\ntr_TR.UTF-8 UTF-8\nuk_UA.UTF-8 UTF-8\nzh_CN.UTF-8 UTF-8\nzh_HK.UTF-8 UTF-8\nzh_SG.UTF-8 UTF-8\nzh_TW.UTF-8 UTF-8\neo UTF-8\nfur_IT UTF-8\n'
     # Download with the network, install isolated: cups-pdf's postinst ran lpadmin against the host's cupsd.
     sudo chroot "$_chroot_dir" /usr/bin/env $CHROOT_PROXY DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8 /bin/bash -c "\
 echo 'vitruvian' > /etc/hostname && \
@@ -345,7 +347,7 @@ apt-get update -o Acquire::Retries=5 --error-on=any && apt install -y --download
         if native_pkg_unpack "$_chroot_dir" \
            && chroot_isolated "$_chroot_dir" /usr/bin/env $CHROOT_PROXY DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8 /bin/bash -c "\
 dpkg --configure -a && \
-echo 'en_US.UTF-8 UTF-8' > /etc/locale.gen && locale-gen && \
+printf '$_vos_locale_gen' > /etc/locale.gen && locale-gen && \
 exit"; then
             _native_ok=1
         else
@@ -355,7 +357,7 @@ exit"; then
     if [ "${_native_ok:-0}" = 0 ]; then
         chroot_isolated "$_chroot_dir" /usr/bin/env $CHROOT_PROXY DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8 /bin/bash -c "\
 apt install -y --no-install-recommends $_base_pkgs $_dev_pkgs \$DEBUG_PACKAGES && \
-echo 'en_US.UTF-8 UTF-8' > /etc/locale.gen && locale-gen && \
+printf '$_vos_locale_gen' > /etc/locale.gen && locale-gen && \
 exit"
     fi
 

@@ -1,4 +1,4 @@
-1	hungarian	x-vnd.vos-Appearance	838951555
+1	hungarian	x-vnd.vos-Appearance	797253094
 Control border	Colors tab		Vezérlőelem kerete
 Control mark	Colors tab		Vezérlőelem jelölése
 Off	AntialiasingSettingsView		Ki
@@ -13,7 +13,6 @@ Fixed font:	Font view		Rögzített szélességű betűtípus:
 Appearance	System name		Megjelenés
 Reduce colored edges filter strength:	AntialiasingSettingsView		A színezett betűszélek szűrőjének erősségi szintje:
 Glyph hinting:	AntialiasingSettingsView		Betűképek körvonala:
-Default Haiku ControlLook	DecorSettingsView		Alapértelmezett Haiku megjelenés
 Menu item text	Colors tab		Menüelem-szöveg
 About decorator	DecorSettingsView		Dekoráció névjegye
 Antialiasing menu	AntialiasingSettingsView		Élsimítási menü

@@ -1,4 +1,4 @@
-1	russian	x-vnd.vos-Appearance	838951555
+1	russian	x-vnd.vos-Appearance	797253094
 Control border	Colors tab		Граница элемента
 Control mark	Colors tab		Отметка
 Off	AntialiasingSettingsView		Выключить
@@ -13,7 +13,6 @@ Fixed font:	Font view		Моноширинный шрифт:
 Appearance	System name		Внешний вид
 Reduce colored edges filter strength:	AntialiasingSettingsView		Фильтрация цветных краев:
 Glyph hinting:	AntialiasingSettingsView		Уточнение:
-Default Haiku ControlLook	DecorSettingsView		Вид виджетов по умолчанию
 Menu item text	Colors tab		Текст пункта меню
 About decorator	DecorSettingsView		Об этом декораторе
 Antialiasing menu	AntialiasingSettingsView		Сглаживание меню

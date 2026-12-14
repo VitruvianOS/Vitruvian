@@ -1,4 +1,4 @@
-1	thai	x-vnd.vos-Appearance	3598979163
+1	thai	x-vnd.vos-Appearance	3557280702
 Control border	Colors tab		ควบคุมกรอบ
 Control mark	Colors tab		ควบคุมเครื่องหมาย
 Off	AntialiasingSettingsView		ปิด
@@ -13,7 +13,6 @@ Fixed font:	Font view		ตัวอักษรคงที่:
 Appearance	System name		การแสดง
 Reduce colored edges filter strength:	AntialiasingSettingsView		ลดความเข้มของตัวกรองขอบสี:
 Glyph hinting:	AntialiasingSettingsView		สัญลักษณ์คำใบ้:
-Default Haiku ControlLook	DecorSettingsView		ค่าเริ่มต้นการควบคุม Haiku
 Menu item text	Colors tab		ข้อความรายการ
 About decorator	DecorSettingsView		เกี่ยวกับการตกแต่ง
 Antialiasing menu	AntialiasingSettingsView		เมนูลดรอยขอบ

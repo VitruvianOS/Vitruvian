@@ -1,4 +1,4 @@
-1	romanian	x-vnd.vos-Appearance	3146871853
+1	romanian	x-vnd.vos-Appearance	3105173392
 Control border	Colors tab		Margine de control
 Control mark	Colors tab		Semn de control
 Off	AntialiasingSettingsView		Oprit
@@ -13,7 +13,6 @@ Fixed font:	Font view		Font fix:
 Appearance	System name		Aspect
 Reduce colored edges filter strength:	AntialiasingSettingsView		Reduce intensitatea filtrului marginilor colorate:
 Glyph hinting:	AntialiasingSettingsView		Hinting de glif:
-Default Haiku ControlLook	DecorSettingsView		ControlLock Haiku implicit
 Menu item text	Colors tab		Text de element de meniu
 About decorator	DecorSettingsView		Despre decorator
 Antialiasing menu	AntialiasingSettingsView		Meniu de antialias

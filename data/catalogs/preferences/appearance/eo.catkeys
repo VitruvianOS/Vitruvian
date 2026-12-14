@@ -1,4 +1,4 @@
-1	esperanto	x-vnd.vos-Appearance	3598979163
+1	esperanto	x-vnd.vos-Appearance	3557280702
 Control border	Colors tab		Administri borderon
 Control mark	Colors tab		Administri markon
 Off	AntialiasingSettingsView		Malŝaltita
@@ -13,7 +13,6 @@ Fixed font:	Font view		Fiksitlarĝa tiparo:
 Appearance	System name		Aspekto
 Reduce colored edges filter strength:	AntialiasingSettingsView		Intenseco de filtro por kolorigitaj randoj:
 Glyph hinting:	AntialiasingSettingsView		Signobilda polurado:
-Default Haiku ControlLook	DecorSettingsView		Antaŭfiksita ControlLook de Haiku
 Menu item text	Colors tab		Menua teksto
 About decorator	DecorSettingsView		Pri la dekoraciilo
 Antialiasing menu	AntialiasingSettingsView		Glatigada menuo

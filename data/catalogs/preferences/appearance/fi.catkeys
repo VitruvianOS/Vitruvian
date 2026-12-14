@@ -1,4 +1,4 @@
-1	finnish	x-vnd.vos-Appearance	3146871853
+1	finnish	x-vnd.vos-Appearance	3105173392
 Control border	Colors tab		Säätimen reuna
 Control mark	Colors tab		Ohjausmerkki
 Off	AntialiasingSettingsView		Pois päältä
@@ -13,7 +13,6 @@ Fixed font:	Font view		Tasalevyinen kirjasin:
 Appearance	System name		Ulkoasuasetukset
 Reduce colored edges filter strength:	AntialiasingSettingsView		Vähennä värillisten reunojen suodatuksen vahvuutta:
 Glyph hinting:	AntialiasingSettingsView		Kirjoitusmerkin viimeistely:
-Default Haiku ControlLook	DecorSettingsView		Oletus Haiku ControlLook
 Menu item text	Colors tab		Valikkovalinnan teksti
 About decorator	DecorSettingsView		Koristeluohjelmasta
 Antialiasing menu	AntialiasingSettingsView		Reunanpehmennysvalikko

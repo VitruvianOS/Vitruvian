@@ -1,4 +1,4 @@
-1	friulian	x-vnd.vos-Appearance	838951555
+1	friulian	x-vnd.vos-Appearance	797253094
 Control border	Colors tab		Ôrs dal control
 Control mark	Colors tab		Marcadôr dal control
 Off	AntialiasingSettingsView		Disativât
@@ -13,7 +13,6 @@ Fixed font:	Font view		Caratar a spaziadure fisse:
 Appearance	System name		Aspiet
 Reduce colored edges filter strength:	AntialiasingSettingsView		Intensitât dal filtri di riduzion dai ôrs colorâts:
 Glyph hinting:	AntialiasingSettingsView		Miorament dai glifs:
-Default Haiku ControlLook	DecorSettingsView		ControlLook di Haiku predefinît
 Menu item text	Colors tab		Test dal element dal menù
 About decorator	DecorSettingsView		Informazions sul decoradôr
 Antialiasing menu	AntialiasingSettingsView		Menù dal antialiasing

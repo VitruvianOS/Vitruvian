@@ -1,4 +1,4 @@
-1	turkish	x-vnd.vos-Appearance	838951555
+1	turkish	x-vnd.vos-Appearance	797253094
 Control border	Colors tab		Denetim kenarlığı
 Control mark	Colors tab		Denetim imi
 Off	AntialiasingSettingsView		Kapalı
@@ -13,7 +13,6 @@ Fixed font:	Font view		Eş aralıklı yazıtipi:
 Appearance	System name		Görünüş
 Reduce colored edges filter strength:	AntialiasingSettingsView		Renklendirilmiş uç ışıma düzeyi:
 Glyph hinting:	AntialiasingSettingsView		Glif düzgünleştirme:
-Default Haiku ControlLook	DecorSettingsView		Saptanmış Haiku Görünüm Denetimcisi
 Menu item text	Colors tab		Menü ögesi metni
 About decorator	DecorSettingsView		Dekorcu hakkında
 Antialiasing menu	AntialiasingSettingsView		Yumuşatma menüsü

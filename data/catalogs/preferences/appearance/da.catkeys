@@ -1,4 +1,4 @@
-1	danish	x-vnd.vos-Appearance	3598979163
+1	danish	x-vnd.vos-Appearance	3557280702
 Control border	Colors tab		Kontrollér kant
 Control mark	Colors tab		Kontrolmærke
 Off	AntialiasingSettingsView		Slået fra
@@ -13,7 +13,6 @@ Fixed font:	Font view		Fast skrifttype:
 Appearance	System name		Udseende
 Reduce colored edges filter strength:	AntialiasingSettingsView		Formindsk filterstyrken for farvede kanter:
 Glyph hinting:	AntialiasingSettingsView		Glyf-hintning:
-Default Haiku ControlLook	DecorSettingsView		Standard Haiku ControlLook
 Menu item text	Colors tab		Menupunkttekst
 About decorator	DecorSettingsView		Om dekoratør
 Antialiasing menu	AntialiasingSettingsView		Kantudjævningsmenu

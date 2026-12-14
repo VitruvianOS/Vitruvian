@@ -1,4 +1,4 @@
-1	ukrainian	x-vnd.vos-Appearance	838951555
+1	ukrainian	x-vnd.vos-Appearance	797253094
 Control border	Colors tab		Рамка елемента
 Control mark	Colors tab		Відмітка
 Off	AntialiasingSettingsView		Вимкнено
@@ -13,7 +13,6 @@ Fixed font:	Font view		Моноширинний шрифт:
 Appearance	System name		Appearance
 Reduce colored edges filter strength:	AntialiasingSettingsView		Фільтрація забарвлення кромок:
 Glyph hinting:	AntialiasingSettingsView		Хінтінг гліфів:
-Default Haiku ControlLook	DecorSettingsView		Haiku ControlLook за замовчуванням
 Menu item text	Colors tab		Текст елемента меню
 About decorator	DecorSettingsView		Про Декоратор
 Antialiasing menu	AntialiasingSettingsView		Меню згладжування

@@ -1,4 +1,4 @@
-1	italian	x-vnd.vos-Appearance	3146871853
+1	italian	x-vnd.vos-Appearance	3105173392
 Control border	Colors tab		Bordi del controllo
 Control mark	Colors tab		Marcatore del controllo
 Off	AntialiasingSettingsView		Disattivato
@@ -13,7 +13,6 @@ Fixed font:	Font view		Tipo di carattere a spaziatura fissa:
 Appearance	System name		Aspetto
 Reduce colored edges filter strength:	AntialiasingSettingsView		Intensità del filtro di riduzione del bordi colorati:
 Glyph hinting:	AntialiasingSettingsView		Hinting dei glifi:
-Default Haiku ControlLook	DecorSettingsView		ControlLook Haiku Predefinito
 Menu item text	Colors tab		Testo della voce nel menu
 About decorator	DecorSettingsView		Informazioni sul decoratore
 Antialiasing menu	AntialiasingSettingsView		Antialias sul menu

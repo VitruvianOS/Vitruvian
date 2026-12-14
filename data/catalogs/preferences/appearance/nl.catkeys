@@ -1,4 +1,4 @@
-1	dutch; flemish	x-vnd.vos-Appearance	3598979163
+1	dutch; flemish	x-vnd.vos-Appearance	3557280702
 Control border	Colors tab		Keuzerand
 Control mark	Colors tab		Besturingsteken
 Off	AntialiasingSettingsView		Uit
@@ -13,7 +13,6 @@ Fixed font:	Font view		Vast lettertype:
 Appearance	System name		Uiterlijk
 Reduce colored edges filter strength:	AntialiasingSettingsView		Reductie filtersterkte gekleurde randen:
 Glyph hinting:	AntialiasingSettingsView		Glyph hinting:
-Default Haiku ControlLook	DecorSettingsView		Standaard Haiku InterfaceStijl
 Menu item text	Colors tab		Tekst menu-item
 About decorator	DecorSettingsView		Over de decorator
 Antialiasing menu	AntialiasingSettingsView		Anti-aliasing menu

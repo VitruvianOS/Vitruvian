@@ -1,4 +1,4 @@
-1	english	x-vnd.vos-Appearance	3146871853
+1	english	x-vnd.vos-Appearance	3105173392
 Control border	Colors tab		控件边界
 Control mark	Colors tab		控件标记
 Off	AntialiasingSettingsView		关闭
@@ -13,7 +13,6 @@ Fixed font:	Font view		等宽字体：
 Appearance	System name		外观
 Reduce colored edges filter strength:	AntialiasingSettingsView		减小彩色边缘滤色强度:
 Glyph hinting:	AntialiasingSettingsView		字形微调：
-Default Haiku ControlLook	DecorSettingsView		Haiku 默认控件外观
 Menu item text	Colors tab		菜单项文本
 About decorator	DecorSettingsView		关于主题
 Antialiasing menu	AntialiasingSettingsView		抗锯齿菜单

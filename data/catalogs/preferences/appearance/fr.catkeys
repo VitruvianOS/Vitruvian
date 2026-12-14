@@ -1,4 +1,4 @@
-1	french	x-vnd.vos-Appearance	838951555
+1	french	x-vnd.vos-Appearance	797253094
 Control border	Colors tab		Bordure des contrôles
 Control mark	Colors tab		Point de contrôle
 Off	AntialiasingSettingsView		Désactivé
@@ -13,7 +13,6 @@ Fixed font:	Font view		Police à chasse fixe :
 Appearance	System name		Apparence
 Reduce colored edges filter strength:	AntialiasingSettingsView		Intensité du filtre de réduction des bords de couleurs :
 Glyph hinting:	AntialiasingSettingsView		Consigne de glyphes :
-Default Haiku ControlLook	DecorSettingsView		Contrôleur d’aspect Haiku natif
 Menu item text	Colors tab		Texte des éléments de menu
 About decorator	DecorSettingsView		À propos du décorateur
 Antialiasing menu	AntialiasingSettingsView		Menu lissage

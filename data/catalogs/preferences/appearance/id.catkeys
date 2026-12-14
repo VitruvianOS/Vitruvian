@@ -1,4 +1,4 @@
-1	indonesian	x-vnd.vos-Appearance	3146871853
+1	indonesian	x-vnd.vos-Appearance	3105173392
 Control border	Colors tab		Kontrol batas
 Control mark	Colors tab		Penanda kontrol
 Off	AntialiasingSettingsView		Mati
@@ -13,7 +13,6 @@ Fixed font:	Font view		Fon tetap:
 Appearance	System name		Penampilan
 Reduce colored edges filter strength:	AntialiasingSettingsView		Mengurangi kekuatan filter batas berwarna :
 Glyph hinting:	AntialiasingSettingsView		Glyph hinting:
-Default Haiku ControlLook	DecorSettingsView		Bawaan Haiku ControlLook
 Menu item text	Colors tab		Teks daftar item
 About decorator	DecorSettingsView		Tentang dekorator
 Antialiasing menu	AntialiasingSettingsView		Menu antialias

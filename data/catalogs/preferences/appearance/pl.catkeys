@@ -1,4 +1,4 @@
-1	polish	x-vnd.vos-Appearance	3146871853
+1	polish	x-vnd.vos-Appearance	3105173392
 Control border	Colors tab		Obramowanie kontrolki
 Control mark	Colors tab		Znak sterujący
 Off	AntialiasingSettingsView		Wyłącz
@@ -13,7 +13,6 @@ Fixed font:	Font view		Font o stałej szerokości:
 Appearance	System name		Wygląd
 Reduce colored edges filter strength:	AntialiasingSettingsView		Zmniejszenie siły kolorowych filtrów krawędzi:
 Glyph hinting:	AntialiasingSettingsView		Hintowanie fontów:
-Default Haiku ControlLook	DecorSettingsView		Domyślny wygląd kontrolek w Haiku
 Menu item text	Colors tab		Tekst elementu menu
 About decorator	DecorSettingsView		O dekoratorze
 Antialiasing menu	AntialiasingSettingsView		Menu antyaliasingu

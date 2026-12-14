@@ -1,4 +1,4 @@
-1	lithuanian	x-vnd.vos-Appearance	2484917463
+1	lithuanian	x-vnd.vos-Appearance	2443219002
 Control border	Colors tab		Valdiklių rėmeliai
 Off	AntialiasingSettingsView		išjungta
 Window border	Colors tab		Veikiamojo lango rėmelis
@@ -12,7 +12,6 @@ Fixed font:	Font view		Lygiaplotis šriftas:
 Appearance	System name		Išvaizda
 Reduce colored edges filter strength:	AntialiasingSettingsView		Spalvotų kraštų filtro intensyvumas:
 Glyph hinting:	AntialiasingSettingsView		Rašmenų taškinė korekcija:
-Default Haiku ControlLook	DecorSettingsView		Numatytasis „Haiku“ valdiklių apipavidalinimas
 Menu item text	Colors tab		Meniu elementų tekstas
 About decorator	DecorSettingsView		Apie dekoruoklį
 Antialiasing menu	AntialiasingSettingsView		Glodinimo meniu

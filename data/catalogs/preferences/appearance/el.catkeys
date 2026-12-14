@@ -1,4 +1,4 @@
-1	greek, modern (1453-)	x-vnd.vos-Appearance	838951555
+1	greek, modern (1453-)	x-vnd.vos-Appearance	797253094
 Control border	Colors tab		Περίγραμμα στοιχείων ελέγχου
 Control mark	Colors tab		Επισήμανση στοιχείων ελέγχου
 Off	AntialiasingSettingsView		Κλειστό
@@ -13,7 +13,6 @@ Fixed font:	Font view		Γραμματοσειρά σταθερού πλάτου�
 Appearance	System name		Εμφάνιση
 Reduce colored edges filter strength:	AntialiasingSettingsView		Φίλτρο μείωσης έντασης χρωματισμένων άκρων:
 Glyph hinting:	AntialiasingSettingsView		Υπόδειξη γραμματοσειράς:
-Default Haiku ControlLook	DecorSettingsView		Προεπιλογή εμφάνισης στοιχείων ελέγχου Haiku
 Menu item text	Colors tab		Κείμενο μενού
 About decorator	DecorSettingsView		Σχετικά με το περίβλημα
 Antialiasing menu	AntialiasingSettingsView		Εξομάλυνση

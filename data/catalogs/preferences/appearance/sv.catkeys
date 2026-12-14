@@ -1,4 +1,4 @@
-1	swedish	x-vnd.vos-Appearance	838951555
+1	swedish	x-vnd.vos-Appearance	797253094
 Control border	Colors tab		Kontrollkant
 Control mark	Colors tab		Kontroll märke
 Off	AntialiasingSettingsView		Av
@@ -13,7 +13,6 @@ Fixed font:	Font view		Fixerad font:
 Appearance	System name		Utseende
 Reduce colored edges filter strength:	AntialiasingSettingsView		Minska färgintensitet på färgade kanter:
 Glyph hinting:	AntialiasingSettingsView		Betona typsnitt:
-Default Haiku ControlLook	DecorSettingsView		Standard ControlLook för Haiku
 Menu item text	Colors tab		Menyalternativstext
 About decorator	DecorSettingsView		Om decorator
 Antialiasing menu	AntialiasingSettingsView		Kantutjämningsmeny

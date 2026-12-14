@@ -1,4 +1,4 @@
-1	portuguese (brazil)	x-vnd.vos-Appearance	3598979163
+1	portuguese (brazil)	x-vnd.vos-Appearance	3557280702
 Control border	Colors tab		Borda do controle
 Control mark	Colors tab		Marca de controle
 Off	AntialiasingSettingsView		Desligado
@@ -13,7 +13,6 @@ Fixed font:	Font view		Fonte de largura fixa:
 Appearance	System name		Aparência
 Reduce colored edges filter strength:	AntialiasingSettingsView		Reduzir a força do filtro de bordas coloridas:
 Glyph hinting:	AntialiasingSettingsView		Sugestão de glifo:
-Default Haiku ControlLook	DecorSettingsView		Controlador de aparência padrão do Haiku
 Menu item text	Colors tab		Texto de item de menu
 About decorator	DecorSettingsView		Sobre o decorador
 Antialiasing menu	AntialiasingSettingsView		Menu de suavização de serrilhado

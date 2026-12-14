@@ -142,6 +142,24 @@ void* proc_enum_release(int32 cookie);
 
 void proc_enum_reset_after_fork();
 
+// Releases a walk left unfinished when the scope ends.
+template<typename State>
+class ProcEnumReleaser {
+public:
+	explicit ProcEnumReleaser(int32& cookie) : fCookie(cookie) {}
+	~ProcEnumReleaser()
+	{
+		if (fCookie > 0)
+			delete (State*)proc_enum_release(fCookie);
+	}
+
+private:
+	ProcEnumReleaser(const ProcEnumReleaser&);
+	ProcEnumReleaser& operator=(const ProcEnumReleaser&);
+
+	int32& fCookie;
+};
+
 
 // One getdents64 per batch, no allocation.
 class ProcDirBatch {

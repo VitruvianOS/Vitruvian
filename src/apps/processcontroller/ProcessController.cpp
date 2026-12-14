@@ -804,11 +804,21 @@ thread_popup(void *arg)
 						&infos[m].thread_info[h]) != B_OK)
 					infos[m].thread_info[h].thread = -1;
 			}
+			if (hcookie != 0) {
+				// Finish the walk so its handle is released.
+				thread_info dummy;
+				while (get_next_thread_info(infos[m].team_info.team, &hcookie,
+						&dummy) == B_OK) {}
+			}
 			get_team_name_and_icon(infos[m], true);
 		} else {
 			systemInfo.used_teams = m;
 			infos[m].team_info.team = -1;
 		}
+	}
+	if (mcookie > 0) {
+		team_info dummy;
+		while (get_next_team_info(&mcookie, &dummy) == B_OK) {}
 	}
 
 	BPopUpMenu* popup = new BPopUpMenu("Global Popup", false, false);

@@ -823,6 +823,7 @@ find_thread(const char* name)
 
 	team_id team = getpid();
 	int32 cookie = 0;
+	ProcEnumReleaser<ThreadEnumState> releaser(cookie);
 	thread_info info;
 	while (_get_next_thread_info(team, &cookie, &info, sizeof(info)) == B_OK) {
 		if (strcmp(info.name, truncated) == 0)

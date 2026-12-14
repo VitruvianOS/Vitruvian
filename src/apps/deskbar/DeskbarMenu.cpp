@@ -384,6 +384,9 @@ TDeskbarMenu::ResetTargets()
 		if (item == NULL)
 			break;
 
+		// a hung Tracker must not freeze the menu
+		item->SetTimeout(kTrackerSendTimeout);
+
 		if (item->Message()) {
 			switch (item->Message()->what) {
 				case kFindButton:

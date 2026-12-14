@@ -51,6 +51,9 @@ All rights reserved.
 #define _STD_W_TYPE_ 0
 
 
+// Sends to Tracker give up instead of blocking on a full port.
+const bigtime_t kTrackerSendTimeout = 500000;
+
 const uint32 kWin95 = 'Bill';
 const uint32 kAmiga = 'Ncro';
 const uint32 kMac = 'WcOS';

@@ -206,7 +206,8 @@ TBarWindow::MessageReceived(BMessage* message)
 		case kFindButton:
 		{
 			BMessenger tracker(kTrackerSignature);
-			tracker.SendMessage(message);
+			tracker.SendMessage(message, (BHandler*)NULL,
+				kTrackerSendTimeout);
 			break;
 		}
 

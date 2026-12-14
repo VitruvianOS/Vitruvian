@@ -213,6 +213,8 @@ drm_select_seat_device(struct libseat* seat, int& deviceId, int& fd,
 			continue;
 
 		snprintf(path, sizeof(path), "/dev/dri/card%d", i);
+		if (access(path, F_OK) != 0)
+			continue;
 		int cardFd = -1;
 		int id = libseat_open_device(seat, path, &cardFd);
 		if (id < 0 || cardFd < 0)

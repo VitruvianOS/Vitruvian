@@ -4,6 +4,7 @@
 
 #include "ReceivePromptWindow.h"
 
+#include <Catalog.h>
 #include <Button.h>
 #include <GroupLayout.h>
 #include <LayoutBuilder.h>
@@ -19,6 +20,10 @@
 #include "LocalSendMessages.h"
 
 
+#undef B_TRANSLATION_CONTEXT
+#define B_TRANSLATION_CONTEXT "ReceivePromptWindow"
+
+
 static const uint32 kMsgAccept = 'pacc';
 static const uint32 kMsgDecline = 'pdec';
 static const uint32 kMsgAlways = 'palw';
@@ -28,7 +33,7 @@ ReceivePromptWindow::ReceivePromptWindow(BRect frame,
 	const BString& senderAlias, const BStringList& files,
 	const BMessenger& answerTarget)
 	:
-	BWindow(frame, "Incoming Files", B_TITLED_WINDOW,
+	BWindow(frame, B_TRANSLATE("Incoming Files"), B_TITLED_WINDOW,
 		B_NOT_CLOSABLE | B_NOT_MINIMIZABLE | B_NOT_ZOOMABLE
 			| B_MODAL_WINDOW | B_AUTO_UPDATE_SIZE_LIMITS),
 	fSenderAlias(senderAlias),
@@ -37,9 +42,12 @@ ReceivePromptWindow::ReceivePromptWindow(BRect frame,
 	BView* top = new BView("top", B_WILL_DRAW);
 	top->SetViewUIColor(B_PANEL_BACKGROUND_COLOR);
 
-	BString messageText(senderAlias);
-	messageText << " wants to send you " << files.CountStrings()
-		<< " file(s):";
+	BString messageText(B_TRANSLATE("%sender% wants to send you %count% "
+		"file(s):"));
+	BString count;
+	count << files.CountStrings();
+	messageText.ReplaceFirst("%sender%", senderAlias.String());
+	messageText.ReplaceFirst("%count%", count.String());
 	BStringView* label = new BStringView("label", messageText.String());
 
 	BTextView* fileList = new BTextView("files");
@@ -52,12 +60,12 @@ ReceivePromptWindow::ReceivePromptWindow(BRect frame,
 	fileList->SetText(fileText.String());
 	BScrollView* scroll = new BScrollView("scroll", fileList, 0, true, true);
 
-	BButton* accept = new BButton("Accept", new BMessage(kMsgAccept));
+	BButton* accept = new BButton(B_TRANSLATE("Accept"), new BMessage(kMsgAccept));
 	accept->SetTarget(this);
-	BButton* always = new BButton("Always Accept",
+	BButton* always = new BButton(B_TRANSLATE("Always Accept"),
 		new BMessage(kMsgAlways));
 	always->SetTarget(this);
-	BButton* decline = new BButton("Decline", new BMessage(kMsgDecline));
+	BButton* decline = new BButton(B_TRANSLATE("Decline"), new BMessage(kMsgDecline));
 	decline->SetTarget(this);
 
 	BLayoutBuilder::Group<>(top, B_VERTICAL, 8)

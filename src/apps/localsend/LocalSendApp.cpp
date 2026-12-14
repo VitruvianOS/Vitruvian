@@ -4,6 +4,7 @@
 
 #include "LocalSendApp.h"
 
+#include <Catalog.h>
 #include <Alert.h>
 #include <Deskbar.h>
 #include <Entry.h>
@@ -21,6 +22,10 @@
 #include "LocalSendMessages.h"
 #include "LocalSendSettings.h"
 #include "LocalSendWindow.h"
+
+
+#undef B_TRANSLATION_CONTEXT
+#define B_TRANSLATION_CONTEXT "LocalSendApp"
 
 
 const char* kSignature = "application/x-vnd.vos-LocalSend";
@@ -138,9 +143,10 @@ LocalSendReplicant::_ShowMenu(BPoint where)
 	BPopUpMenu* menu = new BPopUpMenu(B_EMPTY_STRING, false, false);
 	menu->SetAsyncAutoDestruct(true);
 	menu->SetFont(be_plain_font);
-	menu->AddItem(new BMenuItem("Show LocalSend",
+	menu->AddItem(new BMenuItem(B_TRANSLATE("Show LocalSend"),
 		new BMessage(kMsgToggleWindow)));
-	menu->AddItem(new BMenuItem("Quit", new BMessage(B_QUIT_REQUESTED)));
+	menu->AddItem(new BMenuItem(B_TRANSLATE("Quit"),
+		new BMessage(B_QUIT_REQUESTED)));
 	menu->SetTargetForItems(this);
 	ConvertToScreen(&where);
 	menu->Go(where, true, true, true);
@@ -245,10 +251,10 @@ LocalSendApp::ReadyToRun()
 
 	if (fManager->Start() != B_OK) {
 		fprintf(stderr, "LocalSend: network services failed to start\n");
-		BAlert* alert = new BAlert("Error",
-			"LocalSend could not start its network services.\n"
-			"Another application may be using the LocalSend port.",
-			"Quit", NULL, NULL, B_WIDTH_AS_USUAL, B_STOP_ALERT);
+		BAlert* alert = new BAlert(B_TRANSLATE("Error"),
+			B_TRANSLATE("LocalSend could not start its network services.\n"
+				"Another application may be using the LocalSend port."),
+			B_TRANSLATE("Quit"), NULL, NULL, B_WIDTH_AS_USUAL, B_STOP_ALERT);
 		alert->Go();
 		Quit();
 		return;

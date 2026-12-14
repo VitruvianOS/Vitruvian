@@ -4,6 +4,7 @@
 
 #include "LocalSendWindow.h"
 
+#include <Catalog.h>
 #include <Alert.h>
 #include <Application.h>
 #include <Button.h>
@@ -33,6 +34,10 @@
 #include "LocalSendManager.h"
 #include "ReceivePromptWindow.h"
 #include "SettingsWindow.h"
+
+
+#undef B_TRANSLATION_CONTEXT
+#define B_TRANSLATION_CONTEXT "LocalSendWindow"
 
 
 static const uint32 kMsgSendFiles = 'sfil';
@@ -79,7 +84,7 @@ private:
 LocalSendWindow::LocalSendWindow(BRect frame, LocalSendManager* manager,
 	LocalSendSettings* settings)
 	:
-	BWindow(frame, "LocalSend", B_TITLED_WINDOW,
+	BWindow(frame, B_TRANSLATE_SYSTEM_NAME("LocalSend"), B_TITLED_WINDOW,
 		B_ASYNCHRONOUS_CONTROLS | B_QUIT_ON_WINDOW_CLOSE),
 	fManager(manager),
 	fSettings(settings),
@@ -90,16 +95,16 @@ LocalSendWindow::LocalSendWindow(BRect frame, LocalSendManager* manager,
 	top->SetViewUIColor(B_PANEL_BACKGROUND_COLOR);
 
 	BMenuBar* menuBar = new BMenuBar("menu");
-	BMenu* fileMenu = new BMenu("File");
-	fileMenu->AddItem(new BMenuItem("Send Files...",
+	BMenu* fileMenu = new BMenu(B_TRANSLATE("File"));
+	fileMenu->AddItem(new BMenuItem(B_TRANSLATE("Send Files" B_UTF8_ELLIPSIS),
 		new BMessage(kMsgSendFiles), 'S'));
-	fileMenu->AddItem(new BMenuItem("Send to Selected Device",
+	fileMenu->AddItem(new BMenuItem(B_TRANSLATE("Send to Selected Device"),
 		new BMessage(kMsgSendSelected), 'D'));
 	fileMenu->AddSeparatorItem();
-	fileMenu->AddItem(new BMenuItem("Settings...",
+	fileMenu->AddItem(new BMenuItem(B_TRANSLATE("Settings" B_UTF8_ELLIPSIS),
 		new BMessage(kMsgShowSettings), ','));
 	fileMenu->AddSeparatorItem();
-	BMenuItem* quitItem = new BMenuItem("Quit",
+	BMenuItem* quitItem = new BMenuItem(B_TRANSLATE("Quit"),
 		new BMessage(B_QUIT_REQUESTED), 'Q');
 	fileMenu->AddItem(quitItem);
 	fileMenu->SetTargetForItems(this);
@@ -108,26 +113,26 @@ LocalSendWindow::LocalSendWindow(BRect frame, LocalSendManager* manager,
 	quitItem->SetTarget(be_app_messenger);
 	menuBar->AddItem(fileMenu);
 
-	BMenu* helpMenu = new BMenu("Help");
-	BMenuItem* aboutItem = new BMenuItem("About LocalSend",
+	BMenu* helpMenu = new BMenu(B_TRANSLATE("Help"));
+	BMenuItem* aboutItem = new BMenuItem(B_TRANSLATE("About LocalSend"),
 		new BMessage(kMsgAbout));
 	aboutItem->SetTarget(this);
 	helpMenu->AddItem(aboutItem);
 	menuBar->AddItem(helpMenu);
 
 	fDeviceList = new HintListView("devices",
-		"No devices found yet. Other LocalSend devices appear here.");
+		B_TRANSLATE("No devices found yet. Other LocalSend devices appear here."));
 	fDeviceList->SetSelectionMessage(new BMessage('sdev'));
 	BScrollView* listScroll = new BScrollView("scroll", fDeviceList, 0, false,
 		true, B_FANCY_BORDER);
 
-	fSendButton = new BButton("Send", new BMessage(kMsgSendSelected));
+	fSendButton = new BButton(B_TRANSLATE("Send"), new BMessage(kMsgSendSelected));
 	fSendButton->SetEnabled(false);
 
 	fProgress = new BStatusBar("progress", "");
 	fProgress->SetMaxValue(1.0);
 
-	fStatus = new BStringView("status", "Waiting for devices...");
+	fStatus = new BStringView("status", B_TRANSLATE("Waiting for devices" B_UTF8_ELLIPSIS));
 
 	BLayoutBuilder::Group<>(top, B_VERTICAL, 0)
 		.Add(menuBar)
@@ -178,11 +183,11 @@ LocalSendWindow::MessageReceived(BMessage* message)
 
 		case kMsgAbout:
 		{
-			BAlert* alert = new BAlert("About",
-				"LocalSend for V\\OS\n\n"
+			BAlert* alert = new BAlert(B_TRANSLATE("About"),
+				B_TRANSLATE("LocalSend for V\\OS\n\n"
 				"Protocol-compatible file transfer with the\n"
-				"LocalSend ecosystem (localsend.org).\n",
-				"OK");
+				"LocalSend ecosystem (localsend.org).\n"),
+				B_TRANSLATE("OK"));
 			alert->Go();
 			break;
 		}
@@ -239,10 +244,11 @@ LocalSendWindow::MessageReceived(BMessage* message)
 				}
 			}
 			if (!fPendingFiles.empty()) {
-				BString statusText("Ready to send ");
-				statusText << (fPendingFiles.size() == 1
-					? "1 file" : "N files")
-					<< "; pick a device.";
+				BString statusText(B_TRANSLATE("Ready to send %count% "
+					"file(s); pick a device."));
+				BString count;
+				count << (int32)fPendingFiles.size();
+				statusText.ReplaceFirst("%count%", count.String());
 				_UpdateStatus(statusText);
 				fSendButton->SetEnabled(fDeviceList->CurrentSelection()
 					>= 0);
@@ -258,7 +264,7 @@ LocalSendWindow::MessageReceived(BMessage* message)
 				always = true;
 			std::vector<BString> none; // empty = all files
 			fManager->AnswerPrompt(true, always, none);
-			_UpdateStatus("Incoming transfer accepted.");
+			_UpdateStatus(B_TRANSLATE("Incoming transfer accepted."));
 			break;
 		}
 
@@ -266,7 +272,7 @@ LocalSendWindow::MessageReceived(BMessage* message)
 		{
 			std::vector<BString> none;
 			fManager->AnswerPrompt(false, false, none);
-			_UpdateStatus("Incoming transfer declined.");
+			_UpdateStatus(B_TRANSLATE("Incoming transfer declined."));
 			break;
 		}
 
@@ -368,8 +374,9 @@ LocalSendWindow::_HandleProgress(BMessage* message)
 		fLastFraction = fraction;
 	}
 
-	BString statusText = "Sending ";
-	statusText << file << " to " << peer;
+	BString statusText(B_TRANSLATE("Sending %file% to %peer%"));
+	statusText.ReplaceFirst("%file%", file.String());
+	statusText.ReplaceFirst("%peer%", peer.String());
 	_UpdateStatus(statusText);
 }
 
@@ -388,17 +395,23 @@ LocalSendWindow::_HandleDone(BMessage* message)
 
 	BString text;
 	if (success) {
-		text << "Sent " << files << " file(s) (" << bytes
-			<< " bytes) to " << peer;
+		BString count;
+		count << files;
+		BString size;
+		size << bytes;
+		text = B_TRANSLATE("Sent %count% file(s) (%bytes% bytes) to %peer%");
+		text.ReplaceFirst("%count%", count.String());
+		text.ReplaceFirst("%bytes%", size.String());
+		text.ReplaceFirst("%peer%", peer.String());
 	} else {
-		text = "Transfer to ";
-		text << peer << " failed.";
+		text = B_TRANSLATE("Transfer to %peer% failed.");
+		text.ReplaceFirst("%peer%", peer.String());
 	}
 	_UpdateStatus(text);
 
 	if (success) {
 		BNotification notification(B_INFORMATION_NOTIFICATION);
-		notification.SetTitle("LocalSend");
+		notification.SetTitle(B_TRANSLATE_SYSTEM_NAME("LocalSend"));
 		notification.SetContent(text);
 		notification.Send();
 	}
@@ -426,8 +439,8 @@ LocalSendWindow::_SendToSelected()
 	fPendingFiles.clear();
 	fProgress->Reset();
 	fLastFraction = 0;
-	BString statusText("Sending to ");
-	statusText << item->Alias() << "...";
+	BString statusText(B_TRANSLATE("Sending to %alias%" B_UTF8_ELLIPSIS));
+	statusText.ReplaceFirst("%alias%", item->Alias().String());
 	_UpdateStatus(statusText);
 }
 

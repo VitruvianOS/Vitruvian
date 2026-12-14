@@ -4,6 +4,7 @@
 
 #include "SettingsWindow.h"
 
+#include <Catalog.h>
 #include <Button.h>
 #include <CheckBox.h>
 #include <GroupLayout.h>
@@ -20,6 +21,10 @@
 #include "LocalSendSettings.h"
 
 
+#undef B_TRANSLATION_CONTEXT
+#define B_TRANSLATION_CONTEXT "SettingsWindow"
+
+
 static const uint32 kMsgSave = 'psav';
 static const uint32 kMsgPinToggled = 'ppin';
 
@@ -27,7 +32,7 @@ static const uint32 kMsgPinToggled = 'ppin';
 SettingsWindow::SettingsWindow(BRect frame, LocalSendSettings* settings,
 	const LocalSend::LsDevice& device)
 	:
-	BWindow(frame, "LocalSend Settings", B_TITLED_WINDOW,
+	BWindow(frame, B_TRANSLATE("LocalSend Settings"), B_TITLED_WINDOW,
 		B_AUTO_UPDATE_SIZE_LIMITS | B_NOT_RESIZABLE),
 	fSettings(settings),
 	fDevice(device)
@@ -36,15 +41,15 @@ SettingsWindow::SettingsWindow(BRect frame, LocalSendSettings* settings,
 	top->SetViewUIColor(B_PANEL_BACKGROUND_COLOR);
 
 	// No modification message: kMsgSave closes the window.
-	fAliasControl = new BTextControl("Alias:", settings->Alias(), NULL);
-	fDestinationControl = new BTextControl("Save files to:",
+	fAliasControl = new BTextControl(B_TRANSLATE("Alias:"), settings->Alias(), NULL);
+	fDestinationControl = new BTextControl(B_TRANSLATE("Save files to:"),
 		settings->DestinationFolder(), NULL);
 
-	fPinCheck = new BCheckBox("Require a PIN for incoming transfers",
+	fPinCheck = new BCheckBox(B_TRANSLATE("Require a PIN for incoming transfers"),
 		new BMessage(kMsgPinToggled));
 	fPinCheck->SetValue(settings->RequirePin() ? B_CONTROL_ON
 		: B_CONTROL_OFF);
-	fPinControl = new BTextControl("PIN:", settings->Pin(), NULL);
+	fPinControl = new BTextControl(B_TRANSLATE("PIN:"), settings->Pin(), NULL);
 	fPinControl->SetEnabled(settings->RequirePin());
 
 	fHistoryView = new BTextView("history");
@@ -52,7 +57,7 @@ SettingsWindow::SettingsWindow(BRect frame, LocalSendSettings* settings,
 	BScrollView* historyScroll = new BScrollView("historyScroll",
 		fHistoryView, 0, true, true);
 
-	BButton* save = new BButton("Save", new BMessage(kMsgSave));
+	BButton* save = new BButton(B_TRANSLATE("Save"), new BMessage(kMsgSave));
 	save->SetTarget(this);
 
 	BLayoutBuilder::Group<>(top, B_VERTICAL, 8)
@@ -63,7 +68,7 @@ SettingsWindow::SettingsWindow(BRect frame, LocalSendSettings* settings,
 			.Add(fPinControl)
 		.End()
 		.AddStrut(8)
-		.Add(new BStringView("historyLabel", "Transfer history:"))
+		.Add(new BStringView("historyLabel", B_TRANSLATE("Transfer history:")))
 		.Add(historyScroll, 1.0)
 		.AddGroup(B_HORIZONTAL, 10)
 			.Add(save)
@@ -114,7 +119,7 @@ SettingsWindow::_RefreshHistory()
 	BString text;
 	const std::vector<LsHistoryEntry>& history = fSettings->History();
 	if (history.empty())
-		text = "(no transfers yet)";
+		text = B_TRANSLATE("(no transfers yet)");
 
 	for (size_t i = history.size(); i > 0; i--) {
 		const LsHistoryEntry& entry = history[i - 1];
@@ -124,9 +129,11 @@ SettingsWindow::_RefreshHistory()
 		strftime(when, sizeof(when), "%Y-%m-%d %H:%M", parts);
 
 		text << when << "  ";
-		text << (entry.outgoing ? "sent" : "received") << "  ";
+		text << (entry.outgoing ? B_TRANSLATE("sent")
+			: B_TRANSLATE("received")) << "  ";
 		text << entry.fileNames << "  ";
-		text << (entry.success ? "ok" : "failed") << "\n";
+		text << (entry.success ? B_TRANSLATE("ok") : B_TRANSLATE("failed"))
+			<< "\n";
 	}
 	fHistoryView->SetText(text.String());
 }

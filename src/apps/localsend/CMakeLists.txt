@@ -17,7 +17,7 @@ RunnableAddOn(LocalSend
 		protocol/LsHttpTransport.cpp
 		protocol/LsSenderSession.cpp
 		protocol/LsReceiverSession.cpp
-	LIBS be tracker
+	LIBS be tracker localestub
 	RDEF LocalSend.rdef
 )
 
@@ -28,3 +28,4 @@ target_include_directories(LocalSend PRIVATE
 )
 
 UsePrivateHeaders(LocalSend net)
+DoCatalogs("x-vnd.vos-LocalSend" apps/localsend)

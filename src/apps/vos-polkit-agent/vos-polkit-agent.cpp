@@ -1024,11 +1024,12 @@ AgentApp::MessageReceived(BMessage* msg)
 		}
 		fGrantActive = true;
 		fGrantMinutes = msg->GetInt32("minutes", 5);
-		BString content;
-		content << B_TRANSLATE("System administration tasks will not "
-				"ask for your password for the next ")
-			<< fGrantMinutes
-			<< B_TRANSLATE(" minutes. Click to forget now.");
+		BString minutes;
+		minutes << fGrantMinutes;
+		BString content(B_TRANSLATE("System administration tasks will not "
+			"ask for your password for the next %minutes% minutes. Click to "
+			"forget now."));
+		content.ReplaceFirst("%minutes%", minutes);
 		_Notify(B_TRANSLATE("Admin access remembered"),
 			content.String());
 		syslog(LOG_AUTH | LOG_NOTICE, "vos-polkit-agent: grant "
@@ -1545,7 +1546,8 @@ show_dialog(BMessage* req)
 
 	AuthRequest r;
 	r.actionId     = req->GetString("action_id", "");
-	r.message      = req->GetString("message",   "Authenticate to continue");
+	r.message      = req->GetString("message",
+		B_TRANSLATE("Authenticate to continue"));
 	r.iconName     = req->GetString("icon",      "");
 	r.cookie       = req->GetString("cookie",    "");
 	r.identityUser = req->GetString("user",      "");

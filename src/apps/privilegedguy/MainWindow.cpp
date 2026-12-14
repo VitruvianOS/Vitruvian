@@ -11,11 +11,16 @@
 #include <Alert.h>
 #include <Application.h>
 #include <Button.h>
+#include <Catalog.h>
 #include <LayoutBuilder.h>
 #include <Message.h>
 #include <ScrollView.h>
 #include <String.h>
 #include <TextView.h>
+
+
+#undef B_TRANSLATION_CONTEXT
+#define B_TRANSLATION_CONTEXT "MainWindow"
 
 
 static const uint32 kMsgRun = 'run.';
@@ -31,17 +36,19 @@ static const char* kFieldSpawnFailed = "spawn_failed";
 
 MainWindow::MainWindow()
 	:
-	BWindow(BRect(100, 100, 560, 420), "PrivilegedGuy", B_TITLED_WINDOW,
+	BWindow(BRect(100, 100, 560, 420), B_TRANSLATE_SYSTEM_NAME("PrivilegedGuy"),
+		B_TITLED_WINDOW,
 		B_NOT_ZOOMABLE | B_AUTO_UPDATE_SIZE_LIMITS)
 {
-	fRunButton = new BButton("run", "Run Privileged Command",
+	fRunButton = new BButton("run",
+		B_TRANSLATE("Run privileged command"),
 		new BMessage(kMsgRun));
 
 	fOutputView = new BTextView("output");
-	fOutputView->SetText(
-		"Click \"Run Privileged Command\" to invoke pkexec on "
-		"privilegedguy-helper. A real auth_admin polkit prompt should "
-		"appear via vos-polkit-agent; enter the admin password there.\n");
+	fOutputView->SetText(B_TRANSLATE("Click \"Run privileged command\" to "
+		"invoke pkexec on privilegedguy-helper. A real auth_admin polkit "
+		"prompt should appear via vos-polkit-agent; enter the admin password "
+		"there.\n"));
 	fOutputView->MakeEditable(false);
 	fOutputView->SetWordWrap(true);
 
@@ -81,16 +88,19 @@ MainWindow::MessageReceived(BMessage* message)
 
 			BString text;
 			if (spawnFailed) {
-				text = "Could not start pkexec.\n";
+				text = B_TRANSLATE("Could not start pkexec.\n");
 			} else {
 				int32 exitCode = -1;
 				BString output;
 				message->FindInt32(kFieldExitCode, &exitCode);
 				message->FindString(kFieldOutput, &output);
 
-				text.SetToFormat("pkexec exit code: %" B_PRId32 "\n\n",
-					exitCode);
-				text << "Output:\n" << output;
+				text = B_TRANSLATE("pkexec exit code: %code%\n\nOutput:\n"
+					"%output%");
+				BString code;
+				code << exitCode;
+				text.ReplaceFirst("%code%", code);
+				text.ReplaceFirst("%output%", output);
 			}
 
 			fOutputView->SetText(text.String());
@@ -184,15 +194,16 @@ void
 MainWindow::_RunPrivilegedCommand()
 {
 	fRunButton->SetEnabled(false);
-	fOutputView->SetText("Running pkexec... a password prompt should "
-		"appear shortly.\n");
+	fOutputView->SetText(B_TRANSLATE("Running pkexec... a password prompt "
+		"should appear shortly.\n"));
 
 	thread_id worker = spawn_thread(run_helper_thread, "privilegedguy-run",
 		B_NORMAL_PRIORITY, this);
 	if (worker < 0 || resume_thread(worker) != B_OK) {
 		fRunButton->SetEnabled(true);
-		BAlert* alert = new BAlert("PrivilegedGuy",
-			"Could not start the worker thread.", "OK");
+		BAlert* alert = new BAlert(B_TRANSLATE_SYSTEM_NAME("PrivilegedGuy"),
+			B_TRANSLATE("Could not start the worker thread."),
+			B_TRANSLATE("OK"));
 		alert->Go();
 	}
 }

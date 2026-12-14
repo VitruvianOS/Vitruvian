@@ -11,3 +11,4 @@ RunnableAddOn(Messages
 target_include_directories(Messages PRIVATE
 	${CMAKE_CURRENT_SOURCE_DIR}
 )
+DoCatalogs("x-vnd.vos-Messages" apps/messages)

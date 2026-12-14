@@ -5,6 +5,7 @@
 
 #include "Messages.h"
 
+#include <Catalog.h>
 #include <Notification.h>
 #include <Roster.h>
 
@@ -134,9 +135,9 @@ void
 Messages::_NotifyIncoming(const char* number, const char* text)
 {
 	BNotification notification(B_INFORMATION_NOTIFICATION);
-	notification.SetGroup(BString("Messages"));
-	BString title("SMS from ");
-	title << (number != NULL ? number : "");
+	notification.SetGroup(BString(B_TRANSLATE_SYSTEM_NAME("Messages")));
+	BString title(B_TRANSLATE("SMS from %number%"));
+	title.ReplaceFirst("%number%", number != NULL ? number : "");
 	notification.SetTitle(title);
 	notification.SetContent(BString(text != NULL ? text : ""));
 	notification.SetOnClickApp("application/x-vnd.vos-Messages");

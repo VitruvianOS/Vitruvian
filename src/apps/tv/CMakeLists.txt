@@ -16,3 +16,4 @@ target_include_directories(TV PRIVATE
 UsePrivateHeaders(TV interface shared)
 # Intentionally not added to build/profiles/apps.cmake: media2 has no
 # video capture path yet; see Controller.cpp.
+DoCatalogs("x-vnd.vos-TV" apps/tv)

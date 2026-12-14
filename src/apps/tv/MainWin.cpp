@@ -35,7 +35,7 @@ enum {
 
 MainWin::MainWin(BRect frame)
 	:
-	BWindow(frame, "TV", B_TITLED_WINDOW,
+	BWindow(frame, B_TRANSLATE_SYSTEM_NAME("TV"), B_TITLED_WINDOW,
 		B_ASYNCHRONOUS_CONTROLS | B_NOT_ZOOMABLE),
 	fMenuBar(NULL),
 	fVideoView(NULL),
@@ -145,13 +145,16 @@ MainWin::_StartCapture()
 		return;
 
 	// Honest seam: media2 has no video capture path to draw from yet.
-	BString text("Video capture is not available in media2 yet.\n\n");
-	text << "Devices listed from the PipeWire graph can be selected, "
-		"but the kit has no path that delivers raw video frames to a view.";
-	if (err != B_NOT_SUPPORTED)
-		text << "\n\nError: " << strerror(err);
+	BString text(B_TRANSLATE("Video capture is not available in media2 yet."
+		"\n\nDevices listed from the PipeWire graph can be selected, "
+		"but the kit has no path that delivers raw video frames to a view."));
+	if (err != B_NOT_SUPPORTED) {
+		BString error(B_TRANSLATE("Error: %error%"));
+		error.ReplaceFirst("%error%", strerror(err));
+		text << "\n\n" << error;
+	}
 
-	BAlert* alert = new BAlert("TV", text.String(), B_TRANSLATE("OK"));
+	BAlert* alert = new BAlert(B_TRANSLATE_SYSTEM_NAME("TV"), text.String(), B_TRANSLATE("OK"));
 	alert->SetFlags(alert->Flags() | B_CLOSE_ON_ESCAPE);
 	alert->Go();
 }

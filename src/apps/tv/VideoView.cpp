@@ -4,7 +4,12 @@
  */
 #include "VideoView.h"
 
+#include <Catalog.h>
 #include <String.h>
+
+
+#undef B_TRANSLATION_CONTEXT
+#define B_TRANSLATION_CONTEXT "VideoView"
 
 
 VideoView::VideoView(BRect frame, const char* name, uint32 resizeMask,
@@ -85,10 +90,10 @@ VideoView::Draw(BRect updateRect)
 
 	if (!fCapturing) {
 		SetHighColor(180, 180, 180);
-		BString text("No video frames");
+		BString text(B_TRANSLATE("No video frames"));
 		DrawString(text.String(), BPoint(10, 20));
 		SetHighColor(120, 120, 120);
-		text.SetTo("media2 has no video capture path yet");
+		text.SetTo(B_TRANSLATE("media2 has no video capture path yet"));
 		DrawString(text.String(), BPoint(10, 36));
 	}
 }

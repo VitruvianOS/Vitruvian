@@ -1,14 +1,7 @@
-1	swedish	x-vnd.vos-mount_server	1658019984
+1	swedish	x-vnd.vos-mount_server	3083850483
 Mount read-only	AutoMounter		Montera endast läsbar
-Error mounting volume:\n\n%s	AutoMounter		Fel vid montering av volym:\n\n%s
 Cancel	AutoMounter		Avbryt
-OK	AutoMounter		Okej
-Unmount error	AutoMounter		Avmonteringsfel
 The file system on this volume is not the Be file system. It is recommended to mount it in read-only mode, to prevent unintentional data loss because of bugs in V\\OS.	AutoMounter		Filsystemet på denna volym är inte av Be-typ. Det rekommenderas att montera det i skrivskyddat läge för att förhindra oavsiktlig dataförlust på grund av fel i V\\OS.
 Mount read/write	AutoMounter		Montera läs och skrivbar
-Could not unmount disk \"%s\":\n\t%s	AutoMounter		Kunde inte avmontera disk \"%s\":\n\t%s
 Mounting volume '%s'\n\n	AutoMounter		Monterar volym %s'\n\n
-Could not unmount disk \"%s\":\n\t%s\n\nShould unmounting be forced?\n\nNote: If an application is currently writing to the volume, unmounting it now might result in loss of data.\n	AutoMounter		Kunde inte avmontera volymen \"%s\":\n\t%s\n\nPåtvinga avmontering istället?\n\nNotering: Om en applikation skriver till volymen så kan en påtvingad avmontering resultera i förlorade data.\n
-Force unmount	AutoMounter		Tvinga avmontering
-Mount error	AutoMounter		Monteringsfel
 Mount warning	AutoMounter		Monteringsvarning

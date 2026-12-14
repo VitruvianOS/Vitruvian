@@ -1,14 +1,7 @@
-1	polish	x-vnd.vos-mount_server	1658019984
+1	polish	x-vnd.vos-mount_server	3083850483
 Mount read-only	AutoMounter		Montuj tylko do odczytu
-Error mounting volume:\n\n%s	AutoMounter		Błąd montowania woluminu:\n\n%s
 Cancel	AutoMounter		Anuluj
-OK	AutoMounter		OK
-Unmount error	AutoMounter		Błąd odmontowywania
 The file system on this volume is not the Be file system. It is recommended to mount it in read-only mode, to prevent unintentional data loss because of bugs in V\\OS.	AutoMounter		System plików na tej partycji to nie system plików Be. Rekomendowane jest zamontowanie jej w trybie tylko do odczytu, aby zapobiec utracie danych spowodowanej błędami w V\\OS.
 Mount read/write	AutoMounter		Montuj do odczytu/zapisu
-Could not unmount disk \"%s\":\n\t%s	AutoMounter		Nie można odmontować dysku „%s”:\n\t%s
 Mounting volume '%s'\n\n	AutoMounter		Montowanie woluminu „%s”\n\n
-Could not unmount disk \"%s\":\n\t%s\n\nShould unmounting be forced?\n\nNote: If an application is currently writing to the volume, unmounting it now might result in loss of data.\n	AutoMounter		Nie można odmontować dysku „%s”:\n\t%s\n\nCzy wymusić odmontowanie?\n\nUwaga: Jeśli aplikacja zapisuje aktualnie dane na woluminie, odmontowanie go może skutkować utratą danych.\n
-Force unmount	AutoMounter		Wymuś odmontowanie
-Mount error	AutoMounter		Błąd montowania
 Mount warning	AutoMounter		Ostrzeżenie montowania

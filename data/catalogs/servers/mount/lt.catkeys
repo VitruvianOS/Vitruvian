@@ -1,14 +1,7 @@
-1	lithuanian	x-vnd.vos-mount_server	1658019984
+1	lithuanian	x-vnd.vos-mount_server	3083850483
 Mount read-only	AutoMounter		Prijungti tik skaitymui
-Error mounting volume:\n\n%s	AutoMounter		Klaida prijungiant tomą:\n\n%s
 Cancel	AutoMounter		Atsisakyti
-OK	AutoMounter		Gerai
-Unmount error	AutoMounter		Atjungimo klaida
 The file system on this volume is not the Be file system. It is recommended to mount it in read-only mode, to prevent unintentional data loss because of bugs in V\\OS.	AutoMounter		Šiame tome naudojama kita nei „BeFS“ failų sistema. Patariame jį prijungti tik skaitymo veiksenoje, kad išvengtumėte galimo duomenų praradimo dėl „V\\OS“ klaidų.
 Mount read/write	AutoMounter		Prijungti skaitymui ir rašymui
-Could not unmount disk \"%s\":\n\t%s	AutoMounter		Nepavyko atjungti tomo „%s“:\n\t%s
 Mounting volume '%s'\n\n	AutoMounter		Prigijungiamas tomas „%s“\n\n
-Could not unmount disk \"%s\":\n\t%s\n\nShould unmounting be forced?\n\nNote: If an application is currently writing to the volume, unmounting it now might result in loss of data.\n	AutoMounter		Nepavyko atjungti tomo „%s“:\n\t%s\n\nAr atjungti privestinai?\n\nPastaba: jei kokia nors programa dabar ką nors į šį tomą rašo, jį dabar atjungdami, rizikuojate prarasti duomenis.\n
-Force unmount	AutoMounter		Atjungti priverstinai
-Mount error	AutoMounter		Prijungimo klaida
 Mount warning	AutoMounter		Prijugimo perspėjimas

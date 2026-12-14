@@ -1,14 +1,7 @@
-1	french	x-vnd.vos-mount_server	1658019984
+1	french	x-vnd.vos-mount_server	3083850483
 Mount read-only	AutoMounter		Monter en lecture seule
-Error mounting volume:\n\n%s	AutoMounter		Erreur lors du montage du volume :\n\n%s
 Cancel	AutoMounter		Annuler
-OK	AutoMounter		OK
-Unmount error	AutoMounter		Erreur de démontage
 The file system on this volume is not the Be file system. It is recommended to mount it in read-only mode, to prevent unintentional data loss because of bugs in V\\OS.	AutoMounter		Le système de fichiers de ce volume n’est un système de fichier Be. Il est recommandé de le monter en lecture seule, afin d’éviter toute perte de données en cas de bugs dans V\\OS.
 Mount read/write	AutoMounter		Monter en lecture/écriture
-Could not unmount disk \"%s\":\n\t%s	AutoMounter		Impossible de démonter le disque « %s » :\n\t%s
 Mounting volume '%s'\n\n	AutoMounter		Montage du volume « %s »\n\n
-Could not unmount disk \"%s\":\n\t%s\n\nShould unmounting be forced?\n\nNote: If an application is currently writing to the volume, unmounting it now might result in loss of data.\n	AutoMounter		Impossible de démonter le disque « %s » :\n\t%s\n\nVoulez vous forcer le démontage ?\n\nNote: Si une application est en train d’écrire sur le volume, le démonter maintenant peut provoquer une perte de données.\n
-Force unmount	AutoMounter		Forcer le démontage
-Mount error	AutoMounter		Erreur de montage
 Mount warning	AutoMounter		Avertissement

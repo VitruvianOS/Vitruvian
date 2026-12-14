@@ -1,14 +1,7 @@
-1	german	x-vnd.vos-mount_server	1658019984
+1	german	x-vnd.vos-mount_server	3083850483
 Mount read-only	AutoMounter		Schreibgeschützt einhängen
-Error mounting volume:\n\n%s	AutoMounter		Fehler beim Einhängen:\n\n%s
 Cancel	AutoMounter		Abbrechen
-OK	AutoMounter		OK
-Unmount error	AutoMounter		Fehler beim Aushängen
 The file system on this volume is not the Be file system. It is recommended to mount it in read-only mode, to prevent unintentional data loss because of bugs in V\\OS.	AutoMounter		Das Dateisystem des Datenträgers ist nicht das Be File System. Um eventuellen Datenverlust durch Bugs in V\\OS zu vermeiden, wird empfohlen den Datenträger schreibgeschützt einzuhängen.
 Mount read/write	AutoMounter		Beschreibbar einhängen
-Could not unmount disk \"%s\":\n\t%s	AutoMounter		Datenträger \"%s\" konnte nicht ausgehängt werden:\n\t%s
 Mounting volume '%s'\n\n	AutoMounter		'%s' wird eingehangen\n\n
-Could not unmount disk \"%s\":\n\t%s\n\nShould unmounting be forced?\n\nNote: If an application is currently writing to the volume, unmounting it now might result in loss of data.\n	AutoMounter		Datenträger \"%s\" konnte nicht ausgehängt werden:\n\t%s\n\nSoll das Aushängen erzwungen werden?\n\nAchtung: Wird der Datenträger gerade noch beschrieben, kann das Aushängen zum jetzigen Zeitpunkt zu Datenverlust führen.\n
-Force unmount	AutoMounter		Aushängen erzwingen
-Mount error	AutoMounter		Fehler beim Einhängen
 Mount warning	AutoMounter		Warnung beim Einhängen

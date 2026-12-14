@@ -11,6 +11,7 @@
 #include "Team.h"
 
 #include <dirent.h>
+#include <elf.h>
 #include <fcntl.h>
 #include <pthread.h>
 #include <signal.h>
@@ -421,6 +422,39 @@ Team::ReinitChildAtFork()
 }
 
 
+// A shared object with no entry point is not an application, exec
+// would jump to address 0 of the image.
+static bool
+IsEntrylessElf(const char* path)
+{
+	if (strchr(path, '/') == NULL)
+		return false;
+
+	int fd = open(path, O_RDONLY | O_CLOEXEC);
+	if (fd < 0)
+		return false;
+
+	unsigned char buffer[sizeof(Elf64_Ehdr)];
+	ssize_t length = read(fd, buffer, sizeof(buffer));
+	close(fd);
+	if (length < (ssize_t)sizeof(Elf32_Ehdr)
+		|| memcmp(buffer, ELFMAG, SELFMAG) != 0) {
+		return false;
+	}
+
+	if (buffer[EI_CLASS] == ELFCLASS64
+		&& length >= (ssize_t)sizeof(Elf64_Ehdr)) {
+		const Elf64_Ehdr* header = (const Elf64_Ehdr*)buffer;
+		return header->e_type == ET_DYN && header->e_entry == 0;
+	}
+	if (buffer[EI_CLASS] == ELFCLASS32) {
+		const Elf32_Ehdr* header = (const Elf32_Ehdr*)buffer;
+		return header->e_type == ET_DYN && header->e_entry == 0;
+	}
+	return false;
+}
+
+
 thread_id
 Team::LoadImage(int32 argc, const char** argv, const char** envp,
 	int* _execStatusFd, bool detached)
@@ -434,6 +468,9 @@ Team::LoadImage(int32 argc, const char** argv, const char** envp,
 		*_execStatusFd = -1;
 
 	TRACE("load_image: %s (argc=%d)\n", argv[0], argc);
+
+	if (IsEntrylessElf(argv[0]))
+		return B_NOT_AN_EXECUTABLE;
 
 	// An unresolvable dependency is reported here, before the clone; the
 	// loader's list mode resolves libraries without running the app.

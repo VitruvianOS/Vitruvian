@@ -8,12 +8,17 @@
 #include "InternalEditors.h"
 #include "ResourceData.h"
 
+#include <Catalog.h>
 #include <Message.h>
 #include <Messenger.h>
 #include <ScrollView.h>
 #include <String.h>
 
 #include <stdlib.h>
+
+
+#undef B_TRANSLATION_CONTEXT
+#define B_TRANSLATION_CONTEXT "MiscEditors"
 
 StringEditor::StringEditor(const BRect &frame, ResourceData *data,
 							BHandler *owner)
@@ -60,7 +65,7 @@ StringEditor::MessageReceived(BMessage *msg)
 
 
 Editor::Editor(const BRect &frame, ResourceData *data, BHandler *owner)
-  :	BWindow(frame, "Untitled", B_TITLED_WINDOW, B_ASYNCHRONOUS_CONTROLS),
+  :	BWindow(frame, B_TRANSLATE("Untitled"), B_TITLED_WINDOW, B_ASYNCHRONOUS_CONTROLS),
   	fResData(data),
   	fOwner(owner)
 {
@@ -79,7 +84,7 @@ StringEditView::StringEditView(const BRect &frame)
 	
 	BRect r;
 	
-	float labelwidth = be_plain_font->StringWidth("ID: ");
+	float labelwidth = be_plain_font->StringWidth(B_TRANSLATE("ID: "));
 	float strwidth = be_plain_font->StringWidth("(attr) ");
 	
 	font_height fh;
@@ -88,16 +93,16 @@ StringEditView::StringEditView(const BRect &frame)
 	
 	fIDBox = new BTextControl(BRect(10, 10, 10 + (strwidth + labelwidth) + 15,
 									10 + strheight),
-							  "id", "ID: ", "", NULL);
+							  "id", B_TRANSLATE("ID: "), "", NULL);
 	fIDBox->SetDivider(labelwidth + 5);
 	AddChild(fIDBox);
 	
 	r = fIDBox->Frame();
 	r.OffsetBy(r.Width() + 10, 0);
 	r.right = Bounds().right - 10;
-	fNameBox = new BTextControl(r, "name", "Name: ", "", NULL,
+	fNameBox = new BTextControl(r, "name", B_TRANSLATE("Name: "), "", NULL,
 								B_FOLLOW_LEFT_RIGHT | B_FOLLOW_TOP);
-	fNameBox->SetDivider(be_plain_font->StringWidth("Name: ") + 5);
+	fNameBox->SetDivider(be_plain_font->StringWidth(B_TRANSLATE("Name: ")) + 5);
 	AddChild(fNameBox);
 	
 	r.OffsetBy(0, r.Height() + 10);
@@ -111,16 +116,16 @@ StringEditView::StringEditView(const BRect &frame)
 												B_FOLLOW_ALL, 0, false, true);
 	AddChild(scrollView);
 	
-	fOK = new BButton(BRect(10, 10, 11, 11), "ok", "Cancel", new BMessage(M_UPDATE_RESOURCE),
+	fOK = new BButton(BRect(10, 10, 11, 11), "ok", B_TRANSLATE("Cancel"), new BMessage(M_UPDATE_RESOURCE),
 					  B_FOLLOW_RIGHT | B_FOLLOW_BOTTOM);
 	fOK->ResizeToPreferred();
-	fOK->SetLabel("OK");
+	fOK->SetLabel(B_TRANSLATE("OK"));
 	AddChild(fOK);
 	
 	fOK->MoveTo(r.right - fOK->Bounds().Width(), r.bottom + 10);
 	r = fOK->Frame();
 	r.OffsetBy(-r.Width() - 10, 0);
-	fCancel = new BButton(r, "cancel", "Cancel", new BMessage(B_QUIT_REQUESTED),
+	fCancel = new BButton(r, "cancel", B_TRANSLATE("Cancel"), new BMessage(B_QUIT_REQUESTED),
 					  B_FOLLOW_RIGHT | B_FOLLOW_BOTTOM);
 	AddChild(fCancel);
 }
@@ -153,9 +158,9 @@ StringEditView::AttachedToWindow(void)
 float
 StringEditView::GetPreferredWidth(void) const
 {
-	float idwidth = be_plain_font->StringWidth("ID: ") + 
+	float idwidth = be_plain_font->StringWidth(B_TRANSLATE("ID: ")) + 
 					be_plain_font->StringWidth("(attr) ") + 15.0;
-	float namewidth = be_plain_font->StringWidth("Name: ") + 
+	float namewidth = be_plain_font->StringWidth(B_TRANSLATE("Name: ")) + 
 					be_plain_font->StringWidth(fNameBox->Text()) + 15.0;
 	return idwidth + namewidth + 100;
 }

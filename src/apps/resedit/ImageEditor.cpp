@@ -9,8 +9,13 @@
 #include "InternalEditors.h"
 #include "ResourceData.h"
 
+#include <Catalog.h>
 #include <DataIO.h>
 #include <TranslationUtils.h>
+
+
+#undef B_TRANSLATION_CONTEXT
+#define B_TRANSLATION_CONTEXT "ImageEditor"
 
 #define M_IMAGE_CHANGED 'imch'
 
@@ -36,7 +41,7 @@ ImageEditor::ImageEditor(const BRect &frame, ResourceData *data, BHandler *owner
 	
 	BRect r;
 	
-	float labelwidth = be_plain_font->StringWidth("ID: ");
+	float labelwidth = be_plain_font->StringWidth(B_TRANSLATE("ID: "));
 	float strwidth = be_plain_font->StringWidth("(attr) ");
 	
 	font_height fh;
@@ -45,16 +50,16 @@ ImageEditor::ImageEditor(const BRect &frame, ResourceData *data, BHandler *owner
 	
 	fIDBox = new BTextControl(BRect(10, 10, 10 + (strwidth + labelwidth) + 15,
 									10 + strheight),
-							  "id", "ID: ", data->GetIDString(), NULL);
+							  "id", B_TRANSLATE("ID: "), data->GetIDString(), NULL);
 	fIDBox->SetDivider(labelwidth + 5);
 	back->AddChild(fIDBox);
 	
 	r = fIDBox->Frame();
 	r.OffsetBy(r.Width() + 10, 0);
 	r.right = Bounds().right - 10;
-	fNameBox = new BTextControl(r, "name", "Name: ", data->GetName(), NULL,
+	fNameBox = new BTextControl(r, "name", B_TRANSLATE("Name: "), data->GetName(), NULL,
 								B_FOLLOW_LEFT_RIGHT | B_FOLLOW_TOP);
-	fNameBox->SetDivider(be_plain_font->StringWidth("Name: ") + 5);
+	fNameBox->SetDivider(be_plain_font->StringWidth(B_TRANSLATE("Name: ")) + 5);
 	back->AddChild(fNameBox);
 	
 	r = imgsize;
@@ -70,10 +75,10 @@ ImageEditor::ImageEditor(const BRect &frame, ResourceData *data, BHandler *owner
 	fImageView->SetMaxBitmapSize(0, 0);
 	fImageView->SetBitmapRemovable(false);
 	
-	fOK = new BButton(BRect(10, 10, 11, 11), "ok", "Cancel", new BMessage(M_UPDATE_RESOURCE),
+	fOK = new BButton(BRect(10, 10, 11, 11), "ok", B_TRANSLATE("Cancel"), new BMessage(M_UPDATE_RESOURCE),
 					  B_FOLLOW_RIGHT | B_FOLLOW_BOTTOM);
 	fOK->ResizeToPreferred();
-	fOK->SetLabel("OK");
+	fOK->SetLabel(B_TRANSLATE("OK"));
 	fOK->MakeDefault(true);
 	back->AddChild(fOK);
 	
@@ -82,7 +87,7 @@ ImageEditor::ImageEditor(const BRect &frame, ResourceData *data, BHandler *owner
 	r = fOK->Frame();
 	
 	r.OffsetBy(-r.Width() - 10, 0);
-	fCancel = new BButton(r, "cancel", "Cancel", new BMessage(B_QUIT_REQUESTED),
+	fCancel = new BButton(r, "cancel", B_TRANSLATE("Cancel"), new BMessage(B_QUIT_REQUESTED),
 					  B_FOLLOW_RIGHT | B_FOLLOW_BOTTOM);
 	back->AddChild(fCancel);
 	

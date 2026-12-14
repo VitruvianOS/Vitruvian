@@ -10,7 +10,12 @@
 #include "App.h"
 #include "ResView.h"
 
+#include <Catalog.h>
 #include <Alert.h>
+
+
+#undef B_TRANSLATION_CONTEXT
+#define B_TRANSLATION_CONTEXT "ResWindow"
 
 static int32 sWindowCount = 0;
 
@@ -34,8 +39,9 @@ bool
 ResWindow::QuitRequested(void)
 {
 	if (fView->GetSaveStatus() == FILE_DIRTY) {
-		BAlert *alert = new BAlert("ResEdit", "Save changes before closing?",
-			"Cancel", "Don't save", "Save",
+		BAlert *alert = new BAlert(B_TRANSLATE_SYSTEM_NAME("ResEdit"),
+			B_TRANSLATE("Save changes before closing?"),
+			B_TRANSLATE("Cancel"), B_TRANSLATE("Don't save"), B_TRANSLATE("Save"),
 			B_WIDTH_AS_USUAL, B_OFFSET_SPACING, B_WARNING_ALERT);
 		alert->SetShortcut(0, B_ESCAPE);
 		alert->SetShortcut(1, 'd');

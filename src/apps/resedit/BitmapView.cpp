@@ -1,5 +1,6 @@
 #include "BitmapView.h"
 #include <Alert.h>
+#include <Catalog.h>
 #include <BitmapStream.h>
 #include <Clipboard.h>
 #include <Font.h>
@@ -8,6 +9,10 @@
 #include <TranslationUtils.h>
 #include <TranslatorRoster.h>
 #include <TranslatorFormats.h>
+
+
+#undef B_TRANSLATION_CONTEXT
+#define B_TRANSLATION_CONTEXT "BitmapView"
 
 // TODO: Add support for labels
 
@@ -64,15 +69,15 @@ BitmapView::BitmapView(BRect frame, const char *name, BMessage *mod, BBitmap *bi
 	fMaxHeight = 100;
 	
 	fPopUpMenu = new BPopUpMenu("deletepopup", false, false);
-	fPopUpMenu->AddItem(new BMenuItem("Close This Menu", new BMessage(B_CANCEL)));
+	fPopUpMenu->AddItem(new BMenuItem(B_TRANSLATE("Close This Menu"), new BMessage(B_CANCEL)));
 	fPopUpMenu->AddSeparatorItem();
 	
-	fPasteItem = new BMenuItem("Paste Photo from Clipboard", new BMessage(M_PASTE_IMAGE));
+	fPasteItem = new BMenuItem(B_TRANSLATE("Paste Photo from Clipboard"), new BMessage(M_PASTE_IMAGE));
 	fPopUpMenu->AddItem(fPasteItem);
 	
 	fPopUpMenu->AddSeparatorItem();
 	
-	fRemoveItem = new BMenuItem("Remove Photo", new BMessage(M_REMOVE_IMAGE));
+	fRemoveItem = new BMenuItem(B_TRANSLATE("Remove Photo"), new BMessage(M_REMOVE_IMAGE));
 	fPopUpMenu->AddItem(fRemoveItem);
 	
 	CalculateBitmapRect();
@@ -250,8 +255,9 @@ BitmapView::MessageReceived(BMessage *msg)
 	switch (msg->what)
 	{
 		case M_REMOVE_IMAGE: {
-			BAlert *alert = new BAlert("ResEdit", "This cannot be undone. "
-				"Remove the image?", "Remove", "Cancel");
+			BAlert *alert = new BAlert(B_TRANSLATE_SYSTEM_NAME("ResEdit"),
+				B_TRANSLATE("This cannot be undone. Remove the image?"),
+				B_TRANSLATE("Remove"), B_TRANSLATE("Cancel"));
 			alert->SetShortcut(1, B_ESCAPE);
 			int32 value = alert->Go();
 			if (value == 0) {

@@ -7,6 +7,7 @@
  */
 #include "ResView.h"
 
+#include <Catalog.h>
 #include <Application.h>
 #include <File.h>
 #include <Menu.h>
@@ -27,6 +28,10 @@
 #include "ResWindow.h"
 #include "PreviewColumn.h"
 #include "Editor.h"
+
+
+#undef B_TRANSLATION_CONTEXT
+#define B_TRANSLATION_CONTEXT "ResView"
 
 static int32 sUntitled = 1;
 
@@ -56,8 +61,10 @@ ResView::ResView(const BRect &frame, const char *name, const int32 &resize,
 		*fRef = *ref;
 		fFileName = fRef->name;
 	} else {
-		fFileName = "Untitled ";
-		fFileName << sUntitled;
+		fFileName = B_TRANSLATE("Untitled %number%");
+		BString number;
+		number << sUntitled;
+		fFileName.ReplaceFirst("%number%", number.String());
 		sUntitled++;
 	}
 	
@@ -74,17 +81,17 @@ ResView::ResView(const BRect &frame, const char *name, const int32 &resize,
 	AddChild(fListView);
 	
 	float width = be_plain_font->StringWidth("00000") + 20;
-	fListView->AddColumn(new BStringColumn("ID", width, width, 100, B_TRUNCATE_END), 0);
+	fListView->AddColumn(new BStringColumn(B_TRANSLATE("ID"), width, width, 100, B_TRUNCATE_END), 0);
 	
-	fListView->AddColumn(new BStringColumn("Type", width, width, 100, B_TRUNCATE_END), 1);
-	fListView->AddColumn(new BStringColumn("Name", 150, 50, 300, B_TRUNCATE_END), 2);
-	fListView->AddColumn(new PreviewColumn("Data", 150, 50, 300), 3);
+	fListView->AddColumn(new BStringColumn(B_TRANSLATE("Type"), width, width, 100, B_TRUNCATE_END), 1);
+	fListView->AddColumn(new BStringColumn(B_TRANSLATE("Name"), 150, 50, 300, B_TRUNCATE_END), 2);
+	fListView->AddColumn(new PreviewColumn(B_TRANSLATE("Data"), 150, 50, 300), 3);
 	
 	// Editing is disabled for now
 	fListView->SetInvocationMessage(new BMessage(M_EDIT_RESOURCE));
 	
 	width = be_plain_font->StringWidth("1000 bytes") + 20;
-	fListView->AddColumn(new BSizeColumn("Size", width, 10, 100), 4);
+	fListView->AddColumn(new BSizeColumn(B_TRANSLATE("Size"), width, 10, 100), 4);
 	
 	fOpenPanel = new BFilePanel(B_OPEN_PANEL);
 	if (ref)
@@ -115,8 +122,8 @@ ResView::AttachedToWindow(void)
 	fSavePanel->SetTarget(messenger);
 	
 	Window()->Lock();
-	BString title("ResEdit: ");
-	title << fFileName;
+	BString title(B_TRANSLATE("ResEdit: %file%"));
+	title.ReplaceFirst("%file%", fFileName.String());
 	Window()->SetTitle(title.String());
 	Window()->Unlock();
 }
@@ -315,19 +322,19 @@ ResView::SaveAndQuit(void)
 void
 ResView::BuildMenus(BMenuBar *menuBar)
 {
-	BMenu *menu = new BMenu("File");
-	menu->AddItem(new BMenuItem("New" B_UTF8_ELLIPSIS, new BMessage(M_NEW_FILE), 'N'));
+	BMenu *menu = new BMenu(B_TRANSLATE("File"));
+	menu->AddItem(new BMenuItem(B_TRANSLATE("New" B_UTF8_ELLIPSIS), new BMessage(M_NEW_FILE), 'N'));
 	menu->AddSeparatorItem();
-	menu->AddItem(new BMenuItem("Open" B_UTF8_ELLIPSIS, new BMessage(M_OPEN_FILE), 'O'));
+	menu->AddItem(new BMenuItem(B_TRANSLATE("Open" B_UTF8_ELLIPSIS), new BMessage(M_OPEN_FILE), 'O'));
 	menu->AddSeparatorItem();
-	menu->AddItem(new BMenuItem("Save", new BMessage(M_SAVE_FILE), 'S'));
-	menu->AddItem(new BMenuItem("Save As" B_UTF8_ELLIPSIS, new BMessage(M_SHOW_SAVE_PANEL), 'S',
+	menu->AddItem(new BMenuItem(B_TRANSLATE("Save"), new BMessage(M_SAVE_FILE), 'S'));
+	menu->AddItem(new BMenuItem(B_TRANSLATE("Save As" B_UTF8_ELLIPSIS), new BMessage(M_SHOW_SAVE_PANEL), 'S',
 								B_COMMAND_KEY | B_SHIFT_KEY));
 	menuBar->AddItem(menu);
 	
-	menu = new BMenu("Resource");
-	menu->AddItem(new BMenuItem("Add" B_UTF8_ELLIPSIS, new BMessage(M_SELECT_FILE), 'F'));
-	menu->AddItem(new BMenuItem("Delete", new BMessage(M_DELETE_RESOURCE), 'D'));
+	menu = new BMenu(B_TRANSLATE("Resource"));
+	menu->AddItem(new BMenuItem(B_TRANSLATE("Add" B_UTF8_ELLIPSIS), new BMessage(M_SELECT_FILE), 'F'));
+	menu->AddItem(new BMenuItem(B_TRANSLATE("Delete"), new BMessage(M_DELETE_RESOURCE), 'D'));
 	menuBar->AddItem(menu);
 }
 
@@ -447,8 +454,8 @@ ResView::SetSaveStatus(uint8 value)
 	
 	fSaveStatus = value;
 	
-	BString title("ResEdit: ");
-	title << fFileName;
+	BString title(B_TRANSLATE("ResEdit: %file%"));
+	title.ReplaceFirst("%file%", fFileName.String());
 	if (fSaveStatus == FILE_DIRTY)
 		title << "*";
 	

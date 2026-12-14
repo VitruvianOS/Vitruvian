@@ -13,7 +13,8 @@ Application(ResEdit
 	ResourceRoster.cpp
 	ResView.cpp
 	ResWindow.cpp
-	LIBS tracker translation
+	LIBS tracker translation localestub
 	RDEF ResEdit.rdef
 )
 UsePrivateHeaders(ResEdit shared interface)
+DoCatalogs("x-vnd.vos-ResEdit" apps/resedit)

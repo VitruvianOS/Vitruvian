@@ -135,6 +135,12 @@ create_raw() {
     _ovmf_vars="$_basedir/OVMF_VARS.fd"
     _host_shared="$_basedir/shared"
     _guest_mnt="/mnt/host_shared"
+    # The 9p share only exists under bake's QEMU; opt-in so other boots
+    # don't try to mount it.
+    _shared_fstab=""
+    if [ "${VOS_HOST_SHARED:-0}" = 1 ]; then
+        _shared_fstab="host_shared      $_guest_mnt  9p     trans=virtio,version=9p2000.L,rw,nofail 0 0"
+    fi
 
     # 4.5 GiB disk unless --size, nothing grows it on boot: 128 MiB ESP
     # (GRUB loaders), the rest root.
@@ -253,17 +259,18 @@ rm -f /boot/grub/grub.cfg
 cat > /etc/fstab <<FSTABEOF
 UUID=$_root_uuid /            ext4   defaults,relatime,errors=remount-ro  0 1
 UUID=$_esp_uuid  /boot/efi    vfat   umask=0077,shortname=mixed  0 2
-host_shared      $_guest_mnt  9p     trans=virtio,version=9p2000.L,rw,nofail,x-systemd.device-timeout=1s 0 0
+$_shared_fstab
 FSTABEOF
 
-mkdir -p $_guest_mnt
+[ -z \"$_shared_fstab\" ] || mkdir -p $_guest_mnt
 rm -rf /localdeb" || die "raw chroot bash-c failed"
 
-    # 9p over virtio has no suspend support: its queues die after S3 and the share hangs.
-    # Unmount before sleep, rebind the device for fresh queues and remount after.
-    sudo mkdir -p "$_root_dir/usr/lib/systemd/system-sleep"
-    sudo tee "$_root_dir/usr/lib/systemd/system-sleep/vos-host-shared" \
-        >/dev/null <<SLEEPEOF
+    if [ "${VOS_HOST_SHARED:-0}" = 1 ]; then
+        # 9p over virtio has no suspend support: its queues die after S3 and the share hangs.
+        # Unmount before sleep, rebind the device for fresh queues and remount after.
+        sudo mkdir -p "$_root_dir/usr/lib/systemd/system-sleep"
+        sudo tee "$_root_dir/usr/lib/systemd/system-sleep/vos-host-shared" \
+            >/dev/null <<SLEEPEOF
 #!/bin/sh
 D=/sys/bus/virtio/drivers/9pnet_virtio
 case "\$1" in
@@ -281,7 +288,8 @@ post)
 esac
 exit 0
 SLEEPEOF
-    sudo chmod 0755 "$_root_dir/usr/lib/systemd/system-sleep/vos-host-shared"
+        sudo chmod 0755 "$_root_dir/usr/lib/systemd/system-sleep/vos-host-shared"
+    fi
 
     _common_chroot_setup "$_root_dir" "$_hostname" "$_user" "$_pass" 0 \
         || die "_common_chroot_setup failed"

@@ -9,20 +9,29 @@
 
 #include "GradientsWindow.h"
 
+#include <Catalog.h>
+
+
+#undef B_TRANSLATION_CONTEXT
+#define B_TRANSLATION_CONTEXT "GradientsWindow"
+
 
 GradientsWindow::GradientsWindow()
-	: BWindow(BRect(0, 0, 230, 490), "Gradients Test", B_TITLED_WINDOW,
-		B_NOT_RESIZABLE | B_NOT_ZOOMABLE)
+	: BWindow(BRect(0, 0, 230, 490), B_TRANSLATE("Gradients Test"),
+		B_TITLED_WINDOW, B_NOT_RESIZABLE | B_NOT_ZOOMABLE)
 {
 	BRect field(10, 10, Bounds().Width() - 10, 30);
 	fGradientsMenu = new BPopUpMenu("gradientsType");
-	fLinearItem = new BMenuItem("Linear", new BMessage(MSG_LINEAR));
-	fRadialItem = new BMenuItem("Radial", new BMessage(MSG_RADIAL));
-	fRadialFocusItem = new BMenuItem("Radial focus",
+	fLinearItem = new BMenuItem(B_TRANSLATE("Linear"),
+		new BMessage(MSG_LINEAR));
+	fRadialItem = new BMenuItem(B_TRANSLATE("Radial"),
+		new BMessage(MSG_RADIAL));
+	fRadialFocusItem = new BMenuItem(B_TRANSLATE("Radial focus"),
 		new BMessage(MSG_RADIAL_FOCUS));
 	
-	fDiamondItem = new BMenuItem("Diamond", new BMessage(MSG_DIAMOND));
-	fConicItem = new BMenuItem("Conic", new BMessage(MSG_CONIC));
+	fDiamondItem = new BMenuItem(B_TRANSLATE("Diamond"),
+		new BMessage(MSG_DIAMOND));
+	fConicItem = new BMenuItem(B_TRANSLATE("Conic"), new BMessage(MSG_CONIC));
 	fGradientsMenu->AddItem(fLinearItem);
 	fGradientsMenu->AddItem(fRadialItem);
 	fGradientsMenu->AddItem(fRadialFocusItem);
@@ -30,7 +39,7 @@ GradientsWindow::GradientsWindow()
 	fGradientsMenu->AddItem(fConicItem);
 	fLinearItem->SetMarked(true);
 	fGradientsTypeField = new BMenuField(field, "gradientsField",
-		"Gradient type:", fGradientsMenu, B_FOLLOW_LEFT | B_FOLLOW_BOTTOM,
+		B_TRANSLATE("Gradient type:"), fGradientsMenu, B_FOLLOW_LEFT | B_FOLLOW_BOTTOM,
 		B_WILL_DRAW | B_NAVIGABLE | B_FRAME_EVENTS);
 	fGradientsTypeField->SetViewColor(255, 255, 255);
 	fGradientsTypeField->SetDivider(110);

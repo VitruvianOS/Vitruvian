@@ -739,26 +739,31 @@ BluetoothStatusView::_ShowMenu(BPoint where)
 	BMenuItem* item;
 
 	// Add adapter toggle
-	item = new BMenuItem(fPowered ? "Disable Bluetooth" : "Enable Bluetooth",
+	item = new BMenuItem(fPowered ? B_TRANSLATE("Disable Bluetooth")
+			: B_TRANSLATE("Enable Bluetooth"),
 		new BMessage(fPowered ? kMsgDisableAdapter : kMsgEnableAdapter));
 	menu->AddItem(item);
 
 	menu->AddSeparatorItem();
 
 	// Add scan option
-	item = new BMenuItem("Scan for devices", new BMessage(kMsgScanDevices));
+	item = new BMenuItem(B_TRANSLATE("Scan for devices"),
+		new BMessage(kMsgScanDevices));
 	menu->AddItem(item);
 
 	// Per-device connect control, so a paired headset can be activated
 	// (A2DP/HSP profiles up, PipeWire endpoint appears) from the tray.
 	if (!fPairedDevices.empty()) {
-		BMenu* devicesMenu = new BMenu("Devices");
+		BMenu* devicesMenu = new BMenu(B_TRANSLATE("Devices"));
 		for (size_t i = 0; i < fPairedDevices.size(); i++) {
 			const BString& path = fPairedDevices[i].first;
 			bool connected = fPairedDevices[i].second;
 			BString label = _CachedDeviceName(path.String());
-			if (connected)
-				label += " (connected)";
+			if (connected) {
+				BString name = label;
+				label = B_TRANSLATE("%device% (connected)");
+				label.ReplaceFirst("%device%", name);
+			}
 			BMessage* deviceMessage = new BMessage(connected
 				? kMsgDisconnectDevice : kMsgConnectDevice);
 			deviceMessage->AddString("device_path", path);
@@ -771,8 +776,8 @@ BluetoothStatusView::_ShowMenu(BPoint where)
 	// Add connected device if any
 	if (fConnected && !fConnectedDevice.IsEmpty()) {
 		menu->AddSeparatorItem();
-		BString label = "Connected to ";
-		label += fConnectedDevice;
+		BString label(B_TRANSLATE("Connected to %device%"));
+		label.ReplaceFirst("%device%", fConnectedDevice);
 		item = new BMenuItem(label.String(), NULL);
 		item->SetEnabled(false);
 		menu->AddItem(item);
@@ -780,7 +785,8 @@ BluetoothStatusView::_ShowMenu(BPoint where)
 
 	// Add preferences option
 	menu->AddSeparatorItem();
-	item = new BMenuItem("Bluetooth preferences" B_UTF8_ELLIPSIS,
+	item = new BMenuItem(
+		B_TRANSLATE("Bluetooth preferences" B_UTF8_ELLIPSIS),
 		new BMessage(kMsgOpenBluetoothPreferences));
 	menu->AddItem(item);
 
@@ -791,7 +797,8 @@ BluetoothStatusView::_ShowMenu(BPoint where)
 
 	if (fInDeskbar) {
 		menu->AddSeparatorItem();
-		menu->AddItem(new BMenuItem("Quit", new BMessage(B_QUIT_REQUESTED)));
+		menu->AddItem(new BMenuItem(B_TRANSLATE("Quit"),
+			new BMessage(B_QUIT_REQUESTED)));
 	}
 
 	menu->SetTargetForItems(this);

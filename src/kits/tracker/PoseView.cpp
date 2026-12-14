@@ -1932,6 +1932,10 @@ BPoseView::CreateRootPose()
 		model->OverrideAsDisksRoot();
 #endif
 
+	// Not a child of the displayed directory, so watch it explicitly.
+	WatchNewNode(model->NodeRef(), B_WATCH_NAME | B_WATCH_STAT | B_WATCH_ATTR,
+		BMessenger(this));
+
 	PoseInfo info;
 	ReadPoseInfo(model, &info);
 	CreatePose(model, &info, true, NULL, NULL, true);
@@ -1946,6 +1950,7 @@ BPoseView::RemoveRootPose()
 	if (entry.GetNodeRef(&nref) != B_OK)
 		return;
 
+	watch_node(&nref, B_STOP_WATCHING, this);
 	DeletePose(&nref);
 
 	Invalidate();

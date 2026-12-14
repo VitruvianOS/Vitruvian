@@ -65,7 +65,6 @@ AddOnMonitorHandler::MessageReceived(BMessage* msg)
 status_t
 AddOnMonitorHandler::AddDirectory(const node_ref* nref, bool sync)
 {
-	printf("add directory\n");
 	// Keep the looper thread locked, since this method is likely to be called
 	// in a thread other than the looper thread. Otherwise we may access the
 	// lists concurrently with the looper thread, when node monitor
@@ -82,14 +81,10 @@ AddOnMonitorHandler::AddDirectory(const node_ref* nref, bool sync)
 			return B_OK;
 	}
 
-	printf("load dir\n");
-
 	BDirectory directory(nref);
 	status_t status = directory.InitCheck();
 	if (status != B_OK)
 		return status;
-
-	printf("continue dir\n");
 
 	status = watch_node(nref, B_WATCH_DIRECTORY, this);
 	if (status != B_OK)
@@ -102,15 +97,12 @@ AddOnMonitorHandler::AddDirectory(const node_ref* nref, bool sync)
 	add_on_entry_info entryInfo;
 	entryInfo.dir_nref = *nref;
 
-	printf("continue entries\n");
 	BEntry entry;
 	while (directory.GetNextEntry(&entry) == B_OK) {
 		if (entry.GetName(entryInfo.name) != B_OK
 			|| entry.GetNodeRef(&entryInfo.nref) != B_OK) {
 			continue;
-			printf("err entry\n");
 		}
-		printf("ok entry\n");
 		fPendingEntries.push_back(entryInfo);
 	}
 
@@ -160,7 +152,6 @@ AddOnMonitorHandler::AddAddOnDirectories(const char* leafPath)
 		BDirectory directory;
 		node_ref nodeRef;
 		BPath path;
-		printf("try to add dir\n");
 		if (find_directory(addOnDirectories[i], &path) == B_OK
 			&& path.Append(leafPath) == B_OK
 			&& directory.SetTo(path.Path()) == B_OK
@@ -521,7 +512,6 @@ AddOnMonitorHandler::_HandlePendingEntries()
 	BDirectory directory;
 	EntryList::iterator iter = fPendingEntries.begin();
 	while (iter != fPendingEntries.end()) {
-		printf("process entry\n");
 		add_on_entry_info info = *iter;
 
 		// Initialize directory, or re-use from previous iteration, if

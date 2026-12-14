@@ -119,7 +119,6 @@ instantiate_add_on(image_id image, const char* path, const char* type)
 		delete addOn;
 		return NULL;
 	}
-	printf("addon instantiated\n");
 	return addOn;
 }
 

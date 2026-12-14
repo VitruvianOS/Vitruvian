@@ -11,3 +11,4 @@ Application(Switcher
 	RDEF Switcher.rdef
 )
 UsePrivateHeaders(Switcher shared interface app)
+DoCatalogs("x-vnd.vos-Switcher" apps/switcher)

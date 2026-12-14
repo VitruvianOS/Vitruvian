@@ -8,6 +8,7 @@
 
 #include <stdlib.h>
 
+#include <Catalog.h>
 #include <LayoutBuilder.h>
 #include <ObjectList.h>
 #include <StringView.h>
@@ -19,6 +20,10 @@
 #include "GroupListView.h"
 #include "LaunchButton.h"
 #include "Switcher.h"
+
+
+#undef B_TRANSLATION_CONTEXT
+#define B_TRANSLATION_CONTEXT "WindowsView"
 
 
 static const uint32 kMsgActivateWindow = 'AcWn';
@@ -224,10 +229,12 @@ public:
 		fWorkspace = (uintptr_t)item;
 
 		if ((uint32)current_workspace() == fWorkspace - 1)
-			SetText(owner, "Current workspace");
+			SetText(owner, B_TRANSLATE("Current workspace"));
 		else {
-			BString text("Workspace ");
-			text << fWorkspace;
+			BString text(B_TRANSLATE("Workspace %number%"));
+			BString number;
+			number << fWorkspace;
+			text.ReplaceFirst("%number%", number.String());
 			SetText(owner, text);
 		}
 	}

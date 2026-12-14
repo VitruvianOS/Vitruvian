@@ -265,6 +265,30 @@ list(APPEND _ARRANGE_CMDS
         "${_FINAL}/system/data/welcome/index.html"
 )
 
+# The samples sit in a read-only directory, so Tracker can't store
+# the sniffed type; give them one. BEOS:TYPE is 'MIMS' plus the string.
+set(_SAMPLE_TYPES
+    "C major scale (MIDI).mid=audio/midi"
+    "Color bars (VP9).webm=video/webm"
+    "Pink noise (FLAC).flac=audio/x-flac"
+    "Rising chord (Vorbis).ogg=audio/ogg"
+    "Test pattern (H.264).mp4=video/mp4"
+    "Tone C5 (MP3).mp3=audio/mpeg"
+)
+list(APPEND _ARRANGE_CMDS
+    COMMAND ${CMAKE_COMMAND} -E make_directory "${_FINAL}/system/data/samples"
+)
+foreach(_entry ${_SAMPLE_TYPES})
+    string(REGEX REPLACE "=.*" "" _file "${_entry}")
+    string(REGEX REPLACE ".*=" "" _type "${_entry}")
+    string(HEX "${_type}" _type_hex)
+    list(APPEND _ARRANGE_CMDS
+        COMMAND ${CMAKE_COMMAND} -E touch "${_FINAL}/system/data/samples/${_file}"
+        COMMAND setfattr -n user.beos.BEOS:TYPE -v "0x534d494d${_type_hex}00"
+            "${_FINAL}/system/data/samples/${_file}"
+    )
+endforeach()
+
 list(APPEND _ARRANGE_CMDS
     COMMAND tar --xattrs -cf "${_TAR}" -C "${_FINAL}" .
 )
@@ -273,6 +297,7 @@ add_custom_target(apps_attrs ALL
     ${_ARRANGE_CMDS}
     DEPENDS ${SYSTEM_APPS} ${SYSTEM_APPS_UNLISTED} ${SYSTEM_APPS_PREFS} ${DESKBAR_DEMOS_TARGETS} ${DESKBAR_APPLETS} ${CORE_APPLICATIONS} ${SYSTEM_SERVERS} ${SYSTEM_PREFERENCES_TARGETS} ${TRACKER_ADDONS} ${SYSTEM_TRANSLATORS} web
     COMMENT "Packaging app attrs"
+    VERBATIM
 )
 
 install(FILES "${_TAR}" DESTINATION /usr/share/vos COMPONENT data)

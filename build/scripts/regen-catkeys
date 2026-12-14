@@ -172,29 +172,19 @@ def collect(sig, cmakedir, subdir, db, build, tool, scratch, nested=()):
 			failed.append(e['file'])
 			continue
 		ipaths.append(ipath)
-	# sources of the directory that this configuration does not compile
-	base = next((e for e in db if e['output'].startswith('src/apps/deskbar/')),
-		None)
+	# sources of the directory that no built target lists are skipped
+	unbuilt = 0
 	for p in prefixes:
 		for dp, dn, fn in os.walk(os.path.join(ROOT, p)):
 			rel = os.path.relpath(dp, ROOT)
 			if any(rel == n or rel.startswith(n + '/') for n in nested):
 				dn[:] = []
 				continue
-			for f in sorted(fn):
-				path = os.path.join(dp, f)
-				if not f.endswith(('.cpp', '.cc')) or path in seen or not base:
-					continue
-				seen.add(path)
-				ipath = os.path.join(scratch, 'u%d.i' % len(seen))
-				r = subprocess.run(preprocess_args(base['command'])
-					+ ['-I' + dp, path, '-o', ipath], cwd=base['directory'],
-					capture_output=True, text=True)
-				if r.returncode == 0:
-					ipaths.append(ipath)
-				else:
-					print('  preprocess failed: %s' % path, file=sys.stderr)
-					failed.append(path)
+			unbuilt += len([f for f in fn if f.endswith(('.cpp', '.cc'))
+				and os.path.join(dp, f) not in seen])
+	if unbuilt:
+		print('  note: %d unbuilt sources skipped (%s)' % (unbuilt, subdir),
+			file=sys.stderr)
 	# headers carrying marks that no compiled source includes
 	if ents:
 		for p in prefixes:
@@ -235,7 +225,7 @@ def regen(subdir, sig, cmakedir, args, db, tool, nested):
 		en, failed = collect(sig, cmakedir, subdir, db, args.build, tool, scratch,
 			nested)
 		if en is None:
-			return 'nosources', {}
+			return 'not built in this configuration, skipped', {}
 		if failed and not args.force:
 			return ('incomplete (%d sources failed to preprocess)'
 				% len(failed)), {}

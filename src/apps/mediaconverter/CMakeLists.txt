@@ -14,3 +14,4 @@ Application(MediaConverter
 
 	RDEF MediaConverter.rdef
 )
+DoCatalogs("x-vnd.vos-MediaConverter" apps/mediaconverter)

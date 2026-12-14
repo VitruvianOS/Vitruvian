@@ -5,6 +5,12 @@
 
 #include "HardwareModel.h"
 
+#include <Catalog.h>
+
+
+#undef B_TRANSLATION_CONTEXT
+#define B_TRANSLATION_CONTEXT "DeviceCategory"
+
 
 namespace Hardware {
 
@@ -27,61 +33,61 @@ CategoryLabel(DeviceCategory category)
 {
 	switch (category) {
 		case kCategoryPci:
-			return "PCI / PCIe";
+			return B_TRANSLATE_MARK("PCI / PCIe");
 		case kCategoryUsb:
-			return "USB";
+			return B_TRANSLATE_MARK("USB");
 		case kCategoryThunderbolt:
-			return "Thunderbolt";
+			return B_TRANSLATE_MARK("Thunderbolt");
 		case kCategoryNvme:
-			return "NVMe";
+			return B_TRANSLATE_MARK("NVMe");
 		case kCategoryDisks:
-			return "Disks";
+			return B_TRANSLATE_MARK("Disks");
 		case kCategoryInput:
-			return "Input";
+			return B_TRANSLATE_MARK("Input");
 		case kCategorySound:
-			return "Sound";
+			return B_TRANSLATE_MARK("Sound");
 		case kCategoryDisplay:
-			return "Display";
+			return B_TRANSLATE_MARK("Display");
 		case kCategoryNetwork:
-			return "Network";
+			return B_TRANSLATE_MARK("Network");
 		case kCategoryBluetooth:
-			return "Bluetooth";
+			return B_TRANSLATE_MARK("Bluetooth");
 		case kCategoryCamera:
-			return "Cameras";
+			return B_TRANSLATE_MARK("Cameras");
 		case kCategoryPower:
-			return "Power";
+			return B_TRANSLATE_MARK("Power");
 		case kCategoryAcpi:
-			return "ACPI";
+			return B_TRANSLATE_MARK("ACPI");
 		case kCategoryPlatform:
-			return "Platform";
+			return B_TRANSLATE_MARK("Platform");
 		case kCategoryI2c:
-			return "I2C";
+			return B_TRANSLATE_MARK("I2C");
 		case kCategorySpi:
-			return "SPI";
+			return B_TRANSLATE_MARK("SPI");
 		case kCategoryGpio:
-			return "GPIO";
+			return B_TRANSLATE_MARK("GPIO");
 		case kCategoryPwm:
-			return "PWM";
+			return B_TRANSLATE_MARK("PWM");
 		case kCategoryRegulator:
-			return "Regulators";
+			return B_TRANSLATE_MARK("Regulators");
 		case kCategoryClock:
-			return "Clocks";
+			return B_TRANSLATE_MARK("Clocks");
 		case kCategoryThermal:
-			return "Thermal";
+			return B_TRANSLATE_MARK("Thermal");
 		case kCategorySensor:
-			return "Sensors";
+			return B_TRANSLATE_MARK("Sensors");
 		case kCategoryMmc:
-			return "MMC / SDIO";
+			return B_TRANSLATE_MARK("MMC / SDIO");
 		case kCategoryPanel:
-			return "Panels / Backlight";
+			return B_TRANSLATE_MARK("Panels / Backlight");
 		case kCategoryTouchscreen:
-			return "Touchscreens";
+			return B_TRANSLATE_MARK("Touchscreens");
 		case kCategoryModem:
-			return "Modems";
+			return B_TRANSLATE_MARK("Modems");
 		case kCategoryRemoteProc:
-			return "Remote processors";
+			return B_TRANSLATE_MARK("Remote processors");
 		default:
-			return "Other";
+			return B_TRANSLATE_MARK("Other");
 	}
 }
 

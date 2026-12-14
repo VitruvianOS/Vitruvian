@@ -5,13 +5,18 @@
 
 #include "DeviceListItem.h"
 
+#include <Catalog.h>
 #include <Font.h>
 #include <View.h>
 
 
+#undef B_TRANSLATION_CONTEXT
+#define B_TRANSLATION_CONTEXT "DeviceCategory"
+
+
 DeviceCategoryItem::DeviceCategoryItem(Hardware::DeviceCategory category)
 	:
-	BStringItem(Hardware::CategoryLabel(category)),
+	BStringItem(B_TRANSLATE(Hardware::CategoryLabel(category))),
 	fCategory(category)
 {
 }

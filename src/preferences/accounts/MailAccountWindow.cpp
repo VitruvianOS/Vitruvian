@@ -5,6 +5,7 @@
 
 #include "MailAccountWindow.h"
 
+#include <Catalog.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -30,6 +31,10 @@
 
 #include <MailProviders.h>
 #include <MailAutoconfig.h>
+
+
+#undef B_TRANSLATION_CONTEXT
+#define B_TRANSLATION_CONTEXT "MailAccountWindow"
 
 
 namespace {
@@ -188,7 +193,7 @@ MakeId(const BString& provider, const BString& address)
 void
 ShowAlert(const char* text)
 {
-	(new BAlert("Mail account", text, "OK"))->Go();
+	(new BAlert(B_TRANSLATE("Mail account"), text, B_TRANSLATE("OK")))->Go();
 }
 
 } // namespace
@@ -198,7 +203,8 @@ MailAccountWindow::MailAccountWindow(const BMessenger& target,
 	const BAccount* account)
 	:
 	BWindow(BRect(0, 0, 10, 10), account != NULL
-			? "Edit mail account" : "Add mail account",
+			? B_TRANSLATE("Edit mail account")
+				: B_TRANSLATE("Add mail account"),
 		B_TITLED_WINDOW, B_NOT_ZOOMABLE | B_AUTO_UPDATE_SIZE_LIMITS
 			| B_ASYNCHRONOUS_CONTROLS),
 	fTarget(target),
@@ -215,7 +221,7 @@ MailAccountWindow::MailAccountWindow(const BMessenger& target,
 	}
 	BMessage* custom = new BMessage(kMsgProviderPicked);
 	custom->AddString("id", "custom");
-	providerMenu->AddItem(new BMenuItem("Custom URL", custom));
+	providerMenu->AddItem(new BMenuItem(B_TRANSLATE("Custom URL"), custom));
 	providerMenu->SetLabelFromMarked(true);
 	if (providerMenu->ItemAt(0) != NULL)
 		providerMenu->ItemAt(0)->SetMarked(true);
@@ -230,32 +236,33 @@ MailAccountWindow::MailAccountWindow(const BMessenger& target,
 	}
 	BMessage* noOauth = new BMessage(kMsgOAuthPicked);
 	noOauth->AddString("oauth", "");
-	BMenuItem* noneItem = new BMenuItem("None (app password)", noOauth);
+	BMenuItem* noneItem = new BMenuItem(B_TRANSLATE("None (app password)"), noOauth);
 	oauthMenu->AddItem(noneItem);
 	oauthMenu->SetLabelFromMarked(true);
 	noneItem->SetMarked(true);
 
-	fProviderField = new BMenuField("Provider:", providerMenu);
-	fOauthProviderField = new BMenuField("OAuth2 provider:", oauthMenu);
+	fProviderField = new BMenuField(B_TRANSLATE("Provider:"), providerMenu);
+	fOauthProviderField = new BMenuField(B_TRANSLATE("OAuth2 provider:"), oauthMenu);
 
-	fAddress = _NewField("Address:");
-	fPassword = _NewField("Password:");
+	fAddress = _NewField(B_TRANSLATE("Address:"));
+	fPassword = _NewField(B_TRANSLATE("Password:"));
 	fPassword->TextView()->HideTyping(true);
-	fUrl = _NewField("Webmail URL:");
-	fIdentityName = _NewField("Your name:");
-	fImapHost = _NewField("IMAP server:");
-	fImapPort = _NewField("Port:");
-	fPop3Host = _NewField("POP3 server:");
-	fPop3Port = _NewField("Port:");
-	fSmtpHost = _NewField("SMTP server:");
-	fSmtpPort = _NewField("Port:");
-	fClientId = _NewField("OAuth2 client ID:");
+	fUrl = _NewField(B_TRANSLATE("Webmail URL:"));
+	fIdentityName = _NewField(B_TRANSLATE("Your name:"));
+	fImapHost = _NewField(B_TRANSLATE("IMAP server:"));
+	fImapPort = _NewField(B_TRANSLATE("Port:"));
+	fPop3Host = _NewField(B_TRANSLATE("POP3 server:"));
+	fPop3Port = _NewField(B_TRANSLATE("Port:"));
+	fSmtpHost = _NewField(B_TRANSLATE("SMTP server:"));
+	fSmtpPort = _NewField(B_TRANSLATE("Port:"));
+	fClientId = _NewField(B_TRANSLATE("OAuth2 client ID:"));
 	fImapTls = new BCheckBox("TLS", new BMessage(kMsgNone));
 	fPop3Tls = new BCheckBox("TLS", new BMessage(kMsgNone));
 	fSmtpTls = new BCheckBox("TLS", new BMessage(kMsgNone));
 
 	if (fEditing)
-		fPassword->SetToolTip("Leave empty to keep the stored password.");
+		fPassword->SetToolTip(B_TRANSLATE(
+			"Leave empty to keep the stored password."));
 
 	float portWidth = fImapPort->StringWidth("00000") + 16;
 	BTextControl* ports[] = { fImapPort, fPop3Port, fSmtpPort };
@@ -264,17 +271,17 @@ MailAccountWindow::MailAccountWindow(const BMessenger& target,
 		ports[i]->SetExplicitMinSize(BSize(portWidth, B_SIZE_UNSET));
 	}
 
-	fKindWeb = new BRadioButton("Web account", new BMessage(kMsgKindWeb));
+	fKindWeb = new BRadioButton(B_TRANSLATE("Web account"), new BMessage(kMsgKindWeb));
 	fKindImap = new BRadioButton("IMAP", new BMessage(kMsgKindImap));
 	fKindPop3 = new BRadioButton("POP3", new BMessage(kMsgKindPop3));
-	fAutoconfigButton = new BButton("Autoconfig", new BMessage(kMsgAutoconfig));
-	fSaveButton = new BButton("Save", new BMessage(kMsgSave));
-	BButton* cancelButton = new BButton("Cancel",
+	fAutoconfigButton = new BButton(B_TRANSLATE("Autoconfig"), new BMessage(kMsgAutoconfig));
+	fSaveButton = new BButton(B_TRANSLATE("Save"), new BMessage(kMsgSave));
+	BButton* cancelButton = new BButton(B_TRANSLATE("Cancel"),
 		new BMessage(B_QUIT_REQUESTED));
 	SetDefaultButton(fSaveButton);
 
-	float buttonWidth = max_c(fSaveButton->StringWidth("Cancel"),
-		fSaveButton->StringWidth("Save")) + 32;
+	float buttonWidth = max_c(fSaveButton->StringWidth(B_TRANSLATE("Cancel")),
+		fSaveButton->StringWidth(B_TRANSLATE("Save"))) + 32;
 	fSaveButton->SetExplicitMinSize(BSize(buttonWidth, B_SIZE_UNSET));
 	cancelButton->SetExplicitMinSize(BSize(buttonWidth, B_SIZE_UNSET));
 
@@ -340,7 +347,7 @@ MailAccountWindow::DescribeAccount(const BAccount& account, BString& text)
 {
 	BString kind;
 	account.GetSetting("kind", kind);
-	const char* type = "Web";
+	const char* type = B_TRANSLATE("Web");
 	if (kind == "imap")
 		type = "IMAP";
 	else if (kind == "pop3")
@@ -351,7 +358,9 @@ MailAccountWindow::DescribeAccount(const BAccount& account, BString& text)
 		text = account.Label();
 	if (text.Length() == 0)
 		text = account.Id();
-	text << " (Mail, " << type << ")";
+	BString label(B_TRANSLATE("(Mail, %type%)"));
+	label.ReplaceFirst("%type%", type);
+	text << " " << label;
 }
 
 
@@ -600,7 +609,7 @@ MailAccountWindow::_RunAutoconfig()
 {
 	BString address = fAddress->Text();
 	if (address.Length() == 0) {
-		ShowAlert("Enter your email address first.");
+		ShowAlert(B_TRANSLATE("Enter your email address first."));
 		return;
 	}
 	fAutoconfigButton->SetEnabled(false);
@@ -643,10 +652,12 @@ MailAccountWindow::_ApplyAutoconfig(const BMessage* message)
 	fAutoconfigButton->SetEnabled(fKindWeb->Value() != B_CONTROL_ON);
 
 	if (!message->GetBool("ok", false)) {
-		BString text("Autoconfig failed");
+		BString text(B_TRANSLATE("Autoconfig failed"));
 		const char* error = message->GetString("error", "");
-		if (error[0] != '\0')
-			text << ": " << error;
+		if (error[0] != '\0') {
+			text = B_TRANSLATE("Autoconfig failed: %error%");
+			text.ReplaceFirst("%error%", error);
+		}
 		ShowAlert(text.String());
 		return;
 	}
@@ -688,7 +699,7 @@ MailAccountWindow::_Save()
 {
 	BAccountRoster* roster = BAccountRoster::Default();
 	if (roster == NULL || roster->InitCheck() != B_OK) {
-		ShowAlert("Accounts are unavailable.");
+		ShowAlert(B_TRANSLATE("Accounts are unavailable."));
 		return;
 	}
 
@@ -697,7 +708,7 @@ MailAccountWindow::_Save()
 
 	BString address = fAddress->Text();
 	if (!web && address.Length() == 0) {
-		ShowAlert("Enter your email address first.");
+		ShowAlert(B_TRANSLATE("Enter your email address first."));
 		return;
 	}
 
@@ -766,7 +777,7 @@ MailAccountWindow::_Save()
 	else
 		status = roster->AddAccount(account);
 	if (status != B_OK) {
-		ShowAlert("Cannot save the account.");
+		ShowAlert(B_TRANSLATE("Cannot save the account."));
 		return;
 	}
 
@@ -778,7 +789,8 @@ MailAccountWindow::_Save()
 		if (status == B_OK)
 			status = SetSecret(account.Id(), "smtp-password", password);
 		if (status != B_OK) {
-			ShowAlert("The key store refused to store the password.");
+			ShowAlert(B_TRANSLATE(
+				"The key store refused to store the password."));
 			return;
 		}
 	}

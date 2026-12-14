@@ -9,3 +9,4 @@ Application(Accounts
 target_include_directories(Accounts PRIVATE
 	${PROJECT_SOURCE_DIR}/headers/private/preferences
 )
+DoCatalogs("x-vnd.vos-Accounts" preferences/accounts)

@@ -930,6 +930,7 @@ KMessage::ReceiveFrom(port_id fromPort, bigtime_t timeout,
 		messageInfo->size);
 	if (!buffer)
 		return B_NO_MEMORY;
+	size_t bufferCapacity = messageInfo->size;
 
 	int32 what;
 	port_cap_out stackCaps[8];
@@ -939,7 +940,7 @@ KMessage::ReceiveFrom(port_id fromPort, bigtime_t timeout,
 	size_t actualCaps;
 	ssize_t realSize;
 	for (;;) {
-		actualBytes = messageInfo->size;
+		actualBytes = bufferCapacity;
 		actualCaps = capsCapacity;
 #ifdef KMESSAGE_NO_VREF_SUPPORT
 		actualCaps = 0;
@@ -961,6 +962,18 @@ KMessage::ReceiveFrom(port_id fromPort, bigtime_t timeout,
 				return B_NO_MEMORY;
 			}
 			capsCapacity = actualCaps;
+		}
+		if (actualBytes > bufferCapacity) {
+			uint8* grown = (uint8*)MEMALIGN(kMessageBufferAlignment, actualBytes);
+			if (grown == NULL) {
+				if (caps != stackCaps) free(caps);
+				free(buffer);
+				return B_NO_MEMORY;
+			}
+			free(buffer);
+			buffer = grown;
+			bufferCapacity = actualBytes;
+			messageInfo->size = actualBytes;
 		}
 	}
 	if (realSize < 0) {

@@ -471,8 +471,9 @@ handle_reply(port_id replyPort, int32* _code, bigtime_t timeout,
 	if (size < 0)
 		return size;
 
-	BStackOrHeapArray<char, 4096> buffer(size);
-	if (!buffer.IsValid())
+	size_t bufferCapacity = size;
+	char* buffer = (char*)malloc(bufferCapacity > 0 ? bufferCapacity : 1);
+	if (buffer == NULL)
 		return B_NO_MEMORY;
 
 	port_cap_out stackCaps[8];
@@ -482,7 +483,7 @@ handle_reply(port_id replyPort, int32* _code, bigtime_t timeout,
 	size_t actualCaps = 0;
 	ssize_t readResult;
 	for (;;) {
-		actualBytes = size;
+		actualBytes = bufferCapacity;
 		actualCaps = capsCapacity;
 		readResult = read_port_with_caps(replyPort, _code, buffer,
 			&actualBytes, caps, &actualCaps, 0, 0);
@@ -494,15 +495,29 @@ handle_reply(port_id replyPort, int32* _code, bigtime_t timeout,
 			if (caps != stackCaps)
 				free(caps);
 			caps = (port_cap_out*)malloc(actualCaps * sizeof(port_cap_out));
-			if (caps == NULL)
+			if (caps == NULL) {
+				free(buffer);
 				return B_NO_MEMORY;
+			}
 			capsCapacity = actualCaps;
+		}
+		if (actualBytes > bufferCapacity) {
+			char* grown = (char*)realloc(buffer, actualBytes);
+			if (grown == NULL) {
+				if (caps != stackCaps)
+					free(caps);
+				free(buffer);
+				return B_NO_MEMORY;
+			}
+			buffer = grown;
+			bufferCapacity = actualBytes;
 		}
 	}
 
 	if (readResult < 0 || *_code != kPortMessageCode) {
 		if (caps != stackCaps)
 			free(caps);
+		free(buffer);
 		return readResult < 0 ? readResult : B_ERROR;
 	}
 
@@ -520,6 +535,7 @@ handle_reply(port_id replyPort, int32* _code, bigtime_t timeout,
 	status_t result = reply->Unflatten(buffer);
 	if (caps != stackCaps)
 		free(caps);
+	free(buffer);
 	return result;
 }
 

@@ -1,4 +1,4 @@
-1	swedish	x-vnd.vos-Screen	677808371
+1	swedish	x-vnd.vos-Screen	4195931145
 no	Screen		nej
 bits/pixel	Screen		bitar/pixel
 15 bits/pixel, 32768 colors	Screen		15 bitar/pixel, 32768 färger
@@ -39,7 +39,6 @@ Workspaces	Screen		Arbetsytor
 Brightness:	Screen		Ljusstyrka:
 Done	Screen		Klar
 16 bits/pixel, 65536 colors	Screen		16 bitar/pixel, 65536 färger
-Screen preferences by the Haiku team	Screen		Skärm, skrivet av Haiku-teamet
 Refresh rate	Screen		uppdateringsfrekvens
 if needed	Screen		om det behövs
 Combine displays:	Screen		Kombinera skärmar:

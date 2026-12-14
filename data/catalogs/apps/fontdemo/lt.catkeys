@@ -1,13 +1,11 @@
-1	lithuanian	x-vnd.vos-FontDemo	3449067186
+1	lithuanian	x-vnd.vos-FontDemo	4239005901
 Stop cycling	ControlView		Nebekeisti šriftų
-Haiku, Inc.	FontDemoView		Haiku, Inc.
 Rotation: %d	ControlView		Pasukimas: %d
 Shear: %d	ControlView		Pasvirimas: %d
 Spacing: %d	ControlView		Protarpiai: %d
 Cycle fonts	ControlView		Cikliškai keisti šriftus
 Font:	ControlView		Šriftas:
 Drawing mode:	ControlView		Piešimo būdas:
-Haiku, Inc.	ControlView		Haiku, Inc.
 Controls	FontDemo		Valdikliai
 FontDemo	System name		Šriftų demonstracija
 Outline: %d	ControlView		Apvadas: %d

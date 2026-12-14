@@ -1,13 +1,11 @@
-1	esperanto	x-vnd.vos-FontDemo	3449067186
+1	esperanto	x-vnd.vos-FontDemo	4239005901
 Stop cycling	ControlView		Ĉesigi turniĝon
-Haiku, Inc.	FontDemoView		Haiku, Inc.
 Rotation: %d	ControlView		Rotacio: %d
 Shear: %d	ControlView		Tondo: %d
 Spacing: %d	ControlView		Interspaco: %d
 Cycle fonts	ControlView		Cikli tiparojn
 Font:	ControlView		Tiparo:
 Drawing mode:	ControlView		Desegna reĝimo: 
-Haiku, Inc.	ControlView		Haiku, Inc.
 Controls	FontDemo		Stiriloj
 FontDemo	System name		TiparoDemonstro
 Outline: %d	ControlView		Konturo: %d

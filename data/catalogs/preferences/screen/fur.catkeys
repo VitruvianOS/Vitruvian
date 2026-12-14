@@ -1,4 +1,4 @@
-1	friulian	x-vnd.vos-Screen	677808371
+1	friulian	x-vnd.vos-Screen	4195931145
 no	Screen		no
 bits/pixel	Screen		bit/pixel
 15 bits/pixel, 32768 colors	Screen		15 bit/pixel, 32768 colôrs
@@ -39,7 +39,6 @@ Workspaces	Screen		Spazis di lavôr
 Brightness:	Screen		Luminositât:
 Done	Screen		Apliche
 16 bits/pixel, 65536 colors	Screen		16 bit/pixel, 65536 colôrs
-Screen preferences by the Haiku team	Screen		Impostazions schermi dal grup di Haiku
 Refresh rate	Screen		Frecuence di inzornament
 if needed	Screen		se necessari
 Combine displays:	Screen		Cumbine visôrs:

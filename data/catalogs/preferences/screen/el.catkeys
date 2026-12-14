@@ -1,4 +1,4 @@
-1	greek, modern (1453-)	x-vnd.vos-Screen	1459314753
+1	greek, modern (1453-)	x-vnd.vos-Screen	682470231
 no	Screen		όχι
 bits/pixel	Screen		bits/εικονοστοιχείο
 15 bits/pixel, 32768 colors	Screen		15 bits/εικονοστοιχείο, 32768 χρώματα
@@ -38,7 +38,6 @@ Workspaces	Screen		Χώροι Εργασίας
 Brightness:	Screen		Φωτεινότητα:
 Done	Screen		Έγινε
 16 bits/pixel, 65536 colors	Screen		16 bits/εικονοστοιχείο, 65536 χρώματα
-Screen preferences by the Haiku team	Screen		Screen preferences από την ομάδα του Haiku
 Refresh rate	Screen		ρυθμός ανανέωσης
 if needed	Screen		εαν χρειάζεται
 Combine displays:	Screen		συνδιασμός οθόνων:

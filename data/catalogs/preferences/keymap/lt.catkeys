@@ -1,4 +1,4 @@
-1	lithuanian	x-vnd.vos-Keymap	1712484807
+1	lithuanian	x-vnd.vos-Keymap	1515870449
 Key	Modifier keys window	As in a computer keyboard key	Klavišas
 Japanese	KeymapNames		Japonų
 US	KeymapNames		JAV
@@ -131,7 +131,6 @@ Keymap	System name		Klavišų išdėstymas
 Slovene	KeymapNames		Slovėnų
 Lithuanian	KeymapNames		Lietuvių
 Set modifier keys…	Keymap window		Nustatyti valdymo klavišus…
-Switch shortcut keys to Haiku mode	Keymap window		Naudoti „Haiku“ valdymo klavišus
 Defaults	Keymap window		Numatytai
 ISO-9995	KeymapNames		ISO-9995
 System:	Keymap window		Sistemos išdėstymai:

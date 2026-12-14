@@ -1,13 +1,11 @@
-1	english	x-vnd.vos-FontDemo	3449067186
+1	english	x-vnd.vos-FontDemo	4239005901
 Stop cycling	ControlView		停止循环
-Haiku, Inc.	FontDemoView		Haiku, Inc.
 Rotation: %d	ControlView		旋转：%d
 Shear: %d	ControlView		翻转：%d
 Spacing: %d	ControlView		间距：%d
 Cycle fonts	ControlView		循环字体
 Font:	ControlView		字体：
 Drawing mode:	ControlView		绘制模式：
-Haiku, Inc.	ControlView		Haiku, Inc.
 Controls	FontDemo		控件
 FontDemo	System name		字体演示
 Outline: %d	ControlView		轮廓：%d

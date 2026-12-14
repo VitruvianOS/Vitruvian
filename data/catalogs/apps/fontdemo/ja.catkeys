@@ -1,13 +1,11 @@
-1	japanese	x-vnd.vos-FontDemo	3449067186
+1	japanese	x-vnd.vos-FontDemo	4239005901
 Stop cycling	ControlView		循環の停止
-Haiku, Inc.	FontDemoView		Haiku, Inc.
 Rotation: %d	ControlView		回転: %d
 Shear: %d	ControlView		傾斜: %d
 Spacing: %d	ControlView		文字間隔: %d
 Cycle fonts	ControlView		フォントを循環
 Font:	ControlView		フォント:
 Drawing mode:	ControlView		描画モード:
-Haiku, Inc.	ControlView		Haiku, Inc.
 Controls	FontDemo		コントロール
 FontDemo	System name		フォントデモ
 Outline: %d	ControlView		アウトライン: %d

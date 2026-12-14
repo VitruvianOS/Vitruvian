@@ -1,13 +1,11 @@
-1	catalan; valencian	x-vnd.vos-FontDemo	3449067186
+1	catalan; valencian	x-vnd.vos-FontDemo	4239005901
 Stop cycling	ControlView		Interromp el cicle
-Haiku, Inc.	FontDemoView		Haiku, Inc.
 Rotation: %d	ControlView		Gir: %d
 Shear: %d	ControlView		Inclinació: %d
 Spacing: %d	ControlView		Espaiat: %d
 Cycle fonts	ControlView		Tipus de lletra en bucle
 Font:	ControlView		Tipus de lletra:
 Drawing mode:	ControlView		Mode de dibuix:
-Haiku, Inc.	ControlView		Haiku, Inc.
 Controls	FontDemo		Controls
 FontDemo	System name		Demostració de lletra
 Outline: %d	ControlView		Contorn: %d

@@ -1,4 +1,4 @@
-1	esperanto	x-vnd.vos-Screen	107545548
+1	esperanto	x-vnd.vos-Screen	3625668322
 no	Screen		ne
 bits/pixel	Screen		bitoj/bildero
 15 bits/pixel, 32768 colors	Screen		15 bitoj/bildero, 32768 koloroj
@@ -35,7 +35,6 @@ Workspaces	Screen		Laborspacoj
 Brightness:	Screen		Heleco:
 Done	Screen		Farite
 16 bits/pixel, 65536 colors	Screen		16 bitoj/bildero, 65536 koloroj
-Screen preferences by the Haiku team	Screen		Ekarana agordo de la Taĉmento de Haiku
 Refresh rate	Screen		Ofteco de aktualigo
 if needed	Screen		se bezonate
 Combine displays:	Screen		Kombini ekranojn:

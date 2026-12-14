@@ -1,13 +1,11 @@
-1	german	x-vnd.vos-FontDemo	3449067186
+1	german	x-vnd.vos-FontDemo	4239005901
 Stop cycling	ControlView		Schriftwechsel anhalten
-Haiku, Inc.	FontDemoView		Haiku, Inc.
 Rotation: %d	ControlView		Drehung: %d
 Shear: %d	ControlView		Neigung: %d
 Spacing: %d	ControlView		Abstand: %d
 Cycle fonts	ControlView		Schriften wechseln
 Font:	ControlView		Schrift:
 Drawing mode:	ControlView		Zeichenmodus:
-Haiku, Inc.	ControlView		Haiku, Inc.
 Controls	FontDemo		Bedienelemente
 FontDemo	System name		Schriftartenvorschau
 Outline: %d	ControlView		Kontur: %d

@@ -1,4 +1,4 @@
-1	indonesian	x-vnd.vos-Screen	1459314753
+1	indonesian	x-vnd.vos-Screen	682470231
 no	Screen		tidak
 bits/pixel	Screen		bits/piksel
 15 bits/pixel, 32768 colors	Screen		15 bits/pixel, 32768 warna
@@ -38,7 +38,6 @@ Workspaces	Screen		Workspaces
 Brightness:	Screen		Kecerahan:
 Done	Screen		Sudah
 16 bits/pixel, 65536 colors	Screen		16 bits/pixel, 65536 warna
-Screen preferences by the Haiku team	Screen		Layar preferensi oleh tim Haiku
 Refresh rate	Screen		Rasio refresh
 if needed	Screen		jika dibutuhkan
 Combine displays:	Screen		Gabung penampil digital:

@@ -1,4 +1,4 @@
-1	esperanto	x-vnd.vos-FirstBootPrompt	2131367349
+1	esperanto	x-vnd.vos-FirstBootPrompt	1022801563
 Japanese	KeymapNames		Japana
 US	KeymapNames		Usona
 Cancel	BootPromptWindow		Nuligi
@@ -11,7 +11,6 @@ Latin-American	KeymapNames		Latin-Amerika
 Ukrainian	KeymapNames		Ukraina
 Russian (Yawert)	KeymapNames		Rusa (Yawert)
 United-Kingdom	KeymapNames		Angluja
-Quit Haiku	System name		Forlasi Hajkon
 Turkish (Type-F)	KeymapNames		Turka (Tipo-F)
 Serbian (Cyrillic)	KeymapNames		Serba (Cirila)
 Belgian (point)	KeymapNames		Belgia (punkto)

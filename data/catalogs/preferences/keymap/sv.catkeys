@@ -1,4 +1,4 @@
-1	swedish	x-vnd.vos-Keymap	83366860
+1	swedish	x-vnd.vos-Keymap	4181719798
 Key	Modifier keys window	As in a computer keyboard key	Tangent
 Japanese	KeymapNames		Japanska
 US	KeymapNames		US
@@ -141,7 +141,6 @@ Slovene	KeymapNames		Slovenska
 Lithuanian	KeymapNames		Litauiska
 Left Command	Keyboard Layout View		Vänster kommando
 Set modifier keys…	Keymap window		Sätt modifierings tangent...
-Switch shortcut keys to Haiku mode	Keymap window		Byt snabbtangentsknapp till Haikustandard
 Defaults	Keymap window		Standardvärde
 ISO-9995	KeymapNames		ISO-9995
 System:	Keymap window		System:

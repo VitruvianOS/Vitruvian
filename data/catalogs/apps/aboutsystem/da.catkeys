@@ -1,5 +1,4 @@
-1	danish	x-vnd.vos-About	2371487997
-The Haikuware team and their bounty program\n	AboutView		Haikuware-holdet og deres dusørprogram\n
+1	danish	x-vnd.vos-About	2272835230
 Copyright © 1999-2007 Michael C. Ring. All rights reserved.	AboutView		Ophavsret © 1999-2007 Michael C. Ring. Alle rettigheder forbeholdes.
 \n\nSpecial thanks to:\n	AboutView		\n\nSærlig tak til:\n
 Travis Geiselbrecht (and his NewOS kernel)\n	AboutView		Travis Geiselbrecht (og hans NewOS-kerne)\n
@@ -15,7 +14,6 @@ Copyright © 2003 Peter Hanappe and others.	AboutView		Ophavsret © 2003 Peter H
 Testing and bug triaging:\n	AboutView		Testning og fejltriagering:\n
 {0, plural, one{Processor:} other{# Processors:}}	AboutView	\"Processor:\" or \"2 Processors:\"	{0, plural, one{Processor:} other{# processorer:}}
 Ralink WiFi Firmware	AboutWindow		Ralink WiFi Firmware
-The code that is unique to Haiku, especially the kernel and all code that applications may link against, is distributed under the terms of the <MIT license>. Some system libraries contain third party code distributed under the <LGPL license>. You can find the copyrights to third party code below.\n\n	AboutView	<MIT license> and <LGPL license> aren't variables and can be translated. However, please, don't remove < and > as they're needed as placeholders for proper hypertext functionality.	Kode, som er enestående for Haiku, specielt kernen og al kode, som programmer kan linke mod, distribueres under vilkårene i <MIT-licensen>. Nogle systembiblioteker indeholder tredjepartskode, som distribueres under <LGPL-licensen>. Du kan finde ophavsrettighederne til tredjepartskode nedenfor.\n\n
 Copyright © 1996-1997 Jeff Prosise. All rights reserved.	AboutView		Ophavsret © 1996-1997 Jeff Prosise. Alle rettigheder forbeholdes.
 Copyright © 1999-2006 Brian Paul. Mesa3D Project. All rights reserved.	AboutView		Ophavsret © 1999-2006 Brian Paul. Mesa3D-projektet. Alle rettigheder forbeholdes.
 Copyright © 2010-2011 Google Inc. All rights reserved.	AboutView		Ophavsret © 2010-2011 Google Inc. Alle rettigheder forbeholdes.
@@ -25,7 +23,6 @@ Unknown	AboutView		Ukendt
 Be Inc. and its developer team, for having created BeOS!\n\n	AboutView		Be Inc. og deres udviklingshold, for at have skabt BeOS!\n\n
 Licenses: 	AboutView		Licenser: 
 %ld MHz	AboutView	750 Mhz (CPU clock speed)	%ld MHz
-The copyright to the Haiku code is property of Haiku, Inc. or of the respective authors where expressly noted in the source. Haiku® and the HAIKU logo® are registered trademarks of Haiku, Inc.\n\n	AboutView		Ophavsretten til Haikus kode tilhører Haiku, Inc. eller de respektive ophavsmænd, som udtrykkeligt er angivet i kildekoden. Haiku® og HAIKU-logoet® er registrerede varemærker tilhørende Haiku, Inc.\n\n
 Copyright © 2009 Colin Percival	AboutView		Ophavsret © 2009 Colin Percival
 Time running:	AboutView		Oppetid:
 Copyright © 1996-2005 Julian R Seward. All rights reserved.	AboutView		Ophavsret © 1996-2005 Julian R Seward. Alle rettigheder forbeholdes.
@@ -47,7 +44,6 @@ Source Code: 	AboutView		Kildekode:
 GNU GPL v3	AboutWindow		GNU GPL v3
 Copyright © 1996-2002, 2006 David Turner, Robert Wilhelm and Werner Lemberg.	AboutView		Ophavsret © 1996-2002, 2006 David Turner, Robert Wilhelm og Werner Lemberg.
 Contains software from the GNU Project, released under the GPL and LGPL licenses:\nGNU C Library, GNU coretools, diffutils, findutils, sharutils, gawk, bison, m4, make, wget, ncurses, termcap, Bourne Again Shell.\nCopyright © The Free Software Foundation.	AboutView		Indeholder programmel fra GNU-projektet, udgivet under GPL- og LGPL-licenserne:\nGNU C-bibliotek, GNU-kerneværktøjer, diffutils, findutils, sharutils, gawk, bison, m4, make, wget, ncurses, termcap, Bourne Again Shell.\nOphavsret © The Free Software Foundation.
-The HaikuPorts team\n	AboutView		HaikuPorts-holdet\n
 Contains software from the FreeBSD Project, released under the BSD license:\nftpd, ping, telnet, telnetd, traceroute\nCopyright © 1994-2008 The FreeBSD Project. All rights reserved.	AboutView		Indeholder programmel fra FreeBSD-projektet, udgivet under BSD-licenserne:\nftpd, ping, telnet, telnetd, traceroute\nOphavsret © 1994-2008 FreeBSD-projektet. Alle rettigheder forbeholdes.
 Copyright © 2002-2003 Steve Lhomme. All rights reserved.	AboutView		Ophavsret © 2002-2003 Steve Lhomme. Alle rettigheder forbeholdes.
 Copyright © 2000-2019 Fabrice Bellard, et al.	AboutView		Ophavsret © 2000-2019 Fabrice Bellard, med flere.
@@ -63,7 +59,6 @@ License: 	AboutView		Licens:
 GNU GPL v2	AboutWindow		GNU GPL v2
 The University of Auckland and Christof Lutteroth\n\n	AboutView		University of Auckland og Christof Lutteroth\n\n
 Copyright © 2012-2016 Google Internationalization team.	AboutView		Ophavsret © 2012-2016 Google Internationalization-holdet.
-Copyright © 2001-%ld The Haiku project. 	AboutView		Ophavsret © 2001-%ld Haiku-projektet. 
 Copyright © 1994-2008 Xiph.Org. All rights reserved.	AboutView		Ophavsret © 1994-2008 Xiph.Org. Alle rettigheder forbeholdes.
 Copyright © 1995-2004 Jean-loup Gailly and Mark Adler.	AboutView		Ophavsret © 1995-2004 Jean-loup Gailly og Mark Adler.
 Copyright © 2001-2003 Expat maintainers.	AboutView		Ophavsret © 2001-2003 Expat-vedligeholdere.

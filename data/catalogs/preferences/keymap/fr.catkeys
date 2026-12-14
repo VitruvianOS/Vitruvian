@@ -1,4 +1,4 @@
-1	french	x-vnd.vos-Keymap	83366860
+1	french	x-vnd.vos-Keymap	4181719798
 Key	Modifier keys window	As in a computer keyboard key	Touche
 Japanese	KeymapNames		Japonais
 US	KeymapNames		US
@@ -141,7 +141,6 @@ Slovene	KeymapNames		Slovène
 Lithuanian	KeymapNames		Lituanien
 Left Command	Keyboard Layout View		Commande gauche
 Set modifier keys…	Keymap window		Régler les touches modificatrices…
-Switch shortcut keys to Haiku mode	Keymap window		Basculer les touches de raccourcis en mode Haiku
 Defaults	Keymap window		Valeurs par défaut
 ISO-9995	KeymapNames		ISO-9995
 System:	Keymap window		Système :

@@ -1,13 +1,11 @@
-1	bokmål, norwegian; norwegian bokmål	x-vnd.vos-FontDemo	3449067186
+1	bokmål, norwegian; norwegian bokmål	x-vnd.vos-FontDemo	4239005901
 Stop cycling	ControlView		Stopp rotasjon
-Haiku, Inc.	FontDemoView		Haiku, Inc.
 Rotation: %d	ControlView		Rotasjon: %d
 Shear: %d	ControlView		Skjevhet: %d
 Spacing: %d	ControlView		Bokstavmellomrom: %d
 Cycle fonts	ControlView		Roter skrifttyper
 Font:	ControlView		Skrifttype:
 Drawing mode:	ControlView		Tegnemodus:
-Haiku, Inc.	ControlView		Haiku, Inc.
 Controls	FontDemo		Kontroller
 FontDemo	System name		FontDemo
 Outline: %d	ControlView		Omriss: %d

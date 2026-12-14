@@ -1,4 +1,4 @@
-1	lithuanian	x-vnd.vos-Screen	2292107006
+1	lithuanian	x-vnd.vos-Screen	1515262484
 no	Screen		ne
 bits/pixel	Screen		bitų
 15 bits/pixel, 32768 colors	Screen		15 bitų spalvos, iš viso 32768
@@ -36,7 +36,6 @@ Workspaces	Screen		Darbalaukiai
 Brightness:	Screen		Skaistis:
 Done	Screen		Atlikta
 16 bits/pixel, 65536 colors	Screen		16 bitų spalvos, iš viso 65536
-Screen preferences by the Haiku team	Screen		Ekrano nuostatos, sukurtos „Haiku“ komandos
 Refresh rate	Screen		Kadrų dažnis
 if needed	Screen		jeigu reikia
 Combine displays:	Screen		Sujungti ekranus:

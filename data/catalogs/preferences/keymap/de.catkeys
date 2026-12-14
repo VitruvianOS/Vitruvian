@@ -1,4 +1,4 @@
-1	german	x-vnd.vos-Keymap	83366860
+1	german	x-vnd.vos-Keymap	4181719798
 Key	Modifier keys window	As in a computer keyboard key	Taste
 Japanese	KeymapNames		Japanisch
 US	KeymapNames		US
@@ -141,7 +141,6 @@ Slovene	KeymapNames		Slowenisch
 Lithuanian	KeymapNames		Litauisch
 Left Command	Keyboard Layout View		Befehl links
 Set modifier keys…	Keymap window		Hilfstasten zuordnen …
-Switch shortcut keys to Haiku mode	Keymap window		Befehlstasten tauschen: Haiku-Modus
 Defaults	Keymap window		Standardwerte
 ISO-9995	KeymapNames		ISO-9995
 System:	Keymap window		System:

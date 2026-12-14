@@ -1,4 +1,4 @@
-1	belarusian	x-vnd.vos-Keymap	1825574525
+1	belarusian	x-vnd.vos-Keymap	1628960167
 Key	Modifier keys window	As in a computer keyboard key	Клавіша
 Option:	Modifier keys window	Option key role name	Уласцівасць:
 Cancel	Modifier keys window		Адмяніць
@@ -34,7 +34,6 @@ Alt/Opt key	Modifier keys window	Label of Alt key (PC)/Option key (Mac)	Клав
 Shift:	Modifier keys window	Shift key role name	Зрух:
 Keymap	System name		Мапа клавіятуры
 Set modifier keys…	Keymap window		Усталяваць клавішы-мадыфікатары…
-Switch shortcut keys to Haiku mode	Keymap window		Пераключыць камбінацыі ў рэжым Haiku
 Defaults	Keymap window		Прадвызначаныя
 System:	Keymap window		Сістэмныя:
 Switch shortcut keys	Keymap window		Пераключыць хуткія камбінацыі

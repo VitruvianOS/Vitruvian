@@ -1,4 +1,4 @@
-1	hungarian	x-vnd.vos-Screen	677808371
+1	hungarian	x-vnd.vos-Screen	4195931145
 no	Screen		nem
 bits/pixel	Screen		bit/pixel
 15 bits/pixel, 32768 colors	Screen		15 bit/pixel, 32768 szín
@@ -39,7 +39,6 @@ Workspaces	Screen		Munkaasztalok
 Brightness:	Screen		Fényerősség:
 Done	Screen		Kész
 16 bits/pixel, 65536 colors	Screen		16 bit/pixel, 65536 szín
-Screen preferences by the Haiku team	Screen		A Haiku csapat képernyő-beállításai
 Refresh rate	Screen		Frissítési frekvencia
 if needed	Screen		ha szükséges
 Combine displays:	Screen		Kijelzők összevonása:

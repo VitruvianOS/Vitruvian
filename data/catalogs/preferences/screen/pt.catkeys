@@ -1,4 +1,4 @@
-1	portuguese	x-vnd.vos-Screen	1459314753
+1	portuguese	x-vnd.vos-Screen	682470231
 no	Screen		não
 bits/pixel	Screen		bits/píxel
 15 bits/pixel, 32768 colors	Screen		15 bits/píxel, 32768 cores
@@ -38,7 +38,6 @@ Workspaces	Screen		Áreas de Trabalho
 Brightness:	Screen		Brilho:
 Done	Screen		Feito
 16 bits/pixel, 65536 colors	Screen		16 bits/píxel, 65536 cores
-Screen preferences by the Haiku team	Screen		Preferências do ecrã pela equipa Haiku
 Refresh rate	Screen		Taxa de atualização
 if needed	Screen		se necessário
 Combine displays:	Screen		Combinar monitores:

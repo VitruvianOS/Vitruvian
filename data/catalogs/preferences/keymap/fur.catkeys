@@ -1,4 +1,4 @@
-1	friulian	x-vnd.vos-Keymap	83366860
+1	friulian	x-vnd.vos-Keymap	4181719798
 Key	Modifier keys window	As in a computer keyboard key	Tast
 Japanese	KeymapNames		Gjaponês
 US	KeymapNames		Stâts Unîts
@@ -141,7 +141,6 @@ Slovene	KeymapNames		Sloven
 Lithuanian	KeymapNames		Lituan
 Left Command	Keyboard Layout View		Comant di çampe
 Set modifier keys…	Keymap window		Stabilìs tascj modificadôrs…
-Switch shortcut keys to Haiku mode	Keymap window		Passe ai tascj des scurtis de modalitât Haiku
 Defaults	Keymap window		Predefinîts
 ISO-9995	KeymapNames		ISO-9995
 System:	Keymap window		Sisteme:

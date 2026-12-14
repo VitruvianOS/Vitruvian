@@ -1,4 +1,4 @@
-1	hungarian	x-vnd.vos-Installer	2860300425
+1	hungarian	x-vnd.vos-Installer	1329577765
 Performing installation.	InstallProgress		A telepítés folyamatban…
 Please close the DriveSetup window before closing the Installer window.	InstallerWindow		A telepítőablak bezárása előtt kérlek zárd be a Lemezkezelő ablakot!
 No optional packages available.	PackagesView		Nincsenek választható csomagok.
@@ -7,9 +7,7 @@ The mount point could not be retrieved.	InstallProgress		A csatolási pontot nem
 <none>	InstallerWindow	No partition available	<nincs>
 Installation completed. Boot sector has been written to '%s'. Press 'Restart' to restart the computer or choose a new target volume to perform another installation.	InstallerWindow		A telepítés befejeződött. A rendszerindító szektor a lemezre ("%s") lett írva. Nyomd meg az "Újraindítás" gombot a számítógép újraindításához, vagy válassz új lemezt egy újabb telepítéshez.
 Are you sure you want to install onto the current boot disk? The %appname% will have to reboot your machine if you proceed.	InstallProgress		Biztosan a jelenlegi betöltőlemezre szeretnéd telepíteni? A %appname% újra fogja indítani a gépet ha folytatod.
-Haiku has to be installed on a partition that uses the Be File System, but there are currently no such partitions available on your system.	InstallerWindow		A Haiku-t olyan partícióra kell telepíteni, amely a Be fájlrendszert használja, de jelenleg nincsenek ilyen partíciók a rendszeren.
 Please choose target	InstallerWindow		Válaszd ki, hogy hová szeretnéd telepíteni
-BootManager, the application to configure the Haiku boot menu, could not be launched.	InstallerWindow		A Rendszerválasztó, ami a Haiku rendszerbetöltő beállítására használható, nem indítható.
 Cancel	InstallProgress		Mégse
 Failed to rename existing loader!	InstallProgress		Nem tudom átnevezni a meglévő betöltőt!
 Are you sure you want to to stop the installation?	InstallerWindow		Biztosan félbeszakítod a telepítést?
@@ -27,10 +25,8 @@ Boot sector not written because of an internal error.	InstallProgress		A Boot sz
 Choose the source and destination disk from the pop-up menus. Then click 'Begin'.	InstallerWindow		Kérlek válaszd ki a forrás és a cél lemezt, majd kattints a 'Mehet' gomra.
 Running BootManager and DriveSetup…\n\nClose both applications to continue with the installation.	InstallerWindow		Fut a Rendszerbetöltő és a Lemezkezelő…\n\nZárd be őket a telepítés folytatásához.
 Click on 'Set up partitions…' to create one.	InstallerWindow		Kattints a 'Partíciók szerkesztése…'-re hogy létrehozz egyet
-Welcome to the Haiku Installer!\n\n	InstallerApp		Üdvözöllek a Haiku Telepítőjében!\n\n
 ?? of ??	InstallerWindow	Unknown progress	?? / ??
 DriveSetup, the application to configure disk partitions, could not be launched.	InstallerWindow		A Lemezkezelőt, mellyel a merevlemez partícióit lehet módosítani, nem sikerült elindítani.
-The target volume is not empty. If it already contains a Haiku installation, it will be overwritten. This will remove all installed software.\n\nIf you want to upgrade your system without removing installed software, see the Haiku User Guide's topic on the application \"SoftwareUpdater\" for update instructions.\n\nAre you sure you want to continue the installation?	InstallProgress		A megadott lemez nem üres. Ha már tartalmaz Haiku telepítést, akkor azt felül fogom írni. Minden telepített program eltávolításra kerül.\n\nHa frissíteni szeretnéd a meglévő rendszert, kérlek olvasd el a Haiku felhasználói útmutató \"Frissítéskezelő\" fejezetét.\n\nBiztosan folytatod a telepítést?
 Quit DriveSetup	InstallerWindow		Kilépés a Lemezkezelőből
 Installation completed. Boot sector has been written to '%s'. Press 'Quit' to leave the %appname% or choose a new target volume to perform another installation.	InstallerWindow		Sikeres telepítés. A rendszertöltő felírása megtörtént: '%s'. Bezárhatod a programot (%appname%), vagy indíthatsz újabb telepítést.
 Write boot sector	InstallerWindow		Rendszerbetöltő írása
@@ -42,21 +38,16 @@ This is beta-quality software! It means there is a risk of losing important data
 ???	InstallerWindow	Unknown currently copied item	???
 Rename	InstallProgress		Átnevez
 Install anyway	InstallProgress		Telepítés mindenképp
-1)   If you are installing Haiku onto real hardware (not inside an emulator), you may want to prepare a hard disk partition from another OS (you could, for example, use a GParted Live-CD, which can also resize existing partitions to make room).\nYou can also set up partitions by launching DriveSetup from Installer, but you won't be able to resize existing partitions with it. While DriveSetup has been quite thoroughly tested over the years, it's recommended to have up-to-date backups of the other partitions on your system. Just in case…	InstallerApp		1) Ha a Haiku-t valódi hardverre telepíted (nem emulátorban), akkor érdemes egy merevlemez-partíciót előkészítened egy másik operációs rendszerből (használhatsz például egy GParted Live-CD-t, amellyel átméretezheted a meglévő partíciókat is).\nPartíciókat úgy is beállíthatsz, hogy elindítod a Lemezkezelőt a Telepítőből, de a meglévő partíciókat nem tudod átméretezni vele. Bár a Lemezkezelőt elég alaposan tesztelték az évek során, ajánlott a rendszer többi partíciójáról naprakész biztonsági másolatot készíteni. Csak a biztonság kedvéért…
 Unknown type	InstallProgress	Partition content type	Ismeretlen típus
-2)   The Installer will make the Haiku partition itself bootable, but takes no steps to integrate Haiku into an existing boot menu. If you have GRUB already installed, you can add Haiku to it.\nFor details, please consult the guide on booting Haiku on our website at https://www.haiku-os.org/guides/booting.\nOr you can set up a boot menu from Installer's \"Tools\" menu, see the Haiku User Guide's topic on the application \"BootManager\".\n\n\n	InstallerApp		2) A Telepítő elindítja a Haiku partíciót, de nem tesz lépéseket a Haiku integrálásához egy meglévő indítómenübe. Ha a GRUB már telepítve van, hozzáadhatod a Haiku-t.\nRészletekért kérjük, olvasd el a Haiku indításáról szóló útmutatót a weboldalunkon: https://www.haiku-os.org/guides/booting.\nVagy beállíthatsz egy indítómenüt az Telepítő \"Eszközök\" menüjéből, lásd a Haiku felhasználói kézikönyv témáját a \"Rendszerválasztó\" alkalmazásban.\n\n\n
 Hide optional packages	InstallerWindow		Választható csomagok elrejtése
 ???	InstallerWindow	Unknown partition name	???
-Have fun and thanks for trying out Haiku!	InstallerApp		Köszönjük, hogy kipróbálod a Haiku-t, kellemes és hasznos időtöltés kívánunk hozzá!
 Failed to copy EFI loader to selected partition!	InstallProgress		Nem tudtam átmásolni az EFI betöltőt a kiválasztott partícióra!
 Quit	InstallerApp		Kilépés
 Quit BootManager and DriveSetup	InstallerWindow		A Rendszerbetöltő és a Lemezkezelő bezárása
 Error writing boot sector.	InstallProgress		Hiba a boot szektorba írás közben.
 OK	InstallerWindow		Rendben
 Failed to find EFI loader file!	InstallProgress		Nem találom az EFI betöltő fájlt!
-3)   When you successfully boot into Haiku for the first time, make sure to read our \"User Guide\" and take the \"Quick Tour\". There are links on the Desktop and in WebPositive's bookmarks.\n\n	InstallerApp		3) Mikor elsőként sikeresen betöltötted a Haiku-t, olvasd el a \"felhasználói útmutatót\" és nézd meg a \"kezdeti lépéseket\". Ezekhez találsz egy hivatkozást az Asztalon illetve a WebPositive könyvjelzői között.\n\n
 Try installing anyway	InstallProgress		Megpróbálom telepíteni
-IMPORTANT INFORMATION BEFORE INSTALLING HAIKU\n\n	InstallerApp		FONTOS TUDNIVALÓK A HAIKU TELEPÍTÉSE ELŐTT\n\n
 Additional disk space required: %s	InstallerWindow		Még ennyi hely szükséges: %s
 Stop	InstallerWindow	In alert after pressing Stop	Leállítás
 Boot sector successfully written.	InstallProgress		A rendszerindító szektor módosítva lett.

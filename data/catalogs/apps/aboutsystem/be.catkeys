@@ -1,5 +1,4 @@
-1	belarusian	x-vnd.vos-About	4182359090
-The Haikuware team and their bounty program\n	AboutView		Каманда Haikuware і ихнія ахвяраванні\n
+1	belarusian	x-vnd.vos-About	313583098
 Copyright © 1999-2007 Michael C. Ring. All rights reserved.	AboutView		Аўтарскае права © 1999-2007 Michael C. Ring. Правы захаваныя.
 \n\nSpecial thanks to:\n	AboutView		\n\nАсабістыя падзякі:\n
 Travis Geiselbrecht (and his NewOS kernel)\n	AboutView		Travis Geiselbrecht (асабіста за ядро NewOS)\n
@@ -10,7 +9,6 @@ Kernel:	AboutView		Ядро:
 Copyright © 2006-2012 Kentaro Fukuchi	AboutView		Copyright © 2006-2012 Kentaro Fukuchi
 Copyright © 1990-2002 Info-ZIP. All rights reserved.	AboutView		Аўтарскае права © 1990-2002 Info-ZIP. Правы захаваныя.
 Copyright © 2003 Peter Hanappe and others.	AboutView		Аўтарскае права © 2003 Peter Hanappe і іншыя.
-The code that is unique to Haiku, especially the kernel and all code that applications may link against, is distributed under the terms of the <MIT license>. Some system libraries contain third party code distributed under the <LGPL license>. You can find the copyrights to third party code below.\n\n	AboutView	<MIT license> and <LGPL license> aren't variables and can be translated. However, please, don't remove < and > as they're needed as placeholders for proper hypertext functionality.	Код, якi з'яўляецца ўласнасцю Haiku, асаблiва ядро и праграмы, могуць распаўсюджвацца ў станаўленнi з ўмовами <MIT license>. Некаторыя сiстэмныя бiблiятэки змяшчаюць староннi код, якi распаўсюджваюцца пад лицэнзiяй <LGPL license>. Аўтарскiя правы на староннi код вы можаце знайсцi нiжэй.\n\n
 Copyright © 1996-1997 Jeff Prosise. All rights reserved.	AboutView		Аўтарскае права © 1996-1997 Jeff Prosise. Правы захаваныя.
 Copyright © 1999-2006 Brian Paul. Mesa3D Project. All rights reserved.	AboutView		Аўтарскае права © 1999-2006 Brian Paul. Mesa3D Project. Правы захаваныя.
 Copyright © 2010-2011 Google Inc. All rights reserved.	AboutView		Аўтарскае права © 2010-2011 Google Inc. Правы захаваныя.
@@ -20,7 +18,6 @@ Unknown	AboutView		Невядома
 Be Inc. and its developer team, for having created BeOS!\n\n	AboutView		Be Inc. і яе распрацоўшчыкам, за тое што ставарылі BeOS!\n\n
 Licenses: 	AboutView		Лицэнзіі: 
 %ld MHz	AboutView	750 Mhz (CPU clock speed)	%ld МГц
-The copyright to the Haiku code is property of Haiku, Inc. or of the respective authors where expressly noted in the source. Haiku® and the HAIKU logo® are registered trademarks of Haiku, Inc.\n\n	AboutView		Аўтарскія правы на зыходны код Haiku належаць Haiku, Inc. ці суадносным аўтарам якія пазначаны ў зыходных тэкстах. Haiku® і HAIKU logo® з´яўляюцца зарэгістраванымі гандлёвымі знакамі Haiku, Inc.\n\n
 Time running:	AboutView		Час працы:
 Copyright © 1996-2005 Julian R Seward. All rights reserved.	AboutView		Аўтарскае права © 1996-2005 Julian R Seward. Правы захаваныя.
 Copyright © 1994-2009, Thomas G. Lane, Guido Vollbeding. This software is based in part on the work of the Independent JPEG Group.	AboutView		Аўтарскае права © 1994-2009, Thomas G. Lane, Guido Vollbeding. This software is based in part on the work of the Independent JPEG Group.

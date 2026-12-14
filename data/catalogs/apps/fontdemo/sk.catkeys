@@ -1,13 +1,11 @@
-1	slovak	x-vnd.vos-FontDemo	3449067186
+1	slovak	x-vnd.vos-FontDemo	4239005901
 Stop cycling	ControlView		Zastaviť opakovanie
-Haiku, Inc.	FontDemoView		Haiku, Inc.
 Rotation: %d	ControlView		Otočenie: %d
 Shear: %d	ControlView		Skosenie: %d
 Spacing: %d	ControlView		Rozostupy: %d
 Cycle fonts	ControlView		Písma dokola
 Font:	ControlView		Písmo:
 Drawing mode:	ControlView		Režim kreslenia:
-Haiku, Inc.	ControlView		Haiku, Inc.
 Controls	FontDemo		Ovládacie prvky
 FontDemo	System name		Demo Písiem
 Outline: %d	ControlView		Obrys: %d

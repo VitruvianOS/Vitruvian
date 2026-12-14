@@ -1,13 +1,11 @@
-1	finnish	x-vnd.vos-FontDemo	3449067186
+1	finnish	x-vnd.vos-FontDemo	4239005901
 Stop cycling	ControlView		Lopeta kierros
-Haiku, Inc.	FontDemoView		Haiku, Inc.
 Rotation: %d	ControlView		Kierto: %d
 Shear: %d	ControlView		Leikkaus: %d
 Spacing: %d	ControlView		Riviväli: %d
 Cycle fonts	ControlView		Kierroskirjasimet
 Font:	ControlView		Kirjasin:
 Drawing mode:	ControlView		Piirrostila:
-Haiku, Inc.	ControlView		Haiku, Inc.
 Controls	FontDemo		Ohjaimet
 FontDemo	System name		FontDemo
 Outline: %d	ControlView		Ääriviiva: %d

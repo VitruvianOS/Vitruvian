@@ -1,4 +1,4 @@
-1	english	x-vnd.vos-Screen	1459314753
+1	english	x-vnd.vos-Screen	682470231
 no	Screen		無
 bits/pixel	Screen		位元/像素
 15 bits/pixel, 32768 colors	Screen		15 位元/像素，32768 色
@@ -38,7 +38,6 @@ Workspaces	Screen		工作空間
 Brightness:	Screen		亮度：
 Done	Screen		完畢
 16 bits/pixel, 65536 colors	Screen		16 位元/像素，65536 色
-Screen preferences by the Haiku team	Screen		Haiku團隊提供的屏幕偏好設定
 Refresh rate	Screen		更新率
 if needed	Screen		若需要
 Combine displays:	Screen		組合顯示：

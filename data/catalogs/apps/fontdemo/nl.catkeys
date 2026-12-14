@@ -1,13 +1,11 @@
-1	dutch; flemish	x-vnd.vos-FontDemo	3449067186
+1	dutch; flemish	x-vnd.vos-FontDemo	4239005901
 Stop cycling	ControlView		Stop doorlopen
-Haiku, Inc.	FontDemoView		Haiku, Inc.
 Rotation: %d	ControlView		Rotatie: %d
 Shear: %d	ControlView		Schuintrekken: %d
 Spacing: %d	ControlView		Afstand: %d
 Cycle fonts	ControlView		Lettertypen doorlopen
 Font:	ControlView		Lettertype:
 Drawing mode:	ControlView		Tekenmodus:
-Haiku, Inc.	ControlView		Haiku, Inc.
 Controls	FontDemo		Besturing
 FontDemo	System name		FontDemo
 Outline: %d	ControlView		Omlijning: %d

@@ -1,4 +1,4 @@
-1	catalan; valencian	x-vnd.vos-Keymap	83366860
+1	catalan; valencian	x-vnd.vos-Keymap	4181719798
 Key	Modifier keys window	As in a computer keyboard key	Tecla
 Japanese	KeymapNames		Japonès
 US	KeymapNames		EUA
@@ -141,7 +141,6 @@ Slovene	KeymapNames		Eslovè
 Lithuanian	KeymapNames		Lituà
 Left Command	Keyboard Layout View		Botó d'ordre de l'esquerra
 Set modifier keys…	Keymap window		Establiu les tecles modificadores...
-Switch shortcut keys to Haiku mode	Keymap window		Canvia les tecles de drecera al mode del Haiku
 Defaults	Keymap window		Valors predeterminats
 ISO-9995	KeymapNames		ISO-9995
 System:	Keymap window		Sistema:

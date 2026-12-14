@@ -1,13 +1,11 @@
-1	belarusian	x-vnd.vos-FontDemo	3449067186
+1	belarusian	x-vnd.vos-FontDemo	4239005901
 Stop cycling	ControlView		Спынiць цыкл
-Haiku, Inc.	FontDemoView		Haiku, Inc.
 Rotation: %d	ControlView		Паварот: %d
 Shear: %d	ControlView		Зрух: %d
 Spacing: %d	ControlView		Адбіўка: %d
 Cycle fonts	ControlView		Паўтор шрыфтоў
 Font:	ControlView		Шрыфт:
 Drawing mode:	ControlView		Рэжым малявання:
-Haiku, Inc.	ControlView		Haiku, Inc.
 Controls	FontDemo		Кiраванне
 FontDemo	System name		FontDemo
 Outline: %d	ControlView		Абрыс: %d

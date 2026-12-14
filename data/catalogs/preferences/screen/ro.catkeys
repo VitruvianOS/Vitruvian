@@ -1,4 +1,4 @@
-1	romanian	x-vnd.vos-Screen	1459314753
+1	romanian	x-vnd.vos-Screen	682470231
 no	Screen		nu
 bits/pixel	Screen		biți/pixel
 15 bits/pixel, 32768 colors	Screen		15 biți/pixel, 32768 de culori
@@ -38,7 +38,6 @@ Workspaces	Screen		Spații de lucru
 Brightness:	Screen		Luminozitate:
 Done	Screen		Gata
 16 bits/pixel, 65536 colors	Screen		16 biți/pixel, 65536 de culori
-Screen preferences by the Haiku team	Screen		Preferințe de ecran de echipa Haiku
 Refresh rate	Screen		Cotă de reîmprospătare
 if needed	Screen		dacă este nevoie
 Combine displays:	Screen		Combină afișaje:

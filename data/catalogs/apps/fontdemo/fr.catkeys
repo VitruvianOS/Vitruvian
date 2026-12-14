@@ -1,13 +1,11 @@
-1	french	x-vnd.vos-FontDemo	3449067186
+1	french	x-vnd.vos-FontDemo	4239005901
 Stop cycling	ControlView		Arrêter de boucler
-Haiku, Inc.	FontDemoView		Haiku, Inc.
 Rotation: %d	ControlView		Rotation : %d
 Shear: %d	ControlView		Inclinaison : %d
 Spacing: %d	ControlView		Espacement : %d
 Cycle fonts	ControlView		Polices en boucle
 Font:	ControlView		Police :
 Drawing mode:	ControlView		Mode de dessin :
-Haiku, Inc.	ControlView		Haiku, Inc.
 Controls	FontDemo		Contrôles
 FontDemo	System name		FontDemo
 Outline: %d	ControlView		Contour : %d

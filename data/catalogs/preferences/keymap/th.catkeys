@@ -1,4 +1,4 @@
-1	thai	x-vnd.vos-Keymap	4232645682
+1	thai	x-vnd.vos-Keymap	4036031324
 Key	Modifier keys window	As in a computer keyboard key	คีย์
 Japanese	KeymapNames		ญี่ปุ่น
 US	KeymapNames		US
@@ -129,7 +129,6 @@ Keymap	System name		Keymap
 Slovene	KeymapNames		สโลเวเนีย
 Lithuanian	KeymapNames		ลิทัวเนีย
 Set modifier keys…	Keymap window		ตั้งค่าคีย์ตัวปรับแต่ง
-Switch shortcut keys to Haiku mode	Keymap window		สลับปุ่มลัดไปที่โหมด Haiku
 Defaults	Keymap window		ค่าเริ่มต้น
 ISO-9995	KeymapNames		ISO-9995
 System:	Keymap window		ระบบ:

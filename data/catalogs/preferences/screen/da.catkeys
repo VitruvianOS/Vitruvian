@@ -1,4 +1,4 @@
-1	danish	x-vnd.vos-Screen	107545548
+1	danish	x-vnd.vos-Screen	3625668322
 no	Screen		nej
 bits/pixel	Screen		bit/billedpunkt
 15 bits/pixel, 32768 colors	Screen		15 bit/billedpunkt, 32768 farver
@@ -35,7 +35,6 @@ Workspaces	Screen		Arbejdsområder
 Brightness:	Screen		Lysstyrke:
 Done	Screen		Færdig
 16 bits/pixel, 65536 colors	Screen		16 bit/billedpunkt, 65536 farver
-Screen preferences by the Haiku team	Screen		Skærmindstillinger af Haiku-holdet
 Refresh rate	Screen		Opdateringsfrekvens
 if needed	Screen		hvis nødvendigt
 Combine displays:	Screen		Kombinere skærme:

@@ -1,4 +1,4 @@
-1	french	x-vnd.vos-Installer	4292781411
+1	french	x-vnd.vos-Installer	2762058751
 Performing installation.	InstallProgress		Installation en cours.
 Please close the DriveSetup window before closing the Installer window.	InstallerWindow		Veuillez fermer la fenêtre du Gestionnaire de Disques avant celle de l’Installeur.
 No optional packages available.	PackagesView		Pas de paquets optionnels disponibles.
@@ -6,9 +6,7 @@ This operating system has to be installed on a partition that uses the Be File S
 The mount point could not be retrieved.	InstallProgress		Le point de montage n’a pu être récupéré.
 <none>	InstallerWindow	No partition available	<aucun>
 Installation completed. Boot sector has been written to '%s'. Press 'Restart' to restart the computer or choose a new target volume to perform another installation.	InstallerWindow		L’installation est terminée. Le secteur d’amorce a été écrit dans « %s ». Appuyez sur « Redémarrer » pour redémarrer l’ordinateur ou choisissez un nouveau volume cible pour effectuer une autre installation.
-Haiku has to be installed on a partition that uses the Be File System, but there are currently no such partitions available on your system.	InstallerWindow		Haiku doit être installé sur une partition qui utilise le système de fichiers Be, mais aucune partition de ce type n’est actuellement disponible sur votre système.
 Please choose target	InstallerWindow		Veuillez sélectionner la destination
-BootManager, the application to configure the Haiku boot menu, could not be launched.	InstallerWindow		Le Gestionnaire d’amorçage, l’application pour configurer le menu d’amorçage d’Haiku, ne peux pas être lancé.
 Cancel	InstallProgress		Annuler
 Are you sure you want to to stop the installation?	InstallerWindow		Êtes vous sur de vouloir arrêter l’installation ?
 Installer	System name		Installeur
@@ -22,10 +20,8 @@ Boot sector not written because of an internal error.	InstallProgress		Le secteu
 Choose the source and destination disk from the pop-up menus. Then click 'Begin'.	InstallerWindow		Choisissez le disque source et le disque de destination dans la liste déroulante, puis cliquez sur « Commencer ».
 Running BootManager and DriveSetup…\n\nClose both applications to continue with the installation.	InstallerWindow		Le Gestionnaire d’amorçage et le Gestionnaire de disques sont en cours d’exécution…\n\nFermez les deux applications pour continuer l’installation.
 Click on 'Set up partitions…' to create one.	InstallerWindow		Cliquez sur « Ajuster les partitions… » pour en créer une.
-Welcome to the Haiku Installer!\n\n	InstallerApp		Bienvenue dans l’installateur Haiku !\n\n
 ?? of ??	InstallerWindow	Unknown progress	?? sur ??
 DriveSetup, the application to configure disk partitions, could not be launched.	InstallerWindow		Le gestionnaire de disques, qui permet de configurer les partitions sur le disque, n’a pas pu être lancé.
-The target volume is not empty. If it already contains a Haiku installation, it will be overwritten. This will remove all installed software.\n\nIf you want to upgrade your system without removing installed software, see the Haiku User Guide's topic on the application \"SoftwareUpdater\" for update instructions.\n\nAre you sure you want to continue the installation?	InstallProgress		Le volume cible n’est pas vide. S’il contient déjà une installation Haiku, il sera écrasé. Cela supprimera tous les logiciels installés.\n\nSi vous souhaitez mettre à jour votre système sans supprimer les logiciels installés, consultez la rubrique du guide de l’utilisateur Haiku sur l’application « SoftwareUpdater » pour les instructions de mise à jour.\n\nÊtes-vous sûr de vouloir poursuivre l’installation ?
 Quit DriveSetup	InstallerWindow		Quitter le Gestionnaire de Disques
 Write boot sector	InstallerWindow		Écrire le secteur d’amorce
 %1ld of %2ld	InstallerWindow	number of files copied	%1ld sur %2ld
@@ -35,18 +31,13 @@ Additional disk space required: 0.0 KiB	InstallerWindow		Espace disque additionn
 This is beta-quality software! It means there is a risk of losing important data. Make frequent backups! You have been warned.\n\n\n	InstallerApp		Ce logiciel est de qualité bêta ! Cela signifie que vous risquez de perdre des données importantes. Faites des sauvegardes fréquentes ! Vous aurez été prévenus.\n\n\n
 ???	InstallerWindow	Unknown currently copied item	???
 Install anyway	InstallProgress		Installer quand même
-1)   If you are installing Haiku onto real hardware (not inside an emulator), you may want to prepare a hard disk partition from another OS (you could, for example, use a GParted Live-CD, which can also resize existing partitions to make room).\nYou can also set up partitions by launching DriveSetup from Installer, but you won't be able to resize existing partitions with it. While DriveSetup has been quite thoroughly tested over the years, it's recommended to have up-to-date backups of the other partitions on your system. Just in case…	InstallerApp		1)   Si vous installez Haiku sur du matériel réel (pas dans un émulateur), vous pouvez préparer une partition de disque dur à partir d’un autre système d’exploitation (vous pouvez, par exemple, utiliser un Live-CD de GParted, qui peut aussi redimensionner des partitions existantes pour faire de la place).\nVous pouvez également configurer des partitions en lançant le « Gestionnaire de Disque » à partir du programme d’installation, mais vous ne pourrez pas redimensionner les partitions existantes avec lui. Bien que le « Gestionnaire de Disque » ait été testé à fond au fil des ans, il est recommandé d’avoir des sauvegardes à jour pour les autres partitions de votre système. Juste au cas où…
-2)   The Installer will make the Haiku partition itself bootable, but takes no steps to integrate Haiku into an existing boot menu. If you have GRUB already installed, you can add Haiku to it.\nFor details, please consult the guide on booting Haiku on our website at https://www.haiku-os.org/guides/booting.\nOr you can set up a boot menu from Installer's \"Tools\" menu, see the Haiku User Guide's topic on the application \"BootManager\".\n\n\n	InstallerApp		2)   L’installateur rend la partition Haiku elle-même amorçable, mais ne prend aucune initiative pour intégrer Haiku dans un menu de démarrage existant. Si vous avez déjà installé GRUB, vous pouvez y ajouter Haiku.\nPour plus de détails, veuillez consulter le guide de démarrage Haiku sur notre site web à https://www.haiku-os.org/guides/booting.\nVous pouvez aussi configurer un menu de démarrage à partir du menu « Outils » de l’installateur, voir la rubrique du guide utilisateur Haiku sur l’application « Gestionnaire d’amorçage ».\n\n\n
 Hide optional packages	InstallerWindow		Cacher les paquets optionnels
 ???	InstallerWindow	Unknown partition name	???
-Have fun and thanks for trying out Haiku!	InstallerApp		Amusez-vous et merci d’expérimenter Haiku !
 Quit	InstallerApp		Quitter
 Quit BootManager and DriveSetup	InstallerWindow		Quitter le Gestionnaire d’amorçage et le Gestionnaire de disques
 Error writing boot sector.	InstallProgress		Erreur d’écriture du secteur d’amorce.
 OK	InstallerWindow		OK
-3)   When you successfully boot into Haiku for the first time, make sure to read our \"User Guide\" and take the \"Quick Tour\". There are links on the Desktop and in WebPositive's bookmarks.\n\n	InstallerApp		3)   Lorsque vous réussissez à démarrer Haiku pour la première fois, assurez-vous de lire notre « Guide utilisateur » et de faire la « Visite rapide ». Vous trouverez des liens sur le bureau et dans les signets de WebPositive.\n\n
 Try installing anyway	InstallProgress		Essayer d’installer quand même
-IMPORTANT INFORMATION BEFORE INSTALLING HAIKU\n\n	InstallerApp		INFORMATIONS IMPORTANTES AVANT D’INSTALLER HAIKU\n\n
 Additional disk space required: %s	InstallerWindow		Espace disque requis supplémentaire : %s
 Stop	InstallerWindow	In alert after pressing Stop	Arrêt
 Boot sector successfully written.	InstallProgress		Écriture du secteur d’amorce réussie.

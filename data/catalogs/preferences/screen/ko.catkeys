@@ -1,4 +1,4 @@
-1	korean	x-vnd.vos-Screen	1459314753
+1	korean	x-vnd.vos-Screen	682470231
 no	Screen		아니오
 bits/pixel	Screen		비트/픽셀
 15 bits/pixel, 32768 colors	Screen		15 비트/픽셀, 32768 색상
@@ -38,7 +38,6 @@ Workspaces	Screen		작업공간
 Brightness:	Screen		밝기:
 Done	Screen		완료
 16 bits/pixel, 65536 colors	Screen		16 비트/픽셀, 65536 색상
-Screen preferences by the Haiku team	Screen		Haiku 팀에 위한 화면 환경설정
 Refresh rate	Screen		화면 재생 빈도
 if needed	Screen		필요한 경우
 Combine displays:	Screen		디스플레이 결합:

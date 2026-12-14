@@ -1,5 +1,4 @@
-1	lithuanian	x-vnd.vos-About	3429559919
-The Haikuware team and their bounty program\n	AboutView		„Haikuware“ komandai už premijavimo programą bei šios programos dalyviams\n
+1	lithuanian	x-vnd.vos-About	3330907152
 Copyright © 1999-2007 Michael C. Ring. All rights reserved.	AboutView		© 1999-2007 Michael C. Ring. Visos teisės saugomos.
 \n\nSpecial thanks to:\n	AboutView		\n\nYpatingos padėkos:\n
 Travis Geiselbrecht (and his NewOS kernel)\n	AboutView		Travis'ui Geiselbrecht'ui (už „NewOS“ branduolį)\n
@@ -15,7 +14,6 @@ Copyright © 2003 Peter Hanappe and others.	AboutView		© 2003 Peter Hanappe ir 
 Testing and bug triaging:\n	AboutView		Testavimas ir riktų patikra:\n
 {0, plural, one{Processor:} other{# Processors:}}	AboutView	\"Processor:\" or \"2 Processors:\"	{0, plural, one{Procesorius:} few{# procesoriai:} other{# procesorių:}}
 Ralink WiFi Firmware	AboutWindow		„Ralink“ WiFi aparatinė programinė įranga
-The code that is unique to Haiku, especially the kernel and all code that applications may link against, is distributed under the terms of the <MIT license>. Some system libraries contain third party code distributed under the <LGPL license>. You can find the copyrights to third party code below.\n\n	AboutView	<MIT license> and <LGPL license> aren't variables and can be translated. However, please, don't remove < and > as they're needed as placeholders for proper hypertext functionality.	Pirminiai tekstai, kurti specialiai „Haiku“ projektui, ypač branduolys ir bet koks programinis kodas, su kuriuo programos gali būti saistomos, yra platinamas pagal <MIT licenciją>. Kai kuriose sisteminėse bibliotekose gali būti trečiųjų šalių kurto programinio kodo, platinamo pagal <LGPL licenciją>. Trečiųjų šalių kurto programinio kodo autorių teisės išvardintos žemiau.\n\n
 Copyright © 1996-1997 Jeff Prosise. All rights reserved.	AboutView		© 1996-1997 Jeff Prosise. Visos teisės saugomos.
 Copyright © 1999-2006 Brian Paul. Mesa3D Project. All rights reserved.	AboutView		© 1999-2006 Brian Paul. Mesa3D Project. Visos teisės saugomos.
 Copyright © 2010-2011 Google Inc. All rights reserved.	AboutView		© 2010-2011 Google Inc. Visos teisės saugomos.
@@ -25,7 +23,6 @@ Unknown	AboutView		Nežinoma
 Be Inc. and its developer team, for having created BeOS!\n\n	AboutView		Be Inc. ir jos programuotojų komandai, už tai, kad sukūrė BeOS!\n\n
 Licenses: 	AboutView		Licencijos: 
 %ld MHz	AboutView	750 Mhz (CPU clock speed)	%ld MHz
-The copyright to the Haiku code is property of Haiku, Inc. or of the respective authors where expressly noted in the source. Haiku® and the HAIKU logo® are registered trademarks of Haiku, Inc.\n\n	AboutView		Visos autorių teisės į „Haiku“ pirminius tekstus priklauso „Haiku, Inc.“ arba konkretiems tuose tekstuose paminėtiems autoriams. „Haiku“® ir „HAIKU“® logotipas yra registruoti „Haiku, Inc.“ prekės ženklai.\n\n
 Copyright © 2009 Colin Percival	AboutView		© 2009 Colin Percival
 Time running:	AboutView		Veikimo laikas:
 Copyright © 1996-2005 Julian R Seward. All rights reserved.	AboutView		© 1996-2005 Julian R Seward. Visos teisės saugomos.
@@ -46,7 +43,6 @@ Copyright © 1998-2000 Thai Open Source Software Center Ltd and Clark Cooper.	Ab
 Source Code: 	AboutView		Pirminiai tekstai: 
 GNU GPL v3	AboutWindow		GNU GPL v3
 Copyright © 1996-2002, 2006 David Turner, Robert Wilhelm and Werner Lemberg.	AboutView		© 1996-2002, 2006 David Turner, Robert Wilhelm ir Werner Lemberg.
-The HaikuPorts team\n	AboutView		„HaikuPorts“ komanda\n
 Copyright © 2002-2003 Steve Lhomme. All rights reserved.	AboutView		© 2002-2003 Steve Lhomme. Visos teisės saugomos.
 Copyright © 2000-2019 Fabrice Bellard, et al.	AboutView		© 2000-2019 Fabrice Bellard ir kiti.
 Current maintainers:\n	AboutView		Dabartiniai vystytojai:\n
@@ -61,7 +57,6 @@ License: 	AboutView		Licencija:
 GNU GPL v2	AboutWindow		GNU GPL v2
 The University of Auckland and Christof Lutteroth\n\n	AboutView		Oklando universitetui ir Kristofui Luterotui\n\n
 Copyright © 2012-2016 Google Internationalization team.	AboutView		© 2012-2016 „Google“ internacionalizacijos komanda.
-Copyright © 2001-%ld The Haiku project. 	AboutView		© 2001-%ld „Haiku“ projektas. 
 Copyright © 1994-2008 Xiph.Org. All rights reserved.	AboutView		© 1994-2008 Xiph.Org. Visos teisės saugomos.
 Copyright © 1995-2004 Jean-loup Gailly and Mark Adler.	AboutView		© 1995-2004 Jean-loup Gailly ir Mark Adler.
 Copyright © 2001-2003 Expat maintainers.	AboutView		© 2001-2003 Expat maintainers.

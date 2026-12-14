@@ -1,4 +1,4 @@
-1	ukrainian	x-vnd.vos-Keymap	83366860
+1	ukrainian	x-vnd.vos-Keymap	4181719798
 Key	Modifier keys window	As in a computer keyboard key	Клавіша
 Japanese	KeymapNames		Японська
 US	KeymapNames		US
@@ -141,7 +141,6 @@ Slovene	KeymapNames		Словенська
 Lithuanian	KeymapNames		Литовська
 Left Command	Keyboard Layout View		Лівий Command
 Set modifier keys…	Keymap window		Призначити клавіші-модифікатори...
-Switch shortcut keys to Haiku mode	Keymap window		Переключити комбінації клавіш у режим Haiku
 Defaults	Keymap window		Типові настройки
 ISO-9995	KeymapNames		ISO-9995
 System:	Keymap window		Системні:

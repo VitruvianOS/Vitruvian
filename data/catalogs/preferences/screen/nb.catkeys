@@ -1,4 +1,4 @@
-1	bokmål, norwegian; norwegian bokmål	x-vnd.vos-Screen	1459314753
+1	bokmål, norwegian; norwegian bokmål	x-vnd.vos-Screen	682470231
 no	Screen		nei
 bits/pixel	Screen		bits/piksel
 15 bits/pixel, 32768 colors	Screen		15-bits/piksel, 32768 farger
@@ -38,7 +38,6 @@ Workspaces	Screen		Arbeidsområder
 Brightness:	Screen		Lysstyrke:
 Done	Screen		Ferdig
 16 bits/pixel, 65536 colors	Screen		16-bits/piksel, 65536 farger
-Screen preferences by the Haiku team	Screen		Skjerminnstillinger av Haiku-teamet
 Refresh rate	Screen		oppfriskningsrate
 if needed	Screen		hvis nødvendig
 Combine displays:	Screen		Kombiner skjerm:

@@ -1,13 +1,11 @@
-1	russian	x-vnd.vos-FontDemo	3449067186
+1	russian	x-vnd.vos-FontDemo	4239005901
 Stop cycling	ControlView		Остановить цикл
-Haiku, Inc.	FontDemoView		Haiku, Inc.
 Rotation: %d	ControlView		Поворот: %d
 Shear: %d	ControlView		Сдвиг: %d
 Spacing: %d	ControlView		Интервал: %d
 Cycle fonts	ControlView		Прокручивать шрифты
 Font:	ControlView		Шрифт:
 Drawing mode:	ControlView		Режим отрисовки:
-Haiku, Inc.	ControlView		Haiku, Inc.
 Controls	FontDemo		Управление
 FontDemo	System name		FontDemo
 Outline: %d	ControlView		Контур: %d

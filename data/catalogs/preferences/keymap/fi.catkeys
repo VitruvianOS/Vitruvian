@@ -1,4 +1,4 @@
-1	finnish	x-vnd.vos-Keymap	83366860
+1	finnish	x-vnd.vos-Keymap	4181719798
 Key	Modifier keys window	As in a computer keyboard key	Näppäin
 Japanese	KeymapNames		Japanilainen
 US	KeymapNames		US
@@ -141,7 +141,6 @@ Slovene	KeymapNames		Slovenialainen
 Lithuanian	KeymapNames		Liettualainen
 Left Command	Keyboard Layout View		Vasen command-näppäin
 Set modifier keys…	Keymap window		Aseta muuntonäppäimet...
-Switch shortcut keys to Haiku mode	Keymap window		Vaihda pikanäppäimet Haiku-tilaan
 Defaults	Keymap window		Oletukset
 ISO-9995	KeymapNames		ISO-9995
 System:	Keymap window		Järjestelmä:

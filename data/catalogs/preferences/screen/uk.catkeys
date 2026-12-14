@@ -1,4 +1,4 @@
-1	ukrainian	x-vnd.vos-Screen	677808371
+1	ukrainian	x-vnd.vos-Screen	4195931145
 no	Screen		ні
 bits/pixel	Screen		біти/піксель
 15 bits/pixel, 32768 colors	Screen		15 біт/піксель, 32768 кольорів
@@ -39,7 +39,6 @@ Workspaces	Screen		Робочі області
 Brightness:	Screen		Яскравість:
 Done	Screen		Готово
 16 bits/pixel, 65536 colors	Screen		16 біт/піксель, 65536 кольорів
-Screen preferences by the Haiku team	Screen		Налаштування екрану від команди Haiku
 Refresh rate	Screen		Частота оновлення
 if needed	Screen		якщо потрібно
 Combine displays:	Screen		Обє'днати дисплеї:

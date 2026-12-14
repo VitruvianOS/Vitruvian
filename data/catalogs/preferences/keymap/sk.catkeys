@@ -1,4 +1,4 @@
-1	slovak	x-vnd.vos-Keymap	246759912
+1	slovak	x-vnd.vos-Keymap	50145554
 Key	Modifier keys window	As in a computer keyboard key	Kláves
 Option:	Modifier keys window	Option key role name	Voľba:
 Cancel	Modifier keys window		Zrušiť
@@ -35,7 +35,6 @@ Alt/Opt key	Modifier keys window	Label of Alt key (PC)/Option key (Mac)	Kláves 
 Shift:	Modifier keys window	Shift key role name	Posun:
 Keymap	System name		Mapa kláves
 Set modifier keys…	Keymap window		Nastaviť klávesy modifikátorov…
-Switch shortcut keys to Haiku mode	Keymap window		Vymeniť skratkové klávesy na režim Haiku
 Defaults	Keymap window		Predvolené
 System:	Keymap window		Systém:
 Switch shortcut keys	Keymap window		Vymeniť skratkové klávesy

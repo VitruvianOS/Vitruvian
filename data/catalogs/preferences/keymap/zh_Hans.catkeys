@@ -1,4 +1,4 @@
-1	english	x-vnd.vos-Keymap	83366860
+1	english	x-vnd.vos-Keymap	4181719798
 Key	Modifier keys window	As in a computer keyboard key	按键
 Japanese	KeymapNames		日语
 US	KeymapNames		美国
@@ -141,7 +141,6 @@ Slovene	KeymapNames		斯洛文尼亚语
 Lithuanian	KeymapNames		立陶宛语
 Left Command	Keyboard Layout View		左 Command
 Set modifier keys…	Keymap window		设置修饰键…
-Switch shortcut keys to Haiku mode	Keymap window		切换快捷键为 Haiku 模式
 Defaults	Keymap window		默认
 ISO-9995	KeymapNames		ISO-9995
 System:	Keymap window		系统：

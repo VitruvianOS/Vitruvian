@@ -1,4 +1,4 @@
-1	hungarian	x-vnd.vos-Keymap	83366860
+1	hungarian	x-vnd.vos-Keymap	4181719798
 Key	Modifier keys window	As in a computer keyboard key	Billentyű
 Japanese	KeymapNames		Japán
 US	KeymapNames		Egyesült Államok
@@ -141,7 +141,6 @@ Slovene	KeymapNames		Szlovén
 Lithuanian	KeymapNames		Litván
 Left Command	Keyboard Layout View		Bal Command
 Set modifier keys…	Keymap window		Módosító billentyű megadása…
-Switch shortcut keys to Haiku mode	Keymap window		Billentyűzetkombináció-váltás Haiku-módra
 Defaults	Keymap window		Alapértékek
 ISO-9995	KeymapNames		ISO-9995
 System:	Keymap window		Nyelv:

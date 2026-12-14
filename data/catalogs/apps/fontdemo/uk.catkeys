@@ -1,13 +1,11 @@
-1	ukrainian	x-vnd.vos-FontDemo	3449067186
+1	ukrainian	x-vnd.vos-FontDemo	4239005901
 Stop cycling	ControlView		Зупинити циклічність
-Haiku, Inc.	FontDemoView		Haiku, Inc.
 Rotation: %d	ControlView		Обертання: %d
 Shear: %d	ControlView		Зсув: %d
 Spacing: %d	ControlView		Інтервал: %d
 Cycle fonts	ControlView		Циклічність шрифтів
 Font:	ControlView		Шрифт:
 Drawing mode:	ControlView		Режим малювання:
-Haiku, Inc.	ControlView		Haiku, Inc.
 Controls	FontDemo		Управління
 FontDemo	System name		FontDemo
 Outline: %d	ControlView		Контур: %d

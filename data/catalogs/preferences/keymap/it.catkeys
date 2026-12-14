@@ -1,4 +1,4 @@
-1	italian	x-vnd.vos-Keymap	83366860
+1	italian	x-vnd.vos-Keymap	4181719798
 Key	Modifier keys window	As in a computer keyboard key	Tasto
 Japanese	KeymapNames		Giapponese
 US	KeymapNames		Inglese (Stati Uniti)
@@ -141,7 +141,6 @@ Slovene	KeymapNames		Sloveno
 Lithuanian	KeymapNames		Lituano
 Left Command	Keyboard Layout View		Comando a sinistra
 Set modifier keys…	Keymap window		Imposta tasti modificatori…
-Switch shortcut keys to Haiku mode	Keymap window		Modalità tasti di scelta rapida: Haiku
 Defaults	Keymap window		Predefiniti
 ISO-9995	KeymapNames		ISO-9995
 System:	Keymap window		Sistema:

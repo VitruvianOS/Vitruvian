@@ -1,13 +1,11 @@
-1	portuguese	x-vnd.vos-FontDemo	3449067186
+1	portuguese	x-vnd.vos-FontDemo	4239005901
 Stop cycling	ControlView		Parar de alternar
-Haiku, Inc.	FontDemoView		Haiku, Inc.
 Rotation: %d	ControlView		Rotação: %d
 Shear: %d	ControlView		Inclinação: %d
 Spacing: %d	ControlView		Espaçamento: %d
 Cycle fonts	ControlView		Alternar tipos de letra
 Font:	ControlView		Tipo de letra:
 Drawing mode:	ControlView		Modo de desenho:
-Haiku, Inc.	ControlView		Haiku, Inc.
 Controls	FontDemo		Controlos
 FontDemo	System name		FontDemo
 Outline: %d	ControlView		Contorno: %d

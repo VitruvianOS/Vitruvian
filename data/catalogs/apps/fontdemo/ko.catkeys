@@ -1,13 +1,11 @@
-1	korean	x-vnd.vos-FontDemo	3449067186
+1	korean	x-vnd.vos-FontDemo	4239005901
 Stop cycling	ControlView		둘러보기 정지
-Haiku, Inc.	FontDemoView		Haiku 주식회사
 Rotation: %d	ControlView		회전: %d
 Shear: %d	ControlView		기울기: %d
 Spacing: %d	ControlView		자간: %d
 Cycle fonts	ControlView		글꼴 둘러보기
 Font:	ControlView		글꼴:
 Drawing mode:	ControlView		표시 방식
-Haiku, Inc.	ControlView		Haiku 주식회사
 Controls	FontDemo		제어판
 FontDemo	System name		FontDemo
 Outline: %d	ControlView		윤곽: %d

@@ -1,4 +1,4 @@
-1	czech	x-vnd.vos-Screen	677808371
+1	czech	x-vnd.vos-Screen	4195931145
 no	Screen		ne
 bits/pixel	Screen		bitů/pixel
 15 bits/pixel, 32768 colors	Screen		15 bitů/pixel, 32768 barev
@@ -39,7 +39,6 @@ Workspaces	Screen		Pracovní plochy
 Brightness:	Screen		Jas:
 Done	Screen		Hotovo
 16 bits/pixel, 65536 colors	Screen		16 bitů/pixel, 65536 barev
-Screen preferences by the Haiku team	Screen		Nastavení obrazovky od týmu Haiku
 Refresh rate	Screen		Obnovovací frekvence
 if needed	Screen		je-li potřeba
 Combine displays:	Screen		Kombinovat displeje:

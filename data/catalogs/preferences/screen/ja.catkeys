@@ -1,4 +1,4 @@
-1	japanese	x-vnd.vos-Screen	677808371
+1	japanese	x-vnd.vos-Screen	4195931145
 no	Screen		いいえ
 bits/pixel	Screen		ビット/ピクセル
 15 bits/pixel, 32768 colors	Screen		15 ビット/ピクセル, 32768 色
@@ -39,7 +39,6 @@ Workspaces	Screen		ワークスペース
 Brightness:	Screen		明度:
 Done	Screen		完了
 16 bits/pixel, 65536 colors	Screen		16 ビット/ピクセル, 65536 色
-Screen preferences by the Haiku team	Screen		Haiku チームによる画面プレファレンス
 Refresh rate	Screen		リフレッシュレート
 if needed	Screen		必要ならば
 Combine displays:	Screen		ディスプレイを一体化:

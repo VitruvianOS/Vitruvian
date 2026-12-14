@@ -1,4 +1,4 @@
-1	slovak	x-vnd.vos-Screen	4064151349
+1	slovak	x-vnd.vos-Screen	3287306827
 no	Screen		nie
 bits/pixel	Screen		bitov/pixel
 15 bits/pixel, 32768 colors	Screen		15 bitov/pixel, 32768 farieb
@@ -33,7 +33,6 @@ Hz	Screen		Hz
 Workspaces	Screen		Pracovné plochy
 Done	Screen		Hotovo
 16 bits/pixel, 65536 colors	Screen		16 bitov/pixel, 65536 farieb
-Screen preferences by the Haiku team	Screen		Nastavenie obrazovky, vytvoril tím Haiku
 Refresh rate	Screen		Obnovovacia frekvencia
 if needed	Screen		ak treba
 Combine displays:	Screen		Skombinovať displeje:

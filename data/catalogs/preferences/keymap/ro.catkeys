@@ -1,4 +1,4 @@
-1	romanian	x-vnd.vos-Keymap	83366860
+1	romanian	x-vnd.vos-Keymap	4181719798
 Key	Modifier keys window	As in a computer keyboard key	Tastă
 Japanese	KeymapNames		Japoneză
 US	KeymapNames		US
@@ -141,7 +141,6 @@ Slovene	KeymapNames		Slovenă
 Lithuanian	KeymapNames		Lituaniană
 Left Command	Keyboard Layout View		Command stâng
 Set modifier keys…	Keymap window		Stabilire taste modificatoare…
-Switch shortcut keys to Haiku mode	Keymap window		Comută scurtăturile de tastatură la modul Haiku
 Defaults	Keymap window		Implicite
 ISO-9995	KeymapNames		ISO-9995
 System:	Keymap window		Sistem:

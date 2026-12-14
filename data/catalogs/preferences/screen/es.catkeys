@@ -1,4 +1,4 @@
-1	spanish; castilian	x-vnd.vos-Screen	1459314753
+1	spanish; castilian	x-vnd.vos-Screen	682470231
 no	Screen		no
 bits/pixel	Screen		bits/píxel
 15 bits/pixel, 32768 colors	Screen		15 bits/píxel, 32768 colores
@@ -38,7 +38,6 @@ Workspaces	Screen		Espacios de trabajo
 Brightness:	Screen		Brillo:
 Done	Screen		Terminado
 16 bits/pixel, 65536 colors	Screen		16 bits/píxel, 65536 colores
-Screen preferences by the Haiku team	Screen		Preferencias de pantalla por el equipo de Haiku
 Refresh rate	Screen		velocidad de actualización
 if needed	Screen		si se necesita
 Combine displays:	Screen		Combinar pantallas:

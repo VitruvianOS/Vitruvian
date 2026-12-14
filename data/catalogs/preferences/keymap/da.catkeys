@@ -1,4 +1,4 @@
-1	danish	x-vnd.vos-Keymap	1712484807
+1	danish	x-vnd.vos-Keymap	1515870449
 Key	Modifier keys window	As in a computer keyboard key	Tast
 Japanese	KeymapNames		Japansk
 US	KeymapNames		USA
@@ -131,7 +131,6 @@ Keymap	System name		Tastaturlayout
 Slovene	KeymapNames		Slovensk
 Lithuanian	KeymapNames		Litauisk
 Set modifier keys…	Keymap window		Indsæt ændringstaster…
-Switch shortcut keys to Haiku mode	Keymap window		Skift genvejstaster til Haiku-tilstand
 Defaults	Keymap window		Standarder
 ISO-9995	KeymapNames		ISO-9995
 System:	Keymap window		System:

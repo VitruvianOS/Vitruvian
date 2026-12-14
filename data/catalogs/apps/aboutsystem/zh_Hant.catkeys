@@ -1,5 +1,4 @@
-1	english	x-vnd.vos-About	506608794
-The Haikuware team and their bounty program\n	AboutView		Haikuware 團隊及其捐赠程式\n
+1	english	x-vnd.vos-About	1859291541
 Copyright © 1999-2007 Michael C. Ring. All rights reserved.	AboutView		版權所有 © 1999-2007 Michael C. Ring，保留所有權利。
 \n\nSpecial thanks to:\n	AboutView		\n\n特別鳴謝:\n
 Travis Geiselbrecht (and his NewOS kernel)\n	AboutView		Travis Geiselbrecht (和他的NewOS核心)\n
@@ -15,7 +14,6 @@ Copyright © 2003 Peter Hanappe and others.	AboutView		版權所有© 2003 Peter
 Testing and bug triaging:\n	AboutView		測試和bug分類:\n
 {0, plural, one{Processor:} other{# Processors:}}	AboutView	\"Processor:\" or \"2 Processors:\"	{0, plural, one{Processor:} other{# Processors:}}
 Ralink WiFi Firmware	AboutWindow		Ralink WiFi Firmware
-The code that is unique to Haiku, especially the kernel and all code that applications may link against, is distributed under the terms of the <MIT license>. Some system libraries contain third party code distributed under the <LGPL license>. You can find the copyrights to third party code below.\n\n	AboutView	<MIT license> and <LGPL license> aren't variables and can be translated. However, please, don't remove < and > as they're needed as placeholders for proper hypertext functionality.	Haiku 特有的程式碼，尤其是核心以及應用程式可能連結到的所有程式碼，是根據<MIT 授權>的條款分發的。某些系統庫包含根據<LGPL 授權>分發的第三方程式碼。您可以在下面找到第三方程式碼的版權。 \n\n
 Copyright © 1996-1997 Jeff Prosise. All rights reserved.	AboutView		版權所有© 1996-1997 Jeff Prosise。保留所有權利。
 Copyright © 1999-2006 Brian Paul. Mesa3D Project. All rights reserved.	AboutView		版權所有© 1999-2006 Brian Paul。 Mesa3D 計畫。保留所有權利。
 Copyright © 2010-2011 Google Inc. All rights reserved.	AboutView		版權所有© 2010-2011 Google Inc. 保留所有權利。
@@ -25,10 +23,8 @@ Unknown	AboutView		未知
 Be Inc. and its developer team, for having created BeOS!\n\n	AboutView		Be Inc. 及其開發團隊，感謝創建了 BeOS！ \n\n
 Licenses: 	AboutView		許可證：
 %ld MHz	AboutView	750 Mhz (CPU clock speed)	%ld MHz
-The copyright to the Haiku code is property of Haiku, Inc. or of the respective authors where expressly noted in the source. Haiku® and the HAIKU logo® are registered trademarks of Haiku, Inc.\n\n	AboutView		Haiku 程式碼的版權屬於 Haiku, Inc. 或來源中明確註明的相應作者的財產。 Haiku ®和 HAIKU 標誌®是Haiku, Inc. 的註冊商標。\n\n
 Copyright © 2009 Colin Percival	AboutView		版權所有 © 2009 Colin Percival
 Time running:	AboutView		運行時長：
-Visit the Haiku website	AboutView		訪問Haiku網站
 Version: %s	AboutView	Version: R1 or hrev99999	版本: %s
 Make a donation	AboutView		捐贈一筆
 Contains software developed by the NetBSD Foundation, Inc. and its contributors:\nnetresolv\nCopyright © 1998-2023 The NetBSD Project, Copyright © 2004-2009 by Internet Systems Consortium, Inc. (\"ISC\"), Copyright © 1996-2003 by Internet Software Consortium. All rights reserved.	AboutView		包含由 NetBSD Foundation, Inc. 及其貢獻者開發的軟體:\nnetresolv\n版權所有 © 1998-2023 NetBSD 項目，版權所有 © 2004-2009，Internet Systems Consortium, Inc. (\"ISC\")，版權所有 © 1996-2003，Internet Software Consortium。版權所有。
@@ -52,7 +48,6 @@ Source Code: 	AboutView		源程式碼:
 GNU GPL v3	AboutWindow		GNU GPL v3
 Copyright © 1996-2002, 2006 David Turner, Robert Wilhelm and Werner Lemberg.	AboutView		Copyright © 1996-2002, 2006 David Turner, Robert Wilhelm and Werner Lemberg.
 Contains software from the GNU Project, released under the GPL and LGPL licenses:\nGNU C Library, GNU coretools, diffutils, findutils, sharutils, gawk, bison, m4, make, wget, ncurses, termcap, Bourne Again Shell.\nCopyright © The Free Software Foundation.	AboutView		包含來自 GNU 專案的軟體，根據 GPL 和 LGPL 授權發布:\nGNU C 函式庫、GNU coretools、diffutils、findutils、sharutils、gawk、bison、m4、make、wget、ncurses、termcap、Bourne Again Shell。\nCopyright © 自由軟體基金會。
-The HaikuPorts team\n	AboutView		HaikuPorts 團隊\n
 Contains software from the FreeBSD Project, released under the BSD license:\nftpd, ping, telnet, telnetd, traceroute\nCopyright © 1994-2008 The FreeBSD Project. All rights reserved.	AboutView		包含來自 FreeBSD 專案的軟體，根據 BSD 授權發布:\nftpd、ping、telnet、telnetd、traceroute\nCopyright © 1994-2008 FreeBSD 專案。版權所有。
 Copyright © 2002-2003 Steve Lhomme. All rights reserved.	AboutView		Copyright © 2002-2003 史蒂夫洛姆。版權所有。
 Copyright © 2000-2019 Fabrice Bellard, et al.	AboutView		Copyright © 2000-2019 Fabrice Bellard, et al.
@@ -69,7 +64,6 @@ GNU GPL v2	AboutWindow		GNU GPL v2
 %d MiB used (%d%%)	AboutView	326 MiB used (16%)	%d MiB 已用 (%d%%)
 The University of Auckland and Christof Lutteroth\n\n	AboutView		奧克蘭大學和 Christof Lutteroth \n\n
 Copyright © 2012-2016 Google Internationalization team.	AboutView		版權所有© 2012-2016 Google 國際化團隊。
-Copyright © 2001-%ld The Haiku project. 	AboutView		版權所有© 2001-%ld The Haiku project。
 Copyright © 1994-2008 Xiph.Org. All rights reserved.	AboutView		版權所有© 1994-2008 Xiph.Org。保留所有權利。
 Copyright © 1995-2004 Jean-loup Gailly and Mark Adler.	AboutView		Copyright © 1995-2004 Jean-loup Gailly and Mark Adler.
 Copyright © 2001-2003 Expat maintainers.	AboutView		Copyright © 2001-2003 Expat 維護者.

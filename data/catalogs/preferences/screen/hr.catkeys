@@ -1,4 +1,4 @@
-1	croatian	x-vnd.vos-Screen	1449372113
+1	croatian	x-vnd.vos-Screen	672527591
 no	Screen		ne
 bits/pixel	Screen		bit/pixel
 15 bits/pixel, 32768 colors	Screen		15 bits/pixel, 32768 boja
@@ -31,7 +31,6 @@ Hz	Screen		Hz
 Workspaces	Screen		Radni prostori
 Done	Screen		Završeno
 16 bits/pixel, 65536 colors	Screen		16 bits/pixel, 65536 boja
-Screen preferences by the Haiku team	Screen		Osobitosti ekrana koje je načinio Haiku tim
 Refresh rate	Screen		Vrijeme osveženja
 if needed	Screen		ako je potrebno
 Combine displays:	Screen		Koristi ekrane zajedno:

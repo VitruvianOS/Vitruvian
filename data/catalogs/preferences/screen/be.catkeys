@@ -1,4 +1,4 @@
-1	belarusian	x-vnd.vos-Screen	1362639262
+1	belarusian	x-vnd.vos-Screen	585794740
 no	Screen		не
 bits/pixel	Screen		бітаў на піксель
 15 bits/pixel, 32768 colors	Screen		15 бітаў на піксель, 32768 колераў
@@ -31,7 +31,6 @@ Hz	Screen		Гц
 Workspaces	Screen		Рабочыя сталы
 Done	Screen		Гатова
 16 bits/pixel, 65536 colors	Screen		16 бітаў на піксель, 65536 колераў
-Screen preferences by the Haiku team	Screen		Наладкі экрана, каманда Haiku
 Refresh rate	Screen		Частата абнаўлення
 if needed	Screen		калі неабходна
 Combine displays:	Screen		Камбінаваць экраны:

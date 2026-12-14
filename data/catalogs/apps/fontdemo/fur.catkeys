@@ -1,13 +1,11 @@
-1	friulian	x-vnd.vos-FontDemo	3449067186
+1	friulian	x-vnd.vos-FontDemo	4239005901
 Stop cycling	ControlView		Ferme rotazion
-Haiku, Inc.	FontDemoView		Haiku, Inc.
 Rotation: %d	ControlView		Rotazion: %d
 Shear: %d	ControlView		Inclinazion: %d
 Spacing: %d	ControlView		Spaziadure: %d
 Cycle fonts	ControlView		Cambie caratars a rotazion
 Font:	ControlView		Caratar:
 Drawing mode:	ControlView		Modalitât di dissen:
-Haiku, Inc.	ControlView		Haiku, Inc.
 Controls	FontDemo		Controi
 FontDemo	System name		FontDemo
 Outline: %d	ControlView		Contor: %d

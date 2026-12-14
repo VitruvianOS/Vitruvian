@@ -1,4 +1,4 @@
-1	thai	x-vnd.vos-Screen	107545548
+1	thai	x-vnd.vos-Screen	3625668322
 no	Screen		ไม่
 bits/pixel	Screen		bits/pixel
 15 bits/pixel, 32768 colors	Screen		15 bits/pixel, 32768 colors
@@ -35,7 +35,6 @@ Workspaces	Screen		พื้นที่ทำงาน
 Brightness:	Screen		ความสว่าง:
 Done	Screen		เสร็จ
 16 bits/pixel, 65536 colors	Screen		16 bits/pixel, 65536 colors
-Screen preferences by the Haiku team	Screen		การตั้งค่าหน้าจอโดยทีม Haiku
 Refresh rate	Screen		อัตรารีเฟรซ
 if needed	Screen		ถ้าจำเป็น
 Combine displays:	Screen		รวมแสดง:

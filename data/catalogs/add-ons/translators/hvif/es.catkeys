@@ -1,8 +1,6 @@
-1	spanish; castilian	x-vnd.vos-HVIFTranslator	249304797
-Haiku vector icon translator	HVIFTranslator		Intérprete de icono vectorial de Haiku
+1	spanish; castilian	x-vnd.vos-HVIFTranslator	2227623652
 HVIF icons	HVIFTranslator		Íconos HVIF
 Render size:	HVIFView		Tamaño de representación: 
 HVIFTranslator Settings	HVIFTranslator		Configuración de Intérprete HVIF
-Haiku vector icon translator	HVIFView		Intérprete de icono de vector de Haiku
 HVIF Settings	HVIFMain		Configuración HVIF
 Version %d.%d.%d, %s	HVIFView		Versión %d.%d.%d, %s

@@ -1,13 +1,11 @@
-1	portuguese (brazil)	x-vnd.vos-FontDemo	3449067186
+1	portuguese (brazil)	x-vnd.vos-FontDemo	4239005901
 Stop cycling	ControlView		Parar ciclo
-Haiku, Inc.	FontDemoView		Haiku, Inc.
 Rotation: %d	ControlView		Rotação: %d
 Shear: %d	ControlView		Corte: %d
 Spacing: %d	ControlView		Espaçamento: %d
 Cycle fonts	ControlView		Fontes de ciclo
 Font:	ControlView		Fonte:
 Drawing mode:	ControlView		Modo de desenho:
-Haiku, Inc.	ControlView		Haiku, Inc.
 Controls	FontDemo		Controles
 FontDemo	System name		Demonstração de Fonte
 Outline: %d	ControlView		Contorno: %d

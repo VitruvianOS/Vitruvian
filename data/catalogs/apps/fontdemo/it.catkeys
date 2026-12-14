@@ -1,13 +1,11 @@
-1	italian	x-vnd.vos-FontDemo	3449067186
+1	italian	x-vnd.vos-FontDemo	4239005901
 Stop cycling	ControlView		Arresta rotazione
-Haiku, Inc.	FontDemoView		Haiku, Inc.
 Rotation: %d	ControlView		Rotazione: %d
 Shear: %d	ControlView		Inclinazione: %d
 Spacing: %d	ControlView		Spaziatura: %d
 Cycle fonts	ControlView		Cambia i caratteri a rotazione
 Font:	ControlView		Tipo di carattere:
 Drawing mode:	ControlView		Modalità di disegno:
-Haiku, Inc.	ControlView		Haiku, Inc.
 Controls	FontDemo		Controlli
 FontDemo	System name		Demo Caratteri
 Outline: %d	ControlView		Contorno: %d

@@ -1,4 +1,4 @@
-1	croatian	x-vnd.vos-Keymap	1652389281
+1	croatian	x-vnd.vos-Keymap	1455774923
 Key	Modifier keys window	As in a computer keyboard key	Tipka
 Japanese	KeymapNames		Japanski
 Brazilian	KeymapNames		Brazilski
@@ -101,7 +101,6 @@ Shift:	Modifier keys window	Shift key role name	Shift:
 Keymap	System name		Raspored tipkovnice
 Slovene	KeymapNames		Slovenski
 Lithuanian	KeymapNames		Litvanski
-Switch shortcut keys to Haiku mode	Keymap window		Prebaci tipke prečaca u Haiku način rada
 Defaults	Keymap window		Zadano
 ISO-9995	KeymapNames		ISO-9995
 System:	Keymap window		Sustav:

@@ -1,4 +1,4 @@
-1	indonesian	x-vnd.vos-FirstBootPrompt	1164515543
+1	indonesian	x-vnd.vos-FirstBootPrompt	2438459514
 Japanese	KeymapNames		Jepang
 US	KeymapNames		AS
 Cancel	BootPromptWindow		Batal
@@ -7,13 +7,11 @@ Belarusian	KeymapNames		Belarusia
 Brazilian	KeymapNames		Brazil
 Dvorak	KeymapNames		Dvorak
 Polish	KeymapNames		Polandia
-Try Haiku	BootPromptWindow		Coba Haiku
 Latin-American	KeymapNames		Amerika-latin
 Ukrainian	KeymapNames		Ukraina
 Russian (Yawert)	KeymapNames		Rusia (Yawert)
 United-Kingdom	KeymapNames		Britania Raya
 Welcome!	BootPromptWindow		Selamat datang!
-Quit Haiku	System name		Keluar Haiku
 Turkish (Type-F)	KeymapNames		Turki(Type-F)
 Serbian (Cyrillic)	KeymapNames		Serbia (sirilik)
 Belgian (point)	KeymapNames		Belgia (point)
@@ -48,7 +46,6 @@ Spanish	KeymapNames		Sepanyol
 Try it out	BootPromptWindow		Coba
 Ukrainian (Mac)	KeymapNames		Ukraina (Mac)
 Estonian	KeymapNames		Estonia
-Install Haiku	BootPromptWindow		Instal Haiku
 French (Bépo)	KeymapNames		Perancis (Bépo)
 Restart system	BootPromptWindow		Muat ulang sistem
 Serbian (Latin)	KeymapNames		Serbia (Latin)
@@ -70,7 +67,6 @@ Norwegian	KeymapNames		Norwegia
 Danish	KeymapNames		Denmark
 Bulgarian (Phonetic)	KeymapNames		Bulgaria (Fonetik)
 Canadian-French	KeymapNames		Kanada-Perancis
-Welcome to Haiku!	BootPromptWindow		Selamat datang di Haiku!
 Russian	KeymapNames		Rusia
 Hungarian	KeymapNames		Hunggaria
 Irish	KeymapNames		Irlandia

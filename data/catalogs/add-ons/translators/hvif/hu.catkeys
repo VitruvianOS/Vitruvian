@@ -1,8 +1,6 @@
-1	hungarian	x-vnd.vos-HVIFTranslator	249304797
-Haiku vector icon translator	HVIFTranslator		Haiku vektoros ikon értelemző
+1	hungarian	x-vnd.vos-HVIFTranslator	2227623652
 HVIF icons	HVIFTranslator		HVIF ikon
 Render size:	HVIFView		Renderelt méret
 HVIFTranslator Settings	HVIFTranslator		HVIF értelmező beállításai
-Haiku vector icon translator	HVIFView		Haiku vektoros ikon értelemző
 HVIF Settings	HVIFMain		HVIF Beállítások
 Version %d.%d.%d, %s	HVIFView		%d.%d.%d, %s verzió

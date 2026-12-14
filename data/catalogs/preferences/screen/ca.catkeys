@@ -1,4 +1,4 @@
-1	catalan; valencian	x-vnd.vos-Screen	677808371
+1	catalan; valencian	x-vnd.vos-Screen	4195931145
 no	Screen		no
 bits/pixel	Screen		bits/píxel
 15 bits/pixel, 32768 colors	Screen		15 bits/píxel, 32768 colors
@@ -39,7 +39,6 @@ Workspaces	Screen		Espais de treball
 Brightness:	Screen		Brillantor:
 Done	Screen		Fet
 16 bits/pixel, 65536 colors	Screen		16 bits/píxel, 65536 colors
-Screen preferences by the Haiku team	Screen		Preferències de la pantalla, de l'equip del Haiku
 Refresh rate	Screen		Freqüència d'actualització
 if needed	Screen		si cal
 Combine displays:	Screen		Visualització combinada:

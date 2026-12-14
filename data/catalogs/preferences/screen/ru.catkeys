@@ -1,4 +1,4 @@
-1	russian	x-vnd.vos-Screen	677808371
+1	russian	x-vnd.vos-Screen	4195931145
 no	Screen		нет
 bits/pixel	Screen		бита на пиксель
 15 bits/pixel, 32768 colors	Screen		15 бит на пиксель, 32768 цветов
@@ -39,7 +39,6 @@ Workspaces	Screen		Рабочие столы
 Brightness:	Screen		Яркость:
 Done	Screen		Готово
 16 bits/pixel, 65536 colors	Screen		16 бит на пиксель, 65536 цветов
-Screen preferences by the Haiku team	Screen		Настройки экрана от команды Haiku
 Refresh rate	Screen		Частота обновления
 if needed	Screen		если требуется
 Combine displays:	Screen		Совместить экраны:

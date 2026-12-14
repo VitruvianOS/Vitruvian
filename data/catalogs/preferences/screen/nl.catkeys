@@ -1,4 +1,4 @@
-1	dutch; flemish	x-vnd.vos-Screen	107545548
+1	dutch; flemish	x-vnd.vos-Screen	3625668322
 no	Screen		nee
 bits/pixel	Screen		bits/pixel
 15 bits/pixel, 32768 colors	Screen		15 bits/pixel, 32768 kleuren
@@ -35,7 +35,6 @@ Workspaces	Screen		Werkplekken
 Brightness:	Screen		Helderheid:
 Done	Screen		Klaar
 16 bits/pixel, 65536 colors	Screen		16 bits/pixel, 65536 kleuren
-Screen preferences by the Haiku team	Screen		Schermvoorkeuren door het Haiku-team
 Refresh rate	Screen		verversingssnelheid
 if needed	Screen		indien nodig
 Combine displays:	Screen		Displays combineren:

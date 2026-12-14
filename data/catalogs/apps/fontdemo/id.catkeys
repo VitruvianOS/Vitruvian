@@ -1,13 +1,11 @@
-1	indonesian	x-vnd.vos-FontDemo	3449067186
+1	indonesian	x-vnd.vos-FontDemo	4239005901
 Stop cycling	ControlView		Hentikan perputaran
-Haiku, Inc.	FontDemoView		Haiku, Inc.
 Rotation: %d	ControlView		Rotasi: %d
 Shear: %d	ControlView		Pencukuran: %d
 Spacing: %d	ControlView		Jarak: %d
 Cycle fonts	ControlView		Siklus fon
 Font:	ControlView		Fon:
 Drawing mode:	ControlView		Mode gambar:
-Haiku, Inc.	ControlView		Haiku, Inc.
 Controls	FontDemo		Kontrol
 FontDemo	System name		FontDemo
 Outline: %d	ControlView		Outline: %d

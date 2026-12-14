@@ -1,4 +1,4 @@
-1	korean	x-vnd.vos-Keymap	83366860
+1	korean	x-vnd.vos-Keymap	4181719798
 Key	Modifier keys window	As in a computer keyboard key	키
 Japanese	KeymapNames		일본어
 US	KeymapNames		영어(미국)
@@ -141,7 +141,6 @@ Slovene	KeymapNames		슬로베니아어
 Lithuanian	KeymapNames		리투아니아어
 Left Command	Keyboard Layout View		왼쪽 Command
 Set modifier keys…	Keymap window		수식키 설정…
-Switch shortcut keys to Haiku mode	Keymap window		Haiku 모드로 단축키 바꾸기
 Defaults	Keymap window		기본값
 ISO-9995	KeymapNames		ISO-9995
 System:	Keymap window		시스템:

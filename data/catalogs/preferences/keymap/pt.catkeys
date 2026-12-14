@@ -1,4 +1,4 @@
-1	portuguese	x-vnd.vos-Keymap	83366860
+1	portuguese	x-vnd.vos-Keymap	4181719798
 Key	Modifier keys window	As in a computer keyboard key	Tecla
 Japanese	KeymapNames		Japonês
 US	KeymapNames		EUA (US)
@@ -141,7 +141,6 @@ Slovene	KeymapNames		Esloveno
 Lithuanian	KeymapNames		Lituano
 Left Command	Keyboard Layout View		Comando Esquerda
 Set modifier keys…	Keymap window		Definir teclas modificadoras…
-Switch shortcut keys to Haiku mode	Keymap window		Teclas de atalho em modo Haiku
 Defaults	Keymap window		Predefinições
 ISO-9995	KeymapNames		ISO-9995
 System:	Keymap window		Sistema:

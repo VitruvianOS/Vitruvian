@@ -5,17 +5,22 @@
 
 #include "FirewallServices.h"
 
+#include <Catalog.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 
+#undef B_TRANSLATION_CONTEXT
+#define B_TRANSLATION_CONTEXT "Security"
+
+
 static const FirewallService kServices[] = {
-	{ "ssh", "Remote login", "tcp", { 22, 0 } },
-	{ "cups", "Printer sharing", "tcp,udp", { 631, 0 } },
-	{ "saned", "Scanner sharing", "tcp", { 6566, 0 } },
-	{ "mdns", "Local network discovery", "udp", { 5353, 0 } },
-	{ "web", "Web server", "tcp", { 80, 443 } },
+	{ "ssh", B_TRANSLATE_MARK("Remote login"), "tcp", { 22, 0 } },
+	{ "cups", B_TRANSLATE_MARK("Printer sharing"), "tcp,udp", { 631, 0 } },
+	{ "saned", B_TRANSLATE_MARK("Scanner sharing"), "tcp", { 6566, 0 } },
+	{ "mdns", B_TRANSLATE_MARK("Local network discovery"), "udp", { 5353, 0 } },
+	{ "web", B_TRANSLATE_MARK("Web server"), "tcp", { 80, 443 } },
 };
 
 static const int32 kServiceCount = sizeof(kServices) / sizeof(kServices[0]);

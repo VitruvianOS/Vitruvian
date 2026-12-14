@@ -73,7 +73,7 @@ SecurityReplicant::_Init()
 	fStatus.firewallValid = false;
 	fStatus.firewallEnabled = false;
 	fStatus.profile = FIREWALL_PROFILE_HOME;
-	SetToolTip("Firewall");
+	SetToolTip(B_TRANSLATE("Firewall"));
 }
 
 

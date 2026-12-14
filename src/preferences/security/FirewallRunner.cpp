@@ -5,6 +5,7 @@
 
 #include "FirewallRunner.h"
 
+#include <Catalog.h>
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -12,6 +13,10 @@
 #include <unistd.h>
 
 #include <sys/wait.h>
+
+
+#undef B_TRANSLATION_CONTEXT
+#define B_TRANSLATION_CONTEXT "Security"
 
 
 static const char* kHelper = "/usr/libexec/vos-firewall-helper";
@@ -92,7 +97,7 @@ PrivilegedFirewallRunner::Run(const FirewallCommand& command,
 		// helper is missing; both need a readable message.
 		fCanceled = exitCode == 126;
 		if (output.Length() == 0)
-			output = "Authentication was cancelled or failed.";
+			output = B_TRANSLATE("Authentication was cancelled or failed.");
 		return B_ERROR;
 	}
 

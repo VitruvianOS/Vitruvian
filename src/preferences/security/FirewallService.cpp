@@ -8,6 +8,7 @@
 #include "FirewallBackend.h"
 #include "FirewallRunner.h"
 
+#include <Catalog.h>
 #include <Autolock.h>
 #include <File.h>
 #include <FindDirectory.h>
@@ -20,6 +21,10 @@
 
 #include <stdio.h>
 #include <string.h>
+
+
+#undef B_TRANSLATION_CONTEXT
+#define B_TRANSLATION_CONTEXT "Security"
 
 
 // Never destroyed: a worker may still hold it while the app exits.
@@ -217,7 +222,7 @@ _FirewallThread(void* data)
 	if (backend == NULL) {
 		result.AddInt32("status", B_UNSUPPORTED);
 		result.AddString("error",
-			"No firewall tool is installed on this system.");
+			B_TRANSLATE("No firewall tool is installed on this system."));
 		result.AddBool("noBackend", true);
 	} else {
 		result.AddString("backend", backend->Name());

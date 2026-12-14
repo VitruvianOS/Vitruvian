@@ -107,8 +107,8 @@ _RuleText(const FirewallRule& rule)
 		text << " (" << port << ")";
 
 	if (!rule.allow) {
-		BString blocked(B_TRANSLATE("Blocked:"));
-		blocked << " " << text;
+		BString blocked(B_TRANSLATE("Blocked: %rule%"));
+		blocked.ReplaceFirst("%rule%", text.String());
 		return blocked;
 	}
 	return text;
@@ -530,8 +530,10 @@ FirewallView::_ApplyResult(BMessage* message)
 				fStatusLabel->SetText("");
 			else {
 				BString text(B_TRANSLATE("Firewall error"));
-				if (error != NULL && error[0] != '\0')
-					text << ": " << error;
+				if (error != NULL && error[0] != '\0') {
+					text = B_TRANSLATE("Firewall error: %error%");
+					text.ReplaceFirst("%error%", error);
+				}
 				fStatusLabel->SetText(text.String());
 			}
 			if (op == kFirewallOpApply)
@@ -550,8 +552,8 @@ FirewallView::_ApplyResult(BMessage* message)
 	const char* backend = NULL;
 	if (message->FindString("backend", &backend) == B_OK) {
 		fBackend = backend;
-		BString text(B_TRANSLATE("Using"));
-		text << " " << backend << ".";
+		BString text(B_TRANSLATE("Using %backend%."));
+		text.ReplaceFirst("%backend%", backend);
 		fBackendLabel->SetText(text.String());
 	}
 

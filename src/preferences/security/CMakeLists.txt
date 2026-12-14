@@ -16,3 +16,4 @@ RunnableAddOn(Security
 	RDEF Security.rdef
 )
 UsePrivateHeaders(Security interface shared support)
+DoCatalogs("x-vnd.Vitruvian-Security" preferences/security)

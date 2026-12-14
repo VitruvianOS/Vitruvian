@@ -16,7 +16,8 @@
 class ObexSendChooser : public BHandler {
 public:
 	// files must contain "refs". Fetches paired devices, shows a picker,
-	// then opens ObexTransferWindow for the choice.
+	// then opens ObexTransferWindow for the choice. Blocks until the whole
+	// flow, transfer window included, is finished.
 	static	void				Send(const BMessage& files);
 
 								ObexSendChooser(const BMessage& files);
@@ -26,6 +27,8 @@ public:
 
 private:
 			void				_ShowPicker(BMessage* devicesReply);
+			void				_Unavailable();
+			void				_Finish();
 
 			BMessage			fFiles;
 };

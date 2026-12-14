@@ -6,17 +6,19 @@
 #include <ObexSendChooser.h>
 #include <ObexTransferWindow.h>
 
+#include <bluetooth/LocalDevice.h>
 #include <bluetooth/RemoteDevice.h>
 
 #include <Alert.h>
-#include <Application.h>
 #include <Catalog.h>
 #include <Menu.h>
 #include <MenuItem.h>
+#include <Looper.h>
 #include <Message.h>
 #include <Messenger.h>
 #include <Point.h>
 #include <PopUpMenu.h>
+#include <OS.h>
 #include <String.h>
 
 
@@ -24,6 +26,7 @@
 #define B_TRANSLATION_CONTEXT "Bluetooth send"
 
 
+static const uint32 kMsgAdaptersReady = 'osar';
 static const uint32 kMsgDevicesReady = 'osdr';
 static const uint32 kMsgStart = 'osgo';
 static const uint32 kMsgPickDevice = 'ospd';
@@ -32,11 +35,15 @@ static const uint32 kMsgPickDevice = 'ospd';
 void
 ObexSendChooser::Send(const BMessage& files)
 {
+	// Runs on its own looper and returns only when the flow is over: the
+	// caller may be a Tracker add-on whose image is unloaded afterwards.
+	BLooper* looper = new BLooper("obex_send_chooser");
 	ObexSendChooser* chooser = new ObexSendChooser(files);
-	be_app->AddHandler(chooser);
-	BMessenger self(chooser);
-	BMessage start(kMsgStart);
-	self.SendMessage(&start);
+	looper->AddHandler(chooser);
+	thread_id thread = looper->Run();
+	BMessenger(chooser, looper).SendMessage(kMsgStart);
+	status_t result;
+	wait_for_thread(thread, &result);
 }
 
 
@@ -59,6 +66,24 @@ ObexSendChooser::MessageReceived(BMessage* message)
 	switch (message->what) {
 		case kMsgStart:
 		{
+			status_t status = Bluetooth::LocalDevice::FetchAllAsync(
+				BMessenger(this), kMsgAdaptersReady);
+			if (status != B_OK) {
+				_Unavailable();
+				_Finish();
+			}
+			break;
+		}
+
+		case kMsgAdaptersReady:
+		{
+			int32 count = 0;
+			if (message->FindInt32("adapter_count", &count) != B_OK
+				|| count <= 0) {
+				_Unavailable();
+				_Finish();
+				break;
+			}
 			status_t status = Bluetooth::RemoteDevice::FetchAllAsync(
 				BMessenger(this), kMsgDevicesReady);
 			if (status != B_OK) {
@@ -67,8 +92,7 @@ ObexSendChooser::MessageReceived(BMessage* message)
 					B_TRANSLATE("OK"), NULL, NULL, B_WIDTH_AS_USUAL,
 					B_WARNING_ALERT);
 				alert->Go();
-				be_app->RemoveHandler(this);
-				delete this;
+				_Finish();
 			}
 			break;
 		}
@@ -117,8 +141,8 @@ ObexSendChooser::_ShowPicker(BMessage* devicesReply)
 			B_TRANSLATE("OK"), NULL, NULL, B_WIDTH_AS_USUAL,
 			B_WARNING_ALERT);
 		alert->Go();
-		be_app->RemoveHandler(this);
-		delete this;
+		delete menu;
+		_Finish();
 		return;
 	}
 
@@ -138,8 +162,31 @@ ObexSendChooser::_ShowPicker(BMessage* devicesReply)
 		ObexTransferWindow* window = new ObexTransferWindow(
 			name.String(), address.String(), fFiles);
 		window->Show();
+		// The window runs add-on code: wait until it is closed.
+		status_t result;
+		wait_for_thread(window->Thread(), &result);
 	}
 
-	be_app->RemoveHandler(this);
+	_Finish();
+}
+
+
+void
+ObexSendChooser::_Unavailable()
+{
+	BAlert* alert = new BAlert(B_TRANSLATE("Bluetooth"),
+		B_TRANSLATE("Bluetooth is not available.\n\nTurn on Bluetooth or "
+			"connect an adapter and try again."),
+		B_TRANSLATE("OK"), NULL, NULL, B_WIDTH_AS_USUAL, B_WARNING_ALERT);
+	alert->Go();
+}
+
+
+void
+ObexSendChooser::_Finish()
+{
+	BLooper* looper = Looper();
+	looper->RemoveHandler(this);
 	delete this;
+	looper->Quit();
 }

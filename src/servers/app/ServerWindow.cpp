@@ -4554,6 +4554,8 @@ ServerWindow::_MessageLooper()
 	PortWaiter waiter;
 	bool waiterTried = false;
 	HWInterface* hw = fDesktop->HWInterface();
+	// a bad message is skipped; only a dead port or a run of errors quits
+	int32 readErrors = 0;
 
 	while (!quitLoop) {
 		//STRACE(("info: ServerWindow::MonitorWin listening on port %ld.\n",
@@ -4590,15 +4592,22 @@ ServerWindow::_MessageLooper()
 		} else
 			status = receiver.GetNextMessage(code);
 		if (status != B_OK) {
-			if (batchHeld)
+			if (batchHeld) {
 				_EndDrawBatch();
-			// that shouldn't happen, it's our port
+				batchHeld = false;
+			}
+			if (status != B_BAD_PORT_ID && ++readErrors < 16) {
+				printf("ServerWindow %s: skipping unreadable message: %s\n",
+					Title(), strerror(status));
+				continue;
+			}
 			printf("Someone deleted our message port!\n");
 
 			// try to let our client die happily
 			NotifyQuitRequested();
 			break;
 		}
+		readErrors = 0;
 
 #ifdef PROFILE_MESSAGE_LOOP
 		bigtime_t start = system_time();
@@ -4738,15 +4747,20 @@ ServerWindow::_MessageLooper()
 			}
 			status_t status = receiver.GetNextMessage(code);
 			if (status != B_OK) {
-				// that shouldn't happen, it's our port
-				printf("Someone deleted our message port!\n");
 				if (lockedDesktopSingleWindow)
 					fDesktop->UnlockSingleWindow();
+				if (status != B_BAD_PORT_ID && ++readErrors < 16) {
+					printf("ServerWindow %s: skipping unreadable message: %s\n",
+						Title(), strerror(status));
+					break;
+				}
+				printf("Someone deleted our message port!\n");
 
 				// try to let our client die happily
 				NotifyQuitRequested();
 				break;
 			}
+			readErrors = 0;
 		}
 
 		Unlock();

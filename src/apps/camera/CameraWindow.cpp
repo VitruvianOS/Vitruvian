@@ -14,6 +14,7 @@
 #include <Autolock.h>
 #include <Bitmap.h>
 #include <Button.h>
+#include <Catalog.h>
 #include <CheckBox.h>
 #include <Directory.h>
 #include <Entry.h>
@@ -43,6 +44,10 @@
 #include "CameraApp.h"
 #include "CameraView.h"
 #include "PhotoWriter.h"
+
+
+#undef B_TRANSLATION_CONTEXT
+#define B_TRANSLATION_CONTEXT "CameraWindow"
 
 
 static const uint32 kMsgModeChanged = 'MODE';
@@ -132,13 +137,13 @@ _LocationLabel(camera_location location)
 {
 	switch (location) {
 		case B_CAMERA_LOCATION_FRONT:
-			return "Front";
+			return B_TRANSLATE("Front");
 		case B_CAMERA_LOCATION_BACK:
-			return "Back";
+			return B_TRANSLATE("Back");
 		case B_CAMERA_LOCATION_EXTERNAL:
-			return "External";
+			return B_TRANSLATE("External");
 		default:
-			return "Camera";
+			return B_TRANSLATE("Camera");
 	}
 }
 
@@ -163,7 +168,7 @@ CameraWindow::_TimerEntry(void* data)
 
 CameraWindow::CameraWindow(BRect frame)
 	:
-	BWindow(frame, "Camera", B_TITLED_WINDOW,
+	BWindow(frame, B_TRANSLATE_SYSTEM_NAME("Camera"), B_TITLED_WINDOW,
 		B_ASYNCHRONOUS_CONTROLS | B_NOT_ZOOMABLE),
 	fView(NULL),
 	fStatusLabel(NULL),
@@ -215,8 +220,9 @@ CameraWindow::CameraWindow(BRect frame)
 	fView = new CameraView(BRect(0, 0, 640, 480), "preview");
 
 	fModeMenu = new BPopUpMenu("mode");
-	static const char* const kModeNames[] = { "Photo", "Video", "Burst",
-		"Timer 3s", "Timer 10s" };
+	static const char* const kModeNames[] = { B_TRANSLATE("Photo"),
+		B_TRANSLATE("Video"), B_TRANSLATE("Burst"), B_TRANSLATE("Timer 3s"),
+		B_TRANSLATE("Timer 10s") };
 	for (int32 i = 0; i < 5; i++) {
 		BMessage* message = new BMessage(kMsgModeChanged);
 		message->AddInt32("index", i);
@@ -224,21 +230,23 @@ CameraWindow::CameraWindow(BRect frame)
 	}
 	fModeMenu->SetTargetForItems(this);
 	fModeMenu->ItemAt(0)->SetMarked(true);
-	fModeField = new BMenuField("mode", "Mode", fModeMenu);
+	fModeField = new BMenuField("mode", B_TRANSLATE("Mode"), fModeMenu);
 
 	fCameraMenu = new BPopUpMenu("camera");
-	fCameraField = new BMenuField("camera", "Camera", fCameraMenu);
+	fCameraField = new BMenuField("camera", B_TRANSLATE("Camera"),
+		fCameraMenu);
 
 	fResolutionMenu = new BPopUpMenu("resolution");
-	fResolutionField = new BMenuField("res", "Resolution", fResolutionMenu);
+	fResolutionField = new BMenuField("res", B_TRANSLATE("Resolution"),
+		fResolutionMenu);
 
 	fFilterMenu = new BPopUpMenu("filter");
-	fFilterField = new BMenuField("filter", "Filter", fFilterMenu);
+	fFilterField = new BMenuField("filter", B_TRANSLATE("Filter"), fFilterMenu);
 
 	fMicMenu = new BPopUpMenu("mic");
-	fMicField = new BMenuField("mic", "Microphone", fMicMenu);
+	fMicField = new BMenuField("mic", B_TRANSLATE("Microphone"), fMicMenu);
 
-	fZoomSlider = new BSlider("zoom", "Zoom",
+	fZoomSlider = new BSlider("zoom", B_TRANSLATE("Zoom"),
 		new BMessage(kMsgZoomChanged), 10, 40, B_HORIZONTAL);
 	fZoomSlider->SetValue(10);
 	// Follow the knob while dragging, not only on release.
@@ -249,15 +257,16 @@ CameraWindow::CameraWindow(BRect frame)
 	fFilterControlsLayout = new BGroupLayout(B_VERTICAL, B_USE_SMALL_SPACING);
 	filterControls->SetLayout(fFilterControlsLayout);
 
-	fShutterButton = new BButton("shutter", "Capture",
+	fShutterButton = new BButton("shutter", B_TRANSLATE("Capture"),
 		new BMessage(kMsgShutter));
 	fShutterButton->SetExplicitMinSize(BSize(4 * kControl, kControl));
 
-	fThumbButton = new BButton("thumb", "Last", new BMessage(kMsgThumbClicked));
+	fThumbButton = new BButton("thumb", B_TRANSLATE("Last"),
+		new BMessage(kMsgThumbClicked));
 	fThumbButton->SetExplicitMinSize(BSize(2 * kControl, kControl));
 	fThumbButton->SetEnabled(false);
 
-	fStatusLabel = new BStringView("status", "Starting...");
+	fStatusLabel = new BStringView("status", B_TRANSLATE("Starting..."));
 
 	fView->SetExplicitMinSize(BSize(320, 240));
 	fView->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNLIMITED));
@@ -598,7 +607,7 @@ CameraWindow::MessageReceived(BMessage* message)
 			if (fSource == NULL)
 				break;
 			if (fSource->ControlSupported(B_CAMERA_PARAM_FOCUS_AUTO) != B_OK) {
-				fStatusLabel->SetText("Focus not supported");
+				fStatusLabel->SetText(B_TRANSLATE("Focus not supported"));
 				break;
 			}
 			fSource->SetControl(B_CAMERA_PARAM_FOCUS_AUTO, 0.0f);
@@ -607,7 +616,7 @@ CameraWindow::MessageReceived(BMessage* message)
 					== B_OK) {
 				fSource->SetControl(B_CAMERA_PARAM_EXPOSURE_AUTO, 1.0f);
 			}
-			fStatusLabel->SetText("Focusing...");
+			fStatusLabel->SetText(B_TRANSLATE("Focusing..."));
 			break;
 		}
 
@@ -645,26 +654,26 @@ CameraWindow::_SetMode(int32 mode)
 	fTimerDelay = 0;
 	switch (mode) {
 		case 0:
-			fShutterButton->SetLabel("Capture");
-			fStatusLabel->SetText("Photo");
+			fShutterButton->SetLabel(B_TRANSLATE("Capture"));
+			fStatusLabel->SetText(B_TRANSLATE("Photo"));
 			break;
 		case 1:
-			fShutterButton->SetLabel("Record");
-			fStatusLabel->SetText("Video");
+			fShutterButton->SetLabel(B_TRANSLATE("Record"));
+			fStatusLabel->SetText(B_TRANSLATE("Video"));
 			break;
 		case 2:
-			fShutterButton->SetLabel("Burst");
-			fStatusLabel->SetText("Burst");
+			fShutterButton->SetLabel(B_TRANSLATE("Burst"));
+			fStatusLabel->SetText(B_TRANSLATE("Burst"));
 			break;
 		case 3:
 			fTimerDelay = 3;
-			fShutterButton->SetLabel("Timer 3s");
-			fStatusLabel->SetText("Timer 3s");
+			fShutterButton->SetLabel(B_TRANSLATE("Timer 3s"));
+			fStatusLabel->SetText(B_TRANSLATE("Timer 3s"));
 			break;
 		case 4:
 			fTimerDelay = 10;
-			fShutterButton->SetLabel("Timer 10s");
-			fStatusLabel->SetText("Timer 10s");
+			fShutterButton->SetLabel(B_TRANSLATE("Timer 10s"));
+			fStatusLabel->SetText(B_TRANSLATE("Timer 10s"));
 			break;
 		default:
 			break;
@@ -707,7 +716,7 @@ CameraWindow::_SetFilter(const char* filterId)
 
 	delete fFilter;
 	fFilter = NULL;
-	BString label("None");
+	BString label(B_TRANSLATE("None"));
 
 	if (filterId != NULL && strcmp(filterId, "none") != 0) {
 		BObjectList<BFilterCatalog::Entry, true> entries;
@@ -730,7 +739,7 @@ CameraWindow::_SetFilter(const char* filterId)
 	// Filters sit in submenus, so the field cannot take the label from a
 	// marked top-level item.
 	if (fFilter == NULL)
-		label = "None";
+		label = B_TRANSLATE("None");
 	if (fFilterField->MenuItem() != NULL)
 		fFilterField->MenuItem()->SetLabel(label.String());
 
@@ -762,8 +771,12 @@ CameraWindow::_BuildFilterControls()
 			min = max;
 			max = swap;
 		}
-		if (name.IsEmpty())
-			name << "Parameter " << i;
+		if (name.IsEmpty()) {
+			name = B_TRANSLATE("Parameter %index%");
+			BString index;
+			index << i;
+			name.ReplaceFirst("%index%", index);
+		}
 
 		BMessage* message = new BMessage(kMsgFilterParamChanged);
 		message->AddInt32("param", i);
@@ -835,14 +848,14 @@ CameraWindow::_OpenCamera(int32 index)
 	_DestroyChain();
 
 	if (fCameras == NULL || index < 0 || index >= fCameras->CountItems()) {
-		fStatusLabel->SetText("No camera found");
+		fStatusLabel->SetText(B_TRANSLATE("No camera found"));
 		return B_ENTRY_NOT_FOUND;
 	}
 
 	camera_device_info* info = fCameras->ItemAt(index);
 	status_t status = fSource->SetToDevice(info->id);
 	if (status != B_OK) {
-		fStatusLabel->SetText("Camera unavailable");
+		fStatusLabel->SetText(B_TRANSLATE("Camera unavailable"));
 		return status;
 	}
 	fCameraStableId = fSource->StableId();
@@ -855,7 +868,7 @@ CameraWindow::_OpenCamera(int32 index)
 	_RebuildChain();
 	status = fSource->Start();
 	if (status != B_OK) {
-		fStatusLabel->SetText("Camera start failed");
+		fStatusLabel->SetText(B_TRANSLATE("Camera start failed"));
 		return status;
 	}
 
@@ -914,7 +927,8 @@ CameraWindow::_RefreshCameraMenu()
 	}
 
 	if (fCameraMenu->CountItems() == 0) {
-		fCameraMenu->AddItem(new BMenuItem("No camera found", NULL));
+		fCameraMenu->AddItem(new BMenuItem(B_TRANSLATE("No camera found"),
+			NULL));
 		fCameraMenu->ItemAt(0)->SetEnabled(false);
 	}
 	fCameraMenu->SetTargetForItems(this);
@@ -1039,7 +1053,8 @@ CameraWindow::_RefreshFilterMenu()
 
 	BMessage noneMessage(kMsgFilterChanged);
 	noneMessage.AddString("id", "none");
-	fFilterMenu->AddItem(new BMenuItem("None", new BMessage(noneMessage)));
+	fFilterMenu->AddItem(new BMenuItem(B_TRANSLATE("None"),
+		new BMessage(noneMessage)));
 
 	BObjectList<BFilterCatalog::Entry, true> entries;
 	BFilterCatalog::ListEntries(&entries, "video");
@@ -1075,7 +1090,8 @@ CameraWindow::_RefreshMicMenu()
 
 	BMessage defaultMessage(kMsgMicChanged);
 	defaultMessage.AddInt32("device", 0);
-	fMicMenu->AddItem(new BMenuItem("Default", new BMessage(defaultMessage)));
+	fMicMenu->AddItem(new BMenuItem(B_TRANSLATE("Default"),
+		new BMessage(defaultMessage)));
 
 	BObjectList<BMediaGraph::AudioDevice, true> devices;
 	BMediaGraph* graph = BMediaGraph::Instance();
@@ -1143,7 +1159,7 @@ CameraWindow::_CapturePhoto()
 
 	if (frame == NULL || frame->InitCheck() != B_OK) {
 		delete frame;
-		fStatusLabel->SetText("No frame yet");
+		fStatusLabel->SetText(B_TRANSLATE("No frame yet"));
 		return;
 	}
 
@@ -1192,7 +1208,7 @@ CameraWindow::_StartRecording()
 	BString directory(userDir.Path());
 	directory << "/Videos/Camera";
 	if (create_directory(directory.String(), 0755) != B_OK) {
-		fStatusLabel->SetText("Cannot create Videos/Camera");
+		fStatusLabel->SetText(B_TRANSLATE("Cannot create Videos/Camera"));
 		return;
 	}
 
@@ -1221,7 +1237,7 @@ CameraWindow::_StartRecording()
 	BMediaOutput* recordOutput = fSplitter->AddOutput();
 	if (recordOutput == NULL
 		|| graph->Connect(recordOutput, fRecorder->VideoInput()) != B_OK) {
-		fStatusLabel->SetText("Video link failed");
+		fStatusLabel->SetText(B_TRANSLATE("Video link failed"));
 		fRecorder->ClearOutputFile();
 		return;
 	}
@@ -1230,7 +1246,7 @@ CameraWindow::_StartRecording()
 	fRecorder->SetAudioSource(fMicId);
 	status = fRecorder->Start();
 	if (status != B_OK) {
-		fStatusLabel->SetText("Record start failed");
+		fStatusLabel->SetText(B_TRANSLATE("Record start failed"));
 		fSplitter->RemoveOutput(recordOutput);
 		fRecorder->ClearOutputFile();
 		return;
@@ -1240,11 +1256,11 @@ CameraWindow::_StartRecording()
 	fRecordStart = system_time();
 	fLastPath.SetTo(path.String());
 	fThumbButton->SetEnabled(true);
-	fShutterButton->SetLabel("Stop");
+	fShutterButton->SetLabel(B_TRANSLATE("Stop"));
 	delete fTicker;
 	fTicker = new BMessageRunner(this, new BMessage(kMsgRecordTick), 500000);
 	if (!fRecorder->HasAudioSource())
-		fStatusLabel->SetText("REC (no microphone)");
+		fStatusLabel->SetText(B_TRANSLATE("REC (no microphone)"));
 }
 
 
@@ -1268,7 +1284,7 @@ CameraWindow::_StopRecording()
 	}
 	fRecorder->ClearOutputFile();
 
-	fShutterButton->SetLabel("Record");
+	fShutterButton->SetLabel(B_TRANSLATE("Record"));
 	if (fLastPath.Path() != NULL)
 		fStatusLabel->SetText(fLastPath.Leaf());
 }

@@ -6,7 +6,7 @@ Application(Camera
 		CameraView.cpp
 		CameraWindow.cpp
 		PhotoWriter.cpp
-	LIBS be media2 translation
+	LIBS be media2 translation localestub
 	RDEF Camera.rdef
 )
 
@@ -14,3 +14,4 @@ target_include_directories(Camera PRIVATE
 	${CMAKE_CURRENT_SOURCE_DIR}
 )
 UsePrivateHeaders(Camera shared)
+DoCatalogs("x-vnd.vos-CameraApp" apps/camera)

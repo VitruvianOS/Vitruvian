@@ -7,7 +7,7 @@ TrackerAddOn(
 	SOURCES
 	SendToBluetooth.cpp
 
-	LIBS be bluetoothui tracker
+	LIBS be bluetoothui tracker localestub
 
 	RDEF SendToBluetooth.rdef
 )

@@ -1,4 +1,4 @@
-1	thai	x-vnd.vos-libtracker	3204555560
+1	thai	x-vnd.vos-libtracker	1708385979
 Created	ContainerWindow		สร้างแล้ว
 Icon	AttributesView		ไอคอน
 Open and make preferred	OpenWithWindow		เปิดและทำให้เป็นที่ต้องการ
@@ -121,7 +121,6 @@ URL	Bookmark Query Columns		URL
 Floating point number	AttributesView		เลขทศนิยม
 Cancel	ContainerWindow		ยกเลิก
 Attributes	ContainerWindow		คุณลักษณะ
-Error deleting items	FSUtils		เกิดข้อผิดพลาดในการลบรายการ
 Cut	ContainerWindow		ตัด
 Disks	Model		ดิสก์
 Create a Query template	FindPanel		สร้างแม่แบบ Query
@@ -369,7 +368,6 @@ Network address	AttributesView		ที่อยู่เครือข่าย
 Finish: %time - %finishtime left	StatusWindow		เสร็จ: : %time - %finishtime คงเหลือ
 Could not open \"%document\" (Missing libraries: %library). \n	FSUtils		ไม่สามารถเปิด \"%document\"ได้ (ไลบารี่หาย: %library)\n
 Create relative link here	ContainerWindow		สร้างลิงค์ที่เกี่ยวข้องที่นี่
-All Haiku disks	AutoMounterSettings		ดิสก์ Haiku ทั้งหมด
 Close all	ContainerWindow		ปิดทั้งหมด
 Paused: click to resume or stop	StatusWindow		หยุดชั่วคราว: lick to resume or stop
 Name	QueryPoseView		ชื่อ

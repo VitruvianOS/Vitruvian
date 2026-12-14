@@ -1,4 +1,4 @@
-1	friulian	x-vnd.vos-libtracker	2681445216
+1	friulian	x-vnd.vos-libtracker	1185275635
 Created	ContainerWindow		Creât
 Icon	AttributesView		Icone
 Open and make preferred	OpenWithWindow		Vierç e rint preferît
@@ -138,7 +138,6 @@ URL	Bookmark Query Columns		URL
 Floating point number	AttributesView		Numar in virgule mobile
 Cancel	ContainerWindow		Anule
 Attributes	ContainerWindow		Atribûts
-Error deleting items	FSUtils		Erôr tal eliminâ i elements
 Cut	ContainerWindow		Taie
 Disks	Model		Discs
 Create a Query template	FindPanel		Cree un model di interogazion
@@ -410,7 +409,6 @@ Network address	AttributesView		Direzion di rêt
 Finish: %time - %finishtime left	StatusWindow		Completament: %time - %finishtime ancjemò
 Could not open \"%document\" (Missing libraries: %library). \n	FSUtils		Nol è stât pussibil vierzi \"%document\" (A mancjin librariis: %library). \n
 Create relative link here	ContainerWindow		Cree colegament relatîf achì
-All Haiku disks	AutoMounterSettings		Ducj i discs Haiku
 Close all	ContainerWindow		Siere dut
 Paused: click to resume or stop	StatusWindow		In pause: fâ clic par ripiâ il lavôr o fermâ
 Name	QueryPoseView		Non

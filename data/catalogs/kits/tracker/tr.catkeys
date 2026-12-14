@@ -1,4 +1,4 @@
-1	turkish	x-vnd.vos-libtracker	412525863
+1	turkish	x-vnd.vos-libtracker	3044381021
 Created	ContainerWindow		Oluşturulma
 Icon	AttributesView		Simge
 Open and make preferred	OpenWithWindow		Aç ve tercih edilen kıl
@@ -139,7 +139,6 @@ URL	Bookmark Query Columns		URL
 Floating point number	AttributesView		Kayan noktalı değer
 Cancel	ContainerWindow		Vazgeç
 Attributes	ContainerWindow		Öznitelikler
-Error deleting items	FSUtils		Ögeler silinirken hata
 Cut	ContainerWindow		Kes
 Disks	Model		Diskler
 Create a Query template	FindPanel		Bir sorgu şablonu oluştur
@@ -412,7 +411,6 @@ Network address	AttributesView		Ağ adresi
 Finish: %time - %finishtime left	StatusWindow		Bitiş: %time — %finishtime kaldı
 Could not open \"%document\" (Missing libraries: %library). \n	FSUtils		“%document” açılamadı (Eksik kitaplıklar: %library).\n
 Create relative link here	ContainerWindow		Burada göreceli bağlantı oluştur
-All Haiku disks	AutoMounterSettings		Tüm Haiku diskleri
 Close all	ContainerWindow		Tümünü kapat
 Paused: click to resume or stop	StatusWindow		Duraklatıldı: Sürdür’e veya Durdur’a tıklayın
 Name	QueryPoseView		Ad
@@ -428,7 +426,6 @@ Move here	ContainerWindow		Buraya taşı
 the config folder	FSUtils		yapılandırma klasörü
 Sorry, could not create a new folder.	FSUtils		Üzgünüm, yeni bir klasör oluşturulamadı.
 MIME Signature	AttributesView		MIME İmzası
-%ld × %ld	ContainerWindow	The '×' is the Unicode multiplication sign U+00D7	%ld × %ld
 Rename	FSUtils	button label	Yeniden adlandır
 Clean up all	ContainerWindow		Hepsini toparla
 Add current folder	FilePanelPriv		Geçerli klasörü ekle

@@ -1,4 +1,4 @@
-1	english	x-vnd.vos-libtracker	2931446599
+1	english	x-vnd.vos-libtracker	1435277018
 Created	ContainerWindow		创建
 Icon	AttributesView		图标
 Open and make preferred	OpenWithWindow		打开并创建首选
@@ -137,7 +137,6 @@ URL	Bookmark Query Columns		URL
 Floating point number	AttributesView		浮点数
 Cancel	ContainerWindow		取消
 Attributes	ContainerWindow		属性
-Error deleting items	FSUtils		删除项目错误
 Cut	ContainerWindow		剪切
 Disks	Model		磁盘
 Create a Query template	FindPanel		创建查询模板
@@ -402,7 +401,6 @@ Network address	AttributesView		网络地址
 Finish: %time - %finishtime left	StatusWindow		完成：%time - 剩余 %finishtime
 Could not open \"%document\" (Missing libraries: %library). \n	FSUtils		无法打开 \"%document\"（缺失库：%library）。\n
 Create relative link here	ContainerWindow		创建相对链接
-All Haiku disks	AutoMounterSettings		所有 Haiku 磁盘
 Close all	ContainerWindow		关闭所有
 Paused: click to resume or stop	StatusWindow		暂停：点击继续或停止
 Name	QueryPoseView		名称

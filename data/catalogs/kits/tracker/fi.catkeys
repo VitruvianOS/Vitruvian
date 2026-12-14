@@ -1,4 +1,4 @@
-1	finnish	x-vnd.vos-libtracker	3881286823
+1	finnish	x-vnd.vos-libtracker	2385117242
 Created	ContainerWindow		Luotu
 Icon	AttributesView		Kuvake
 Open and make preferred	OpenWithWindow		Avaa ja tee ensisijaiseksi
@@ -137,7 +137,6 @@ URL	Bookmark Query Columns		Verkko-osoite
 Floating point number	AttributesView		Liukulukunumero
 Cancel	ContainerWindow		Peru
 Attributes	ContainerWindow		Attribuutit
-Error deleting items	FSUtils		Virhe poistettaessa kohteita
 Cut	ContainerWindow		Leikkaa
 Disks	Model		Levyt
 Create a Query template	FindPanel		Luo kyselymallinne
@@ -403,7 +402,6 @@ Network address	AttributesView		Verkko-osoite
 Finish: %time - %finishtime left	StatusWindow		Loppuu: %time - %finishtime jäljellä
 Could not open \"%document\" (Missing libraries: %library). \n	FSUtils		Asiakirjan ”%document” avaus epäonnistui (Puuttuvat kirjastot: %library).\n
 Create relative link here	ContainerWindow		Luo suhteellinen linkki tähän
-All Haiku disks	AutoMounterSettings		Kaikki Haiku-levyasemat
 Close all	ContainerWindow		Sulje kaikki
 Paused: click to resume or stop	StatusWindow		Keskeytetty: napsauta painiketta resume tai stop
 Name	QueryPoseView		Nimi

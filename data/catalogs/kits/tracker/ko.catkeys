@@ -1,4 +1,4 @@
-1	korean	x-vnd.vos-libtracker	575697134
+1	korean	x-vnd.vos-libtracker	3374494849
 Created	ContainerWindow		생성일
 Icon	AttributesView		아이콘
 Open and make preferred	OpenWithWindow		열고 연결 프로그램으로 지정
@@ -137,7 +137,6 @@ URL	Bookmark Query Columns		URL
 Floating point number	AttributesView		단정도 부동소수점 실수
 Cancel	ContainerWindow		취소
 Attributes	ContainerWindow		속성
-Error deleting items	FSUtils		아이템 제거 중 오류 발생
 Cut	ContainerWindow		잘라내기
 Disks	Model		디스크
 Create a Query template	FindPanel		쿼리 템플릿 만들기
@@ -401,7 +400,6 @@ Network address	AttributesView		네트워크 주소
 Finish: %time - %finishtime left	StatusWindow		완료: %time - %finishtime 남음
 Could not open \"%document\" (Missing libraries: %library). \n	FSUtils		 \"%document\"을(를) 열 수 없습니다(누락된 라이브러리: %library). \n
 Create relative link here	ContainerWindow		여기에 상대 링크 만들기
-All Haiku disks	AutoMounterSettings		모든 Haiku 디스크
 Close all	ContainerWindow		모두 닫기
 Paused: click to resume or stop	StatusWindow		일시 정지됨: 다시 시작이나 정지 클릭
 Name	QueryPoseView		이름

@@ -1,4 +1,4 @@
-1	german	x-vnd.vos-libtracker	3033621663
+1	german	x-vnd.vos-libtracker	1370509525
 Created	ContainerWindow		Erstellt
 Icon	AttributesView		Icon
 Open and make preferred	OpenWithWindow		Öffnen und zur Bevorzugten machen
@@ -139,7 +139,6 @@ URL	Bookmark Query Columns		URL
 Floating point number	AttributesView		Gleitkommazahl
 Cancel	ContainerWindow		Abbrechen
 Attributes	ContainerWindow		Attribute
-Error deleting items	FSUtils		Fehler beim Entfernen von Objekten
 Cut	ContainerWindow		Ausschneiden
 Disks	Model		Datenträger
 Create a Query template	FindPanel		Query als Vorlage erstellen
@@ -412,7 +411,6 @@ Network address	AttributesView		Netzwerkadresse
 Finish: %time - %finishtime left	StatusWindow		Fertig: %time - Noch %finishtime
 Could not open \"%document\" (Missing libraries: %library). \n	FSUtils		\"%document\" konnte nicht geöffnet werden (Fehlende Bibliotheken: %library). \n
 Create relative link here	ContainerWindow		Relative Verknüpfung hier erstellen
-All Haiku disks	AutoMounterSettings		Alle Haiku Datenträger
 Close all	ContainerWindow		Alle schließen
 Paused: click to resume or stop	StatusWindow		Pausiert: Klicken zum Fortfahren oder Abbrechen
 Name	QueryPoseView		Name
@@ -428,7 +426,6 @@ Move here	ContainerWindow		Hierher verschieben
 the config folder	FSUtils		der Config-Ordner
 Sorry, could not create a new folder.	FSUtils		Der neue Ordner konnte leider nicht erstellt werden.
 MIME Signature	AttributesView		MIME-Signatur
-%ld × %ld	ContainerWindow	The '×' is the Unicode multiplication sign U+00D7	%ld × %ld
 Rename	FSUtils	button label	Umbenennen
 Clean up all	ContainerWindow		Icons ordnen
 Add current folder	FilePanelPriv		Aktuellen Ordner hinzufügen

@@ -1,4 +1,4 @@
-1	bokmål, norwegian; norwegian bokmål	x-vnd.vos-libtracker	3881286823
+1	bokmål, norwegian; norwegian bokmål	x-vnd.vos-libtracker	2385117242
 Created	ContainerWindow		Opprettet
 Icon	AttributesView		Ikon
 Open and make preferred	OpenWithWindow		Åpne og gjør til standard
@@ -137,7 +137,6 @@ URL	Bookmark Query Columns		URL
 Floating point number	AttributesView		Floating point-nummer
 Cancel	ContainerWindow		Avbryt
 Attributes	ContainerWindow		Attributter
-Error deleting items	FSUtils		Feil ved sletting av elementer
 Cut	ContainerWindow		Klipp ut
 Disks	Model		Disker
 Create a Query template	FindPanel		Lag en søkemal
@@ -403,7 +402,6 @@ Network address	AttributesView		Nettverksadresse
 Finish: %time - %finishtime left	StatusWindow		Ferdig: %time - %finishtime igjen
 Could not open \"%document\" (Missing libraries: %library). \n	FSUtils		Kunne ikke åpne \"%document\" (Mangler biblioteker: %library). \n
 Create relative link here	ContainerWindow		Opprett relativ lenke her
-All Haiku disks	AutoMounterSettings		Alle Haiku-disker
 Close all	ContainerWindow		Lukk alle
 Paused: click to resume or stop	StatusWindow		Pauset: klikk for å fortsette eller stoppe
 Name	QueryPoseView		Navn

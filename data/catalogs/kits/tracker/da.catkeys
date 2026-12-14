@@ -1,4 +1,4 @@
-1	danish	x-vnd.vos-libtracker	3682179492
+1	danish	x-vnd.vos-libtracker	2186009911
 Created	ContainerWindow		Oprettet
 Icon	AttributesView		Ikon
 Open and make preferred	OpenWithWindow		Åbn og gør foretrukket
@@ -129,7 +129,6 @@ URL	Bookmark Query Columns		URL
 Floating point number	AttributesView		Flydende kommatal
 Cancel	ContainerWindow		Afbryd
 Attributes	ContainerWindow		Attributter
-Error deleting items	FSUtils		Fejl ved sletning af elementer
 Cut	ContainerWindow		Klip
 Disks	Model		Diske
 Create a Query template	FindPanel		Opret en forespørgselsskabelon
@@ -384,7 +383,6 @@ Network address	AttributesView		Netværksadresse
 Finish: %time - %finishtime left	StatusWindow		Færdig: %time - %finishtime tilbage
 Could not open \"%document\" (Missing libraries: %library). \n	FSUtils		Kunne ikke åbne \"%document\" (Manglende biblioteker: %library). \n
 Create relative link here	ContainerWindow		Opret relativ lænke her
-All Haiku disks	AutoMounterSettings		Alle Haiku-diske
 Close all	ContainerWindow		Luk alle
 Paused: click to resume or stop	StatusWindow		Sat på pause: klik for at genoptage eller standse
 Name	QueryPoseView		Navn

@@ -1,4 +1,4 @@
-1	czech	x-vnd.vos-libtracker	2681445216
+1	czech	x-vnd.vos-libtracker	1185275635
 Created	ContainerWindow		Vytvořeno
 Icon	AttributesView		Ikona
 Open and make preferred	OpenWithWindow		Otevři a nastav preferovanou
@@ -138,7 +138,6 @@ URL	Bookmark Query Columns		URL
 Floating point number	AttributesView		Číslo s plovoucí řádovou čárkou
 Cancel	ContainerWindow		Zrušit
 Attributes	ContainerWindow		Atributy
-Error deleting items	FSUtils		Chyba při odstraňování položek
 Cut	ContainerWindow		Vyjmout
 Disks	Model		Disky
 Create a Query template	FindPanel		Vytvořit šablonu Dotazu
@@ -410,7 +409,6 @@ Network address	AttributesView		Síťová adresa
 Finish: %time - %finishtime left	StatusWindow		Dokončení: %time - zbývá %finishtime
 Could not open \"%document\" (Missing libraries: %library). \n	FSUtils		Nelze otevřít \"%document\" (Chybí knihovny: %library). \n
 Create relative link here	ContainerWindow		Vytvořit relativní odkaz zde
-All Haiku disks	AutoMounterSettings		Všechny disky Haiku
 Close all	ContainerWindow		Uzavřít vše
 Paused: click to resume or stop	StatusWindow		Pozastaveno: kliknutím obnovíte nebo zastavíte
 Name	QueryPoseView		Název

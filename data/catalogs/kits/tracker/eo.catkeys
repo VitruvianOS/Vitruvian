@@ -1,4 +1,4 @@
-1	esperanto	x-vnd.vos-libtracker	3854472567
+1	esperanto	x-vnd.vos-libtracker	2358302986
 Created	ContainerWindow		Kreita
 Icon	AttributesView		Piktogramo
 Open and make preferred	OpenWithWindow		Uzi kaj igi preferata
@@ -125,7 +125,6 @@ URL	Bookmark Query Columns		URL
 Floating point number	AttributesView		Glitpunkta nombro
 Cancel	ContainerWindow		Nuligi
 Attributes	ContainerWindow		Atributoj
-Error deleting items	FSUtils		Eraris forigante elementojn
 Cut	ContainerWindow		Tondi
 Disks	Model		Diskoj
 Create a Query template	FindPanel		Krei serĉmendan ŝablonon
@@ -377,7 +376,6 @@ Network address	AttributesView		Retadreso
 Finish: %time - %finishtime left	StatusWindow		Fino: %time - %finishtime restis
 Could not open \"%document\" (Missing libraries: %library). \n	FSUtils		Malsukcesis uzi \"%document\"-on (Mankas kodotekoj: %library). \n
 Create relative link here	ContainerWindow		Krei relativan ligilon ĉi tie
-All Haiku disks	AutoMounterSettings		Ĉiuj diskoj de Haiku
 Close all	ContainerWindow		Fermi ĉion
 Paused: click to resume or stop	StatusWindow		Paŭzita: alkaki por daŭrigi aŭ ĉesi
 Name	QueryPoseView		Nomo

@@ -1,4 +1,4 @@
-1	romanian	x-vnd.vos-libtracker	3881286823
+1	romanian	x-vnd.vos-libtracker	2385117242
 Created	ContainerWindow		Creat
 Icon	AttributesView		Pictogramă
 Open and make preferred	OpenWithWindow		Deschide și face preferat
@@ -137,7 +137,6 @@ URL	Bookmark Query Columns		URL
 Floating point number	AttributesView		Număr cu virgulă mobilă
 Cancel	ContainerWindow		Anulează
 Attributes	ContainerWindow		Atribute
-Error deleting items	FSUtils		Eroare la ștergerea elementelor
 Cut	ContainerWindow		Taie
 Disks	Model		Discuri
 Create a Query template	FindPanel		Creează un șablon de interogare
@@ -403,7 +402,6 @@ Network address	AttributesView		Adresă de rețea
 Finish: %time - %finishtime left	StatusWindow		Finalizare: %time - rămas %finishtime
 Could not open \"%document\" (Missing libraries: %library). \n	FSUtils		Nu s-a putut deschide \„%document\” (Biblioteci lipsă: %library). \n
 Create relative link here	ContainerWindow		Creează o legătură relativă aici
-All Haiku disks	AutoMounterSettings		Toate discurile Haiku
 Close all	ContainerWindow		Închide toate
 Paused: click to resume or stop	StatusWindow		Pauzat: clic pentru a relua sau a opri
 Name	QueryPoseView		Nume

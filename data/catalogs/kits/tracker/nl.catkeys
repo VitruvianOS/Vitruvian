@@ -1,4 +1,4 @@
-1	dutch; flemish	x-vnd.vos-libtracker	938998836
+1	dutch; flemish	x-vnd.vos-libtracker	3737796551
 Created	ContainerWindow		Gemaakt
 Icon	AttributesView		Icoon
 Open and make preferred	OpenWithWindow		Openen en bevoorkeuren
@@ -128,7 +128,6 @@ URL	Bookmark Query Columns		URL
 Floating point number	AttributesView		Decimaal getal
 Cancel	ContainerWindow		Annuleren
 Attributes	ContainerWindow		Eigenschappen
-Error deleting items	FSUtils		Fout bij het verwijderen van items
 Cut	ContainerWindow		Knippen
 Disks	Model		Schijven
 Create a Query template	FindPanel		Maak een Zoekopdracht-sjabloon
@@ -381,7 +380,6 @@ Network address	AttributesView		Netwerkadres
 Finish: %time - %finishtime left	StatusWindow		Einde: %time - %finishtime resterend
 Could not open \"%document\" (Missing libraries: %library). \n	FSUtils		\"%document\" kon niet geopend worden (Ontbrekende bibliotheken: %library).\n
 Create relative link here	ContainerWindow		Maak een hier relatieve koppeling
-All Haiku disks	AutoMounterSettings		Alle Haiku-schijven
 Close all	ContainerWindow		Alles sluiten
 Paused: click to resume or stop	StatusWindow		Gepauzeerd: klik om te hervatten of te stoppen
 Name	QueryPoseView		Naam

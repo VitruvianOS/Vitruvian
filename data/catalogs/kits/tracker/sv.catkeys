@@ -1,4 +1,4 @@
-1	swedish	x-vnd.vos-libtracker	3033621663
+1	swedish	x-vnd.vos-libtracker	1370509525
 Created	ContainerWindow		Skapad
 Icon	AttributesView		Ikon
 Open and make preferred	OpenWithWindow		Öppna och gör till förval
@@ -139,7 +139,6 @@ URL	Bookmark Query Columns		URL
 Floating point number	AttributesView		Floating point -nummer
 Cancel	ContainerWindow		Avbryt
 Attributes	ContainerWindow		Attribut
-Error deleting items	FSUtils		Fel vid borttagning av objekt
 Cut	ContainerWindow		Klipp ut
 Disks	Model		Volymer
 Create a Query template	FindPanel		Skapa en sökmall
@@ -412,7 +411,6 @@ Network address	AttributesView		Nätverksadress
 Finish: %time - %finishtime left	StatusWindow		Klar: %time - %finishtime kvar
 Could not open \"%document\" (Missing libraries: %library). \n	FSUtils		Kunde inte öppna \"%document\" (Saknar bibliotek: %library). \n
 Create relative link here	ContainerWindow		Skapa relativ länk här
-All Haiku disks	AutoMounterSettings		Alla Haikuskivor
 Close all	ContainerWindow		Stäng alla
 Paused: click to resume or stop	StatusWindow		Pausad: Klicka för att fortsätta eller stanna
 Name	QueryPoseView		Namn
@@ -428,7 +426,6 @@ Move here	ContainerWindow		Flytta hit
 the config folder	FSUtils		konfigurationsmappen
 Sorry, could not create a new folder.	FSUtils		Kan inte skapa en ny mapp.
 MIME Signature	AttributesView		MIME-signatur
-%ld × %ld	ContainerWindow	The '×' is the Unicode multiplication sign U+00D7	%ld × %ld
 Rename	FSUtils	button label	Döp om
 Clean up all	ContainerWindow		Sortera om
 Add current folder	FilePanelPriv		Lägg till nuvarande katalog

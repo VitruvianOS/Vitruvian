@@ -1,4 +1,4 @@
-1	hungarian	x-vnd.vos-libtracker	3033621663
+1	hungarian	x-vnd.vos-libtracker	1370509525
 Created	ContainerWindow		Létrehozva
 Icon	AttributesView		Ikon
 Open and make preferred	OpenWithWindow		Megnyitás és előnyben részesítés
@@ -139,7 +139,6 @@ URL	Bookmark Query Columns		URL
 Floating point number	AttributesView		Lebegőpontos szám
 Cancel	ContainerWindow		Mégse
 Attributes	ContainerWindow		Jellemzők
-Error deleting items	FSUtils		Hiba történt az elemek törlése közben
 Cut	ContainerWindow		Kivágás
 Disks	Model		Lemezek
 Create a Query template	FindPanel		Keresési sablon készítése
@@ -412,7 +411,6 @@ Network address	AttributesView		Hálózati cím
 Finish: %time - %finishtime left	StatusWindow		Befejezés: %time - %finishtime maradt
 Could not open \"%document\" (Missing libraries: %library). \n	FSUtils		Nem sikerült megnyitni: \"%document\": hiányzó funkciótár: %library. \n
 Create relative link here	ContainerWindow		Relatív hivatkozás létrehozása ide
-All Haiku disks	AutoMounterSettings		Minden Haiku lemez
 Close all	ContainerWindow		Összes bezárása
 Paused: click to resume or stop	StatusWindow		Szüneteltetve: kattintson a folytatásra vagy leállításra
 Name	QueryPoseView		Név
@@ -428,7 +426,6 @@ Move here	ContainerWindow		Mozgatás ide
 the config folder	FSUtils		a konfigurációs mappa
 Sorry, could not create a new folder.	FSUtils		Nem sikerült az új mappát létrehozni.
 MIME Signature	AttributesView		MIME azonosítója
-%ld × %ld	ContainerWindow	The '×' is the Unicode multiplication sign U+00D7	%ld × %ld
 Rename	FSUtils	button label	Átnevezés
 Clean up all	ContainerWindow		Összes rendezése
 Add current folder	FilePanelPriv		Jelenlegi mappa hozzáadása

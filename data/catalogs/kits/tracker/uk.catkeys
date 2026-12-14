@@ -1,4 +1,4 @@
-1	ukrainian	x-vnd.vos-libtracker	2681445216
+1	ukrainian	x-vnd.vos-libtracker	1185275635
 Created	ContainerWindow		Cтворений
 Icon	AttributesView		Значок
 Open and make preferred	OpenWithWindow		Відкрити і зробити пріоритетним
@@ -138,7 +138,6 @@ URL	Bookmark Query Columns		URL
 Floating point number	AttributesView		Число з рухомою комою
 Cancel	ContainerWindow		Скасувати
 Attributes	ContainerWindow		Атрибути
-Error deleting items	FSUtils		Помилка при видаленні елементів
 Cut	ContainerWindow		Вирізати
 Disks	Model		Диски
 Create a Query template	FindPanel		Створення шаблону запиту
@@ -410,7 +409,6 @@ Network address	AttributesView		Мережева адреса
 Finish: %time - %finishtime left	StatusWindow		Закінчення: %time – залишилось %finishtime
 Could not open \"%document\" (Missing libraries: %library). \n	FSUtils		Не вдалося відкрити\«%document\» (Відсутня бібліотека: %library). \n
 Create relative link here	ContainerWindow		Створити тут відносне посилання
-All Haiku disks	AutoMounterSettings		Усі диски Haiku
 Close all	ContainerWindow		Закрити все
 Paused: click to resume or stop	StatusWindow		Призупинено: натисніть щоб відновити або зупинити
 Name	QueryPoseView		Назва

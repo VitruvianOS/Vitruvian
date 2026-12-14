@@ -1,4 +1,4 @@
-1	indonesian	x-vnd.vos-libtracker	1825486754
+1	indonesian	x-vnd.vos-libtracker	329317173
 Created	ContainerWindow		Dibuat
 Icon	AttributesView		Ikon
 Open and make preferred	OpenWithWindow		Buka dan buat sebagai yang disukai
@@ -137,7 +137,6 @@ URL	Bookmark Query Columns		URL
 Floating point number	AttributesView		Angka floating point
 Cancel	ContainerWindow		Batal
 Attributes	ContainerWindow		Atribut
-Error deleting items	FSUtils		Ada galat dalam menghapus item
 Cut	ContainerWindow		Potong
 Disks	Model		Diska
 Create a Query template	FindPanel		Membuat template pencarian
@@ -397,7 +396,6 @@ Network address	AttributesView		Alamat jaringan
 Finish: %time - %finishtime left	StatusWindow		Selesai: %time - %finishtime sisanya
 Could not open \"%document\" (Missing libraries: %library). \n	FSUtils		Tidak bisa membuka \"%document\" (Ada library yang hilang: %library). \n
 Create relative link here	ContainerWindow		Buat tautan relatif di sini
-All Haiku disks	AutoMounterSettings		Semua disk Haiku
 Close all	ContainerWindow		Tutup semua
 Paused: click to resume or stop	StatusWindow		Berhenti: klik untuk melanjutkan atau menghentikan
 Name	QueryPoseView		Nama

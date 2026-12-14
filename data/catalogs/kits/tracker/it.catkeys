@@ -1,4 +1,4 @@
-1	italian	x-vnd.vos-libtracker	3881286823
+1	italian	x-vnd.vos-libtracker	2385117242
 Created	ContainerWindow		Creato
 Icon	AttributesView		Icona
 Open and make preferred	OpenWithWindow		Apri e rendi preferito
@@ -137,7 +137,6 @@ URL	Bookmark Query Columns		URL
 Floating point number	AttributesView		Numero in virgola mobile
 Cancel	ContainerWindow		Annulla
 Attributes	ContainerWindow		Attributi
-Error deleting items	FSUtils		Errore durante l'eliminazione degli elementi
 Cut	ContainerWindow		Taglia
 Disks	Model		Dischi
 Create a Query template	FindPanel		Crea un modello di interrogazione
@@ -403,7 +402,6 @@ Network address	AttributesView		Indirizzo di rete
 Finish: %time - %finishtime left	StatusWindow		Completamento: %time - %finishtime mancanti
 Could not open \"%document\" (Missing libraries: %library). \n	FSUtils		Non è stato possibile aprire \"%document\" (Librerie mancanti: %library). \n
 Create relative link here	ContainerWindow		Crea collegamento relativo qui
-All Haiku disks	AutoMounterSettings		Tutti i dischi Haiku
 Close all	ContainerWindow		Chiudi tutto
 Paused: click to resume or stop	StatusWindow		In pausa: fare click per riprendere o fermare
 Name	QueryPoseView		Nome

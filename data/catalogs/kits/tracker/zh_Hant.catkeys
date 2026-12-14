@@ -1,4 +1,4 @@
-1	english	x-vnd.vos-libtracker	3881286823
+1	english	x-vnd.vos-libtracker	2385117242
 Created	ContainerWindow		創建
 Icon	AttributesView		圖標
 Open and make preferred	OpenWithWindow		開啓並設為首選
@@ -137,7 +137,6 @@ URL	Bookmark Query Columns		URL
 Floating point number	AttributesView		浮點數
 Cancel	ContainerWindow		取消
 Attributes	ContainerWindow		屬性
-Error deleting items	FSUtils		刪除項目時發生錯誤
 Cut	ContainerWindow		剪下
 Disks	Model		磁碟
 Create a Query template	FindPanel		建立查詢模板
@@ -403,7 +402,6 @@ Network address	AttributesView		網路位址
 Finish: %time - %finishtime left	StatusWindow		完成：%time - %finishtime 剩餘
 Could not open \"%document\" (Missing libraries: %library). \n	FSUtils		無法開啓 \"%document\" (缺少庫: %library). \n
 Create relative link here	ContainerWindow		在此創建相對鏈結
-All Haiku disks	AutoMounterSettings		所有Haiku磁碟
 Close all	ContainerWindow		關閉所有
 Paused: click to resume or stop	StatusWindow		已暫停：點擊可恢復或停止
 Name	QueryPoseView		名稱

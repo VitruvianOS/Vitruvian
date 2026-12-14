@@ -1,4 +1,4 @@
-1	catalan; valencian	x-vnd.vos-libtracker	3033621663
+1	catalan; valencian	x-vnd.vos-libtracker	1370509525
 Created	ContainerWindow		Creat
 Icon	AttributesView		Icona
 Open and make preferred	OpenWithWindow		Obre-ho i fes-ho preferit
@@ -139,7 +139,6 @@ URL	Bookmark Query Columns		URL
 Floating point number	AttributesView		Nombre de coma flotant
 Cancel	ContainerWindow		Cancel·la
 Attributes	ContainerWindow		Atributs
-Error deleting items	FSUtils		Error en suprimir elements
 Cut	ContainerWindow		Retalla
 Disks	Model		Discs
 Create a Query template	FindPanel		Crea una plantilla de consulta
@@ -412,7 +411,6 @@ Network address	AttributesView		Adreça de xarxa
 Finish: %time - %finishtime left	StatusWindow		Acabarà: %time - falten %finishtime
 Could not open \"%document\" (Missing libraries: %library). \n	FSUtils		No s'ha pogut obrir \"%document\" (Falten biblioteques: %library). \n
 Create relative link here	ContainerWindow		Crea un enllaç relatiu aquí
-All Haiku disks	AutoMounterSettings		Tots els discs del Haiku
 Close all	ContainerWindow		Tanca-ho tot
 Paused: click to resume or stop	StatusWindow		En pausa: cliqueu per continuar o aturar
 Name	QueryPoseView		Nom
@@ -428,7 +426,6 @@ Move here	ContainerWindow		Mou aquí
 the config folder	FSUtils		la carpeta de configuració
 Sorry, could not create a new folder.	FSUtils		Disculpeu, no s'ha pogut preparar una carpeta nova.
 MIME Signature	AttributesView		Signatura de MIME
-%ld × %ld	ContainerWindow	The '×' is the Unicode multiplication sign U+00D7	%ld × %ld
 Rename	FSUtils	button label	Canvia'n el nom
 Clean up all	ContainerWindow		Neteja-ho tot
 Add current folder	FilePanelPriv		Afegeix la carpeta actual

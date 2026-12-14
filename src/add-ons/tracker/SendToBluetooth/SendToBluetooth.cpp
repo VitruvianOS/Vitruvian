@@ -20,14 +20,9 @@ process_refs(entry_ref /*dir*/, BMessage* message, void* /*reserved*/)
 		return;
 
 	BMessage files;
-	bool haveRef = false;
 	entry_ref ref;
-	for (int32 i = 0; message->FindRef("refs", i, &ref) == B_OK; i++) {
+	for (int32 i = 0; message->FindRef("refs", i, &ref) == B_OK; i++)
 		files.AddRef("refs", &ref);
-		haveRef = true;
-	}
-	if (!haveRef)
-		return;
 
 	ObexSendChooser::Send(files);
 }

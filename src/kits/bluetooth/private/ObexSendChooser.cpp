@@ -37,6 +37,15 @@ ObexSendChooser::Send(const BMessage& files)
 {
 	// Runs on its own looper and returns only when the flow is over: the
 	// caller may be a Tracker add-on whose image is unloaded afterwards.
+	if (!files.HasRef("refs")) {
+		BAlert* alert = new BAlert(B_TRANSLATE("Bluetooth"),
+			B_TRANSLATE("No files selected.\n\nSelect the files to send and "
+				"try again."),
+			B_TRANSLATE("OK"), NULL, NULL, B_WIDTH_AS_USUAL, B_INFO_ALERT);
+		alert->Go();
+		return;
+	}
+
 	BLooper* looper = new BLooper("obex_send_chooser");
 	ObexSendChooser* chooser = new ObexSendChooser(files);
 	looper->AddHandler(chooser);

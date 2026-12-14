@@ -408,6 +408,9 @@ private:
 			int32				fMainScreenW;
 			BRect				fMainRect;
 			bool				fScreenBoundsKnown;
+			// guards the screen size between app_server's notice and the
+			// control thread's own question
+			BLocker				fBoundsLock;
 			// DRM_MODE_PANEL_ORIENTATION_*, see PanelOrientationTransform.h
 			int32				fOrientation;
 			// B_PANEL_REFLECTION_*, see PanelOrientationTransform.h
@@ -872,6 +875,7 @@ MouseDevice::UpdateScreenBounds(BRect frame, int32 orientation,
 {
 	const BPoint oldCentre(fScreenW / 2.0f, fScreenH / 2.0f);
 	const bool mainFirst = main.IsValid() && !fMainRect.IsValid();
+	BAutolock boundsLocker(fBoundsLock);
 	fMainRect = main;
 	if (main.IsValid())
 		fMainScreenW = (int32)(main.Width() + 1);
@@ -1002,10 +1006,19 @@ MouseDevice::_ControlThread()
 	// Initialize screen size and sync cursor position
 	// The desktop bounds from app_server may have come in already.
 	if (!fScreenBoundsKnown) {
+		// every screen, as BScreen alone answers for the main one
 		BScreen screen;
 		BRect frame = screen.Frame();
-		fScreenW = (int32)(frame.Width() + 1);
-		fScreenH = (int32)(frame.Height() + 1);
+		while (screen.SetToNext() == B_OK)
+			frame = frame | screen.Frame();
+
+		// app_server's notice may have arrived while this waited for the
+		// answer, and must not be overwritten
+		BAutolock boundsLocker(fBoundsLock);
+		if (!fScreenBoundsKnown) {
+			fScreenW = (int32)(frame.Width() + 1);
+			fScreenH = (int32)(frame.Height() + 1);
+		}
 	}
 	{
 		BScreen main(B_MAIN_SCREEN_ID);

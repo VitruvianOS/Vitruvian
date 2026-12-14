@@ -2382,10 +2382,11 @@ fDesktop->LockSingleWindow();
 			link.Read<BPoint>(&offset);
 			link.Read<int32>(&bufferSize);
 
-			if (bufferSize > 0) {
+			if (bufferSize > 0 && bufferSize <= 1024 * 1024) {
 				char* buffer = new (nothrow) char[bufferSize];
 				BMessage dragMessage;
-				if (link.Read(buffer, bufferSize) == B_OK) {
+				if (buffer != NULL
+					&& link.Read(buffer, bufferSize) == B_OK) {
 					// Adopt any vref caps attached by the client.
 					port_cap_out* caps = NULL;
 					size_t capCount = 0;
@@ -2452,10 +2453,11 @@ fDesktop->LockSingleWindow();
 			link.Read<BPoint>(&offset);
 			link.Read<int32>(&bufferSize);
 
-			if (bufferSize > 0) {
+			if (bufferSize > 0 && bufferSize <= 1024 * 1024) {
 				char* buffer = new (nothrow) char[bufferSize];
 				BMessage dragMessage;
-				if (link.Read(buffer, bufferSize) == B_OK) {
+				if (buffer != NULL
+					&& link.Read(buffer, bufferSize) == B_OK) {
 					port_cap_out* caps = NULL;
 					size_t capCount = 0;
 					link.TakeVRefCaps(&caps, &capCount);

@@ -1,4 +1,4 @@
-1	polish	x-vnd.vos-TGATranslator	3075011211
+1	polish	x-vnd.vos-TGATranslator	677796612
 Save with RLE compression	TGAView		Zapisz używając kompresji RLE
 Targa image (%d bits truecolor)	TGATranslator		Obraz Targa (%d-bitowy True Color)
 Ignore TGA alpha channel	TGAView		Ignoruj kanał alpha TGA
@@ -6,7 +6,6 @@ Targa image (%d bits colormap)	TGATranslator		Obraz Targa (%d-bitowa mapa kolor�
 TGA image translator	TGAView		Translator obrazów TGA
 Targa image (%d bits RLE colormap)	TGATranslator		Obraz Targa (%d-bitowa mapa kolorów RLE)
 Targa image (%d bits gray)	TGATranslator		Obraz Targa (%d-bitowa skala szarości)
-Written by the Haiku Translation Kit Team	TGAView		Napisane przez Zespół Translation Kit Haiku
 Targa image (%d bits RLE truecolor)	TGATranslator		Obraz Targa (%d-bitowy True Color RLE)
 TGA images	TGATranslator		Obrazy TGA
 Version %d.%d.%d, %s	TGAView		Wersja %d.%d.%d, %s

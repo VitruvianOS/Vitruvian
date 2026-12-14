@@ -1,4 +1,4 @@
-1	romanian	x-vnd.vos-TGATranslator	3075011211
+1	romanian	x-vnd.vos-TGATranslator	677796612
 Save with RLE compression	TGAView		Salvează cu compresia RLE
 Targa image (%d bits truecolor)	TGATranslator		Imagine Targa (culori reale %d biți)
 Ignore TGA alpha channel	TGAView		Ignoră canalul alfa TGA
@@ -6,7 +6,6 @@ Targa image (%d bits colormap)	TGATranslator		Imagine Targa (hartă de culori %d
 TGA image translator	TGAView		Traducător de imagine TGA
 Targa image (%d bits RLE colormap)	TGATranslator		Imagine Targa (hartă de culori RLE %d biți)
 Targa image (%d bits gray)	TGATranslator		Imagine Targa (gri %d biți)
-Written by the Haiku Translation Kit Team	TGAView		Scris de echipa kitului de traducere Haiku
 Targa image (%d bits RLE truecolor)	TGATranslator		Imagine Targa (culori reale RLE %d biți)
 TGA images	TGATranslator		Imagini TGA
 Version %d.%d.%d, %s	TGAView		Versiunea %d.%d.%d, %s

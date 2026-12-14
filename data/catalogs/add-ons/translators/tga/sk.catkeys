@@ -1,4 +1,4 @@
-1	slovak	x-vnd.vos-TGATranslator	3075011211
+1	slovak	x-vnd.vos-TGATranslator	677796612
 Save with RLE compression	TGAView		Uložiť s kompresiou RLE
 Targa image (%d bits truecolor)	TGATranslator		Obrázok Targa (%d-bitový truecolor)
 Ignore TGA alpha channel	TGAView		Ignorovať alfa kanál TGA
@@ -6,7 +6,6 @@ Targa image (%d bits colormap)	TGATranslator		Obrázok Targa (%d-bitová farebn�
 TGA image translator	TGAView		Prekladač obrázkov TGA
 Targa image (%d bits RLE colormap)	TGATranslator		Obrázok Targa (%d-bitová farebná mapa RLE)
 Targa image (%d bits gray)	TGATranslator		Obrázok Targa (%d bitov šedej)
-Written by the Haiku Translation Kit Team	TGAView		Napísal Haiku Translation Kit Team
 Targa image (%d bits RLE truecolor)	TGATranslator		Obrázok Targa (%d-bitový truecolor RLE)
 TGA images	TGATranslator		Obrázky TGA
 Version %d.%d.%d, %s	TGAView		Verzia %d.%d.%d, %s

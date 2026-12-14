@@ -74,12 +74,18 @@ resolve_volume_name(const BPrivate::MountEntry& entry, char* out)
 }
 
 
+// One slot per mounted volume, callers alternate between volumes.
+static const int kInfoCacheSlots = 8;
+
 static struct {
 	pthread_mutex_t	lock = PTHREAD_MUTEX_INITIALIZER;
-	dev_t			device = B_INVALID_DEV;
-	fs_info			info;
-	uint64_t		gen = (uint64_t)-1;
-	bool			valid = false;
+	struct {
+		dev_t		device = B_INVALID_DEV;
+		fs_info		info;
+		uint64_t	gen = (uint64_t)-1;
+		bool		valid = false;
+	} slots[kInfoCacheSlots];
+	int				next = 0;
 } sInfoCache;
 
 
@@ -93,11 +99,13 @@ LinuxVolume::FillVolumeInfo(const BPrivate::MountEntry& entry, fs_info* info)
 	const char* mntDir = entry.mount_point.String();
 
 	pthread_mutex_lock(&sInfoCache.lock);
-	if (sInfoCache.valid && sInfoCache.device == entry.dev
-			&& sInfoCache.gen == gen) {
-		*info = sInfoCache.info;
-		pthread_mutex_unlock(&sInfoCache.lock);
-		return B_OK;
+	for (int i = 0; i < kInfoCacheSlots; i++) {
+		if (sInfoCache.slots[i].valid && sInfoCache.slots[i].device == entry.dev
+				&& sInfoCache.slots[i].gen == gen) {
+			*info = sInfoCache.slots[i].info;
+			pthread_mutex_unlock(&sInfoCache.lock);
+			return B_OK;
+		}
 	}
 	pthread_mutex_unlock(&sInfoCache.lock);
 
@@ -171,10 +179,21 @@ LinuxVolume::FillVolumeInfo(const BPrivate::MountEntry& entry, fs_info* info)
 		info->flags |= B_FS_IS_REMOVABLE;
 
 	pthread_mutex_lock(&sInfoCache.lock);
-	sInfoCache.device = info->dev;
-	sInfoCache.info = *info;
-	sInfoCache.gen = gen;
-	sInfoCache.valid = true;
+	int slot = -1;
+	for (int i = 0; i < kInfoCacheSlots; i++) {
+		if (sInfoCache.slots[i].device == info->dev) {
+			slot = i;
+			break;
+		}
+	}
+	if (slot < 0) {
+		slot = sInfoCache.next;
+		sInfoCache.next = (sInfoCache.next + 1) % kInfoCacheSlots;
+	}
+	sInfoCache.slots[slot].device = info->dev;
+	sInfoCache.slots[slot].info = *info;
+	sInfoCache.slots[slot].gen = gen;
+	sInfoCache.slots[slot].valid = true;
 	pthread_mutex_unlock(&sInfoCache.lock);
 
 	return B_OK;
@@ -319,7 +338,8 @@ _kern_write_fs_info(dev_t device, const struct fs_info* info, int mask)
 	}
 
 	pthread_mutex_lock(&sInfoCache.lock);
-	sInfoCache.valid = false;
+	for (int i = 0; i < kInfoCacheSlots; i++)
+		sInfoCache.slots[i].valid = false;
 	pthread_mutex_unlock(&sInfoCache.lock);
 	return B_OK;
 }

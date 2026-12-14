@@ -1,8 +1,8 @@
 1	swedish	x-vnd.vos-registrar	2599857937
 Cancel	ShutdownProcess		Avbryt
 OK	ShutdownProcess		OK
-Do you really want to shut down the system?	ShutdownProcess		Är du säker på att du vill stänga av Haiku?
-Shutdown status	ShutdownProcess		Avslutar Haiku
+Do you really want to shut down the system?	ShutdownProcess		Är du säker på att du vill stänga av V\\OS?
+Shutdown status	ShutdownProcess		Avslutar V\\OS
 Shut down	ShutdownProcess		Stäng av
 The application \"%appName%\" might be blocked on a modal panel.	ShutdownProcess		Programmet \"%appName%\" kan vara blockerat av en dialogruta.
 System is shut down	ShutdownProcess		Systemet är avstängt

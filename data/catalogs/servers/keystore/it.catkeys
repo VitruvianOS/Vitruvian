@@ -7,7 +7,7 @@ Application keyring access	AppAccessRequestWindow		Accesso dell'applicazione al 
 Disallow	AppAccessRequestWindow		Ritira il consenso
 Allow once	AppAccessRequestWindow		Consenti una volta sola
 Unlock keyring	KeyRequestWindow		Sblocca portachiavi
-An application wants to access the keyring below, but it is locked with a passphrase. Please enter the passphrase to unlock the keyring.\nIf you unlock the keyring, it stays unlocked until the system is shut down or the keyring is manually locked again.\nIf you cancel this dialog the keyring will remain locked.	KeyRequestWindow		Un'applicazione ha richiesto l'accesso ad un portachiavi protetta da password. Inserire la password per sbloccarlo.\nIl portachiavi sbloccato resterà in questo stato fino all'uscita da Haiku oppure quando sarà nuovamente protetto con una password.\nSe annulli l'azione, il portachiavi resterà bloccato.
+An application wants to access the keyring below, but it is locked with a passphrase. Please enter the passphrase to unlock the keyring.\nIf you unlock the keyring, it stays unlocked until the system is shut down or the keyring is manually locked again.\nIf you cancel this dialog the keyring will remain locked.	KeyRequestWindow		Un'applicazione ha richiesto l'accesso ad un portachiavi protetta da password. Inserire la password per sbloccarlo.\nIl portachiavi sbloccato resterà in questo stato fino all'uscita da V\\OS oppure quando sarà nuovamente protetto con una password.\nSe annulli l'azione, il portachiavi resterà bloccato.
 Password:	KeyRequestWindow		Password:
 Cancel	KeyRequestWindow		Annulla
 This application has been updated since it was last granted access.	AppAccessRequestWindow		L'applicazione ha subito un aggiornamento dall'ultima esecuzione.

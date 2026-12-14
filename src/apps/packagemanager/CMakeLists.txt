@@ -19,4 +19,4 @@ Application(PackageManager
 	RDEF PackageManager.rdef
 )
 UsePrivateHeaders(PackageManager app interface shared storage tracker)
-DoCatalogs("application/x-vnd.vos-PackageManager" apps/packagemanager)
+DoCatalogs("x-vnd.vos-PackageManager" apps/packagemanager)

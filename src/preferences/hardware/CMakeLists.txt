@@ -23,5 +23,5 @@ Application(Hardware
 	LIBS shared localestub tracker udev hwaccel opengl
 	RDEF Hardware.rdef
 )
-DoCatalogs("application/x-vnd.vos-hardware-prefs" preferences/hardware)
+DoCatalogs("x-vnd.vos-hardware-prefs" preferences/hardware)
 UsePrivateHeaders(Hardware shared)

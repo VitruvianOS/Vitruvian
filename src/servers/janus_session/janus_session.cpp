@@ -36,6 +36,11 @@ extern "C" {
 #include <libseat.h>
 #include <libudev.h>
 #include <security/pam_appl.h>
+
+#include <File.h>
+#include <Message.h>
+
+#include <locale/LinuxLocale.h>
 }
 
 #include <AppDefs.h>
@@ -554,6 +559,81 @@ launch_reply(port_id replyPort, int32 replyToken, status_t error)
 }
 
 
+// The user's V\\OS language and formatting choice, as glibc/gettext env.
+// It wins over what PAM or /etc/default/locale set; without settings
+// those stay. Runs in a forked child, so the euid switch is safe.
+static void
+apply_user_locale()
+{
+	if (sUserHome[0] == '\0' || seteuid(sUserUid) != 0)
+		return;
+
+	BMessage settings;
+	char path[PATH_MAX + 32];
+	snprintf(path, sizeof(path), "%s/config/settings/Locale settings",
+		sUserHome);
+	BFile file(path, B_READ_ONLY);
+	status_t status = file.InitCheck();
+	if (status == B_OK)
+		status = settings.Unflatten(&file);
+	if (seteuid(0) != 0)
+		_exit(126);
+	if (status != B_OK)
+		return;
+
+	std::string lang;
+	std::string languages;
+	const char* id;
+	for (int32 i = 0; settings.FindString("language", i, &id) == B_OK; i++) {
+		std::string locale = BPrivate::linux_locale_for_language(id);
+		std::string base(locale, 0, locale.find('_'));
+		if (i == 0)
+			lang = locale;
+		std::string entries[] = { locale, base };
+		for (int e = 0; e < 2; e++) {
+			// Colon-delimited, so match whole entries.
+			std::string wrapped = ":" + languages + ":";
+			if (wrapped.find(":" + entries[e] + ":") == std::string::npos) {
+				if (!languages.empty())
+					languages += ":";
+				languages += entries[e];
+			}
+		}
+	}
+	if (lang.empty())
+		return;
+
+	// gettext language names carry no codeset.
+	std::string gettext;
+	for (size_t pos = 0; pos <= languages.size();) {
+		size_t end = languages.find(':', pos);
+		if (end == std::string::npos)
+			end = languages.size();
+		std::string entry = languages.substr(pos, end - pos);
+		entry = entry.substr(0, entry.find('.'));
+		if (!entry.empty()) {
+			if (!gettext.empty())
+				gettext += ":";
+			gettext += entry;
+		}
+		pos = end + 1;
+	}
+
+	setenv("LANG", lang.c_str(), 1);
+	setenv("LANGUAGE", gettext.c_str(), 1);
+
+	const char* conventions;
+	if (settings.FindString("conventions", &conventions) == B_OK
+		&& conventions[0] != '\0' && strcmp(conventions, "root") != 0) {
+		std::string format = BPrivate::linux_locale_for_language(conventions);
+		static const char* const kFormatVars[] = { "LC_TIME", "LC_NUMERIC",
+			"LC_MONETARY", "LC_MEASUREMENT", "LC_PAPER" };
+		for (size_t i = 0; i < sizeof(kFormatVars) / sizeof(kFormatVars[0]); i++)
+			setenv(kFormatVars[i], format.c_str(), 1);
+	}
+}
+
+
 // Environment shared by every process the session starts.
 static void
 apply_session_env(const char* name)
@@ -626,6 +706,8 @@ apply_session_env(const char* name)
 	setenv("HOME",    sUserHome, 1);
 	setenv("USER",    sUserName, 1);
 	setenv("LOGNAME", sUserName, 1);
+
+	apply_user_locale();
 }
 
 
@@ -1921,7 +2003,8 @@ x_export_env()
 		if (!drop_to_user(groups, ngroups))
 			_exit(126);
 		execlp("systemctl", "systemctl", "--user", "import-environment",
-			"DISPLAY", "XAUTHORITY",
+			"DISPLAY", "XAUTHORITY", "LANG", "LANGUAGE", "LC_TIME",
+			"LC_NUMERIC", "LC_MONETARY", "LC_MEASUREMENT", "LC_PAPER",
 			getenv("GSK_RENDERER") != NULL ? "GSK_RENDERER" : (char*)NULL,
 			(char*)NULL);
 		_exit(127);

@@ -9,3 +9,5 @@ session    optional     pam_keyinit.so force revoke
 @include   common-session
 # Thread priority band, /etc/security/limits.d/90-vos.conf.
 session    required     pam_limits.so
+# System default locale; the user's own choice is applied by janus_session.
+session    required     pam_env.so readenv=1 envfile=/etc/default/locale

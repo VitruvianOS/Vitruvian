@@ -1,10 +1,10 @@
-1	turkish	x-vnd.vos-mount_server	599204450
+1	turkish	x-vnd.vos-mount_server	1658019984
 Mount read-only	AutoMounter		Saltokunur bağla
 Error mounting volume:\n\n%s	AutoMounter		Bölümü bağlarken hata:\n\n%s
 Cancel	AutoMounter		Vazgeç
 OK	AutoMounter		Tamam
 Unmount error	AutoMounter		Ayırma hatası
-The file system on this volume is not the Be file system. It is recommended to mount it in read-only mode, to prevent unintentional data loss because of bugs in Haiku.	AutoMounter		Bu disk bölümündeki dosya sistemi Be Dosya Sistemi değil. Haiku’daki olası hatalardan dolayı veri kaybına neden olmamak için saltokunur bağlamanız önerilir.
+The file system on this volume is not the Be file system. It is recommended to mount it in read-only mode, to prevent unintentional data loss because of bugs in V\\OS.	AutoMounter		Bu disk bölümündeki dosya sistemi Be Dosya Sistemi değil. V\\OS’daki olası hatalardan dolayı veri kaybına neden olmamak için saltokunur bağlamanız önerilir.
 Mount read/write	AutoMounter		Okunabilir/yazılabilir olarak bağla
 Could not unmount disk \"%s\":\n\t%s	AutoMounter		“%s” diskinin bağlantısı kesilemedi:\n\t%s
 Mounting volume '%s'\n\n	AutoMounter		Bölüm bağlanıyor: “%s’\n\n

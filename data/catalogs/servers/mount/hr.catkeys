@@ -1,10 +1,10 @@
-1	croatian	x-vnd.vos-mount_server	599204450
+1	croatian	x-vnd.vos-mount_server	1658019984
 Mount read-only	AutoMounter		Montiraj samo za čitanje
 Error mounting volume:\n\n%s	AutoMounter		Greška pri montiranju particije:\n\n%s
 Cancel	AutoMounter		Otkaži
 OK	AutoMounter		U redu
 Unmount error	AutoMounter		Greška odmontiranja
-The file system on this volume is not the Be file system. It is recommended to mount it in read-only mode, to prevent unintentional data loss because of bugs in Haiku.	AutoMounter		Datotečni sustav ovog diska nije Be datotečni sustav. Preporučljivo je montirati ga kao samo za čitanje, da bi se spriječio nenamjeran gubitak podataka zbog grešaka u Haiku.
+The file system on this volume is not the Be file system. It is recommended to mount it in read-only mode, to prevent unintentional data loss because of bugs in V\\OS.	AutoMounter		Datotečni sustav ovog diska nije Be datotečni sustav. Preporučljivo je montirati ga kao samo za čitanje, da bi se spriječio nenamjeran gubitak podataka zbog grešaka u V\\OS.
 Mount read/write	AutoMounter		Montiraj čitaj/piši
 Could not unmount disk \"%s\":\n\t%s	AutoMounter		Ne mogu odmontirati disk \"%s\":\n\t %s
 Mounting volume '%s'\n\n	AutoMounter		Montiram particiju '%s'\n\n

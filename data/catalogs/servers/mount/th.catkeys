@@ -1,10 +1,10 @@
-1	thai	x-vnd.vos-mount_server	599204450
+1	thai	x-vnd.vos-mount_server	1658019984
 Mount read-only	AutoMounter		เมานต์อ่านอย่างเดียว
 Error mounting volume:\n\n%s	AutoMounter		ข้อผิดพลาดในการติดตั้งกลุ่ม:\n\n%s
 Cancel	AutoMounter		ยกเลิก
 OK	AutoMounter		ตกลง
 Unmount error	AutoMounter		เลิกเมานต์ผิดพลาด
-The file system on this volume is not the Be file system. It is recommended to mount it in read-only mode, to prevent unintentional data loss because of bugs in Haiku.	AutoMounter		ระบบไฟล์ในกลุ่มนี้ไม่ใช่ระบบไฟล์ Be ขอแนะนำให้ติดตั้งในโหมดอ่านอย่างเดียวเพื่อป้องกันการสูญหายของข้อมูลโดยไม่ตั้งใจเนื่องจากข้อบกพร่องใน Haiku
+The file system on this volume is not the Be file system. It is recommended to mount it in read-only mode, to prevent unintentional data loss because of bugs in V\\OS.	AutoMounter		ระบบไฟล์ในกลุ่มนี้ไม่ใช่ระบบไฟล์ Be ขอแนะนำให้ติดตั้งในโหมดอ่านอย่างเดียวเพื่อป้องกันการสูญหายของข้อมูลโดยไม่ตั้งใจเนื่องจากข้อบกพร่องใน V\\OS
 Mount read/write	AutoMounter		เมานต์อ่าน/เขียน
 Could not unmount disk \"%s\":\n\t%s	AutoMounter		ไม่สามารถ unmount ดิสก์ \"%s\":\n\t%s
 Mounting volume '%s'\n\n	AutoMounter		เมานต์กลุ่ม '%s'\n\n

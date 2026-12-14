@@ -1,10 +1,10 @@
-1	esperanto	x-vnd.vos-mount_server	599204450
+1	esperanto	x-vnd.vos-mount_server	1658019984
 Mount read-only	AutoMounter		Munti nurlegeble
 Error mounting volume:\n\n%s	AutoMounter		Eraro de voluma muntado:\n\n%s
 Cancel	AutoMounter		Nuligi
 OK	AutoMounter		Bone
 Unmount error	AutoMounter		Eraro de malmuntado
-The file system on this volume is not the Be file system. It is recommended to mount it in read-only mode, to prevent unintentional data loss because of bugs in Haiku.	AutoMounter		La dosiersistemo sur ĉi volumo ne estas BFS. Ni rekomendas surmeti ĝin nurlegeble, por eviti nevolan datumperdon pro cimoj de Hajko.
+The file system on this volume is not the Be file system. It is recommended to mount it in read-only mode, to prevent unintentional data loss because of bugs in V\\OS.	AutoMounter		La dosiersistemo sur ĉi volumo ne estas BFS. Ni rekomendas surmeti ĝin nurlegeble, por eviti nevolan datumperdon pro cimoj de Hajko.
 Mount read/write	AutoMounter		Surmeti legeble/skribeble
 Could not unmount disk \"%s\":\n\t%s	AutoMounter		Neeblis demeti diskon \"%s\":\n\t%s
 Mounting volume '%s'\n\n	AutoMounter		Surmetante volumon '%s'\n\n

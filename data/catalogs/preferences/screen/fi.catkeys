@@ -1,5 +1,4 @@
-1	finnish	x-vnd.vos-Screen	682470231
-no	Screen		ei
+1	finnish	x-vnd.vos-Screen	3151954503
 bits/pixel	Screen		bittiä/pikseli
 15 bits/pixel, 32768 colors	Screen		15 bittiä/pikseli, 32768 väriä
 Rows:	Screen		Rivit:
@@ -10,27 +9,19 @@ Serial no.: %s	Screen		Sarjanumero: %s
 Keep	Screen		Pidä
 Horizonal frequency:\t%lu - %lu kHz\nVertical frequency:\t%lu - %lu Hz\n\nMaximum pixel clock:\t%g MHz	Screen		Vaakasuora taajuus:\t%lu - %lu kHz\nPystysuora taajuus:\t%lu - %lu Hz\n\nMaksimi pikselikello:\t%g MHz
 Refresh rate:	Screen		Virkistystaajuus:
-Video format:	Screen		Videomuoto:
 Undo	Screen		Peru
 OK	Screen		Valmis
 Current workspace	Screen		Nykyinen työtila
-%ld × %ld	Screen	The '×' is the Unicode multiplication sign U+00D7	%ld × %ld
-vertically	Screen		pystysuoraan
 All workspaces	Screen		Kaikki työtilat
-Use laptop panel:	Screen		Käytä sylimikropaneelia
 Unknown	Screen		Tuntematon
 Could not write VESA mode settings file:\n\t	Screen		VESA-tila-asetustiedoston kirjoittaminen epäonnistui:\n\t
-Display info	Screen		Näyttötiedot
 Settings will revert in %seconds.	Screen		Asetukset palautuvat %seconds sekunnissa.
 Cancel	Screen		Peru
 Other…	Screen		Muut...
 Screen	Screen		Näyttö
 Colors:	Screen		Värit:
-yes	Screen		kyllä
-Swap displays:	Screen		Vaihda näyttöjä:
 8 bits/pixel, 256 colors	Screen		8 bittiä/pikseli, 256 väriä
 Revert	Screen		Palauta
-always	Screen		aina
 Confirm changes	Screen		Vahvista muutokset
 Warning	Screen		Varoitus
 Hz	Screen		Hz
@@ -39,15 +30,11 @@ Brightness:	Screen		Kirkkaus:
 Done	Screen		Valmis
 16 bits/pixel, 65536 colors	Screen		16 bittiä/pikseli, 65536 väriä
 Refresh rate	Screen		Virkistystaajuus
-if needed	Screen		jos tarvittu
-Combine displays:	Screen		Yhdistä näyttöjä:
 Unknown mode	Screen		tuntematon tila
 About	Screen		Ohjelmasta
 Columns:	Screen		Sarakkeet:
 Resolution:	Screen		Erottelukyky:
 Apply	Screen		Käytä
-horizontally	Screen		vaakasuoraan
-disable	Screen		ota pois käytöstä
 Set background…	Screen		Aseta tausta...
 Type or use the left and right arrow keys.	Screen		Kirjoita tai käytä nuolinäppäimiä vasemmalle ja oikealle.
 Screen	System name		Näyttöasetukset

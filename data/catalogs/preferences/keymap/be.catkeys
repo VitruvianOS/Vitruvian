@@ -1,9 +1,8 @@
-1	belarusian	x-vnd.vos-Keymap	1628960167
+1	belarusian	x-vnd.vos-Keymap	1860718452
 Key	Modifier keys window	As in a computer keyboard key	Клавіша
 Option:	Modifier keys window	Option key role name	Уласцівасць:
 Cancel	Modifier keys window		Адмяніць
 Sample and clipboard:	Keymap window		Прыклад і буфер абмену:
-Switch shortcut keys to Windows/Linux mode	Keymap window		Пераключыць камбінацыі у рэжым Windows/Linux
 Option	Keyboard Layout View	Option key	Параметр
 Revert	Modifier keys window		Вярнуць
 Set modifier keys	Modifier keys window		Усталяваць клавішы-мадыфікатары
@@ -11,7 +10,6 @@ Win/Cmd key	Modifier keys window	Label of the \"Windows\" key (PC)/Command key (
 Command:	Modifier keys window	Command key role name	Command:
 Acute trigger	Keymap window		Acute
 Modifier keys	Modifier keys window		Клавішы-мадыфікатары
-Save as…	Keymap window		Захаваць як…
 Error: duplicate keys	Modifier keys window		Памылка: клавішы дуплікаты
 Control	Keyboard Layout View	Control key	Control
 Tilde trigger	Keymap window		Tilde
@@ -24,7 +22,6 @@ Ctrl key	Modifier keys window	Label of key farthest from the spacebar, usually C
 Control:	Modifier keys window	Control key role name	Control:
 Disabled	Modifier keys window	Do nothing	Выключаны
 Select dead keys	Keymap window		Пазначыць трыгеры (Dead Keys)
-Layout	Keymap window		Расклад клавіятуры
 Revert	Keymap window		Вярнуць
 Grave trigger	Keymap window		Grave
 Menu	Keyboard Layout View	Menu key	Меню
@@ -42,4 +39,3 @@ Shift key	Modifier keys window	Label of key above Ctrl, usually Shift	Клаві
 Command	Keyboard Layout View	Command key	Каманда:
 File	Keymap window		Файл
 Diaeresis trigger	Keymap window		Diaeresis
-Open…	Keymap window		Адкрыць…

@@ -1,5 +1,4 @@
-1	swedish	x-vnd.vos-Screen	4195931145
-no	Screen		nej
+1	swedish	x-vnd.vos-Screen	2370448121
 bits/pixel	Screen		bitar/pixel
 15 bits/pixel, 32768 colors	Screen		15 bitar/pixel, 32768 färger
 Rows:	Screen		Rader:
@@ -10,28 +9,20 @@ Serial no.: %s	Screen		Serienummer: %s
 Keep	Screen		Behåll
 Horizonal frequency:\t%lu - %lu kHz\nVertical frequency:\t%lu - %lu Hz\n\nMaximum pixel clock:\t%g MHz	Screen		Horisontal frekvens:\t%lu - %lu kHz\nVertikal frekvens:\t%lu - %lu Hz\n\nMaximal pixelklocka:\t%g MHz
 Refresh rate:	Screen		Uppdateringsfrekvens:
-Video format:	Screen		Videoformat:
 Undo	Screen		Ångra
 OK	Screen		OK
 Current workspace	Screen		Nuvarande arbetsyta
-%ld × %ld	Screen	The '×' is the Unicode multiplication sign U+00D7	%ld × %ld
-vertically	Screen		vertikalt
 All workspaces	Screen		Alla arbetsytor
-Use laptop panel:	Screen		Använd bärbar panel:
 Unknown	Screen		Okänd
 Could not write VESA mode settings file:\n\t	Screen		Kunde inte skriva VESA-lägesinställningar till fil:\n\t
-Display info	Screen		Skärminfo
 30 bits/pixel, 1 billion colors	Screen		30 bitar/pixel, 1 miljard färger
 Settings will revert in %seconds.	Screen		Inställningarna kommer att återställas inom %seconds.
 Cancel	Screen		Avbryt
 Other…	Screen		Andra...
 Screen	Screen		Skärm
 Colors:	Screen		Färger:
-yes	Screen		ja
-Swap displays:	Screen		Växla skärmar:
 8 bits/pixel, 256 colors	Screen		8 bitar/pixel, 256 färger
 Revert	Screen		Återställ
-always	Screen		alltid
 Confirm changes	Screen		Bekräfta ändringar
 Warning	Screen		Varning
 Hz	Screen		Hz
@@ -40,15 +31,11 @@ Brightness:	Screen		Ljusstyrka:
 Done	Screen		Klar
 16 bits/pixel, 65536 colors	Screen		16 bitar/pixel, 65536 färger
 Refresh rate	Screen		uppdateringsfrekvens
-if needed	Screen		om det behövs
-Combine displays:	Screen		Kombinera skärmar:
 Unknown mode	Screen		Okänt läge
 About	Screen		Om
 Columns:	Screen		Kolumner:
 Resolution:	Screen		Upplösning:
 Apply	Screen		Använd
-horizontally	Screen		horisontellt
-disable	Screen		inaktivera
 Set background…	Screen		Bakgrundsinställningar...
 24 bits/pixel, 16 million colors	Screen		24 bitar/pixel, 16 miljoner färger
 Type or use the left and right arrow keys.	Screen		Skriv eller använd höger och vänster piltangenterna.

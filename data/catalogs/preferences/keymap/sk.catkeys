@@ -1,9 +1,8 @@
-1	slovak	x-vnd.vos-Keymap	50145554
+1	slovak	x-vnd.vos-Keymap	281903839
 Key	Modifier keys window	As in a computer keyboard key	Kláves
 Option:	Modifier keys window	Option key role name	Voľba:
 Cancel	Modifier keys window		Zrušiť
 Sample and clipboard:	Keymap window		Vzor a schránka:
-Switch shortcut keys to Windows/Linux mode	Keymap window		Vymeniť skratkové klávesy na režim Windows/Linux
 Option	Keyboard Layout View	Option key	Alt
 Revert	Modifier keys window		Vrátiť
 Set modifier keys	Modifier keys window		Nastaviť modifikačné klávesy
@@ -11,7 +10,6 @@ Win/Cmd key	Modifier keys window	Label of the \"Windows\" key (PC)/Command key (
 Command:	Modifier keys window	Command key role name	Príkaz:
 Acute trigger	Keymap window		Spúšťač dĺžeň
 Modifier keys	Modifier keys window		Modifikačné klávesy
-Save as…	Keymap window		Uložiť ako…
 Error: duplicate keys	Modifier keys window		Chyba: Duplicitné kľúče
 Control	Keyboard Layout View	Control key	Control
 Remove	Keyboard Layout View		Odstrániť
@@ -25,7 +23,6 @@ Ctrl key	Modifier keys window	Label of key farthest from the spacebar, usually C
 Control:	Modifier keys window	Control key role name	Control:
 Disabled	Modifier keys window	Do nothing	Vypnuté
 Select dead keys	Keymap window		Vyberte mŕtve klávesy
-Layout	Keymap window		Rozloženie
 Revert	Keymap window		Vrátiť
 Grave trigger	Keymap window		Spúšťač apostrof
 Menu	Keyboard Layout View	Menu key	Menu
@@ -43,4 +40,3 @@ Shift key	Modifier keys window	Label of key above Ctrl, usually Shift	Kláves Sh
 Command	Keyboard Layout View	Command key	Príkaz
 File	Keymap window		Súbor
 Diaeresis trigger	Keymap window		Spúšťač rozluky
-Open…	Keymap window		Otvoriť…

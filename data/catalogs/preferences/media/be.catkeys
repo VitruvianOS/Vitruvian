@@ -1,20 +1,2 @@
-1	belarusian	x-vnd.vos-Media	2605101563
-Couldn't add volume control in Deskbar: %s\n	Media views		Не ўдалося дадаць элемент кіравання гучнасцю у Deskbar: %s\n
-Restart media services	Media views		Перазапусціць медыясервер
-Quit	Media Window		Выйсці
-Couldn't remove volume control in Deskbar: %s\n	Media views		Не ўдалося выдаліць элемент кіравання гучнасцю з Deskbar: %s\n
-Video output:	Media views		Відэа Выхад:
-Video input:	Media views		Відэа ўваход:
-Audio output:	Media views		Гукавы выхад:
-Could not connect to the media server.\nWould you like to start it ?	Media Window		Немагчыма далучыцца да медыясервера.\n Жадаеце яго стартаваць ?
-Video settings	Media Window		Наладкі відэа
-Audio mixer	Media Window		Аўдыё мікшар
-Show volume control on Deskbar	Media views		Усталяваць кіраванне гукам у Deskbar
-Start media server	Media Window		Запусціць медыясервер
-Audio settings	Media Window		Наладкі гука
+1	belarusian	x-vnd.vos-Media	1179749677
 Media	System name		Медыя
-Audio input:	Media views		Гукавы ўваход:
-<none>	Media views		<няма>
-Channel:	Media views		Канал:
-This hardware has no controls.	Media Window		Гэтая апаратура не мае элементаў кіравання.
-Defaults	Media views		Прадвызначаныя

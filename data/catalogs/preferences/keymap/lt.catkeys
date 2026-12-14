@@ -1,11 +1,8 @@
-1	lithuanian	x-vnd.vos-Keymap	1515870449
+1	lithuanian	x-vnd.vos-Keymap	3066351221
 Key	Modifier keys window	As in a computer keyboard key	Klavišas
 Japanese	KeymapNames		Japonų
 US	KeymapNames		JAV
 PG ↑	Keyboard Layout View	Very short for 'page up'	PSL↑
-Brazilian	KeymapNames		Brazilų
-ThinkPad (US)	KeyboardLayoutNames		„ThinkPad“ (JAV)
-X-Bows Nature	KeyboardLayoutNames		„X-Bows Nature“
 Dvorak	KeymapNames		„Dvorak“
 Option:	Modifier keys window	Option key role name	Alternatyva:
 Cancel	Modifier keys window		Atsisakyti
@@ -19,8 +16,6 @@ United-Kingdom	KeymapNames		Jungtinės Karalystės
 Turkish (Type-F)	KeymapNames		Turkų (F tipo)
 Serbian (Cyrillic)	KeymapNames		Serbų (kirilica)
 Belgian (point)	KeymapNames		Belgų (su dešimtainiu tašku)
-Finnish	KeymapNames		Suomių
-Switch shortcut keys to Windows/Linux mode	Keymap window		Naudoti „Windows“ ir „Linux“ valdymo klavišus
 Spanish (Dvorak)	KeymapNames		Ispanų (Dvorako)
 Option	Keyboard Layout View	Option key	Alternatyva
 US-International	KeymapNames		JAV tarptautinis
@@ -33,17 +28,12 @@ Dvorak (programmer's)	KeymapNames		„Dvorak“ (programuotojų)
 PRINT	Keyboard Layout View		SP
 German (Mac)	KeymapNames		Vokiečių („Mac“)
 Arabic (102)	KeymapNames		Arabų (102 klavišų)
-ThinkPad	KeyboardLayoutNames		„ThinkPad“
 Belarusian (Mac)	KeymapNames		Baltarusių („Mac“)
-Croatian	KeymapNames		Kroatų
 PAGE ↑	Keyboard Layout View		PSL↑
 Set modifier keys	Modifier keys window		Nustatyti valdymo klavišus
-Apple Aluminium International	KeyboardLayoutNames		„Apple Aluminium“ tarptautinė
 Win/Cmd key	Modifier keys window	Label of the \"Windows\" key (PC)/Command key (Mac)	Win/Cmd klavišas
 PG ↓	Keyboard Layout View	Very short for 'page down'	PSL↓
-ThinkPad X1 (US)	KeyboardLayoutNames		„ThinkPad X1“ (JAV)
 Spanish	KeymapNames		Ispanų
-Apple Aluminum	KeyboardLayoutNames		„Apple Aluminium“
 HOME	Keyboard Layout View		PRAD
 COMMAND	Keyboard Layout View		KOMANDA
 Ukrainian (Mac)	KeymapNames		Ukrainiečių („Mac“)
@@ -51,20 +41,14 @@ Command:	Modifier keys window	Command key role name	Komanda:
 French (Bépo)	KeymapNames		Prancūzų („Bépo“)
 Russian (Typewriter)	KeymapNames		Rusų (rašomosios mašinėlės)
 Acute trigger	Keymap window		Dešininis kirtis (akūtas)
-ThinkPad T400s International	KeyboardLayoutNames		„ThinkPad T400s“ tarptautinė
 Italian	KeymapNames		Italų
-Kinesis Ergo Elan International	KeyboardLayoutNames		„Kinesis Ergo Elan“ tarptautinė
-Apple Aluminum (US)	KeyboardLayoutNames		„Apple Aluminum“ (JAV)
 French (NF Z71-300)	KeymapNames		Prancūzų (NF Z71-300)
 Modifier keys	Modifier keys window		Valdymo klavišai
-ThinkPad X1 International	KeyboardLayoutNames		„ThinkPad X1“ tarptautinė
 Kazakh	KeymapNames		Kazachų
-Save as…	Keymap window		Įrašyti kaip…
 Lithuanian (Standard)	KeymapNames		Lietuvių (standartinis)
 Error: duplicate keys	Modifier keys window		Klaida: klavišai dubliuojasi
 NUM	Keyboard Layout View	Very short for 'num lock'	SKAITM
 Bulgarian (Phonetic)	KeymapNames		Bulgarų (fonetinis)
-Kinesis Advantage	KeyboardLayoutNames		„Kinesis Advantage“
 Canadian-French	KeymapNames		Kanados prancūzų
 Hungarian	KeymapNames		Vengrų
 Control	Keyboard Layout View	Control key	Valdymas
@@ -84,15 +68,11 @@ Esperanto	KeymapNames		Esperanto
 Belarusian	KeymapNames		Baltarusių
 Warning: left and right key roles do not match	Modifier keys window		Dėmesio! Dešinės ir kairės pusės valdymo klavišų funkcijos nesutampa
 Circumflex trigger	Keymap window		Stogelis
-Fizzbook NL2	KeyboardLayoutNames		„Fizzbook NL2“
-Russian (Yawert)	KeymapNames		Rusų (fonetinis)
-ThinkPad X100e International	KeyboardLayoutNames		„ThinkPad X100e“ tarptautinė
 Bulgarian (Cyrillic)	KeymapNames		Bulgarų
 Swedish	KeymapNames		Švedų
 CAPS	Keyboard Layout View	Very short for 'caps lock'	DIDŽ
 Role	Modifier keys window	As in the role of a modifier key	Funkcija
 Svorak	KeymapNames		„Svorak“
-ThinkPad X100e (US)	KeyboardLayoutNames		„ThinkPad X100e“ (JAV)
 German	KeymapNames		Vokiečių
 Swiss-German	KeymapNames		Šveicarų vokiškas
 Ctrl key	Modifier keys window	Label of key farthest from the spacebar, usually Ctrle.g. Strg for German keyboard	Vald/Ctrl klavišas
@@ -100,14 +80,12 @@ Czech	KeymapNames		Čekų
 Russian (Udmurt, Komi, Mari)	KeymapNames		Rusų (urmurtų, komių, marių)
 Thai (TIS-820.2538)	KeymapNames		Tajų (TIS-820.2538)
 Control:	Modifier keys window	Control key role name	Valdymas:
-Generic 105-key International	KeyboardLayoutNames		Įprastinė 105 klavišų (ISO)
 Disabled	Modifier keys window	Do nothing	Joks
 Select dead keys	Keymap window		Kombinaciniai klavišai
 Russian (Mac)	KeymapNames		Rusų („Mac“)
 ESC	Keyboard Layout View		⎋GR
 Belarusian (Latin)	KeymapNames		Baltarusių (lotyniški rašmenys)
 Hebrew	KeymapNames		Hebrajų
-Layout	Keymap window		Klaviatūra
 Greek	KeymapNames		Graikų
 Revert	Keymap window		Atšaukti pakeitimus
 CTRL	Keyboard Layout View	Very short for 'control'	VALD
@@ -118,7 +96,6 @@ Quit	Keymap window		Baigti darbą
 Polish (Typewriter)	KeymapNames		Lenkų (rašomosios mašinėlės)
 French (Mac)	KeymapNames		Prancūzų („Mac“)
 User:	Keymap window		Naudotojo išdėstymai:
-Apple Aluminium Extended International	KeyboardLayoutNames		„Apple Aluminium“ viso dydžio tarptautinė
 Alt/Opt key	Modifier keys window	Label of Alt key (PC)/Option key (Mac)	Alt/Opt klavišas
 SHIFT	Keyboard Layout View		LYG2
 Estonian	KeymapNames		Estų
@@ -134,8 +111,6 @@ Set modifier keys…	Keymap window		Nustatyti valdymo klavišus…
 Defaults	Keymap window		Numatytai
 ISO-9995	KeymapNames		ISO-9995
 System:	Keymap window		Sistemos išdėstymai:
-ThinkPad International	KeyboardLayoutNames		„ThinkPad“ tarptautinė
-Apple Aluminum Extended (US)	KeyboardLayoutNames		„Apple Aluminum“ viso dydžio (JAV)
 Switch shortcut keys	Keymap window		Sukeisti Valdymo ir Komandos klavišus
 NUM LOCK	Keyboard Layout View		SKAITM
 MENU	Keyboard Layout View		MENIU
@@ -143,11 +118,9 @@ Belgian (comma)	KeymapNames		Belgų (su dešimtainiu kableliu)
 Norwegian	KeymapNames		Norvegų
 Font	Keymap window		Šriftas
 Danish	KeymapNames		Danų
-Generic 104-key	KeyboardLayoutNames		Įprastinė 104 klavišų
 Shift key	Modifier keys window	Label of key above Ctrl, usually Shift	Lyg2/Shift klavišas
 Russian	KeymapNames		Rusų
 PAUSE	Keyboard Layout View		PAUZĖ
-TypeMatrix 2030	KeyboardLayoutNames		„TypeMatrix 2030“
 Romanian	KeymapNames		Rumunų
 CMD	Keyboard Layout View	Very short for 'command'	KMD
 Command	Keyboard Layout View	Command key	Komanda
@@ -159,5 +132,3 @@ OPTION	Keyboard Layout View		ALTERNATYVA
 Dutch	KeymapNames		Olandų
 Diaeresis trigger	Keymap window		Du taškai viršuje (umliautas)
 Icelandic	KeymapNames		Islandų
-Open…	Keymap window		Atverti…
-ThinkPad T400s (US)	KeyboardLayoutNames		„ThinkPad T400s“ (JAV)

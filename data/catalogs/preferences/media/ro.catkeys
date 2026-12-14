@@ -1,28 +1,2 @@
-1	romanian	x-vnd.vos-Media	4055972908
-Couldn't add volume control in Deskbar: %s\n	Media views		Nu s-a putut adăuga controlul de volum pe Deskbar: %s\n
-Restart media services	Media views		Repornește serviciile media
-Quit	Media Window		Ieșire
-<none>	VideoInputMenu	Used when no video input is available	<none>
-Couldn't remove volume control in Deskbar: %s\n	Media views		Nu s-a putut elimina controlul de volum de pe Deskbar: %s\n
-Video output:	Media views		Ieșire video:
-Video input:	Media views		Intrare video:
-Audio output:	Media views		Ieșire audio:
-Please select a SoundFont.	Midi View		Selectați un SoundFont.
-There are no SoundFonts installed.	Midi View		Nu sunt SoundFonts instalate.
-Could not connect to the media server.\nWould you like to start it ?	Media Window		Nu s-a putut conecta la serverul media.\nDoriți să îl porniți?
-Video settings	Media Window		Configurări video
-Audio mixer	Media Window		Mixaj audio
-Show volume control on Deskbar	Media views		Arată controlul de volum pe Deskbar
-Start media server	Media Window		Pornește serverul media
-Audio settings	Media Window		Configurări audio
-Quit anyway	Media Window		Ieși oricum
+1	romanian	x-vnd.vos-Media	1179749677
 Media	System name		Media
-Warning!	Media Window		Avertisment!
-MIDI Settings	Media Window		Configurări MIDI
-SoundFonts	Midi View		SoundFonts
-Audio input:	Media views		Intrare audio:
-<none>	Media views		<none>
-Channel:	Media views		Canal:
-This hardware has no controls.	Media Window		Acest hardware nu are controale.
-Defaults	Media views		Implicite
-<none>	VideoOutputMenu	Used when no video output is available	<none>

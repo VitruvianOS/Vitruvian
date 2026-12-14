@@ -1,27 +1,19 @@
-1	russian	x-vnd.vos-ScreenSaver	377530480
+1	russian	x-vnd.vos-ScreenSaver	1214577273
 Display Power Management Signaling not available	ScreenSaver		Недоступна DPMS (система сигналов управления энергопотреблением монитора)
 Blackness	ScreenSaver		Пустой экран
 Fade now when mouse is here	ScreenSaver		Включать заставку, когда мышь находится здесь
 Screensavers	ScreenSaver		Заставки
 Enable screensaver	ScreenSaver		Включить заставку
-Passwords don't match. Please try again.	ScreenSaver		Пароли не совпадают. Пожалуйста, попробуйте еще раз.
 30 seconds	ScreenSaver		30 секунд
 No options available	ScreenSaver		Нет доступных настроек
 ScreenSaver	System name		Хранитель экрана
 Don't fade when mouse is here	ScreenSaver		Не включать заставку, когда мышь находится здесь
-Cancel	ScreenSaver		Отмена
-Password:	ScreenSaver		Пароль:
 Screensaver settings	ScreenSaver		Настройки заставки
 Password Window	ScreenSaver		Окно пароля
-Use system password	ScreenSaver		Использовать системный пароль
 Test	ScreenSaver		Просмотр
 Could not load screen saver	ScreenSaver		Не удалось загрузить заставку
-Use custom password	ScreenSaver		Использовать выбранный пароль
-Password…	ScreenSaver		Пароль…
-Confirm password:	ScreenSaver		Подтверждение пароля:
 Turn off screen	ScreenSaver		Выключать экран через
 Password lock	ScreenSaver		Требовать пароль через
-OK	ScreenSaver		ОК
 Done	ScreenSaver		Готово
 Start screensaver	ScreenSaver		Запускать заставку через
 No preview available	PreviewView		Предварительный просмотр недоступен

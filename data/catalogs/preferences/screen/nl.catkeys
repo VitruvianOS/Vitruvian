@@ -1,5 +1,4 @@
-1	dutch; flemish	x-vnd.vos-Screen	3625668322
-no	Screen		nee
+1	dutch; flemish	x-vnd.vos-Screen	3984746756
 bits/pixel	Screen		bits/pixel
 15 bits/pixel, 32768 colors	Screen		15 bits/pixel, 32768 kleuren
 Rows:	Screen		Rijen:
@@ -9,25 +8,18 @@ The screen mode could not be set:\n\t%s\n	Screen		De schermmodus kon niet worden
 Keep	Screen		Behouden
 Horizonal frequency:\t%lu - %lu kHz\nVertical frequency:\t%lu - %lu Hz\n\nMaximum pixel clock:\t%g MHz	Screen		Horizontale frequentie:\t%lu - %lu kHz\nVerticale frequentie:\t%lu - %lu Hz\n\nMaximale pixelklok:\t%g MHz
 Refresh rate:	Screen		Verversingssnelheid:
-Video format:	Screen		Videoformaat:
 Undo	Screen		Ongedaan maken
 OK	Screen		Oké
 Current workspace	Screen		Huidige werkplek
-vertically	Screen		verticaal
 All workspaces	Screen		Alle werkplekken
-Use laptop panel:	Screen		Gebruik laptopscherm:
 Could not write VESA mode settings file:\n\t	Screen		Kon instellingenbestand voor de VESA-modus niet instellen:\n\t
-Display info	Screen		Scherminformatie
 Settings will revert in %seconds.	Screen		Instellingen zullen ongedaan gemaakt worden in %seconds.
 Cancel	Screen		Annuleren
 Other…	Screen		Anders...
 Screen	Screen		Scherm
 Colors:	Screen		Kleuren:
-yes	Screen		ja
-Swap displays:	Screen		Diplays omwisselen:
 8 bits/pixel, 256 colors	Screen		8 bits/pixel, 256 kleuren
 Revert	Screen		Omkeren
-always	Screen		altijd
 Confirm changes	Screen		Wijzigingen bevestigen
 Warning	Screen		Waarschuwing
 Hz	Screen		Hz
@@ -36,15 +28,11 @@ Brightness:	Screen		Helderheid:
 Done	Screen		Klaar
 16 bits/pixel, 65536 colors	Screen		16 bits/pixel, 65536 kleuren
 Refresh rate	Screen		verversingssnelheid
-if needed	Screen		indien nodig
-Combine displays:	Screen		Displays combineren:
 Unknown mode	Screen		Onbekende modus
 About	Screen		Over
 Columns:	Screen		Kolommen:
 Resolution:	Screen		Resolutie:
 Apply	Screen		Toepassen
-horizontally	Screen		horizontaal
-disable	Screen		uitschakelen
 Set background…	Screen		Achtergrond instellen...
 Type or use the left and right arrow keys.	Screen		Typen of links/rechts-pijltoetsen gebruiken.
 Screen	System name		Scherm

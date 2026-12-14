@@ -1,5 +1,4 @@
-1	english	x-vnd.vos-Screen	682470231
-no	Screen		否
+1	english	x-vnd.vos-Screen	3151954503
 bits/pixel	Screen		位/像素
 15 bits/pixel, 32768 colors	Screen		15 位/像素，32768 色
 Rows:	Screen		行：
@@ -10,27 +9,19 @@ Serial no.: %s	Screen		序列号.: %s
 Keep	Screen		保持
 Horizonal frequency:\t%lu - %lu kHz\nVertical frequency:\t%lu - %lu Hz\n\nMaximum pixel clock:\t%g MHz	Screen		水平频率：\t%lu - %lu kHz\n垂直频率：\t%lu - %lu Hz\n\n最大像素频率：\t%g MHz
 Refresh rate:	Screen		刷新频率：
-Video format:	Screen		视频格式：
 Undo	Screen		撤销
 OK	Screen		确定
 Current workspace	Screen		当前工作区
-%ld × %ld	Screen	The '×' is the Unicode multiplication sign U+00D7	%ld × %ld
-vertically	Screen		垂直
 All workspaces	Screen		所有工作区
-Use laptop panel:	Screen		使用笔记本面板：
 Unknown	Screen		未知
 Could not write VESA mode settings file:\n\t	Screen		无法写入 VESA 模式设置文件：\n\t
-Display info	Screen		显示器
 Settings will revert in %seconds.	Screen		设置将会在 %seconds 秒之后恢复。
 Cancel	Screen		取消
 Other…	Screen		其他...
 Screen	Screen		屏幕
 Colors:	Screen		颜色：
-yes	Screen		是
-Swap displays:	Screen		交替显示：
 8 bits/pixel, 256 colors	Screen		8 位/像素，256 色
 Revert	Screen		恢复
-always	Screen		总是
 Confirm changes	Screen		确认修改
 Warning	Screen		警告
 Hz	Screen		Hz
@@ -39,15 +30,11 @@ Brightness:	Screen		亮度：
 Done	Screen		完成
 16 bits/pixel, 65536 colors	Screen		16 位/像素，65536色
 Refresh rate	Screen		刷新频率
-if needed	Screen		如果需要
-Combine displays:	Screen		组合显示：
 Unknown mode	Screen		未知模式
 About	Screen		关于
 Columns:	Screen		列：
 Resolution:	Screen		分辨率:
 Apply	Screen		应用
-horizontally	Screen		水平
-disable	Screen		禁用
 Set background…	Screen		设置背景...
 Type or use the left and right arrow keys.	Screen		键入或使用左/右箭头键。
 Screen	System name		屏幕

@@ -1,13 +1,10 @@
-1	portuguese	x-vnd.vos-Keymap	4181719798
+1	portuguese	x-vnd.vos-Keymap	1437233274
 Key	Modifier keys window	As in a computer keyboard key	Tecla
 Japanese	KeymapNames		Japonês
 US	KeymapNames		EUA (US)
 PG ↑	Keyboard Layout View	Very short for 'page up'	PG ↑
 Scroll Lock	Keyboard Layout View		Bloqueio de deslocamento (scroll)
-Brazilian	KeymapNames		Brasileiro
-ThinkPad (US)	KeyboardLayoutNames		ThinkPad (EUA)
 Right Option	Keyboard Layout View		Opção Direita
-X-Bows Nature	KeyboardLayoutNames		X-Bows Nature
 Dvorak	KeymapNames		Dvorak
 Option:	Modifier keys window	Option key role name	Opção:
 Cancel	Modifier keys window		Cancelar
@@ -22,8 +19,6 @@ United-Kingdom	KeymapNames		Reino Unido
 Turkish (Type-F)	KeymapNames		Turco (Tipo F)
 Serbian (Cyrillic)	KeymapNames		Sérvio (Cirílico)
 Belgian (point)	KeymapNames		Belga (ponto)
-Finnish	KeymapNames		Finlandês
-Switch shortcut keys to Windows/Linux mode	Keymap window		Teclas de atalho em modo Windows/Linux
 Spanish (Dvorak)	KeymapNames		Espanhol (Dvorak)
 Option	Keyboard Layout View	Option key	Opção
 US-International	KeymapNames		US Internacional
@@ -36,18 +31,13 @@ Dvorak (programmer's)	KeymapNames		Dvorak (programador)
 PRINT	Keyboard Layout View		PRINT
 German (Mac)	KeymapNames		Alemão (Mac)
 Arabic (102)	KeymapNames		Árabe (102)
-ThinkPad	KeyboardLayoutNames		ThinkPad
 Belarusian (Mac)	KeymapNames		Bielorusso (Mac)
-Croatian	KeymapNames		Croata
 PAGE ↑	Keyboard Layout View		PÁGINA ↑
 Set modifier keys	Modifier keys window		Ativar teclas modificadoras
-Apple Aluminium International	KeyboardLayoutNames		Apple Aluminium Internacional
 Right Command	Keyboard Layout View		Comando Direita
 Win/Cmd key	Modifier keys window	Label of the \"Windows\" key (PC)/Command key (Mac)	Tecla Win/Cmd
 PG ↓	Keyboard Layout View	Very short for 'page down'	PG ↓
-ThinkPad X1 (US)	KeyboardLayoutNames		ThinkPad X1 (US)
 Spanish	KeymapNames		Espanhol
-Apple Aluminum	KeyboardLayoutNames		Apple Aluminum
 HOME	Keyboard Layout View		HOME
 COMMAND	Keyboard Layout View		COMANDO
 Ukrainian (Mac)	KeymapNames		Ucraniano (Mac)
@@ -56,21 +46,15 @@ French (Bépo)	KeymapNames		Francês (Bépo)
 Russian (Typewriter)	KeymapNames		Russo (máquina de escrever)
 Caps Lock:	Modifier keys window	Caps Lock key role name	Bloqueio de Maiúsculas (Caps Lock):
 Acute trigger	Keymap window		Acento agudo
-ThinkPad T400s International	KeyboardLayoutNames		ThinkPad T400s Internacional
 Italian	KeymapNames		Italiano
-Kinesis Ergo Elan International	KeyboardLayoutNames		Kinesis Ergo Elan Internacional
-Apple Aluminum (US)	KeyboardLayoutNames		Apple Aluminum (US)
 French (NF Z71-300)	KeymapNames		Francês (NF Z71-300)
 Modifier keys	Modifier keys window		Teclas modificadoras
-ThinkPad X1 International	KeyboardLayoutNames		ThinkPad X1 Internacional
 Kazakh	KeymapNames		Cazaque
 Left Option	Keyboard Layout View		Opção Esquerda
-Save as…	Keymap window		Guardar como…
 Lithuanian (Standard)	KeymapNames		Lituano (padrão)
 Error: duplicate keys	Modifier keys window		Erro: teclas duplicadas
 NUM	Keyboard Layout View	Very short for 'num lock'	NUM
 Bulgarian (Phonetic)	KeymapNames		Búlgaro (fonético)
-Kinesis Advantage	KeyboardLayoutNames		Kinesis Advantage
 Canadian-French	KeymapNames		Francês canadiano
 Hungarian	KeymapNames		Húngaro
 Right Control	Keyboard Layout View		Controlo Direita
@@ -93,15 +77,11 @@ Esperanto	KeymapNames		Esperanto
 Belarusian	KeymapNames		Bielorusso
 Warning: left and right key roles do not match	Modifier keys window		Atenção: as funções das teclas direita e esquerda não correspondem
 Circumflex trigger	Keymap window		Acento circunflexo
-Fizzbook NL2	KeyboardLayoutNames		Fizzbook NL2
-Russian (Yawert)	KeymapNames		Russo (Yawert)
-ThinkPad X100e International	KeyboardLayoutNames		ThinkPad X100e Internacional
 Bulgarian (Cyrillic)	KeymapNames		Búlgaro (Cirílico)
 Swedish	KeymapNames		Sueco
 CAPS	Keyboard Layout View	Very short for 'caps lock'	CAPS
 Role	Modifier keys window	As in the role of a modifier key	Função
 Svorak	KeymapNames		Svorak
-ThinkPad X100e (US)	KeyboardLayoutNames		ThinkPad X100e (US)
 German	KeymapNames		Alemão
 Swiss-German	KeymapNames		Alemão suíço
 Ctrl key	Modifier keys window	Label of key farthest from the spacebar, usually Ctrle.g. Strg for German keyboard	Tecla controlo
@@ -109,14 +89,12 @@ Czech	KeymapNames		Checo
 Russian (Udmurt, Komi, Mari)	KeymapNames		Russo (Udmurt, Komi, Mari)
 Thai (TIS-820.2538)	KeymapNames		Tailandês (TIS-820.2538)
 Control:	Modifier keys window	Control key role name	Controlo:
-Generic 105-key International	KeyboardLayoutNames		Genérico Internacional de 105 teclas
 Disabled	Modifier keys window	Do nothing	Desativado
 Select dead keys	Keymap window		Teclas mortas
 Russian (Mac)	KeymapNames		Russo (Mac)
 ESC	Keyboard Layout View		ESC
 Belarusian (Latin)	KeymapNames		Bielorusso (Latino)
 Hebrew	KeymapNames		Hebraico
-Layout	Keymap window		Esquema
 Greek	KeymapNames		Grego
 Revert	Keymap window		Reverter
 CTRL	Keyboard Layout View	Very short for 'control'	CTRL
@@ -127,7 +105,6 @@ Quit	Keymap window		Sair
 Polish (Typewriter)	KeymapNames		Polaco (máquina de escrever)
 French (Mac)	KeymapNames		Francês (Mac)
 User:	Keymap window		Utilizador:
-Apple Aluminium Extended International	KeyboardLayoutNames		Apple Aluminium Internacional Expandido
 Alt/Opt key	Modifier keys window	Label of Alt key (PC)/Option key (Mac)	Tecla Alt/Opt
 SHIFT	Keyboard Layout View		SHIFT
 Estonian	KeymapNames		Estónio
@@ -144,8 +121,6 @@ Set modifier keys…	Keymap window		Definir teclas modificadoras…
 Defaults	Keymap window		Predefinições
 ISO-9995	KeymapNames		ISO-9995
 System:	Keymap window		Sistema:
-ThinkPad International	KeyboardLayoutNames		ThinkPad Internacional
-Apple Aluminum Extended (US)	KeyboardLayoutNames		Apple Aluminum Expandido (US)
 Switch shortcut keys	Keymap window		Teclas de atalho
 NUM LOCK	Keyboard Layout View		NUM LOCK
 MENU	Keyboard Layout View		MENU
@@ -153,11 +128,9 @@ Belgian (comma)	KeymapNames		Belga (vírgula)
 Norwegian	KeymapNames		Norueguês
 Font	Keymap window		Tipo de letra
 Danish	KeymapNames		Dinamarquês
-Generic 104-key	KeyboardLayoutNames		Genérico de 104 teclas
 Shift key	Modifier keys window	Label of key above Ctrl, usually Shift	Tecla Shift
 Russian	KeymapNames		Russo
 PAUSE	Keyboard Layout View		PAUSA
-TypeMatrix 2030	KeyboardLayoutNames		TypeMatrix 2030
 Romanian	KeymapNames		Romeno
 CMD	Keyboard Layout View	Very short for 'command'	CMD
 Command	Keyboard Layout View	Command key	Comando
@@ -170,7 +143,5 @@ OPTION	Keyboard Layout View		OPÇÃO
 Dutch	KeymapNames		Holandês
 Diaeresis trigger	Keymap window		Trema
 Icelandic	KeymapNames		Islandês
-Open…	Keymap window		Abrir…
 Left Control	Keyboard Layout View		Controlo Esquerda
-ThinkPad T400s (US)	KeyboardLayoutNames		ThinkPad T400s (US)
 Num Lock	Keyboard Layout View		Bloqueio de teclado numérico (Num Lock)

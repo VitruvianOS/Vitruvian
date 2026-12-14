@@ -903,7 +903,7 @@ MainWin::MessageReceived(BMessage* message)
 
 		case MSG_CONTROLLER_ERROR:
 		{
-			const char* text = "Playback error.";
+			const char* text = B_TRANSLATE("Playback error.");
 			message->FindString("message", &text);
 			BAlert* alert = new BAlert(B_TRANSLATE("MediaPlayer"),
 				text, B_TRANSLATE("OK"));

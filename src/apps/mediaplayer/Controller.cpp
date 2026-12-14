@@ -6,6 +6,7 @@
 #include "Controller.h"
 
 #include <Autolock.h>
+#include <Catalog.h>
 #include <Entry.h>
 #include <File.h>
 #include <Message.h>
@@ -19,6 +20,10 @@
 
 #include "CDMediaSource.h"
 #include "MidiPlayback.h"
+
+
+#undef B_TRANSLATION_CONTEXT
+#define B_TRANSLATION_CONTEXT "Controller"
 
 
 Controller::Controller(const BMessenger& target)
@@ -379,12 +384,12 @@ Controller::OpenMidi(const entry_ref& ref)
 			BMessage msg(MSG_CONTROLLER_ERROR);
 			BString text;
 			if (err == B_FILE_NOT_FOUND) {
-				text = "No soundfont (SF2/SF3) was found. Install one "
-					"in /usr/share/sounds/sf2 or /usr/share/soundfonts "
-					"and try again.";
+				text = B_TRANSLATE("No soundfont (SF2/SF3) was found. Install "
+					"one in /usr/share/sounds/sf2 or /usr/share/soundfonts "
+					"and try again.");
 			} else {
-				text = "Cannot play this MIDI file: ";
-				text << strerror(err);
+				text = B_TRANSLATE("Cannot play this MIDI file: %error%");
+				text.ReplaceFirst("%error%", strerror(err));
 			}
 			msg.AddString("message", text.String());
 			msg.AddInt32("error", err);
@@ -414,8 +419,8 @@ Controller::OpenCd(int32 track)
 		if (fTarget.IsValid()) {
 			BMessage msg(MSG_CONTROLLER_ERROR);
 			msg.AddString("message",
-				"No audio CD found (GStreamer cdda:// unavailable "
-				"or no disc).");
+				B_TRANSLATE("No audio CD found (GStreamer cdda:// "
+				"unavailable or no disc)."));
 			msg.AddInt32("error", err);
 			fTarget.SendMessage(&msg);
 		}

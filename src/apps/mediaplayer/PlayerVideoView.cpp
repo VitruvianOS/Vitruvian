@@ -5,6 +5,7 @@
 
 #include "PlayerVideoView.h"
 
+#include <Catalog.h>
 #include <ControlLook.h>
 #include <Font.h>
 #include <Message.h>
@@ -21,6 +22,10 @@
 #include "MediaMessages.h"
 #include "VideoDisplay.h"
 #include "VideoFrameRing.h"
+
+
+#undef B_TRANSLATION_CONTEXT
+#define B_TRANSLATION_CONTEXT "PlayerVideoView"
 
 
 // Frames lagging the presented audio sample by more than this are dropped.
@@ -325,7 +330,7 @@ PlayerVideoView::Draw(BRect updateRect)
 
 	if (fBitmap == NULL || !HasVideo()) {
 		SetHighColor(0x60, 0x60, 0x60);
-		const char* text = "No video";
+		const char* text = B_TRANSLATE("No video");
 		float width = StringWidth(text);
 		DrawString(text,
 			BPoint((bounds.Width() - width) / 2.0f, bounds.Height() / 2.0f));

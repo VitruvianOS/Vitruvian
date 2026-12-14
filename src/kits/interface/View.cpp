@@ -1632,6 +1632,16 @@ BView::DragMessage(BMessage* message, BBitmap* image,
 		BMessage::Private::CollectSendBufferCaps(buffer, &dragCaps,
 			&dragCapCount);
 
+		if (dragCapCount > 1024) {
+			// Refuse before sending, a failed flush would leave the
+			// half-built request queued.
+			fprintf(stderr, "BView::DragMessage() - too many references\n");
+			free(dragCaps);
+			delete [] buffer;
+			delete image;
+			return;
+		}
+
 		fOwner->fLink->StartMessage(AS_VIEW_DRAG_IMAGE);
 		fOwner->fLink->Attach<int32>(image->_ServerToken());
 		fOwner->fLink->Attach<int32>((int32)dragMode);

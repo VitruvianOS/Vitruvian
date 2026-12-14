@@ -1,11 +1,11 @@
-# collectcatkeys uses Tracker's old RegExp API which conflicts with headers/private/shared/RegExp.h
-#Application(collectcatkeys
-#	SOURCES
-#	collectcatkeys.cpp
-#	../../kits/tracker/RegExp.cpp
-#
-#	LIBS localestub
-#)
+# Uses Tracker's RegExp, not the shared one: the include path is target-local.
+Application(collectcatkeys
+	SOURCES
+	../../tools/locale/collectcatkeys.cpp
+	../../kits/tracker/RegExp.cpp
+	../../tools/locale/PlainTextCatalog.cpp
+	LIBS localestub
+)
 
 # linkcatkeys is in src/tools/locale for buildtools mode
 
@@ -25,5 +25,8 @@ Application(locale
 )
 
 UsePrivateHeaders(linkcatkeys locale shared)
+UsePrivateHeaders(collectcatkeys locale)
+target_include_directories(collectcatkeys BEFORE PRIVATE
+	"${CMAKE_SOURCE_DIR}/src/kits/tracker")
 UsePrivateHeaders(dumpcatalog locale shared)
 UsePrivateHeaders(locale locale shared)

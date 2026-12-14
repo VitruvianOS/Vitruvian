@@ -2,6 +2,7 @@
 	addattr
 	keystore
 	linkcatkeys
+	collectcatkeys
 	dumpcatalog
 	media_client
 	pc

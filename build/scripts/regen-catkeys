@@ -1,0 +1,318 @@
+#!/usr/bin/env python3
+# Copyright 2026, Dario Casalinuovo. All rights reserved.
+# Distributed under the terms of the MIT License.
+#
+# Maintainer-run: regenerate data/catalogs/<subdir>/*.catkeys for DoCatalogs
+# targets. Not part of the normal build.
+#
+#   build/scripts/regen-catkeys apps/deskbar apps/tracker
+#   build/scripts/regen-catkeys --all [--dry-run] [--en-dir DIR]
+#
+# Sources come from generated.x86/compile_commands.json (needs a configured
+# tree); each is preprocessed with its own flags plus -E
+# -DB_COLLECTING_CATKEYS and fed to collectcatkeys. Existing translations
+# whose (string, context, comment) key still exists are kept, obsolete keys
+# dropped, new keys not added to other languages (they fall back to English),
+# and the header fingerprint is recomputed. en.catkeys is only a scratch
+# file (--en-dir), it is not shipped.
+
+import argparse
+import json
+import os
+import re
+import shlex
+import subprocess
+import sys
+import tempfile
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+
+# Sources living outside the directory holding the DoCatalogs call.
+EXTRA_SOURCES = {}
+
+
+def hash_fun(s, h):
+	for c in s.encode('utf-8'):
+		h = (5 * h + (c if c < 128 else c - 256)) & 0xFFFFFFFF
+	return (5 * h + 1) & 0xFFFFFFFF
+
+
+ESC = {'a': '\a', 'b': '\b', 'f': '\f', 'n': '\n', 'r': '\r', 't': '\t',
+	'v': '\v', '"': '"'}
+
+
+def unquote(s):
+	# mirrors HashMapCatalog parseQuotedChars
+	out = []
+	i = 0
+	while i < len(s):
+		c = s[i]
+		if c != '\\':
+			out.append(c)
+			i += 1
+			continue
+		i += 1
+		if i >= len(s):
+			break
+		c = s[i]
+		if c == 'x':
+			if i + 2 >= len(s) + 0 and i + 2 > len(s) - 1 + 1:
+				break
+			try:
+				out.append(chr(int(s[i + 1:i + 3], 16)))
+			except ValueError:
+				out.append(chr(0))
+			i += 3
+			continue
+		out.append(ESC.get(c, c))
+		i += 1
+	return ''.join(out)
+
+
+def key_hash(key):
+	string, context, comment = key
+	h = hash_fun(unquote(string), 0)
+	h = hash_fun(context, h)
+	return hash_fun(unquote(comment), h)
+
+
+def fingerprint(keys):
+	return sum(key_hash(k) for k in set(keys)) & 0xFFFFFFFF
+
+
+def read_catkeys(path):
+	with open(path, encoding='utf-8') as f:
+		lines = f.read().split('\n')
+	header = lines[0].split('\t')
+	entries = {}
+	order = []
+	for line in lines[1:]:
+		if not line:
+			continue
+		p = line.split('\t')
+		if len(p) < 4:
+			p += [''] * (4 - len(p))
+		k = (p[0], p[1], p[2])
+		if k not in entries:
+			order.append(k)
+		entries[k] = p[3]
+	return header, entries, order
+
+
+def write_catkeys(path, header, entries, order):
+	with open(path, 'w', encoding='utf-8') as f:
+		f.write('\t'.join(header) + '\n')
+		for k in order:
+			f.write('\t'.join(k) + '\t' + entries[k] + '\n')
+
+
+def find_catalogs():
+	found = {}
+	for dp, dn, fn in os.walk(os.path.join(ROOT, 'src')):
+		if 'CMakeLists.txt' not in fn:
+			continue
+		txt = open(os.path.join(dp, 'CMakeLists.txt'), encoding='utf-8',
+			errors='replace').read()
+		txt = re.sub(r'(?m)^\s*#.*$', '', txt)
+		for m in re.finditer(r'DoCatalogs\(\s*"([^"]+)"\s+(\S+?)\s*\)', txt):
+			sig = m.group(1)
+			if sig.startswith('application/'):
+				sig = sig[len('application/'):]
+			found[m.group(2)] = (sig, os.path.relpath(dp, ROOT))
+	return found
+
+
+def compile_db(build):
+	with open(os.path.join(build, 'compile_commands.json')) as f:
+		return json.load(f)
+
+
+def preprocess_args(cmd):
+	a = shlex.split(cmd)
+	out = []
+	i = 0
+	while i < len(a):
+		x = a[i]
+		if x in ('-o', '-MF', '-MT', '-MQ', '-c'):
+			i += 2
+			continue
+		if x in ('-MD', '-MMD') or x.startswith('-fdiagnostics-color'):
+			i += 1
+			continue
+		out.append(x)
+		i += 1
+	return out + ['-E', '-DB_COLLECTING_CATKEYS']
+
+
+def collect(sig, cmakedir, subdir, db, build, tool, scratch, nested=()):
+	prefixes = ['src/' + cmakedir.replace('src/', '', 1) + '/'
+		if cmakedir.startswith('src/') else cmakedir + '/']
+	prefixes += [p.rstrip('/') + '/' for p in EXTRA_SOURCES.get(subdir, [])]
+	def nestedhit(e):
+		f = os.path.relpath(e['file'], ROOT)
+		return any(f.startswith(n + '/') for n in nested)
+
+	ents = [e for e in db
+		if e['file'].endswith(('.cpp', '.cc')) and not nestedhit(e)
+		and any(e['output'].startswith(p) or
+			os.path.relpath(e['file'], ROOT).startswith(p) for p in prefixes)]
+	seen = set()
+	ipaths = []
+	failed = []
+	for n, e in enumerate(ents):
+		if e['file'] in seen:
+			continue
+		seen.add(e['file'])
+		ipath = os.path.join(scratch, '%d.i' % n)
+		r = subprocess.run(preprocess_args(e['command']) + [e['file'], '-o',
+			ipath], cwd=e['directory'], capture_output=True, text=True)
+		if r.returncode != 0:
+			print('  preprocess failed: %s\n%s' % (e['file'],
+				r.stderr[-400:]), file=sys.stderr)
+			failed.append(e['file'])
+			continue
+		ipaths.append(ipath)
+	# sources of the directory that this configuration does not compile
+	base = next((e for e in db if e['output'].startswith('src/apps/deskbar/')),
+		None)
+	for p in prefixes:
+		for dp, dn, fn in os.walk(os.path.join(ROOT, p)):
+			rel = os.path.relpath(dp, ROOT)
+			if any(rel == n or rel.startswith(n + '/') for n in nested):
+				dn[:] = []
+				continue
+			for f in sorted(fn):
+				path = os.path.join(dp, f)
+				if not f.endswith(('.cpp', '.cc')) or path in seen or not base:
+					continue
+				seen.add(path)
+				ipath = os.path.join(scratch, 'u%d.i' % len(seen))
+				r = subprocess.run(preprocess_args(base['command'])
+					+ ['-I' + dp, path, '-o', ipath], cwd=base['directory'],
+					capture_output=True, text=True)
+				if r.returncode == 0:
+					ipaths.append(ipath)
+				else:
+					print('  preprocess failed: %s' % path, file=sys.stderr)
+					failed.append(path)
+	# headers carrying marks that no compiled source includes
+	if ents:
+		for p in prefixes:
+			d = os.path.join(ROOT, p)
+			for n, h in enumerate(sorted(os.listdir(d)) if os.path.isdir(d)
+					else []):
+				if not h.endswith('.h') or 'B_TRANSLATE' not in open(
+						os.path.join(d, h), errors='replace').read():
+					continue
+				ipath = os.path.join(scratch, 'h%d.i' % n)
+				r = subprocess.run(preprocess_args(ents[0]['command'])
+					+ ['-x', 'c++', os.path.join(d, h), '-o', ipath],
+					cwd=ents[0]['directory'], capture_output=True, text=True)
+				if r.returncode == 0:
+					ipaths.append(ipath)
+	if not ipaths:
+		return None, failed
+	out = os.path.join(scratch, 'en.catkeys')
+	# collectcatkeys takes a single input file
+	cat = os.path.join(scratch, 'all.i')
+	with open(cat, 'wb') as d:
+		for p in ipaths:
+			with open(p, 'rb') as s:
+				d.write(s.read())
+	r = subprocess.run([tool, '-s', sig, '-o', out, cat],
+		capture_output=True, text=True)
+	if r.returncode != 0 or not os.path.exists(out):
+		print('  collectcatkeys failed: ' + r.stderr[-400:], file=sys.stderr)
+		return None, failed
+	return out, failed
+
+
+def regen(subdir, sig, cmakedir, args, db, tool, nested):
+	catdir = os.path.join(ROOT, 'data', 'catalogs', subdir)
+	if not os.path.isdir(catdir):
+		return 'nocatdir', {}
+	with tempfile.TemporaryDirectory() as scratch:
+		en, failed = collect(sig, cmakedir, subdir, db, args.build, tool, scratch,
+			nested)
+		if en is None:
+			return 'nosources', {}
+		if failed and not args.force:
+			return ('incomplete (%d sources failed to preprocess)'
+				% len(failed)), {}
+		_, en_entries, en_order = read_catkeys(en)
+		if args.en_dir:
+			os.makedirs(os.path.join(args.en_dir, subdir), exist_ok=True)
+			with open(en) as s, open(os.path.join(args.en_dir, subdir,
+					'en.catkeys'), 'w') as d:
+				d.write(s.read())
+	stats = {}
+	pending = []
+	over = False
+	live = set(en_order)
+	for name in sorted(os.listdir(catdir)):
+		if not name.endswith('.catkeys') or name == 'en.catkeys':
+			continue
+		path = os.path.join(catdir, name)
+		header, old, old_order = read_catkeys(path)
+		kept = [k for k in old_order if k in live]
+		dropped = len(old_order) - len(kept)
+		added = len([k for k in en_order if k not in old])
+		# keys absent from the catalog stay untranslated (English fallback)
+		header[2] = sig
+		header[3] = str(fingerprint(kept))
+		stats[name[:-8]] = (len(kept), dropped, added, len(old_order))
+		pending.append((path, header, old, kept))
+		if old_order and dropped * 100 > args.max_drop * len(old_order):
+			over = True
+	if over and not args.force:
+		return 'skipped (a language drops more than %d%%)' % args.max_drop, \
+			stats
+	if not args.dry_run:
+		for path, header, old, kept in pending:
+			write_catkeys(path, header, old, kept)
+	return 'ok', stats
+
+
+def main():
+	ap = argparse.ArgumentParser()
+	ap.add_argument('targets', nargs='*', help='catalog subdirs or signatures')
+	ap.add_argument('--all', action='store_true')
+	ap.add_argument('--dry-run', action='store_true')
+	ap.add_argument('--build', default=os.path.join(ROOT, 'generated.x86'))
+	ap.add_argument('--tool', default=os.path.join(ROOT, 'buildtools', 'src',
+		'tools', 'locale', 'collectcatkeys'))
+	ap.add_argument('--en-dir', help='keep en.catkeys here (scratch)')
+	ap.add_argument('--max-drop', type=int, default=10,
+		help='skip a target if a language drops more than N percent')
+	ap.add_argument('--force', action='store_true',
+		help='write despite failed sources or large drops')
+	args = ap.parse_args()
+
+	cats = find_catalogs()
+	if args.all:
+		todo = sorted(cats)
+	else:
+		todo = []
+		for t in args.targets:
+			hit = [s for s, (sig, _) in cats.items() if s == t or sig == t]
+			if not hit:
+				sys.exit('no DoCatalogs target ' + t)
+			todo += hit
+	db = compile_db(args.build)
+	for subdir in todo:
+		sig, cmakedir = cats[subdir]
+		nested = [c for _, (_, c) in cats.items()
+			if c != cmakedir and c.startswith(cmakedir + '/')]
+		status, stats = regen(subdir, sig, cmakedir, args, db, args.tool,
+			nested)
+		if status != 'ok':
+			print('%s: %s' % (subdir, status))
+			if not stats:
+				continue
+		for lang, (k, d, a, n) in sorted(stats.items()):
+			print('%s %s kept=%d dropped=%d added=%d old=%d' % (subdir,
+				lang, k, d, a, n))
+
+
+if __name__ == '__main__':
+	main()

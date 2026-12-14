@@ -1,10 +1,9 @@
-1	croatian	x-vnd.vos-libbe	3416706263
+1	croatian	x-vnd.vos-libbe	2202957136
 All Rights Reserved.	AboutWindow		Sva prava pridržana.
 Undo	TextView		Poništi
 OK	PrintJob		U redu
 OK	Dragger		U redu
 development	AboutWindow		razvoj
-Print Server is not responding.	PrintJob		Poslužitelj ispisa ne odgovara.
 About %app%	AboutMenuItem		O %app%
 Warning	Dragger		Upozorenje
 Green:	ColorControl		Zeleno:

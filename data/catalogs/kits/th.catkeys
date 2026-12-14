@@ -1,4 +1,4 @@
-1	thai	x-vnd.vos-libbe	2290672854
+1	thai	x-vnd.vos-libbe	1076923727
 All Rights Reserved.	AboutWindow		สงวนลิขสิทธิ์
 gold master	AboutWindow		gold master
 Undo	TextView		เลิกทำ
@@ -6,7 +6,6 @@ OK	PrintJob		ตกลง
 OK	Dragger		ตกลง
 gamma	AboutWindow		แกมม่า
 development	AboutWindow		การพัฒนา
-Print Server is not responding.	PrintJob		เซิร์ฟเวอร์การพิมพ์ไม่ตอบสนอง
 About %app%	AboutMenuItem		เกี่ยวกับ %app%
 Warning	Dragger		คำเตือน
 Green:	ColorControl		เขียว

@@ -1,4 +1,4 @@
-1	catalan; valencian	x-vnd.vos-libbe	3488015565
+1	catalan; valencian	x-vnd.vos-libbe	2274266438
 All Rights Reserved.	AboutWindow		Tots els drets reservats.
 gold master	AboutWindow		candidat
 Undo	TextView		Desfés
@@ -7,7 +7,6 @@ OK	Dragger		D'acord
 gamma	AboutWindow		gamma
 development	AboutWindow		desenvolupament
 {0, plural, one{%s byte/s} other{%s bytes/s}}	StringForRate	units per second	{0, plural, one{%s byte/s} other{%s bytes/s}}
-Print Server is not responding.	PrintJob		El servidor d'impressió no respon.
 About %app%	AboutMenuItem		Quant a %app%
 Warning	Dragger		Avís
 Green:	ColorControl		Verd:

@@ -1,4 +1,4 @@
-1	german	x-vnd.vos-libbe	3488015565
+1	german	x-vnd.vos-libbe	2274266438
 All Rights Reserved.	AboutWindow		Alle Rechte vorbehalten.
 gold master	AboutWindow		Golden Master
 Undo	TextView		Rückgängig
@@ -7,7 +7,6 @@ OK	Dragger		OK
 gamma	AboutWindow		Gamma
 development	AboutWindow		Entwicklung
 {0, plural, one{%s byte/s} other{%s bytes/s}}	StringForRate	units per second	{0, plural, one{%s Byte/s} other{%s Bytes/s}}
-Print Server is not responding.	PrintJob		Drucker-Server reagiert nicht.
 About %app%	AboutMenuItem		Über %app%
 Warning	Dragger		Warnung
 Green:	ColorControl		Grün:

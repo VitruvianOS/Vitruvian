@@ -1,4 +1,4 @@
-1	english	x-vnd.vos-libbe	3488015565
+1	english	x-vnd.vos-libbe	2274266438
 All Rights Reserved.	AboutWindow		版權所有。
 gold master	AboutWindow		gold master
 Undo	TextView		撤銷
@@ -7,7 +7,6 @@ OK	Dragger		確認
 gamma	AboutWindow		伽馬
 development	AboutWindow		開發
 {0, plural, one{%s byte/s} other{%s bytes/s}}	StringForRate	units per second	{0, plural, one{%s byte/s} other{%s bytes/s}}
-Print Server is not responding.	PrintJob		印表機伺服器沒有響應。
 About %app%	AboutMenuItem		關於 %app%
 Warning	Dragger		警告
 Green:	ColorControl		綠：

@@ -1,4 +1,4 @@
-1	polish	x-vnd.vos-libbe	1481802963
+1	polish	x-vnd.vos-libbe	268053836
 All Rights Reserved.	AboutWindow		Wszelkie prawa zastrzeżone.
 gold master	AboutWindow		złote wydanie
 Undo	TextView		Cofnij
@@ -7,7 +7,6 @@ OK	Dragger		OK
 gamma	AboutWindow		gamma
 development	AboutWindow		rozwój
 {0, plural, one{%s byte/s} other{%s bytes/s}}	StringForRate	units per second	{0, plural, one{%s bajt/s} few{%s bajty/s} many{%s bajtów/s} other{%s bajta/s}}
-Print Server is not responding.	PrintJob		Serwer wydruku nie odpowiada.
 About %app%	AboutMenuItem		O %app%
 Warning	Dragger		Ostrzeżenie
 Green:	ColorControl		Zielony:

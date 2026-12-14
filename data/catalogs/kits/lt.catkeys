@@ -1,4 +1,4 @@
-1	lithuanian	x-vnd.vos-libbe	868460705
+1	lithuanian	x-vnd.vos-libbe	3949678874
 All Rights Reserved.	AboutWindow		Visos teisės saugomos.
 gold master	AboutWindow		galutinė
 Undo	TextView		Atšaukti
@@ -6,7 +6,6 @@ OK	PrintJob		Gerai
 OK	Dragger		Gerai
 gamma	AboutWindow		gama
 development	AboutWindow		vystoma
-Print Server is not responding.	PrintJob		Spausdinimo serveris neatsako.
 About %app%	AboutMenuItem		Apie „%app%“
 Warning	Dragger		Įspėjimas
 Green:	ColorControl		Žalia:

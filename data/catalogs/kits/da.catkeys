@@ -1,4 +1,4 @@
-1	danish	x-vnd.vos-libbe	1373548839
+1	danish	x-vnd.vos-libbe	159799712
 All Rights Reserved.	AboutWindow		Alle rettigheder forbeholdes.
 gold master	AboutWindow		guldmaster
 Undo	TextView		Fortryd
@@ -6,7 +6,6 @@ OK	PrintJob		O.k.
 OK	Dragger		O.k.
 gamma	AboutWindow		gamma
 development	AboutWindow		udvikling
-Print Server is not responding.	PrintJob		Udskriftsserveren svarer ikke.
 About %app%	AboutMenuItem		Om %app%
 Warning	Dragger		Advarsel
 Green:	ColorControl		Grøn:

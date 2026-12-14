@@ -1,4 +1,4 @@
-1	korean	x-vnd.vos-libbe	1481802963
+1	korean	x-vnd.vos-libbe	268053836
 All Rights Reserved.	AboutWindow		All Rights Reserved.
 gold master	AboutWindow		골드 마스터
 Undo	TextView		실행취소
@@ -7,7 +7,6 @@ OK	Dragger		확인
 gamma	AboutWindow		감마
 development	AboutWindow		개발
 {0, plural, one{%s byte/s} other{%s bytes/s}}	StringForRate	units per second	{0, plural, one{%s 바이트/초} other{%s 바이트/초}}
-Print Server is not responding.	PrintJob		인쇄 서버가 응답하지 않습니다.
 About %app%	AboutMenuItem		%app%에 대하여
 Warning	Dragger		경고
 Green:	ColorControl		녹색:

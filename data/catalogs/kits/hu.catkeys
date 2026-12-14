@@ -1,4 +1,4 @@
-1	hungarian	x-vnd.vos-libbe	3488015565
+1	hungarian	x-vnd.vos-libbe	2274266438
 All Rights Reserved.	AboutWindow		Minden jog fenntartva.
 gold master	AboutWindow		arany fokozatú
 Undo	TextView		Visszavonás
@@ -7,7 +7,6 @@ OK	Dragger		Rendben
 gamma	AboutWindow		gamma
 development	AboutWindow		fejlesztés
 {0, plural, one{%s byte/s} other{%s bytes/s}}	StringForRate	units per second	{0, plural, one{%s bájt/mp} other{%s bájt/mp}}
-Print Server is not responding.	PrintJob		A nyomtatókiszolgáló nem válaszol.
 About %app%	AboutMenuItem		%app% névjegye
 Warning	Dragger		Figyelmeztetés
 Green:	ColorControl		Zöld

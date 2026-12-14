@@ -1,4 +1,4 @@
-1	spanish; castilian	x-vnd.vos-libbe	3488015565
+1	spanish; castilian	x-vnd.vos-libbe	2274266438
 All Rights Reserved.	AboutWindow		Todos los derechos reservados.
 gold master	AboutWindow		maestro dorado
 Undo	TextView		Deshacer
@@ -7,7 +7,6 @@ OK	Dragger		Aceptar
 gamma	AboutWindow		gama
 development	AboutWindow		desarrollo
 {0, plural, one{%s byte/s} other{%s bytes/s}}	StringForRate	units per second	{0, plural, one{%s byte/s} other{%s bytes/s}}
-Print Server is not responding.	PrintJob		El servidor de impresión no responde.
 About %app%	AboutMenuItem		Acerca de %app%
 Warning	Dragger		Advertencia
 Green:	ColorControl		Verde:

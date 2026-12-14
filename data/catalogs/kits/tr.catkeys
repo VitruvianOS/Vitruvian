@@ -1,4 +1,4 @@
-1	turkish	x-vnd.vos-libbe	3488015565
+1	turkish	x-vnd.vos-libbe	2274266438
 All Rights Reserved.	AboutWindow		Tüm hakları saklıdır.
 gold master	AboutWindow		altın kopya
 Undo	TextView		Geri al
@@ -7,7 +7,6 @@ OK	Dragger		Tamam
 gamma	AboutWindow		gama
 development	AboutWindow		geliştirme
 {0, plural, one{%s byte/s} other{%s bytes/s}}	StringForRate	units per second	{0, plural, one{%s bayt/sn} other{%s bayt/sn}}
-Print Server is not responding.	PrintJob		Yazdırma sunucusu yanıt vermiyor.
 About %app%	AboutMenuItem		%app% hakkında
 Warning	Dragger		Uyarı
 Green:	ColorControl		Yeşil:

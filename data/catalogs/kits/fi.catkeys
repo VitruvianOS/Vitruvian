@@ -1,4 +1,4 @@
-1	finnish	x-vnd.vos-libbe	3488015565
+1	finnish	x-vnd.vos-libbe	2274266438
 All Rights Reserved.	AboutWindow		All Rights Reserved.
 gold master	AboutWindow		gold master
 Undo	TextView		Peru
@@ -7,7 +7,6 @@ OK	Dragger		Valmis
 gamma	AboutWindow		gamma
 development	AboutWindow		ohjelmakehitys
 {0, plural, one{%s byte/s} other{%s bytes/s}}	StringForRate	units per second	{0, plural, one{%s tavu/s} other{%s tavua/s}}
-Print Server is not responding.	PrintJob		Tulostuspalvelin ei vastaa.
 About %app%	AboutMenuItem		Ohjelmasta %app%
 Warning	Dragger		Varoitus
 Green:	ColorControl		Vihreä:

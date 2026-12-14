@@ -1,4 +1,4 @@
-1	indonesian	x-vnd.vos-libbe	1481802963
+1	indonesian	x-vnd.vos-libbe	268053836
 All Rights Reserved.	AboutWindow		Hak Cipta dilindungi undang-undang.
 gold master	AboutWindow		master emas
 Undo	TextView		Batal
@@ -7,7 +7,6 @@ OK	Dragger		OKE
 gamma	AboutWindow		gamma
 development	AboutWindow		pengembangan
 {0, plural, one{%s byte/s} other{%s bytes/s}}	StringForRate	units per second	{0, plural, one{%s byte/s} other{%s bytes/s}}
-Print Server is not responding.	PrintJob		Server Cetak tidak merespon.
 About %app%	AboutMenuItem		Tentang %app%
 Warning	Dragger		Peringatan
 Green:	ColorControl		Hijau:

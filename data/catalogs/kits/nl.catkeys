@@ -1,4 +1,4 @@
-1	dutch; flemish	x-vnd.vos-libbe	1373548839
+1	dutch; flemish	x-vnd.vos-libbe	159799712
 All Rights Reserved.	AboutWindow		Alle rechten voorbehouden.
 gold master	AboutWindow		gold master
 Undo	TextView		Ongedaan maken
@@ -6,7 +6,6 @@ OK	PrintJob		OK
 OK	Dragger		OK
 gamma	AboutWindow		gamma
 development	AboutWindow		in ontwikkeling
-Print Server is not responding.	PrintJob		Print Server antwoordt niet.
 About %app%	AboutMenuItem		Over %app%
 Warning	Dragger		Waarschuwing
 Green:	ColorControl		Groen:

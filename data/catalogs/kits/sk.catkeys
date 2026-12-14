@@ -1,4 +1,4 @@
-1	slovak	x-vnd.vos-libbe	2290672854
+1	slovak	x-vnd.vos-libbe	1076923727
 All Rights Reserved.	AboutWindow		Všetky práva vyhradené.
 gold master	AboutWindow		gold master
 Undo	TextView		Späť
@@ -6,7 +6,6 @@ OK	PrintJob		OK
 OK	Dragger		OK
 gamma	AboutWindow		gama
 development	AboutWindow		vývoj
-Print Server is not responding.	PrintJob		Tlačový server neodpovedá.
 About %app%	AboutMenuItem		O aplikácii %app%
 Warning	Dragger		Upozornenie
 Green:	ColorControl		Zelená:

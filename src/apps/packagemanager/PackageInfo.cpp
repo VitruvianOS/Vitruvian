@@ -133,15 +133,15 @@ PackageInfo::ChannelLabel() const
 {
 	switch (fChannel) {
 		case kChannelStable:
-			return "Stable";
+			return B_TRANSLATE("Stable");
 		case kChannelTesting:
-			return "Testing";
+			return B_TRANSLATE("Testing");
 		case kChannelNightly:
-			return "Nightly (unvetted)";
+			return B_TRANSLATE("Nightly (unvetted)");
 		case kChannelDebian:
-			return "Debian";
+			return B_TRANSLATE("Debian");
 		case kChannelUnknown:
-			return "Unknown";
+			return B_TRANSLATE("Unknown");
 	}
-	return "Unknown";
+	return B_TRANSLATE("Unknown");
 }

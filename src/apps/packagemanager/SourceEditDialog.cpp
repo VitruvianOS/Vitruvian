@@ -320,11 +320,12 @@ SourceEditDialog::_MarkSignedBy(const char* path)
 
 	// The keyring vanished since the source was written; keep the path
 	// visible instead of silently dropping it on save.
-	BString label(path);
-	const int32 slash = label.FindLast('/');
+	BString name(path);
+	const int32 slash = name.FindLast('/');
 	if (slash >= 0)
-		label.Remove(0, slash + 1);
-	label << " (missing)";
+		name.Remove(0, slash + 1);
+	BString label(B_TRANSLATE("%file% (missing)"));
+	label.ReplaceFirst("%file%", name);
 
 	BMessage* message = new BMessage(kMsgDialogPick);
 	message->AddString("path", path);

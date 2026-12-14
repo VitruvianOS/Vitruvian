@@ -153,7 +153,7 @@ PhoneSignal::ReadyToRun()
 
 	// Single-window utility: closing the window quits the app.
 	BWindow* window = new BWindow(BRect(120, 120, 443, 213),
-		"Phone signal", B_TITLED_WINDOW,
+		B_TRANSLATE("Phone signal"), B_TITLED_WINDOW,
 		B_AUTO_UPDATE_SIZE_LIMITS | B_QUIT_ON_WINDOW_CLOSE);
 	// This keymap puts Command on Control, so Command+Q is Ctrl+Q; add the
 	// plain Alt+Q spelling too, the one users reach for first.

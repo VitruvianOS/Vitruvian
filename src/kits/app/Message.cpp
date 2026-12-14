@@ -46,6 +46,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#include <algorithm>
 #include <map>
 #include <vector>
 #include <string.h>
@@ -135,6 +136,22 @@ _PushVRefCap(dev_t fieldDev, ino_t fieldId, dev_t vrefDev,
 }
 
 
+// A dir vref repeats for every ref in it, and the receiver matches caps
+// by id, so one cap per id is enough.
+static void
+_UniqueVRefCaps(std::vector<port_cap_in>& caps)
+{
+	std::sort(caps.begin(), caps.end(),
+		[](const port_cap_in& a, const port_cap_in& b) {
+			return a.vref_id_ < b.vref_id_;
+		});
+	caps.erase(std::unique(caps.begin(), caps.end(),
+		[](const port_cap_in& a, const port_cap_in& b) {
+			return a.vref_id_ == b.vref_id_;
+		}), caps.end());
+}
+
+
 static void
 _CollectMessageVRefs_walk(const BMessage* message, dev_t vrefDev,
 	std::vector<port_cap_in>& out)
@@ -181,6 +198,7 @@ _CollectMessageVRefCaps(const BMessage* message, port_cap_in** outCaps,
 
 	std::vector<port_cap_in> caps;
 	_CollectMessageVRefs_walk(message, vrefDev, caps);
+	_UniqueVRefCaps(caps);
 	if (caps.empty())
 		return B_OK;
 
@@ -265,6 +283,7 @@ BMessage::_CollectSendBufferCaps(char* buffer, port_cap_in** outCaps,
 
 	std::vector<port_cap_in> caps;
 	_CollectSendBufferCaps_walk(buffer, vrefDev, caps);
+	_UniqueVRefCaps(caps);
 	if (caps.empty())
 		return B_OK;
 

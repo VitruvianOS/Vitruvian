@@ -6,8 +6,13 @@
 #include "ScanView.h"
 
 #include <Bitmap.h>
+#include <Catalog.h>
 #include <Message.h>
 #include <Rect.h>
+
+
+#undef B_TRANSLATION_CONTEXT
+#define B_TRANSLATION_CONTEXT "ScanView"
 
 
 ScanView::ScanView()
@@ -51,7 +56,7 @@ ScanView::Draw(BRect updateRect)
 	FillRect(bounds, B_SOLID_LOW);
 
 	if (fBitmap == NULL || fBitmap->InitCheck() != B_OK) {
-		const char* hint = "No preview yet";
+		const char* hint = B_TRANSLATE("No preview yet");
 		font_height height;
 		GetFontHeight(&height);
 		float width = StringWidth(hint);

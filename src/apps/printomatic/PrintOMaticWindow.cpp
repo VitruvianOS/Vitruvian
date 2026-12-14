@@ -210,7 +210,8 @@ WriteBitmapFile(BBitmap* bitmap, const char* path, const char* mimeType,
 
 PrintOMaticWindow::PrintOMaticWindow(const BRect& frame, const char* scanner)
 	:
-	BWindow(frame, "PrintOMatic", B_TITLED_WINDOW,
+	BWindow(frame, B_TRANSLATE_SYSTEM_NAME("PrintOMatic"),
+		B_TITLED_WINDOW,
 		B_AUTO_UPDATE_SIZE_LIMITS | B_QUIT_ON_WINDOW_CLOSE),
 	fDeviceCount(0),
 	fBusy(false),
@@ -537,7 +538,7 @@ PrintOMaticWindow::MessageReceived(BMessage* message)
 		case kMsgScanFailed:
 		{
 			fBusy = false;
-			const char* error = "scan failed";
+			const char* error = B_TRANSLATE("Scan failed");
 			message->FindString("error", &error);
 			_SetStatus(error);
 			_UpdateButtons();
@@ -618,7 +619,8 @@ PrintOMaticWindow::MessageReceived(BMessage* message)
 					AddChild(drawView);
 					drawView->Hide();
 					if (drawView->Window() == NULL) {
-						(new BAlert("PrintOMatic",
+						(new BAlert(
+							B_TRANSLATE_SYSTEM_NAME("PrintOMatic"),
 							B_TRANSLATE("Cannot render the PDF pages."),
 							B_TRANSLATE("OK")))->Go();
 						delete drawView;

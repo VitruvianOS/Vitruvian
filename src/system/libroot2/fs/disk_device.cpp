@@ -136,6 +136,10 @@ should_include_device(const char* devName)
 	if (strncmp(devName, "ram", 3) == 0)
 		return false;
 
+	// a floppy drive can't tell an empty slot from a disk without reading it
+	if (strncmp(devName, "fd", 2) == 0)
+		return false;
+
 	if (strncmp(devName, "loop", 4) == 0) {
 		char sysPath[PATH_MAX];
 		snprintf(sysPath, sizeof(sysPath), "%s/%s/loop/backing_file", 

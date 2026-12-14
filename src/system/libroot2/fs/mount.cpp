@@ -23,6 +23,8 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
+#include <AutoDeleter.h>
+
 #include "fs/utils.h"
 #include "KernelDebug.h"
 
@@ -37,11 +39,12 @@ make_idmap_userns(uid_t owner, gid_t ownerGroup)
 	if (pipe2(pair, O_CLOEXEC) < 0)
 		return -errno;
 
+	FileDescriptorCloser pipeRead(pair[0]);
+	FileDescriptorCloser pipeWrite(pair[1]);
+
 	pid_t pid = fork();
 	if (pid < 0) {
 		int e = errno;
-		close(pair[0]);
-		close(pair[1]);
 		return -e;
 	}
 
@@ -66,11 +69,10 @@ make_idmap_userns(uid_t owner, gid_t ownerGroup)
 		_exit(0);
 	}
 
-	// parent
-	close(pair[1]);
+	// read() sees EOF only once our write end is gone.
+	pipeWrite.Delete();
 	unsigned char childErr = 0;
-	ssize_t n = read(pair[0], &childErr, 1);
-	close(pair[0]);
+	ssize_t n = read(pipeRead.Get(), &childErr, 1);
 	if (n != 1 || childErr != 0) {
 		int e = (n == 1 && childErr != 0) ? childErr : EIO;
 		kill(pid, SIGKILL);
@@ -82,48 +84,43 @@ make_idmap_userns(uid_t owner, gid_t ownerGroup)
 	char buf[128];
 	snprintf(path, sizeof(path), "/proc/%d/uid_map", pid);
 	snprintf(buf, sizeof(buf), "%u %u 1\n", 0u, (unsigned)owner);
-	int fd = open(path, O_WRONLY | O_CLOEXEC);
-	if (fd < 0) {
+	FileDescriptorCloser uidMapFd(open(path, O_WRONLY | O_CLOEXEC));
+	if (uidMapFd.Get() < 0) {
 		int e = errno;
 		kill(pid, SIGKILL);
 		waitpid(pid, NULL, 0);
 		return -e;
 	}
-	if (write(fd, buf, strlen(buf)) < 0) {
+	if (write(uidMapFd.Get(), buf, strlen(buf)) < 0) {
 		int e = errno;
-		close(fd);
 		kill(pid, SIGKILL);
 		waitpid(pid, NULL, 0);
 		return -e;
 	}
-	close(fd);
 
 	// gid_map requires "deny" on setgroups first when mapping anything.
 	snprintf(path, sizeof(path), "/proc/%d/setgroups", pid);
-	fd = open(path, O_WRONLY | O_CLOEXEC);
-	if (fd >= 0) {
-		if (write(fd, "deny", 4) < 0)
+	FileDescriptorCloser setgroupsFd(open(path, O_WRONLY | O_CLOEXEC));
+	if (setgroupsFd.Get() >= 0) {
+		if (write(setgroupsFd.Get(), "deny", 4) < 0)
 			;
-		close(fd);
 	}
 
 	snprintf(path, sizeof(path), "/proc/%d/gid_map", pid);
 	snprintf(buf, sizeof(buf), "%u %u 1\n", 0u, (unsigned)ownerGroup);
-	fd = open(path, O_WRONLY | O_CLOEXEC);
-	if (fd < 0) {
+	FileDescriptorCloser gidMapFd(open(path, O_WRONLY | O_CLOEXEC));
+	if (gidMapFd.Get() < 0) {
 		int e = errno;
 		kill(pid, SIGKILL);
 		waitpid(pid, NULL, 0);
 		return -e;
 	}
-	if (write(fd, buf, strlen(buf)) < 0) {
+	if (write(gidMapFd.Get(), buf, strlen(buf)) < 0) {
 		int e = errno;
-		close(fd);
 		kill(pid, SIGKILL);
 		waitpid(pid, NULL, 0);
 		return -e;
 	}
-	close(fd);
 
 	// Grab the userns fd, then let the child go.
 	snprintf(path, sizeof(path), "/proc/%d/ns/user", pid);
@@ -175,45 +172,39 @@ mount_new_api(const char* fsType, const char* where, const char* device,
 	const char* options, bool readonly, uid_t owner, gid_t ownerGroup,
 	bool wantIdmap, dev_t* _dev)
 {
-	int fsfd = fsopen(fsType, FSOPEN_CLOEXEC);
-	if (fsfd < 0)
+	FileDescriptorCloser fsFd(fsopen(fsType, FSOPEN_CLOEXEC));
+	if (fsFd.Get() < 0)
 		return -errno;
 
 	if (device != NULL && device[0] != '\0') {
-		if (fsconfig(fsfd, FSCONFIG_SET_STRING, "source", device, 0) < 0) {
+		if (fsconfig(fsFd.Get(), FSCONFIG_SET_STRING, "source", device, 0)
+				< 0) {
 			int e = errno;
-			close(fsfd);
 			return -e;
 		}
 	}
 
-	status_t optError = apply_options_fsconfig(fsfd, options);
-	if (optError != B_OK) {
-		close(fsfd);
+	status_t optError = apply_options_fsconfig(fsFd.Get(), options);
+	if (optError != B_OK)
 		return optError;
-	}
 
 	if (readonly) {
-		if (fsconfig(fsfd, FSCONFIG_SET_FLAG, "ro", NULL, 0) < 0) {
+		if (fsconfig(fsFd.Get(), FSCONFIG_SET_FLAG, "ro", NULL, 0) < 0) {
 			int e = errno;
-			close(fsfd);
 			return -e;
 		}
 	}
 
-	if (fsconfig(fsfd, FSCONFIG_CMD_CREATE, NULL, NULL, 0) < 0) {
+	if (fsconfig(fsFd.Get(), FSCONFIG_CMD_CREATE, NULL, NULL, 0) < 0) {
 		int e = errno;
-		close(fsfd);
 		return -e;
 	}
 
-	int mntfd = fsmount(fsfd, FSMOUNT_CLOEXEC, 0);
-	if (mntfd < 0) {
+	FileDescriptorCloser mntFd(fsmount(fsFd.Get(), FSMOUNT_CLOEXEC, 0));
+	if (mntFd.Get() < 0) {
 		int e = errno;
-		close(fsfd);
 		return -e;
 	}
-	close(fsfd);
 
 	// Fail outright if the idmap userns can't be built, rather than silently
 	// handing back a root-owned mount the session user can't use.
@@ -223,34 +214,29 @@ mount_new_api(const char* fsType, const char* where, const char* device,
 	if (readonly)
 		attr.attr_set |= MOUNT_ATTR_RDONLY;
 
-	int usernsFd = -1;
+	FileDescriptorCloser usernsFd;
 	if (wantIdmap) {
-		usernsFd = make_idmap_userns(owner, ownerGroup);
-		if (usernsFd < 0) {
-			// make_idmap_userns() already returns -errno.
-			close(mntfd);
-			return usernsFd;
-		}
+		// make_idmap_userns() already returns -errno.
+		int nsFd = make_idmap_userns(owner, ownerGroup);
+		if (nsFd < 0)
+			return nsFd;
+
+		usernsFd.SetTo(nsFd);
 		attr.attr_set |= MOUNT_ATTR_IDMAP;
-		attr.userns_fd = (unsigned long long)usernsFd;
+		attr.userns_fd = (unsigned long long)nsFd;
 	}
 
-	if (mount_setattr(mntfd, "", AT_EMPTY_PATH, &attr, sizeof(attr)) < 0) {
+	if (mount_setattr(mntFd.Get(), "", AT_EMPTY_PATH, &attr, sizeof(attr))
+			< 0) {
 		int e = errno;
-		if (usernsFd >= 0)
-			close(usernsFd);
-		close(mntfd);
 		return -e;
 	}
-	if (usernsFd >= 0)
-		close(usernsFd);
 
-	if (move_mount(mntfd, "", AT_FDCWD, where, MOVE_MOUNT_F_EMPTY_PATH) < 0) {
+	if (move_mount(mntFd.Get(), "", AT_FDCWD, where,
+			MOVE_MOUNT_F_EMPTY_PATH) < 0) {
 		int e = errno;
-		close(mntfd);
 		return -e;
 	}
-	close(mntfd);
 
 	struct stat st;
 	if (stat(where, &st) < 0)

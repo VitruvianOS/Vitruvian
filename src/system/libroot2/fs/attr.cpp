@@ -21,6 +21,8 @@
 #include <sys/ioctl.h>
 #include <unistd.h>
 
+#include <AutoDeleterPosix.h>
+
 #include "KernelDebug.h"
 #include "Team.h"
 #include "errno_status.h"
@@ -56,16 +58,16 @@ _kern_open_attr_dir(int fd, const char *path, bool traverseLeafLink)
 		return B_NO_INIT;
 
 	int targetFd = fd;
-	bool needClose = false;
+	FileDescriptorCloser openedFd;
 
 	if (path != NULL) {
 		int flags = O_RDONLY | O_CLOEXEC;
 		if (!traverseLeafLink)
 			flags |= O_NOFOLLOW;
-		targetFd = open(path, flags);
-		if (targetFd < 0)
+		openedFd.SetTo(open(path, flags));
+		if (openedFd.Get() < 0)
 			return (errno == ELOOP) ? B_NOT_SUPPORTED : B_ENTRY_NOT_FOUND;
-		needClose = true;
+		targetFd = openedFd.Get();
 	}
 
 	struct nexus_attr_dir_open req;
@@ -73,9 +75,6 @@ _kern_open_attr_dir(int fd, const char *path, bool traverseLeafLink)
 	req.flags = 0;
 
 	int ret = ioctl(nmfd, NEXUS_ATTR_DIR_OPEN, &req);
-
-	if (needClose)
-		close(targetFd);
 
 	if (ret < 0)
 		return vos_status_from_errno(errno);
@@ -95,14 +94,12 @@ _kern_open_attr(int fd, const char *path, const char *name,
 	if (path == NULL)
 		return fs_fopen_attr(fd, name, type, openMode);
 
-	int nodeFd = openat(fd < 0 ? AT_FDCWD : fd, path,
-		O_RDONLY | O_CLOEXEC | ((openMode & O_NOTRAVERSE) ? O_NOFOLLOW : 0));
-	if (nodeFd < 0)
+	FileDescriptorCloser nodeFd(openat(fd < 0 ? AT_FDCWD : fd, path,
+		O_RDONLY | O_CLOEXEC | ((openMode & O_NOTRAVERSE) ? O_NOFOLLOW : 0)));
+	if (nodeFd.Get() < 0)
 		return (errno == ELOOP) ? B_NOT_SUPPORTED : B_ENTRY_NOT_FOUND;
 
-	int result = fs_fopen_attr(nodeFd, name, type, openMode);
-	close(nodeFd);
-	return result;
+	return fs_fopen_attr(nodeFd.Get(), name, type, openMode);
 }
 
 
@@ -327,21 +324,21 @@ fs_open_attr_dir(const char *path)
 	if (path == NULL)
 		return NULL;
 
-	int pathFd = open(path, O_RDONLY | O_CLOEXEC);
-	if (pathFd < 0)
+	FileDescriptorCloser pathFd(open(path, O_RDONLY | O_CLOEXEC));
+	if (pathFd.Get() < 0)
 		return NULL;
 
-	int attrFd = _kern_open_attr_dir(pathFd, NULL, true);
-	close(pathFd);
-
+	int attrFd = _kern_open_attr_dir(pathFd.Get(), NULL, true);
 	if (attrFd < 0)
 		return NULL;
 
-	DIR *dir = fdopendir(attrFd);
-	if (dir == NULL)
-		close(attrFd);
+	FileDescriptorCloser attrFdCloser(attrFd);
+	DirCloser dir(fdopendir(attrFd));
+	if (!dir.IsSet())
+		return NULL;
 
-	return dir;
+	attrFdCloser.Detach();
+	return dir.Detach();
 }
 
 
@@ -352,11 +349,13 @@ fs_fopen_attr_dir(int fd)
 	if (attrFd < 0)
 		return NULL;
 
-	DIR *dir = fdopendir(attrFd);
-	if (dir == NULL)
-		close(attrFd);
+	FileDescriptorCloser attrFdCloser(attrFd);
+	DirCloser dir(fdopendir(attrFd));
+	if (!dir.IsSet())
+		return NULL;
 
-	return dir;
+	attrFdCloser.Detach();
+	return dir.Detach();
 }
 
 
@@ -417,43 +416,35 @@ fs_fopen_attr(int fd, const char *attribute, uint32 type, int openMode)
 	if (exists && type == 0)
 		type = info.type;
 
-	int memFd = memfd_create(attribute, MFD_CLOEXEC);
-	if (memFd < 0)
+	FileDescriptorCloser memFd(memfd_create(attribute, MFD_CLOEXEC));
+	if (memFd.Get() < 0)
 		return -errno;
 
 	if (exists && !truncate && info.size > 0) {
-		char* buffer = (char*)malloc(info.size);
-		if (buffer == NULL) {
-			close(memFd);
+		MemoryDeleter buffer(malloc(info.size));
+		if (buffer.Get() == NULL)
 			return B_NO_MEMORY;
-		}
-		ssize_t got = fs_read_attr(fd, attribute, info.type, 0, buffer,
-			info.size);
-		if (got < 0 || write(memFd, buffer, got) != got) {
-			free(buffer);
-			close(memFd);
+
+		ssize_t got = fs_read_attr(fd, attribute, info.type, 0,
+			buffer.Get(), info.size);
+		if (got < 0 || write(memFd.Get(), buffer.Get(), got) != got)
 			return got < 0 ? (int)got : B_IO_ERROR;
-		}
-		free(buffer);
-		lseek(memFd, 0, SEEK_SET);
+
+		lseek(memFd.Get(), 0, SEEK_SET);
 	}
 
-	int nodeFd = dup(fd);
-	if (nodeFd < 0) {
-		close(memFd);
+	FileDescriptorCloser nodeFd(dup(fd));
+	if (nodeFd.Get() < 0)
 		return -errno;
-	}
 
 	pthread_mutex_lock(&sOpenAttributeLock);
 	if (sOpenAttributeCount >= kMaxOpenAttributes) {
 		pthread_mutex_unlock(&sOpenAttributeLock);
-		close(nodeFd);
-		close(memFd);
 		return B_NO_MEMORY;
 	}
 	OpenAttribute& entry = sOpenAttributes[sOpenAttributeCount++];
-	entry.fd = memFd;
-	entry.nodeFd = nodeFd;
+	entry.fd = memFd.Detach();
+	entry.nodeFd = nodeFd.Detach();
 	strcpy(entry.name, attribute);
 	entry.type = type;
 	entry.writable = writable;
@@ -463,7 +454,7 @@ fs_fopen_attr(int fd, const char *attribute, uint32 type, int openMode)
 		fs_write_attr(fd, attribute, type, 0, "", 0);
 	}
 
-	return memFd;
+	return entry.fd;
 }
 
 
@@ -474,14 +465,12 @@ fs_open_attr(const char *path, const char *attribute,
 	if (path == NULL)
 		return B_BAD_VALUE;
 
-	int nodeFd = open(path,
-		O_RDONLY | O_CLOEXEC | ((openMode & O_NOTRAVERSE) ? O_NOFOLLOW : 0));
-	if (nodeFd < 0)
+	FileDescriptorCloser nodeFd(open(path,
+		O_RDONLY | O_CLOEXEC | ((openMode & O_NOTRAVERSE) ? O_NOFOLLOW : 0)));
+	if (nodeFd.Get() < 0)
 		return (errno == ELOOP) ? B_NOT_SUPPORTED : B_ENTRY_NOT_FOUND;
 
-	int result = fs_fopen_attr(nodeFd, attribute, type, openMode);
-	close(nodeFd);
-	return result;
+	return fs_fopen_attr(nodeFd.Get(), attribute, type, openMode);
 }
 
 
@@ -513,21 +502,21 @@ fs_close_attr(int fd)
 		if (fstat(fd, &st) != 0) {
 			status = -errno;
 		} else {
-			char* buffer = (char*)malloc(st.st_size > 0 ? st.st_size : 1);
-			if (buffer == NULL) {
+			MemoryDeleter buffer(
+				malloc(st.st_size > 0 ? st.st_size : 1));
+			if (buffer.Get() == NULL) {
 				status = B_NO_MEMORY;
 			} else {
-				ssize_t got = pread(fd, buffer, st.st_size, 0);
+				ssize_t got = pread(fd, buffer.Get(), st.st_size, 0);
 				if (got < 0) {
 					status = -errno;
 				} else {
 					fs_remove_attr(entry.nodeFd, entry.name);
 					ssize_t written = fs_write_attr(entry.nodeFd, entry.name,
-						entry.type, 0, buffer, got);
+						entry.type, 0, buffer.Get(), got);
 					if (written < 0)
 						status = (status_t)written;
 				}
-				free(buffer);
 			}
 		}
 	}

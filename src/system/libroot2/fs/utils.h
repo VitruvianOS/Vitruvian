@@ -18,8 +18,13 @@
 #include <sys/mount.h>
 #include <sys/statvfs.h>
 
+#include <AutoDeleterPosix.h>
+
 #include "Team.h"
 #include "../../kernel/nexus/nexus/fs_caps.h"
+
+
+typedef CObjectDeleter<FILE, int, endmntent> MountTableCloser;
 
 
 namespace BKernelPrivate {
@@ -202,10 +207,10 @@ get_mount_info_by_device(const char* devPath,
 	char* mountPoint, size_t mpSize,
 	char* fsType, size_t fsSize)
 {
-	FILE* mounts = setmntent(PROC_MOUNTS, "r");
-	if (!mounts)
-		mounts = setmntent(ETC_MTAB, "r");
-	if (!mounts)
+	MountTableCloser mounts(setmntent(PROC_MOUNTS, "r"));
+	if (!mounts.IsSet())
+		mounts.SetTo(setmntent(ETC_MTAB, "r"));
+	if (!mounts.IsSet())
 		return false;
 
 	char realDev[PATH_MAX];
@@ -215,7 +220,7 @@ get_mount_info_by_device(const char* devPath,
 	struct mntent* entry;
 	bool found = false;
 
-	while ((entry = getmntent(mounts)) != NULL) {
+	while ((entry = getmntent(mounts.Get())) != NULL) {
 		bool match = strcmp(devPath, entry->mnt_fsname) == 0
 			|| strcmp(realDev, entry->mnt_fsname) == 0;
 		if (!match) {
@@ -234,7 +239,6 @@ get_mount_info_by_device(const char* devPath,
 		}
 	}
 
-	endmntent(mounts);
 	return found;
 }
 
@@ -242,18 +246,15 @@ get_mount_info_by_device(const char* devPath,
 static inline bool
 is_mount_point(const char* path)
 {
-	FILE* mounts = setmntent(PROC_MOUNTS, "r");
-	if (!mounts)
+	MountTableCloser mounts(setmntent(PROC_MOUNTS, "r"));
+	if (!mounts.IsSet())
 		return false;
 
 	struct mntent* entry;
-	while ((entry = getmntent(mounts)) != NULL) {
-		if (strcmp(entry->mnt_dir, path) == 0) {
-			endmntent(mounts);
+	while ((entry = getmntent(mounts.Get())) != NULL) {
+		if (strcmp(entry->mnt_dir, path) == 0)
 			return true;
-		}
 	}
-	endmntent(mounts);
 	return false;
 }
 
@@ -266,19 +267,16 @@ detect_filesystem(const char* devPath, char* fsType, size_t fsSize,
 		&& get_mount_info_by_device(devPath, NULL, 0, fsType, fsSize))
 		return true;
 
-	int fd = open(devPath, O_RDONLY | O_CLOEXEC);
-	if (fd < 0)
+	FileDescriptorCloser fd(open(devPath, O_RDONLY | O_CLOEXEC));
+	if (fd.Get() < 0)
 		return false;
 
 	blkid_probe pr = blkid_new_probe();
-	if (!pr) {
-		close(fd);
+	if (!pr)
 		return false;
-	}
 
-	if (blkid_probe_set_device(pr, fd, 0, 0) < 0) {
+	if (blkid_probe_set_device(pr, fd.Get(), 0, 0) < 0) {
 		blkid_free_probe(pr);
-		close(fd);
 		return false;
 	}
 
@@ -295,7 +293,6 @@ detect_filesystem(const char* devPath, char* fsType, size_t fsSize,
 	}
 
 	blkid_free_probe(pr);
-	close(fd);
 	return found;
 }
 
@@ -303,19 +300,16 @@ detect_filesystem(const char* devPath, char* fsType, size_t fsSize,
 static inline bool
 get_volume_label(const char* devPath, char* label, size_t labelSize)
 {
-	int fd = open(devPath, O_RDONLY | O_CLOEXEC);
-	if (fd < 0)
+	FileDescriptorCloser fd(open(devPath, O_RDONLY | O_CLOEXEC));
+	if (fd.Get() < 0)
 		return false;
 
 	blkid_probe pr = blkid_new_probe();
-	if (!pr) {
-		close(fd);
+	if (!pr)
 		return false;
-	}
 
-	if (blkid_probe_set_device(pr, fd, 0, 0) < 0) {
+	if (blkid_probe_set_device(pr, fd.Get(), 0, 0) < 0) {
 		blkid_free_probe(pr);
-		close(fd);
 		return false;
 	}
 
@@ -332,7 +326,6 @@ get_volume_label(const char* devPath, char* label, size_t labelSize)
 	}
 
 	blkid_free_probe(pr);
-	close(fd);
 	return found;
 }
 
@@ -353,19 +346,16 @@ get_partition_table_type(const char* devPath, char* ptType, size_t ptSize)
 	}
 
 	// Fall back: udev misses loop/file-backed devices; root can raw-probe.
-	int fd = open(devPath, O_RDONLY | O_CLOEXEC);
-	if (fd < 0)
+	FileDescriptorCloser fd(open(devPath, O_RDONLY | O_CLOEXEC));
+	if (fd.Get() < 0)
 		return false;
 
 	blkid_probe pr = blkid_new_probe();
-	if (!pr) {
-		close(fd);
+	if (!pr)
 		return false;
-	}
 
-	if (blkid_probe_set_device(pr, fd, 0, 0) < 0) {
+	if (blkid_probe_set_device(pr, fd.Get(), 0, 0) < 0) {
 		blkid_free_probe(pr);
-		close(fd);
 		return false;
 	}
 
@@ -382,7 +372,6 @@ get_partition_table_type(const char* devPath, char* ptType, size_t ptSize)
 	}
 
 	blkid_free_probe(pr);
-	close(fd);
 	return found;
 }
 

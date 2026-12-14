@@ -19,6 +19,8 @@
 #include <mutex>
 #include <thread>
 
+#include <AutoDeleterPosix.h>
+
 #include "KernelDebug.h"
 #include <MountInfo.h>
 
@@ -267,15 +269,14 @@ fill_partition_info(const char* devPath, const char* sysPath,
 
 	char namePath[PATH_MAX];
 	snprintf(namePath, sizeof(namePath), "%s/partition", sysPath);
-	FILE* f = fopen(namePath, "r");
-	if (f) {
+	FileCloser f(fopen(namePath, "r"));
+	if (f.IsSet()) {
 		char buf[256];
-		if (fgets(buf, sizeof(buf), f)) {
+		if (fgets(buf, sizeof(buf), f.Get())) {
 			size_t l = strlen(buf);
 			if (l && buf[l-1] == '\n') buf[l-1] = '\0';
 			data->name = (buf[0] ? strdup(buf) : NULL);
 		}
-		fclose(f);
 	}
 
 	// Partition type is udev's ID_PART_ENTRY_TYPE property, not a sysfs
@@ -397,13 +398,11 @@ fill_partition_info(const char* devPath, const char* sysPath,
 static int
 find_free_loop_device()
 {
-	int fd = open(DEV_LOOP_CONTROL, O_RDWR);
-	if (fd < 0)
+	FileDescriptorCloser fd(open(DEV_LOOP_CONTROL, O_RDWR));
+	if (fd.Get() < 0)
 		return -1;
 
-	int loop_num = ioctl(fd, LOOP_CTL_GET_FREE);
-	close(fd);
-	return loop_num;
+	return ioctl(fd.Get(), LOOP_CTL_GET_FREE);
 }
 
 
@@ -413,28 +412,24 @@ setup_loop_device(const char* filePath, int loopNum, bool readOnly,
 {
 	snprintf(loopPath, loopPathSize, "/dev/loop%d", loopNum);
 
-	int fileFd = open(filePath, readOnly ? O_RDONLY : O_RDWR);
-	if (fileFd < 0) {
-		fileFd = open(filePath, O_RDONLY);
+	FileDescriptorCloser fileFd(
+		open(filePath, readOnly ? O_RDONLY : O_RDWR));
+	if (fileFd.Get() < 0) {
+		fileFd.SetTo(open(filePath, O_RDONLY));
 
-		if (fileFd < 0)
+		if (fileFd.Get() < 0)
 			return -errno;
 
 		readOnly = true;
 	}
 
-	int loopFd = open(loopPath, readOnly ? O_RDONLY : O_RDWR);
-	if (loopFd < 0) {
-		close(fileFd);
+	FileDescriptorCloser loopFd(
+		open(loopPath, readOnly ? O_RDONLY : O_RDWR));
+	if (loopFd.Get() < 0)
 		return -errno;
-	}
 
-	if (ioctl(loopFd, LOOP_SET_FD, fileFd) < 0) {
-		int err = errno;
-		close(loopFd);
-		close(fileFd);
-		return -err;
-	}
+	if (ioctl(loopFd.Get(), LOOP_SET_FD, fileFd.Get()) < 0)
+		return -errno;
 
 	struct loop_info64 info;
 	memset(&info, 0, sizeof(info));
@@ -445,10 +440,7 @@ setup_loop_device(const char* filePath, int loopNum, bool readOnly,
 
 	info.lo_flags |= LO_FLAGS_AUTOCLEAR;
 
-	ioctl(loopFd, LOOP_SET_STATUS64, &info);
-
-	close(loopFd);
-	close(fileFd);
+	ioctl(loopFd.Get(), LOOP_SET_STATUS64, &info);
 
 	return B_OK;
 }
@@ -457,14 +449,11 @@ setup_loop_device(const char* filePath, int loopNum, bool readOnly,
 static status_t
 detach_loop_device(const char* loopPath)
 {
-	int loopFd = open(loopPath, O_RDONLY);
-	if (loopFd < 0)
+	FileDescriptorCloser loopFd(open(loopPath, O_RDONLY));
+	if (loopFd.Get() < 0)
 		return -errno;
 
-	int ret = ioctl(loopFd, LOOP_CLR_FD);
-	close(loopFd);
-
-	return (ret < 0) ? -errno : B_OK;
+	return ioctl(loopFd.Get(), LOOP_CLR_FD) < 0 ? -errno : B_OK;
 }
 
 
@@ -484,17 +473,17 @@ _kern_get_next_disk_device_id(int32* cookie, size_t* neededSize)
 	DiskIterator* iter = nullptr;
 
 	if (*cookie == 0) {
-		iter = new DiskIterator();
-		iter->dir = opendir(SYS_BLOCK_PATH);
-		if (!iter->dir) {
-			delete iter;
+		ObjectDeleter<DiskIterator> newIter(new DiskIterator());
+		newIter->dir = opendir(SYS_BLOCK_PATH);
+		if (!newIter->dir)
 			return B_ERROR;
-		}
-		iter->currentDevice[0] = '\0';
-		iter->partitionIndex = -1;
-		iter->deviceReturned = false;
+
+		newIter->currentDevice[0] = '\0';
+		newIter->partitionIndex = -1;
+		newIter->deviceReturned = false;
 
 		*cookie = gNextIteratorCookie++;
+		iter = newIter.Detach();
 		gIterators[*cookie] = iter;
 	} else {
 		auto it = gIterators.find(*cookie);
@@ -673,15 +662,15 @@ _kern_get_disk_device_data(partition_id deviceID, bool deviceOnly,
 	if (buffer == nullptr && neededSize == nullptr)
 		return B_BAD_VALUE;
 
-	DIR* devDir = opendir("/dev");
-	if (!devDir)
+	DirCloser devDir(opendir("/dev"));
+	if (!devDir.IsSet())
 		return B_ERROR;
 
 	char devPath[PATH_MAX] = {0};
 	char devName[NAME_MAX] = {0};
 	struct dirent* entry;
 
-	while ((entry = readdir(devDir)) != nullptr) {
+	while ((entry = readdir(devDir.Get())) != nullptr) {
 		if (entry->d_name[0] == '.')
 			continue;
 
@@ -697,7 +686,6 @@ _kern_get_disk_device_data(partition_id deviceID, bool deviceOnly,
 			}
 		}
 	}
-	closedir(devDir);
 
 	if (devPath[0] == '\0')
 		return B_ENTRY_NOT_FOUND;
@@ -733,10 +721,10 @@ _kern_get_disk_device_data(partition_id deviceID, bool deviceOnly,
 
 	if (realSysName[0] == '\0') {
 		// Fallback when udev is unavailable: only resolves whole-disk ids.
-		DIR* sysDir = opendir(SYS_BLOCK_PATH);
-		if (sysDir) {
+		DirCloser sysDir(opendir(SYS_BLOCK_PATH));
+		if (sysDir.IsSet()) {
 			struct dirent* sysEntry;
-			while ((sysEntry = readdir(sysDir)) != nullptr) {
+			while ((sysEntry = readdir(sysDir.Get())) != nullptr) {
 				if (sysEntry->d_name[0] == '.')
 					continue;
 
@@ -755,7 +743,6 @@ _kern_get_disk_device_data(partition_id deviceID, bool deviceOnly,
 					}
 				}
 			}
-			closedir(sysDir);
 		}
 	}
 
@@ -885,22 +872,21 @@ _kern_register_file_device(const char* filename)
 	if (loopNum < 0)
 		return B_NO_MORE_FDS;
 
-	FileDiskDevice* fileDev = new FileDiskDevice();
+	ObjectDeleter<FileDiskDevice> fileDev(new FileDiskDevice());
 	strlcpy(fileDev->filePath, realPath, sizeof(fileDev->filePath));
 	fileDev->loopNumber = loopNum;
 	fileDev->isReadOnly = (access(realPath, W_OK) != 0);
 
 	status_t status = setup_loop_device(realPath, loopNum, fileDev->isReadOnly,
 		fileDev->loopPath, sizeof(fileDev->loopPath));
-	if (status != B_OK) {
-		delete fileDev;
+	if (status != B_OK)
 		return status;
-	}
 
 	fileDev->id = make_partition_id(fileDev->loopPath);
-	gFileDevices[fileDev->id] = fileDev;
+	FileDiskDevice* device = fileDev.Detach();
+	gFileDevices[device->id] = device;
 
-	return fileDev->id;
+	return device->id;
 }
 
 
@@ -1059,12 +1045,12 @@ _kern_get_partition_path(partition_id id, char* buffer, size_t bufferSize)
 	if (buffer == nullptr || bufferSize == 0)
 		return B_BAD_VALUE;
 
-	DIR* devDir = opendir("/dev");
-	if (!devDir)
+	DirCloser devDir(opendir("/dev"));
+	if (!devDir.IsSet())
 		return B_ERROR;
 
 	struct dirent* entry;
-	while ((entry = readdir(devDir)) != nullptr) {
+	while ((entry = readdir(devDir.Get())) != nullptr) {
 		if (entry->d_name[0] == '.')
 			continue;
 
@@ -1074,14 +1060,12 @@ _kern_get_partition_path(partition_id id, char* buffer, size_t bufferSize)
 		struct stat st;
 		if (stat(devPath, &st) == 0 && S_ISBLK(st.st_mode)) {
 			if ((partition_id)st.st_rdev == id) {
-				closedir(devDir);
 				if (strlcpy(buffer, devPath, bufferSize) >= bufferSize)
 					return B_BUFFER_OVERFLOW;
 				return B_OK;
 			}
 		}
 	}
-	closedir(devDir);
 
 	return B_ENTRY_NOT_FOUND;
 }

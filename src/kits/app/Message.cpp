@@ -2755,8 +2755,8 @@ BMessage::_SendMessage(port_id port, team_id portOwner, int32 token,
 
 	if (direct == NULL) {
 		// We need to acquire vrefs across process boundaries
+		vrefsAcquired = fVrefTickets == NULL;
 		_HandleMessageVRefs(const_cast<BMessage*>(this), true);
-		vrefsAcquired = true;
 
 		KTRACE("BMessage send remote: team: %ld, port: %ld, token: %ld, "
 			"message: '%c%c%c%c'", portOwner, port, token,
@@ -2773,7 +2773,8 @@ BMessage::_SendMessage(port_id port, team_id portOwner, int32 token,
 		} while (result == B_INTERRUPTED);
 		free(caps);
 
-		// If send failed then release the vrefs
+		// Release only the vrefs this send acquired, a retry still needs
+		// the ones the message owned.
 		if (result != B_OK && vrefsAcquired)
 			_HandleMessageVRefs(const_cast<BMessage*>(this), false);
 	}

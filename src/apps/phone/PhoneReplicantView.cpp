@@ -191,8 +191,10 @@ PhoneReplicantView::Draw(BRect updateRect)
 	SetHighColor(0, 0, 0);
 
 	BString label(B_TRANSLATE("Phone"));
-	if (!fStatus.IsEmpty())
-		label << ": " << fStatus;
+	if (!fStatus.IsEmpty()) {
+		label = B_TRANSLATE("Phone: %status%");
+		label.ReplaceFirst("%status%", fStatus.String());
+	}
 
 	DrawString(label.String(), BPoint(17, Bounds().Height() - 4));
 

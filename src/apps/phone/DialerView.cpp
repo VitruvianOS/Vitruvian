@@ -355,8 +355,10 @@ DialerView::MessageReceived(BMessage* message)
 				BString reason;
 				message->FindString("reason", &reason);
 				BString text(B_TRANSLATE("Operation failed"));
-				if (!reason.IsEmpty())
-					text << ": " << reason;
+				if (!reason.IsEmpty()) {
+					text = B_TRANSLATE("Operation failed: %reason%");
+					text.ReplaceFirst("%reason%", reason.String());
+				}
 				fStatusView->SetText(text.String());
 			}
 			_UpdateStatus();
@@ -493,8 +495,12 @@ DialerView::_UpdateStatus()
 			BString text(B_TRANSLATE("Ready"));
 			// SIP lines report no sampled signal.
 			if (strncmp(modem->Path(), "sip:", 4) != 0) {
-				text << " (" << modem->AccessTypeString() << " "
-					<< modem->SignalBars() << "/4)";
+				BString signal(B_TRANSLATE("(%type% %bars%/4)"));
+				signal.ReplaceFirst("%type%", modem->AccessTypeString());
+				BString bars;
+				bars << modem->SignalBars();
+				signal.ReplaceFirst("%bars%", bars.String());
+				text << " " << signal;
 			}
 			fStatusView->SetText(text.String());
 		}

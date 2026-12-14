@@ -17,3 +17,4 @@ target_include_directories(Phone PRIVATE
 	${CMAKE_CURRENT_SOURCE_DIR}
 )
 UsePrivateHeaders(Phone interface)
+DoCatalogs("x-vnd.vos-Phone" apps/phone)

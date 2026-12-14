@@ -1,22 +1,19 @@
-1	ukrainian	x-vnd.vos-FirstBootPrompt	2968754530
+1	ukrainian	x-vnd.vos-FirstBootPrompt	1594955628
 Japanese	KeymapNames		Японська
 US	KeymapNames		US - Американська
 Cancel	BootPromptWindow		Скасувати
 Esperanto	KeymapNames		Есперанто
 Belarusian	KeymapNames		Бiлоруська
-Brazilian	KeymapNames		Бразiльська
 Dvorak	KeymapNames		Дворак
 Polish	KeymapNames		Польська
 Latin-American	KeymapNames		Латино-американська
 Ukrainian	KeymapNames		Українська
 Russian (Yawert)	KeymapNames		Російська (фонетична)
 United-Kingdom	KeymapNames		Британська
-Welcome!	BootPromptWindow		Вітаємо!
 Turkish (Type-F)	KeymapNames		Турецька (Type-F)
 Serbian (Cyrillic)	KeymapNames		Сербська (Кирилиця)
 Belgian (point)	KeymapNames		Бельгійська (Крапка)
 Bulgarian (Cyrillic)	KeymapNames		Болгарська (Кирилиця)
-Finnish	KeymapNames		Фінська
 Swedish	KeymapNames		Шведська
 Svorak	KeymapNames		Сворак
 German	KeymapNames		Німецька
@@ -38,16 +35,13 @@ Belarusian (Latin)	KeymapNames		Білоруська (Латина)
 Belarusian (Mac)	KeymapNames		Білоруська (Mac)
 Hebrew	KeymapNames		Іврит
 Greek	KeymapNames		Грецька
-Croatian	KeymapNames		Хорватська
 Faeroese	KeymapNames		Фарерська
 Polish (Typewriter)	KeymapNames		Польська (Typewriter)
 French (Mac)	KeymapNames		Французька (Mac)
 Spanish	KeymapNames		Іспанська
-Try it out	BootPromptWindow		Спробуй
 Ukrainian (Mac)	KeymapNames		Українська (Mac)
 Estonian	KeymapNames		Естонська
 French (Bépo)	KeymapNames		Французька (Bépo)
-Restart system	BootPromptWindow		Перезапустити систему
 Serbian (Latin)	KeymapNames		Сербська (Латина)
 Russian (Typewriter)	KeymapNames		Російська (Typewriter)
 French	KeymapNames		Французька
@@ -72,7 +66,6 @@ Hungarian	KeymapNames		Угорська
 Install	BootPromptWindow		Інсталяція
 Irish	KeymapNames		Ірландська
 Romanian	KeymapNames		Румунська
-Are you sure you want to close this window? This will restart your system!	BootPromptWindow		Ви впевнені, що хочете закрити це вікно? Це призведе до перезапуску Вашої системи!
 Czech (Mac)	KeymapNames		Чеська (Mac)
 Macedonian	KeymapNames		Македонська
 Brazilian (ABNT2)	KeymapNames		Бразильська (Mac)

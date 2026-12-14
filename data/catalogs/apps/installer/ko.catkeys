@@ -1,75 +1,15 @@
-1	korean	x-vnd.vos-Installer	2762058751
+1	korean	x-vnd.vos-Installer	1714483229
 Performing installation.	InstallProgress		설치 진행 중입니다.
-Please close the DriveSetup window before closing the Installer window.	InstallerWindow		Installer 창을 닫기 전에 DriveSetup 창을 먼저 닫아 주십시오.
-No optional packages available.	PackagesView		사용 가능한 선택적 패키지가 없습니다.
-This operating system has to be installed on a partition that uses the Be File System, but there are currently no such partitions available on your system.	InstallerWindow		이 운영체제는 Be 파일 시스템을 사용하는 파티션에 설치되어야 합니다. 하지만 현재 시스템에 사용 가능한 파티션이 없습니다.
-The mount point could not be retrieved.	InstallProgress		마운트 지점을 가져올 수 없습니다.
-<none>	InstallerWindow	No partition available	<없음>
-Installation completed. Boot sector has been written to '%s'. Press 'Restart' to restart the computer or choose a new target volume to perform another installation.	InstallerWindow		설치가 완료되었습니다. '%s'에 부트 섹터가 기록되었습니다. '재시작' 버튼을 눌러 컴퓨터를 재시작 하거나 OS를 설치할 또 다른 파티션을 선택하십시오.
-Please choose target	InstallerWindow		설치할 위치를 선택하십시오
-Cancel	InstallProgress		취소
-Are you sure you want to to stop the installation?	InstallerWindow		정말 설치를 중단 하시겠습니까?
 Installer	System name		Installer
-Press the 'Begin' button to install from '%1s' onto '%2s'.	InstallerWindow		'%1s'을(를) '%2s'에 설치하려면 '시작' 버튼을 누르십시오.
-Are you sure you want to stop the installation?	InstallerWindow		정말 설치를 중단 하시겠습니까?
 README	InstallerApp		README
 Quit	InstallerWindow		종료
-Please close the BootManager window before closing the Installer window.	InstallerWindow		Installer 창을 닫기 전에 BootManager 창을 먼저 닫아 주십시오.
-Write boot sector to '%s'	InstallerWindow		부트 섹터를 '%s'에 기록하기
-Boot sector not written because of an internal error.	InstallProgress		내부 오류로 인해 부트 섹터가 기록되지 않았습니다.
-Choose the source and destination disk from the pop-up menus. Then click 'Begin'.	InstallerWindow		팝업 메뉴에서 원본과 목적지 디스크를 선택하십시오. 그 후 '시작'을 클릭하십시오.
-Running BootManager and DriveSetup…\n\nClose both applications to continue with the installation.	InstallerWindow		BootManager와 DriveSetup이 실행 중입니다…\n\n설치를 계속 하려면 두 응용 프로그램을 모두 닫으십시오.
-Click on 'Set up partitions…' to create one.	InstallerWindow		파티션을 생성하려면 '파티션 설정…'을 클릭하십시오.
-?? of ??	InstallerWindow	Unknown progress	?? / ??
 DriveSetup, the application to configure disk partitions, could not be launched.	InstallerWindow		디스크의 파티션을 설정하기 위한 응용 프로그램인 DriveSetup을 실행할 수 없습니다.
-Quit DriveSetup	InstallerWindow		DriveSetup 종료
-Write boot sector	InstallerWindow		부트 섹터 기록하기
-%1ld of %2ld	InstallerWindow	number of files copied	%1ld / %2ld
-Finishing installation.	InstallProgress		설치 완료 중입니다.
-Install from:	InstallerWindow		원본:
-Additional disk space required: 0.0 KiB	InstallerWindow		추가로 요구되는 디스크 용량: 0.0 KiB
-This is beta-quality software! It means there is a risk of losing important data. Make frequent backups! You have been warned.\n\n\n	InstallerApp		이 소프트웨어는 베타 버전입니다! 이는 중요한 데이터가 소실될 가능성이 있다는 뜻입니다. 백업을 자주 하십시오! 분명히 경고했습니다.\n\n\n
-???	InstallerWindow	Unknown currently copied item	???
-Install anyway	InstallProgress		무시하고 설치하기
-Hide optional packages	InstallerWindow		선택적 패키지 숨기기
-???	InstallerWindow	Unknown partition name	???
 Quit	InstallerApp		종료
-Quit BootManager and DriveSetup	InstallerWindow		BootManager와 DriveSetup 종료
-Error writing boot sector.	InstallProgress		부트 섹터 기록 중오류가 발생했습니다.
 OK	InstallerWindow		확인
-Try installing anyway	InstallProgress		무시하고 설치 시도
-Additional disk space required: %s	InstallerWindow		추가로 요구되는 디스크 용량: %s
-Stop	InstallerWindow	In alert after pressing Stop	정지
-Boot sector successfully written.	InstallProgress		부트 섹터가 성공적으로 기록되었습니다.
-Failed to launch BootManager	InstallerWindow		BootManager를 실행할 수 없습니다
-Writing bootsector.	InstallProgress		부트 섹터 기록 중.
-An error was encountered and the installation was not completed:\n\nError:  %s	InstallerWindow		오류가 발생하여 설치가 완료되지 않았습니다:\n\n오류:  %s
 Restart	InstallerWindow		재시작
-The disk can't be mounted. Please choose a different disk.	InstallProgress		디스크를 마운트 할 수 없습니다. 다른 디스크를 선택해 주십시오.
-Begin	InstallerWindow		시작
 Collecting copy information.	InstallProgress		복사 정보 모으는 중.
-Set up boot menu…	InstallerWindow		부트 메뉴 설정…
-Show optional packages	InstallerWindow		선택적인 패키지 보기
-No partitions have been found that are suitable for installation. Please set up partitions and format at least one partition with the Be File System.	InstallerWindow		설치하기에 적당한 파티션을 찾을 수 없습니다. 파티션을 생성하고 최소한 하나의 파티션은 Be 파일 시스템 형식으로 포맷 해 주십시오.
-The destination disk may not have enough space. Try choosing a different disk or choose to not install optional items.	InstallProgress		디스크에 충분한 공간이 없습니다. 다른 디스크를 선택하거나 선택적 항목들을 설치하지 않도록 설정 하십시오.
-Installation canceled.	InstallProgress		설치가 취소되었습니다.
-Stop	InstallerWindow		정지
 Cancel	InstallerWindow		취소
-Continue	InstallerWindow	In alert after pressing Stop	계속
-Scanning for disks…	InstallerWindow		디스크 검색중…
-Running DriveSetup…\n\nClose DriveSetup to continue with the installation.	InstallerWindow		DriveSetup이 실행 중입니다…\n\n설치를 계속 하려면 DriveSetup을 닫아 주십시오.
-The installation is not complete yet!\nAre you sure you want to stop it?	InstallerWindow		설치가 아직 완료되지 않았습니다!\n정말 중단 하시겠습니까?
-Running BootManager…\n\nClose BootManager to continue with the installation.	InstallerWindow		BootManager가 실행 중입니다…\n\n설치를 계속 하려면 BootManager를 닫아 주십시오.
-The partition can't be mounted. Please choose a different partition.	InstallProgress		파티션을 마운트 할 수 없습니다. 다른 파티션을 선택해 주십시오.
-Set up partitions…	InstallerWindow		파티션 설정…
-Install progress:  	InstallerWindow		설치 진행도:  
-You can't install the contents of a disk onto itself. Please choose a different disk.	InstallProgress		디스크의 내용을 자기 자신에게 설치할 수 없습니다. 다른 디스크를 선택 해 주십시오.
-Please close the BootManager and DriveSetup windows before closing the Installer window.	InstallerWindow		Installer 창을 닫기 전에 BootManager와 DriveSetup창을 닫아주십시오.
-Choose the source disk from the pop-up menu. Then click 'Begin'.	InstallerWindow		팝업 메뉴에서 원본 디스크를 선택한 후 '시작'을 클릭하십시오.
 OK	InstallProgress		확인
-Quit BootManager	InstallerWindow		BootManager 종료
-Onto:	InstallerWindow		다음 위치에:
 Tools	InstallerWindow		도구
 scanning…	InstallerWindow		탐색중…
-Choose the disk you want to install onto from the pop-up menu. Then click 'Begin'.	InstallerWindow		팝업 메뉴에서 설치하려고 하는 디스크를 선택 한 후 '시작'을 클릭하십시오.
 Continue	InstallerApp		계속

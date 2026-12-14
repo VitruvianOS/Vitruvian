@@ -1,90 +1,15 @@
-1	german	x-vnd.vos-Installer	1329577765
+1	german	x-vnd.vos-Installer	1714483229
 Performing installation.	InstallProgress		Installation läuft.
-Please close the DriveSetup window before closing the Installer window.	InstallerWindow		Das DriveSetup-Fenster muss geschlossen werden, bevor der Installer verlassen werden kann.
-No optional packages available.	PackagesView		Keine optionalen Pakete verfügbar.
-This operating system has to be installed on a partition that uses the Be File System, but there are currently no such partitions available on your system.	InstallerWindow		Das Betriebssystem benötigt eine mit dem Be File System formatierte Partition. Momentan gibt es auf diesem System aber keine solche Partition.
-The mount point could not be retrieved.	InstallProgress		Der Einhängeort wurde nicht gefunden.
-<none>	InstallerWindow	No partition available	<kein>
-Installation completed. Boot sector has been written to '%s'. Press 'Restart' to restart the computer or choose a new target volume to perform another installation.	InstallerWindow		Installation abgeschlossen. Der Bootsektor wurde nach '%s' geschrieben. 'Neustarten' klicken, um den Computer neu zu starten, oder eine andere Zielpartition für eine weitere Installation wählen.
-Are you sure you want to install onto the current boot disk? The %appname% will have to reboot your machine if you proceed.	InstallProgress		Soll tatsächlich auf das aktuelle Startlaufwerk installiert werden? %appname% müsste dann danach den Computer neustarten.
-Please choose target	InstallerWindow		Bitte Zielpartition auswählen
-Cancel	InstallProgress		Abbrechen
-Failed to rename existing loader!	InstallProgress		Vorhandener Loader konnte nicht umbenannt werden!
-Are you sure you want to to stop the installation?	InstallerWindow		Soll die Installation tatsächlich abgebrochen werden?
 Installer	System name		Installer
-EFI loader successfully installed!	InstallProgress		Der EFI Loader wurde erfolgreich installiert!
-Press the 'Begin' button to install from '%1s' onto '%2s'.	InstallerWindow		'Start' klicken, um die Installation von '%1s' nach '%2s' durchzuführen.
-Failed to read EFI loader file!	InstallProgress		Die EFI Loader-Datei konnte nicht geladen werden!
-Are you sure you want to stop the installation?	InstallerWindow		Soll die Installation tatsächlich gestoppt werden?
-Failed to create EFI loader directory!	InstallProgress		Der EFI Loader-Ordner konnte nicht erstellt werden!
 README	InstallerApp		LIESMICH
 Quit	InstallerWindow		Beenden
-Please close the BootManager window before closing the Installer window.	InstallerWindow		Bitte BootManager vor dem Installer-Fenster schließen.
-Write boot sector to '%s'	InstallerWindow		Bootsektor auf '%s' schreiben
-Boot sector not written because of an internal error.	InstallProgress		Der Bootsektor konnte aufgrund eines internen Fehlers nicht geschrieben werden.
-Choose the source and destination disk from the pop-up menus. Then click 'Begin'.	InstallerWindow		Bitte Quelllaufwerk aus dem Menü wählen. Danach auf 'Start' klicken.
-Running BootManager and DriveSetup…\n\nClose both applications to continue with the installation.	InstallerWindow		BootManager und DriveSetup laufen …\n\nBeide Anwendungen müssen beendet werden, um mit der Installation fortzufahren.
-Click on 'Set up partitions…' to create one.	InstallerWindow		Auf 'Partitionen einrichten …' klicken, um eine anzulegen.
-?? of ??	InstallerWindow	Unknown progress	?? von ??
 DriveSetup, the application to configure disk partitions, could not be launched.	InstallerWindow		DriveSetup, die Anwendung zur Konfiguration von Partitionen, konnte nicht gestartet werden.
-Quit DriveSetup	InstallerWindow		DriveSetup beenden
-Installation completed. Boot sector has been written to '%s'. Press 'Quit' to leave the %appname% or choose a new target volume to perform another installation.	InstallerWindow		Installation abgeschlossen. Der Bootsektor wurde nach '%s' geschrieben. 'Beenden' klicken, um %appname% zu verlassen, oder eine andere Zielpartition für eine weitere Installation auswählen.
-Write boot sector	InstallerWindow		Bootsektor schreiben
-%1ld of %2ld	InstallerWindow	number of files copied	%1ld von %2ld
-Finishing installation.	InstallProgress		Installation wird abgeschlossen.
-Install from:	InstallerWindow		Installieren von:
-Additional disk space required: 0.0 KiB	InstallerWindow		Zusätzlich benötigter Speicherplatz: 0.0 KiB
-This is beta-quality software! It means there is a risk of losing important data. Make frequent backups! You have been warned.\n\n\n	InstallerApp		Dies ist eine Beta-Version! Es besteht ein gewisses Risiko, dass wichtige Daten verloren gehen können. Man sollte seine Daten unbedingt regelmäßig sichern!\n\n\n
-???	InstallerWindow	Unknown currently copied item	???
-Rename	InstallProgress		Umbenennen
-Install anyway	InstallProgress		Trotzdem installieren
-Unknown type	InstallProgress	Partition content type	Unbekannter Typ
-Hide optional packages	InstallerWindow		Optionale Pakete ausblenden
-???	InstallerWindow	Unknown partition name	???
-Failed to copy EFI loader to selected partition!	InstallProgress		Der EFI Loader konnte nicht auf die gewählte Partition kopiert werden!
 Quit	InstallerApp		Beenden
-Quit BootManager and DriveSetup	InstallerWindow		BootManager und DriveSetup beenden
-Error writing boot sector.	InstallProgress		Fehler beim Schreiben des Bootsektors.
 OK	InstallerWindow		OK
-Failed to find EFI loader file!	InstallProgress		Die EFI Loader-Datei wurde nicht gefunden!
-Try installing anyway	InstallProgress		Trotzdem eine Installation probieren
-Additional disk space required: %s	InstallerWindow		Zusätzlich benötigter Speicherplatz: %s
-Stop	InstallerWindow	In alert after pressing Stop	Installation abbrechen
-Boot sector successfully written.	InstallProgress		Der Bootsektor wurde erfolgreich geschrieben.
-Failed to launch BootManager	InstallerWindow		BootManager konnte nicht gestartet werden
-Install EFI loader	InstallerWindow		EFI Loader installieren
-Writing bootsector.	InstallProgress		Bootsektor wird geschrieben.
-An error was encountered and the installation was not completed:\n\nError:  %s	InstallerWindow		Es trat ein Fehler auf und die Installation konnte nicht abgeschlossen werden:\n\nFehler:  %s
 Restart	InstallerWindow		Neustarten
- (boot disk)	InstallProgress	Marks EFI partitions on boot disk - preserve leading space	 (Boot-Disk)
-The disk can't be mounted. Please choose a different disk.	InstallProgress		Das Laufwerk konnte nicht eingehängt werden. Bitte ein anderes Laufwerk wählen.
-Begin	InstallerWindow		Start
 Collecting copy information.	InstallProgress		Es werden Infos über zu kopierende Dateien gesammelt.
-Set up boot menu…	InstallerWindow		Bootmenü einrichten …
-Show optional packages	InstallerWindow		Optionale Pakete einblenden
-No partitions have been found that are suitable for installation. Please set up partitions and format at least one partition with the Be File System.	InstallerWindow		Für die Installation wurden keine brauchbaren Partitionen gefunden. Bitte Partitionen erstellen und zumindest eine mit dem 'Be File System' formatieren.
-The destination disk may not have enough space. Try choosing a different disk or choose to not install optional items.	InstallProgress		Auf der Zielpartition ist anscheinend nicht genügend Platz. Entweder eine andere Partition wählen oder einige optionale Pakete deaktivieren.
-Installation canceled.	InstallProgress		Installation abgebrochen.
-Stop	InstallerWindow		Anhalten
 Cancel	InstallerWindow		Abbrechen
-Continue	InstallerWindow	In alert after pressing Stop	Fortsetzen
-Scanning for disks…	InstallerWindow		Es wird nach Laufwerken gesucht …
-Running DriveSetup…\n\nClose DriveSetup to continue with the installation.	InstallerWindow		DriveSetup läuft …\n\nDriveSetup schließen, um mit der Installation fortzufahren.
-The installation is not complete yet!\nAre you sure you want to stop it?	InstallerWindow		Die Installation läuft noch!\nSoll die Installation tatsächlich abgebrochen werden?
-Running BootManager…\n\nClose BootManager to continue with the installation.	InstallerWindow		BootManager läuft …\n\nBootManager muss beendet werden, um mit der Installation fortzufahren.
-The partition can't be mounted. Please choose a different partition.	InstallProgress		Die Partition konnte nicht eingehangen werden. Bitte eine andere Partition auswählen.
-Set up partitions…	InstallerWindow		Partitionen einrichten …
-Install progress:  	InstallerWindow		Installationsverlauf: 
-You can't install the contents of a disk onto itself. Please choose a different disk.	InstallProgress		Der Inhalt einer Partition kann nicht auf sich selbst installiert werden. Bitte eine andere Zielpartition wählen.
-An EFI loader is already installed on the selected partition! Would you like to rename it?	InstallProgress		Auf der gewählten Partition befindet sich bereits ein EFI Loader! Soll er umbenannt werden?
-Please close the BootManager and DriveSetup windows before closing the Installer window.	InstallerWindow		Bitte BootManger und DriveSetup vor dem Installer-Fenster schließen.
-Choose the source disk from the pop-up menu. Then click 'Begin'.	InstallerWindow		Bitte Quelllaufwerk aus dem Menü wählen. Danach auf 'Start' klicken.
-No valid EFI system data partitions found	InstallerWindow		Es wurde keine gültige EFI Systemdaten-Partition gefunden
 OK	InstallProgress		OK
-Quit BootManager	InstallerWindow		BootManager beenden
-Onto:	InstallerWindow		Nach:
 Tools	InstallerWindow		Werkzeuge
 scanning…	InstallerWindow		Untersuchung läuft …
-Failed to access installation destination!	InstallProgress		Auf das Installations-Ziel konnte nicht zugegriffen werden!
-Choose the disk you want to install onto from the pop-up menu. Then click 'Begin'.	InstallerWindow		Bitte die Zielpartition aus dem Menü wählen. Danach auf 'Start' klicken.
 Continue	InstallerApp		Weiter

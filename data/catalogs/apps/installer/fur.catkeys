@@ -1,90 +1,15 @@
-1	friulian	x-vnd.vos-Installer	1329577765
+1	friulian	x-vnd.vos-Installer	1714483229
 Performing installation.	InstallProgress		Esecuzion de instalazion.
-Please close the DriveSetup window before closing the Installer window.	InstallerWindow		Par plasê siere il barcon di Gjestion disc prime di sierâ chel dal Instaladôr.
-No optional packages available.	PackagesView		Nissun pachet facoltatîf disponibil.
-This operating system has to be installed on a partition that uses the Be File System, but there are currently no such partitions available on your system.	InstallerWindow		Al è necessari instalâ chest sisteme operatîf suntune partizion che e dopre il Be File System, ma in chest moment no esistin partizions disponibilis sul sisteme di chel gjenar.
-The mount point could not be retrieved.	InstallProgress		Impussibil recuperâ il pont di montaç.
-<none>	InstallerWindow	No partition available	<nissune>
-Installation completed. Boot sector has been written to '%s'. Press 'Restart' to restart the computer or choose a new target volume to perform another installation.	InstallerWindow		Instalazion completade. Il setôr di inviament (boot) al è stât scrit su '%s'. Frache 'Torne invie' par tornâ a inviâ il computer o sielç un gnûf volum di destinazion par eseguî une altre instalazion.
-Are you sure you want to install onto the current boot disk? The %appname% will have to reboot your machine if you proceed.	InstallProgress		Instalâ pardabon in chest disc di inviament? L'%appname% al varà di tornâ a inviâ la machine se tu continuis.
-Please choose target	InstallerWindow		Sielç la destinazion
-Cancel	InstallProgress		Anule
-Failed to rename existing loader!	InstallProgress		Nol è stât pussibil cambiâ non al cjariadôr esistent!
-Are you sure you want to to stop the installation?	InstallerWindow		Interompi pardabon la instalazion?
 Installer	System name		Instaladôr
-EFI loader successfully installed!	InstallProgress		Cjariadôr EFI instalât cun sucès!
-Press the 'Begin' button to install from '%1s' onto '%2s'.	InstallerWindow		Frache il boton 'Scomence' par instalâ di '%1s' su '%2s'.
-Failed to read EFI loader file!	InstallProgress		Impussibil lei il file dal cjariadôr EFI!
-Are you sure you want to stop the installation?	InstallerWindow		Interompi pardabon la instalazion?
-Failed to create EFI loader directory!	InstallProgress		Impussibil creâ la cartele pal cjariadôr EFI!
 README	InstallerApp		LEIMI
 Quit	InstallerWindow		Jes
-Please close the BootManager window before closing the Installer window.	InstallerWindow		Siere il barcon di Gjestôr di inviament prime di sierâ il barcon dal Instaladôr.
-Write boot sector to '%s'	InstallerWindow		Scriture setôr di inviament su '%s'
-Boot sector not written because of an internal error.	InstallProgress		Il setôr di inviament nol è stât scrit par vie di un erôr interni.
-Choose the source and destination disk from the pop-up menus. Then click 'Begin'.	InstallerWindow		Sielç la sorzint e il disc di destinazion dai menûs a tende. Dopo fâs clic su 'Scomence'.
-Running BootManager and DriveSetup…\n\nClose both applications to continue with the installation.	InstallerWindow		In esecuzion Gjestôr di inviament e Gjestion disc…\n\nSiere dutis dôs lis aplicazions par continuâ cu la instalazion.
-Click on 'Set up partitions…' to create one.	InstallerWindow		Fâs clic su "Configure partizion…" par creânt une.
-?? of ??	InstallerWindow	Unknown progress	?? di ??
 DriveSetup, the application to configure disk partitions, could not be launched.	InstallerWindow		Impussibil inviâ Gjestion disc, la aplicazion par configurâ lis partizions dai discs.
-Quit DriveSetup	InstallerWindow		Jes di Gjestion disc
-Installation completed. Boot sector has been written to '%s'. Press 'Quit' to leave the %appname% or choose a new target volume to perform another installation.	InstallerWindow		Instalazion completade. Il setôr di inviament al è stât scrit su '%s'. Frache 'Jes' par lâ fûr di %appname% o sielç un gnûf volum di destinazion par fâ une altre instalazion.
-Write boot sector	InstallerWindow		Scrîf setôr di inviament
-%1ld of %2ld	InstallerWindow	number of files copied	%1ld di %2ld
-Finishing installation.	InstallProgress		Daûr a completâ la instalazion.
-Install from:	InstallerWindow		Instale di:
-Additional disk space required: 0.0 KiB	InstallerWindow		Spazi in plui domandât sul disc: 0.0 KiB
-This is beta-quality software! It means there is a risk of losing important data. Make frequent backups! You have been warned.\n\n\n	InstallerApp		Chest software al è ancjemò in version beta! Che al significhe che al esist il pericul di pierdi dâts impuartants. Fait dispès copiis di backup! O sês stâts visâts.\n\n\n
-???	InstallerWindow	Unknown currently copied item	???
-Rename	InstallProgress		Cambie non
-Install anyway	InstallProgress		Instale distès
-Unknown type	InstallProgress	Partition content type	Gjenar no cognossût
-Hide optional packages	InstallerWindow		Plate pachets facoltatîfs
-???	InstallerWindow	Unknown partition name	???
-Failed to copy EFI loader to selected partition!	InstallProgress		Impussibil copiâ il cjariadôr EFI te partizion selezionade!
 Quit	InstallerApp		Jes
-Quit BootManager and DriveSetup	InstallerWindow		Jes di Gjestôr di inviament e Gjestion disc
-Error writing boot sector.	InstallProgress		Erôr tal scrivi il setôr di inviament.
 OK	InstallerWindow		Va ben
-Failed to find EFI loader file!	InstallProgress		Impussibil cjatâ il file dal cjariadôr EFI!
-Try installing anyway	InstallProgress		Prove a instalâ distès
-Additional disk space required: %s	InstallerWindow		Al covente plui spazi sul disc: %s
-Stop	InstallerWindow	In alert after pressing Stop	Ferme
-Boot sector successfully written.	InstallProgress		Setôr di inviament scrit cun sucès.
-Failed to launch BootManager	InstallerWindow		Impussibil inviâ Gjestôr di inviament
-Install EFI loader	InstallerWindow		Instale cjariadôr EFI
-Writing bootsector.	InstallProgress		Scriture dal setôr di inviament.
-An error was encountered and the installation was not completed:\n\nError:  %s	InstallerWindow		Al è vignût fûr un erôr e la instalazion no je stade completade:\n\nErôr:   %s
 Restart	InstallerWindow		Torne invie
- (boot disk)	InstallProgress	Marks EFI partitions on boot disk - preserve leading space	 (disc di inviament)
-The disk can't be mounted. Please choose a different disk.	InstallProgress		Impussibil montâ il disc. Sielç un altri disc.
-Begin	InstallerWindow		Scomence
 Collecting copy information.	InstallProgress		Daûr a dâ dongje lis informazions de copie.
-Set up boot menu…	InstallerWindow		Configure menù di inviament…
-Show optional packages	InstallerWindow		Mostre pachets facoltatîfs
-No partitions have been found that are suitable for installation. Please set up partitions and format at least one partition with the Be File System.	InstallerWindow		No je stade cjatade nissune partizion adate ae instalazion. Par plasê, configure lis partizions e formate almancul une partizion cul formât Be File System.
-The destination disk may not have enough space. Try choosing a different disk or choose to not install optional items.	InstallProgress		Al è pussibil che il disc di destinazion nol vedi vonde spazi. Prove a sielzi un disc diferent o sielç di no instalâ elements facoltatîfs.
-Installation canceled.	InstallProgress		Instalazion anulade.
-Stop	InstallerWindow		Ferme
 Cancel	InstallerWindow		Anule
-Continue	InstallerWindow	In alert after pressing Stop	Continue
-Scanning for disks…	InstallerWindow		Scansion dai discs…
-Running DriveSetup…\n\nClose DriveSetup to continue with the installation.	InstallerWindow		Esecuzion di Gjestion disc…\n\nSiere Gjestion disc par continuâ cu la instalazion.
-The installation is not complete yet!\nAre you sure you want to stop it?	InstallerWindow		La instalazion no je ancjemò complete!\nPardabon fermâle?
-Running BootManager…\n\nClose BootManager to continue with the installation.	InstallerWindow		In esecuzion Gjestôr di inviament…\n\nSiere Gjestôr di inviament par continuâ cu la instalazion.
-The partition can't be mounted. Please choose a different partition.	InstallProgress		Impussibil montâ la partizion. Sielç une altre partizion.
-Set up partitions…	InstallerWindow		Configure partizions…
-Install progress:  	InstallerWindow		Avanzament de instalazion:  
-You can't install the contents of a disk onto itself. Please choose a different disk.	InstallProgress		No tu puedis instalâ i contignûts di un disc su se stes. Sielç un altri disc.
-An EFI loader is already installed on the selected partition! Would you like to rename it?	InstallProgress		Un cjariadôr EFI al è za instalât te partizion selezionade! Desideristu cambiâi non?
-Please close the BootManager and DriveSetup windows before closing the Installer window.	InstallerWindow		Siere i barcons di Gjestôr di inviament e Gjestion disc prime di sierâ il barcon dal Instaladôr.
-Choose the source disk from the pop-up menu. Then click 'Begin'.	InstallerWindow		Sielç il disc sorzint dal menù a tende. Dopo fâs clic su 'Scomence'.
-No valid EFI system data partitions found	InstallerWindow		No je stade cjatade nissune partizion valide pai dâts di sisteme EFI
 OK	InstallProgress		Va ben
-Quit BootManager	InstallerWindow		Jes di Gjestôr di inviament
-Onto:	InstallerWindow		Su:
 Tools	InstallerWindow		Struments
 scanning…	InstallerWindow		scansion…
-Failed to access installation destination!	InstallProgress		Impussibil acedi ae destinazion di instalazion!
-Choose the disk you want to install onto from the pop-up menu. Then click 'Begin'.	InstallerWindow		Sielç dal menù a tende il disc dulà che tu desideris lâ a instalâ. Dopo fâs clic su 'Scomence'.
 Continue	InstallerApp		Continue

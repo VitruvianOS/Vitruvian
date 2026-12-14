@@ -1,22 +1,19 @@
-1	japanese	x-vnd.vos-FirstBootPrompt	2968754530
+1	japanese	x-vnd.vos-FirstBootPrompt	1594955628
 Japanese	KeymapNames		日本語
 US	KeymapNames		英語 (US)
 Cancel	BootPromptWindow		キャンセル
 Esperanto	KeymapNames		エスペラント語
 Belarusian	KeymapNames		ベラルーシ語
-Brazilian	KeymapNames		ブラジル語
 Dvorak	KeymapNames		Dvorak
 Polish	KeymapNames		ポーランド語
 Latin-American	KeymapNames		ラテンアメリカ言語
 Ukrainian	KeymapNames		ウクライナ語
 Russian (Yawert)	KeymapNames		ロシア語 (Yawert)
 United-Kingdom	KeymapNames		英語 (United-Kingdom)
-Welcome!	BootPromptWindow		ようこそ!
 Turkish (Type-F)	KeymapNames		トルコ語 (Type-F)
 Serbian (Cyrillic)	KeymapNames		セルビア語 (Cyrillic)
 Belgian (point)	KeymapNames		ベルギー語 (point)
 Bulgarian (Cyrillic)	KeymapNames		ブルガリア語 (Cyrillic)
-Finnish	KeymapNames		フィンランド語
 Swedish	KeymapNames		スウェーデン語
 Svorak	KeymapNames		Svorak
 German	KeymapNames		ドイツ語
@@ -38,16 +35,13 @@ Belarusian (Latin)	KeymapNames		ベラルーシ語 (Latin)
 Belarusian (Mac)	KeymapNames		ベラルーシ語 (Mac)
 Hebrew	KeymapNames		ヘブライ語
 Greek	KeymapNames		ギリシア語
-Croatian	KeymapNames		クロアチア語
 Faeroese	KeymapNames		フェロー語
 Polish (Typewriter)	KeymapNames		ポーランド語 (Typewriter)
 French (Mac)	KeymapNames		フランス語 (Mac)
 Spanish	KeymapNames		スペイン語
-Try it out	BootPromptWindow		試してみる
 Ukrainian (Mac)	KeymapNames		ウクライナ語 (Mac)
 Estonian	KeymapNames		エストニア語
 French (Bépo)	KeymapNames		フランス語 (Bépo)
-Restart system	BootPromptWindow		システムの再起動
 Serbian (Latin)	KeymapNames		セルビア語 (Latin)
 Russian (Typewriter)	KeymapNames		ロシア語 (Typewriter)
 French	KeymapNames		フランス語
@@ -72,7 +66,6 @@ Hungarian	KeymapNames		ハンガリー語
 Install	BootPromptWindow		インストール
 Irish	KeymapNames		アイルランド語
 Romanian	KeymapNames		ルーマニア語
-Are you sure you want to close this window? This will restart your system!	BootPromptWindow		本当にこのウィンドウを閉じてもいいですか? システムが再起動します!
 Czech (Mac)	KeymapNames		チェコ語 (Mac)
 Macedonian	KeymapNames		マケドニア語
 Brazilian (ABNT2)	KeymapNames		ブラジル語 (ABNT2)

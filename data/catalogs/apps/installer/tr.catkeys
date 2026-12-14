@@ -1,90 +1,15 @@
-1	turkish	x-vnd.vos-Installer	1329577765
+1	turkish	x-vnd.vos-Installer	1714483229
 Performing installation.	InstallProgress		Kuruluyor…
-Please close the DriveSetup window before closing the Installer window.	InstallerWindow		V\\OS Kur penceresini kapatmadan önce Disk İzlencesi penceresini kapatın.
-No optional packages available.	PackagesView		İsteğe bağlı paket yok.
-This operating system has to be installed on a partition that uses the Be File System, but there are currently no such partitions available on your system.	InstallerWindow		Bu işletim sistemi, Be Dosya Sistemi kullanan bir bölüntüye kurulmalı; ancak sisteminizde böyle bir bölüntü yok.
-The mount point could not be retrieved.	InstallProgress		Bağlama noktası bulunup getirilemedi.
-<none>	InstallerWindow	No partition available	<yok>
-Installation completed. Boot sector has been written to '%s'. Press 'Restart' to restart the computer or choose a new target volume to perform another installation.	InstallerWindow		Kurulum tamamlandı. Önyükleme dilimi “%s” konumuna yazıldı. Bilgisayarı yeniden başlatmak için “Yeniden başlat”a tıklayın veya başka bir kurulum için yeni bir hedef bölüm seçin.
-Are you sure you want to install onto the current boot disk? The %appname% will have to reboot your machine if you proceed.	InstallProgress		Geçerli önyükleme diskine kurmak istediğinizden emin misiniz? Bu şekilde sürdürürseniz %appname% makinenizi yeniden başlatmak durumunda kalacaktır.
-Please choose target	InstallerWindow		Lütfen hedef seçin
-Cancel	InstallProgress		Vazgeç
-Failed to rename existing loader!	InstallProgress		Var olan yükleyici yeniden adlandırılamadı!
-Are you sure you want to to stop the installation?	InstallerWindow		Kurulumu durdurmak istediğinizden emin misiniz?
 Installer	System name		V\\OS Kur
-EFI loader successfully installed!	InstallProgress		EFI yükleyicisi başarıyla kuruldu!
-Press the 'Begin' button to install from '%1s' onto '%2s'.	InstallerWindow		“1%s” → “%2s” kurulumunu başlatmak için “Başlat”a basın.
-Failed to read EFI loader file!	InstallProgress		EFI yükleyicisi dosyası okunamadı!
-Are you sure you want to stop the installation?	InstallerWindow		Kurulumu durdurmak istediğinizden emin misiniz?
-Failed to create EFI loader directory!	InstallProgress		EFI yükleyicisi dizini oluşturulamadı!
 README	InstallerApp		BENİOKU
 Quit	InstallerWindow		Çık
-Please close the BootManager window before closing the Installer window.	InstallerWindow		V\\OS Kur penceresini kapatmadan önce Önyükleme Yöneticisi penceresini kapatın.
-Write boot sector to '%s'	InstallerWindow		Önyükleme alanını “%s” içine yaz
-Boot sector not written because of an internal error.	InstallProgress		Bir iç hatadan dolayı önyükleme alanı yazılamadı.
-Choose the source and destination disk from the pop-up menus. Then click 'Begin'.	InstallerWindow		Açılır menülerden kaynak ve hedef diski seçin. Sonrasında “Başlat”a tıklayın.
-Running BootManager and DriveSetup…\n\nClose both applications to continue with the installation.	InstallerWindow		Önyükleme Yöneticisi ve Disk İzlencesi çalışıyor…\n\nKurulumu sürdürmek için her iki uygulamayı da kapatın.
-Click on 'Set up partitions…' to create one.	InstallerWindow		Bir tane oluşturmak için “Bölüntüleri ayarla…”ya tıklayın.
-?? of ??	InstallerWindow	Unknown progress	??/??
 DriveSetup, the application to configure disk partitions, could not be launched.	InstallerWindow		Disk İzlencesi açılamadı.
-Quit DriveSetup	InstallerWindow		Disk İzlencesi’nden çık
-Installation completed. Boot sector has been written to '%s'. Press 'Quit' to leave the %appname% or choose a new target volume to perform another installation.	InstallerWindow		Kurulum tamamlandı. Önyükleme dilimi “%s” konumuna yazıldı. %appname% uygulamasından çıkmak için “Çık”a tıklayın veya başka bir kurulum için yeni bir hedef bölüm seçin.
-Write boot sector	InstallerWindow		Önyükleme alanını yaz
-%1ld of %2ld	InstallerWindow	number of files copied	%1ld/%2ld
-Finishing installation.	InstallProgress		Kurulum tamamlanıyor…
-Install from:	InstallerWindow		Şuradan kur:
-Additional disk space required: 0.0 KiB	InstallerWindow		Gereken ek disk alanı: 0,0 KiB
-This is beta-quality software! It means there is a risk of losing important data. Make frequent backups! You have been warned.\n\n\n	InstallerApp		Bu yazılım geliştirilme aşamasında olup verilerinizin kaybolma riski vardır! Sık sık yedek almayı unutmayın! Demedi demeyin sonra.\n\n\n
-???	InstallerWindow	Unknown currently copied item	???
-Rename	InstallProgress		Yeniden adlandır
-Install anyway	InstallProgress		Yine de kur
-Unknown type	InstallProgress	Partition content type	Bilinmeyen tür
-Hide optional packages	InstallerWindow		İsteğe bağlı paketleri gizle
-???	InstallerWindow	Unknown partition name	???
-Failed to copy EFI loader to selected partition!	InstallProgress		EFI yükleyicisi seçili bölüntüye kopyalanamadı!
 Quit	InstallerApp		Çık
-Quit BootManager and DriveSetup	InstallerWindow		Önyükleme Yöneticisi’nden ve Disk İzlencesi’nden çık
-Error writing boot sector.	InstallProgress		Önyükleme alanı yazılırken hata.
 OK	InstallerWindow		Tamam
-Failed to find EFI loader file!	InstallProgress		EFI yükleyicisi dosyası bulunamadı!
-Try installing anyway	InstallProgress		Yine de kurmayı dene
-Additional disk space required: %s	InstallerWindow		Gereken ek disk alanı: %s
-Stop	InstallerWindow	In alert after pressing Stop	Durdur
-Boot sector successfully written.	InstallProgress		Önyükleme alanı başarıyla yazıldı.
-Failed to launch BootManager	InstallerWindow		Önyükleme Yöneticisi başlatılamadı
-Install EFI loader	InstallerWindow		EFI yükleyicisi kur
-Writing bootsector.	InstallProgress		Önyükleme alanı yazılıyor.
-An error was encountered and the installation was not completed:\n\nError:  %s	InstallerWindow		Bir hatadan dolayı kurulum tamamlanamadı:\n\nHata:  %s
 Restart	InstallerWindow		Yeniden başlat
- (boot disk)	InstallProgress	Marks EFI partitions on boot disk - preserve leading space	 (önyükleme diski)
-The disk can't be mounted. Please choose a different disk.	InstallProgress		Disk bağlanamıyor. Lütfen başka bir disk seçin.
-Begin	InstallerWindow		Başlat
 Collecting copy information.	InstallProgress		Kopya bilgisi toplanıyor…
-Set up boot menu…	InstallerWindow		Önyükleme menüsünü ayarla…
-Show optional packages	InstallerWindow		İsteğe bağlı paketleri göster
-No partitions have been found that are suitable for installation. Please set up partitions and format at least one partition with the Be File System.	InstallerWindow		Kurulum için uygun bir disk bölümü bulunamadı. Lütfen bölümlerinizi ayarlayın ve en az bir bölümü Be Dosya Sistemi ile biçimlendirin.
-The destination disk may not have enough space. Try choosing a different disk or choose to not install optional items.	InstallProgress		Hedef diskte yeteri kadar boş alan olmayabilir. Başka bir disk seçin veya isteğe bağlı kurmaları gözden geçirin.
-Installation canceled.	InstallProgress		Kurulum iptal edildi.
-Stop	InstallerWindow		Durdur
 Cancel	InstallerWindow		Vazgeç
-Continue	InstallerWindow	In alert after pressing Stop	Sürdür
-Scanning for disks…	InstallerWindow		Diskler taranıyor…
-Running DriveSetup…\n\nClose DriveSetup to continue with the installation.	InstallerWindow		Disk İzlencesi çalışıyor…\n\nKurulumu sürdürmek için Disk İzlencesi’ni kapatın.
-The installation is not complete yet!\nAre you sure you want to stop it?	InstallerWindow		Kurulum henüz tamamlanmadı!\nDurdurmak istediğinizden emin misiniz?
-Running BootManager…\n\nClose BootManager to continue with the installation.	InstallerWindow		Önyükleme Yöneticisi çalışıyor…\n\nKurulumu sürdürmek için Önyükleme Yöneticisi’ni kapatın.
-The partition can't be mounted. Please choose a different partition.	InstallProgress		Bölüntü bağlanamıyor. Lütfen başka bir tane seçin.
-Set up partitions…	InstallerWindow		Bölüntüleri ayarla…
-Install progress:  	InstallerWindow		Kuruluyor:  
-You can't install the contents of a disk onto itself. Please choose a different disk.	InstallProgress		Bir diskin içeriğini kendi üzerine kuramazsınız. Lütfen başka bir disk seçin.
-An EFI loader is already installed on the selected partition! Would you like to rename it?	InstallProgress		Seçili bölüntüde bir EFI yükleyicisi halihazırda kurulu! Onu yeniden adlandırmak ister misiniz?
-Please close the BootManager and DriveSetup windows before closing the Installer window.	InstallerWindow		V\\OS Kur penceresini kapatmadan önce lütfen Önyükleme Yöneticisi ve Disk İzlencesi pencerelerini kapatın.
-Choose the source disk from the pop-up menu. Then click 'Begin'.	InstallerWindow		Açılır menüden kaynak diski seçin. Sonrasında “Başlat”a tıklayın.
-No valid EFI system data partitions found	InstallerWindow		Bulunan geçerli EFI sistem verisi bölüntüsü yok
 OK	InstallProgress		Tamam
-Quit BootManager	InstallerWindow		Önyükleme Yöneticisi’nden Çık
-Onto:	InstallerWindow		Şuraya:
 Tools	InstallerWindow		Araçlar
 scanning…	InstallerWindow		taranıyor…
-Failed to access installation destination!	InstallProgress		Kurulum hedef konumuna erişilemedi!
-Choose the disk you want to install onto from the pop-up menu. Then click 'Begin'.	InstallerWindow		Açılır menüden üzerine kurmak istediğiniz diski seçin. Sonrasında “Başlat”a tıklayın.
 Continue	InstallerApp		Sürdür

@@ -1,22 +1,19 @@
-1	swedish	x-vnd.vos-FirstBootPrompt	2968754530
+1	swedish	x-vnd.vos-FirstBootPrompt	1594955628
 Japanese	KeymapNames		Japanska
 US	KeymapNames		US
 Cancel	BootPromptWindow		Avbryt
 Esperanto	KeymapNames		Esperanto
 Belarusian	KeymapNames		Vitryska
-Brazilian	KeymapNames		Brasilianska
 Dvorak	KeymapNames		Dvorak
 Polish	KeymapNames		Polska
 Latin-American	KeymapNames		Latinamerikansk
 Ukrainian	KeymapNames		Ukrainska
 Russian (Yawert)	KeymapNames		Ryska (Yawert)
 United-Kingdom	KeymapNames		Storbritannien
-Welcome!	BootPromptWindow		Välkommen!
 Turkish (Type-F)	KeymapNames		Turkiska (Typ-F)
 Serbian (Cyrillic)	KeymapNames		Serbiska (Kyrilliska)
 Belgian (point)	KeymapNames		Belgiska (punkt)
 Bulgarian (Cyrillic)	KeymapNames		Bulgariska (Kyrilliska)
-Finnish	KeymapNames		Finska
 Swedish	KeymapNames		Svenska
 Svorak	KeymapNames		Svorak
 German	KeymapNames		Tyska
@@ -38,16 +35,13 @@ Belarusian (Latin)	KeymapNames		Vitryska (Latin)
 Belarusian (Mac)	KeymapNames		Vitryska (Mac)
 Hebrew	KeymapNames		Hibreiska
 Greek	KeymapNames		Grekiska
-Croatian	KeymapNames		Kroatiska
 Faeroese	KeymapNames		Färöisk
 Polish (Typewriter)	KeymapNames		Polska (skrivmaskin)
 French (Mac)	KeymapNames		Franska (Mac)
 Spanish	KeymapNames		Spanska
-Try it out	BootPromptWindow		Testa
 Ukrainian (Mac)	KeymapNames		Ukrainska (Mac)
 Estonian	KeymapNames		Estländska
 French (Bépo)	KeymapNames		Franska (Bépo)
-Restart system	BootPromptWindow		Starta om systemet
 Serbian (Latin)	KeymapNames		Serbiska (Latin)
 Russian (Typewriter)	KeymapNames		ryska (skrivmaskin)
 French	KeymapNames		Franska
@@ -72,7 +66,6 @@ Hungarian	KeymapNames		Ungerska
 Install	BootPromptWindow		Installera
 Irish	KeymapNames		Irländska
 Romanian	KeymapNames		Rumänska
-Are you sure you want to close this window? This will restart your system!	BootPromptWindow		Är du säker på att du vill stänga det här fönstret? Detta startar om ditt system!
 Czech (Mac)	KeymapNames		Tjeckiska (Mac)
 Macedonian	KeymapNames		Makedonska
 Brazilian (ABNT2)	KeymapNames		Brasilianska (ABNT2)

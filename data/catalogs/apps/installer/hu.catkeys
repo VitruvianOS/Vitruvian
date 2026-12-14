@@ -1,90 +1,15 @@
-1	hungarian	x-vnd.vos-Installer	1329577765
+1	hungarian	x-vnd.vos-Installer	1714483229
 Performing installation.	InstallProgress		A telepítés folyamatban…
-Please close the DriveSetup window before closing the Installer window.	InstallerWindow		A telepítőablak bezárása előtt kérlek zárd be a Lemezkezelő ablakot!
-No optional packages available.	PackagesView		Nincsenek választható csomagok.
-This operating system has to be installed on a partition that uses the Be File System, but there are currently no such partitions available on your system.	InstallerWindow		Ezt az operációs rendszert olyan partícióra kell telepíteni, amely a Be fájlrendszert használja, de jelenleg nincsenek ilyen partíciók a rendszeren.
-The mount point could not be retrieved.	InstallProgress		A csatolási pontot nem lehet meghatározni.
-<none>	InstallerWindow	No partition available	<nincs>
-Installation completed. Boot sector has been written to '%s'. Press 'Restart' to restart the computer or choose a new target volume to perform another installation.	InstallerWindow		A telepítés befejeződött. A rendszerindító szektor a lemezre ("%s") lett írva. Nyomd meg az "Újraindítás" gombot a számítógép újraindításához, vagy válassz új lemezt egy újabb telepítéshez.
-Are you sure you want to install onto the current boot disk? The %appname% will have to reboot your machine if you proceed.	InstallProgress		Biztosan a jelenlegi betöltőlemezre szeretnéd telepíteni? A %appname% újra fogja indítani a gépet ha folytatod.
-Please choose target	InstallerWindow		Válaszd ki, hogy hová szeretnéd telepíteni
-Cancel	InstallProgress		Mégse
-Failed to rename existing loader!	InstallProgress		Nem tudom átnevezni a meglévő betöltőt!
-Are you sure you want to to stop the installation?	InstallerWindow		Biztosan félbeszakítod a telepítést?
 Installer	System name		Telepítő
-EFI loader successfully installed!	InstallProgress		Az EFI betöltő sikeresen beállítva!
-Press the 'Begin' button to install from '%1s' onto '%2s'.	InstallerWindow		Kattints a 'Mehet' gombra a telepítés megkezdéséhez '%1s' lemezről '%2s' lemezre.
-Failed to read EFI loader file!	InstallProgress		Nem tudom olvasni az EFI betöltő fájlt!
-Are you sure you want to stop the installation?	InstallerWindow		Biztosan le szeretnéd állítani a telepítést?
-Failed to create EFI loader directory!	InstallProgress		Nem tudom létrehozni az EFI betöltő mappát!
 README	InstallerApp		OLVASSEL
 Quit	InstallerWindow		Kilépés
-Please close the BootManager window before closing the Installer window.	InstallerWindow		Kérlek zárd be a Rendszerválasztó ablakot mielőtt bezárod a Telepítőt.
-Write boot sector to '%s'	InstallerWindow		Bootszektor írása: '%s'
-Boot sector not written because of an internal error.	InstallProgress		A Boot szektorba egy belső hiba miatt nem lehetett írni.
-Choose the source and destination disk from the pop-up menus. Then click 'Begin'.	InstallerWindow		Kérlek válaszd ki a forrás és a cél lemezt, majd kattints a 'Mehet' gomra.
-Running BootManager and DriveSetup…\n\nClose both applications to continue with the installation.	InstallerWindow		Fut a Rendszerbetöltő és a Lemezkezelő…\n\nZárd be őket a telepítés folytatásához.
-Click on 'Set up partitions…' to create one.	InstallerWindow		Kattints a 'Partíciók szerkesztése…'-re hogy létrehozz egyet
-?? of ??	InstallerWindow	Unknown progress	?? / ??
 DriveSetup, the application to configure disk partitions, could not be launched.	InstallerWindow		A Lemezkezelőt, mellyel a merevlemez partícióit lehet módosítani, nem sikerült elindítani.
-Quit DriveSetup	InstallerWindow		Kilépés a Lemezkezelőből
-Installation completed. Boot sector has been written to '%s'. Press 'Quit' to leave the %appname% or choose a new target volume to perform another installation.	InstallerWindow		Sikeres telepítés. A rendszertöltő felírása megtörtént: '%s'. Bezárhatod a programot (%appname%), vagy indíthatsz újabb telepítést.
-Write boot sector	InstallerWindow		Rendszerbetöltő írása
-%1ld of %2ld	InstallerWindow	number of files copied	%1ld/%2ld
-Finishing installation.	InstallProgress		Telepítés befejezése.
-Install from:	InstallerWindow		Honnan:
-Additional disk space required: 0.0 KiB	InstallerWindow		0.0 KiB hely szükséges
-This is beta-quality software! It means there is a risk of losing important data. Make frequent backups! You have been warned.\n\n\n	InstallerApp		Ez egy béta szoftver. Megvan az esélye annak, hogy elvesznek fontos adatok. Gyakran készíts biztonsági mentéseket!\n\n\n
-???	InstallerWindow	Unknown currently copied item	???
-Rename	InstallProgress		Átnevez
-Install anyway	InstallProgress		Telepítés mindenképp
-Unknown type	InstallProgress	Partition content type	Ismeretlen típus
-Hide optional packages	InstallerWindow		Választható csomagok elrejtése
-???	InstallerWindow	Unknown partition name	???
-Failed to copy EFI loader to selected partition!	InstallProgress		Nem tudtam átmásolni az EFI betöltőt a kiválasztott partícióra!
 Quit	InstallerApp		Kilépés
-Quit BootManager and DriveSetup	InstallerWindow		A Rendszerbetöltő és a Lemezkezelő bezárása
-Error writing boot sector.	InstallProgress		Hiba a boot szektorba írás közben.
 OK	InstallerWindow		Rendben
-Failed to find EFI loader file!	InstallProgress		Nem találom az EFI betöltő fájlt!
-Try installing anyway	InstallProgress		Megpróbálom telepíteni
-Additional disk space required: %s	InstallerWindow		Még ennyi hely szükséges: %s
-Stop	InstallerWindow	In alert after pressing Stop	Leállítás
-Boot sector successfully written.	InstallProgress		A rendszerindító szektor módosítva lett.
-Failed to launch BootManager	InstallerWindow		Nem sikerült a Rendszerválasztót elindítani
-Install EFI loader	InstallerWindow		EFI betöltő telepítése
-Writing bootsector.	InstallProgress		Boot-szektor írása.
-An error was encountered and the installation was not completed:\n\nError:  %s	InstallerWindow		Hiba történt és a telepítés nem ment teljesen végbe:\n\nA hiba: %s
 Restart	InstallerWindow		Újraindítás
- (boot disk)	InstallProgress	Marks EFI partitions on boot disk - preserve leading space	 (rendszerindító lemez)
-The disk can't be mounted. Please choose a different disk.	InstallProgress		A lemez nem csatolható. Válassz egy másikat!
-Begin	InstallerWindow		Mehet
 Collecting copy information.	InstallProgress		Másolás információinak összegyűjtése…
-Set up boot menu…	InstallerWindow		Indítási menü beállítása…
-Show optional packages	InstallerWindow		Választható csomagok megjelenítése
-No partitions have been found that are suitable for installation. Please set up partitions and format at least one partition with the Be File System.	InstallerWindow		Nem találtam a telepítéshez megfelelő partíciót. Kérlek hozz létre legalább egyet Be File System formátummal.
-The destination disk may not have enough space. Try choosing a different disk or choose to not install optional items.	InstallProgress		A céllemezen nincs elég hely a telepítéshez. Válassz egy másik lemezt vagy csak a szükséges rendszerelemeket telepítsd!
-Installation canceled.	InstallProgress		A telepítés félbeszakadt.
-Stop	InstallerWindow		Leállítás
 Cancel	InstallerWindow		Mégse
-Continue	InstallerWindow	In alert after pressing Stop	Folytatás
-Scanning for disks…	InstallerWindow		Lemezek keresése…
-Running DriveSetup…\n\nClose DriveSetup to continue with the installation.	InstallerWindow		A Lemezkezelő fut.\n\nHa végeztél, zárd be a Lemezkezelőt a telepítés folytatásához!
-The installation is not complete yet!\nAre you sure you want to stop it?	InstallerWindow		A telepítés még nem ért véget!\nBiztosan leállítod?
-Running BootManager…\n\nClose BootManager to continue with the installation.	InstallerWindow		Fut a Rendszerválasztó…\n\nZárd be a telepítés folytatásához.
-The partition can't be mounted. Please choose a different partition.	InstallProgress		A partíciót nem lehetett csatolni. Kérlek válassz egy másik partíciót.
-Set up partitions…	InstallerWindow		Partíciók szerkesztése…
-Install progress:  	InstallerWindow		Másolás:  
-You can't install the contents of a disk onto itself. Please choose a different disk.	InstallProgress		Magára a már kiválasztott lemezre nem lehet telepíteni. Kérlek válassz egy másik lemezt.
-An EFI loader is already installed on the selected partition! Would you like to rename it?	InstallProgress		Egy EFI betöltő már létezik a kiválasztott partíción! Szeretnéd átnevezni?
-Please close the BootManager and DriveSetup windows before closing the Installer window.	InstallerWindow		Kérlek zárd be a Rendszerbetöltőt és a Lemezkezelőt mielőtt bezárod a Telepítő ablakát.
-Choose the source disk from the pop-up menu. Then click 'Begin'.	InstallerWindow		Kérlek válaszd ki a forrást lemezt, majd kattints a 'Mehet'-re.
-No valid EFI system data partitions found	InstallerWindow		Nem található érvényes EFI rendszer-partíció
 OK	InstallProgress		Rendben
-Quit BootManager	InstallerWindow		Rendszerválasztó bezárása
-Onto:	InstallerWindow		Hova:
 Tools	InstallerWindow		Eszközök
 scanning…	InstallerWindow		keresés…
-Failed to access installation destination!	InstallProgress		Nem sikerült hozzáférni a telepítési célhoz!
-Choose the disk you want to install onto from the pop-up menu. Then click 'Begin'.	InstallerWindow		Válaszd ki a lemezt ahová telepíteni szeretnél, majd kattints a 'Mehet' gombra.
 Continue	InstallerApp		Folytatás

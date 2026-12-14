@@ -1,75 +1,15 @@
-1	spanish; castilian	x-vnd.vos-Installer	2762058751
+1	spanish; castilian	x-vnd.vos-Installer	1714483229
 Performing installation.	InstallProgress		Realizando instalación.
-Please close the DriveSetup window before closing the Installer window.	InstallerWindow		Por favor, cierre la ventana de DriveSetup antes de cerrar la ventana del Instalador.
-No optional packages available.	PackagesView		No hay paquetes opcionales disponibles.
-This operating system has to be installed on a partition that uses the Be File System, but there are currently no such partitions available on your system.	InstallerWindow		Este sistema operativo debe instalarse en una partición que use Be File System, pero actualmente no hay disponibles ese tipo de particiones en su sistema.
-The mount point could not be retrieved.	InstallProgress		No se pudo recuperar el punto de montaje.
-<none>	InstallerWindow	No partition available	<ninguna>
-Installation completed. Boot sector has been written to '%s'. Press 'Restart' to restart the computer or choose a new target volume to perform another installation.	InstallerWindow		Instalación completada. Se ha escrito el sector de arranque en '%s'. Haga clic en 'Reiniciar' para reiniciar el equipo o elija un nuevo volumen objetivo para realizar otra instalación.
-Please choose target	InstallerWindow		Por favor, elija destino
-Cancel	InstallProgress		Cancelar
-Are you sure you want to to stop the installation?	InstallerWindow		¿Está seguro de querer parar la instalación?
 Installer	System name		Instalador
-Press the 'Begin' button to install from '%1s' onto '%2s'.	InstallerWindow		Haga clic en el botón "Iniciar" para instalar desde '%1s' en '%2s'.
-Are you sure you want to stop the installation?	InstallerWindow		¿Confirma que quiere detener la instalación?
 README	InstallerApp		LÉEME
 Quit	InstallerWindow		Salir
-Please close the BootManager window before closing the Installer window.	InstallerWindow		Cierre la ventana del Gestor de arranque antes de cerrar la ventana del Instalador.
-Write boot sector to '%s'	InstallerWindow		Escribir sector de arranque en '%s'
-Boot sector not written because of an internal error.	InstallProgress		Sector de arranque no escrito debido a un error interno.
-Choose the source and destination disk from the pop-up menus. Then click 'Begin'.	InstallerWindow		Elija el disco de origen y el de destino en los menús emergentes. A continuación haga clic en 'Iniciar'.
-Running BootManager and DriveSetup…\n\nClose both applications to continue with the installation.	InstallerWindow		El Gestor de arranque y Configuración de discos están siendo ejecutados…\n\nCierre ambas aplicaciones para continuar con la instalación.
-Click on 'Set up partitions…' to create one.	InstallerWindow		Haga clic en 'Configurar particiones…' para crear una.
-?? of ??	InstallerWindow	Unknown progress	?? de ??
 DriveSetup, the application to configure disk partitions, could not be launched.	InstallerWindow		DriveSetup, la aplicación para configurar particiones de disco, no pudo iniciarse.
-Quit DriveSetup	InstallerWindow		Salir de la configuración de la unidad
-Write boot sector	InstallerWindow		Escribir sector de arranque
-%1ld of %2ld	InstallerWindow	number of files copied	%1ld de %2ld
-Finishing installation.	InstallProgress		Finalizando instalación.
-Install from:	InstallerWindow		Instalar desde:
-Additional disk space required: 0.0 KiB	InstallerWindow		Espacio adicional requerido en disco: 0.0 KiB
-This is beta-quality software! It means there is a risk of losing important data. Make frequent backups! You have been warned.\n\n\n	InstallerApp		¡Este software es beta! Esto significa que existe el riesgo de perder información valiosa. ¡Recuerde realizar copias de seguridad con frecuencia!\n\n\n
-???	InstallerWindow	Unknown currently copied item	¿¿¿???
-Install anyway	InstallProgress		Instalar de todos modos
-Hide optional packages	InstallerWindow		Ocultar paquetes opcionales
-???	InstallerWindow	Unknown partition name	¿¿¿???
 Quit	InstallerApp		Salir
-Quit BootManager and DriveSetup	InstallerWindow		Salir del Gestor de arranque y de Configuración de discos
-Error writing boot sector.	InstallProgress		Error al escribir en el sector de arranque.
 OK	InstallerWindow		Aceptar
-Try installing anyway	InstallProgress		Intentar instalar de todos modos
-Additional disk space required: %s	InstallerWindow		Espacio en disco adicional requerido: %s
-Stop	InstallerWindow	In alert after pressing Stop	Detener
-Boot sector successfully written.	InstallProgress		Sector de arranque escrito correctamente.
-Failed to launch BootManager	InstallerWindow		Error al iniciar el Gestor de arranque
-Writing bootsector.	InstallProgress		Escribiendo sector de arranque.
-An error was encountered and the installation was not completed:\n\nError:  %s	InstallerWindow		Un error ha impedido completar la instalación:\n\nError: %s
 Restart	InstallerWindow		Reiniciar
-The disk can't be mounted. Please choose a different disk.	InstallProgress		No se puede montar el disco. Por favor, elija otro.
-Begin	InstallerWindow		Empezar
 Collecting copy information.	InstallProgress		Recopilando información para la copia.
-Set up boot menu…	InstallerWindow		Configurar menú de arranque…
-Show optional packages	InstallerWindow		Mostrar paquetes opcionales
-No partitions have been found that are suitable for installation. Please set up partitions and format at least one partition with the Be File System.	InstallerWindow		No se ha detectado ninguna partición apropiada para la instalación. Por favor, configure las particiones y formatee al menos una particion con el sistema de archivos Be File System.
-The destination disk may not have enough space. Try choosing a different disk or choose to not install optional items.	InstallProgress		El disco de destino puede que no tenga suficiente espacio libre. Intente seleccionar otro disco o desmarque elementos opcionales.
-Installation canceled.	InstallProgress		Instalación cancelada.
-Stop	InstallerWindow		Detener
 Cancel	InstallerWindow		Cancelar
-Continue	InstallerWindow	In alert after pressing Stop	Continuar
-Scanning for disks…	InstallerWindow		Buscando discos…
-Running DriveSetup…\n\nClose DriveSetup to continue with the installation.	InstallerWindow		Ejecutando DriveSetup…\n\nCierre DriveSetup para continuar con la instalación.
-The installation is not complete yet!\nAre you sure you want to stop it?	InstallerWindow		La instalación aún no se ha completado.\n¿Confirma que quiere detenerla?
-Running BootManager…\n\nClose BootManager to continue with the installation.	InstallerWindow		Ejecutando el Gestor de arranque…\n\nCierre el Gestor de arranque para continuar con la instalación.
-The partition can't be mounted. Please choose a different partition.	InstallProgress		No se puede montar la partición. Por favor, elija otra.
-Set up partitions…	InstallerWindow		Configurar particiones…
-Install progress:  	InstallerWindow		Progreso de instalación:  
-You can't install the contents of a disk onto itself. Please choose a different disk.	InstallProgress		No puede instalar los contenidos de un disco sobre sí mismos. Por favor, elija otro disco.
-Please close the BootManager and DriveSetup windows before closing the Installer window.	InstallerWindow		Cierre las ventanas de Gestor de arranque y Configuración de discos antes de cerrar la ventana de Instalador.
-Choose the source disk from the pop-up menu. Then click 'Begin'.	InstallerWindow		Elija el disco de origen del menú emergente. A continuación, haga clic en "Comenzar".
 OK	InstallProgress		Aceptar
-Quit BootManager	InstallerWindow		Salir del Gestor de arranque
-Onto:	InstallerWindow		En:
 Tools	InstallerWindow		Herramientas
 scanning…	InstallerWindow		buscando discos…
-Choose the disk you want to install onto from the pop-up menu. Then click 'Begin'.	InstallerWindow		Elija el disco a donde quiere instalar en el menú emergente. A continuación, haga clic en "Comenzar".
 Continue	InstallerApp		Continuar

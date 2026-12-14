@@ -1,21 +1,5 @@
-1	french	x-vnd.vos-NetworkStatus	2510618206
-IPv6 address:	NetworkStatusView		Adresse IPv6 :
-Quit	NetworkStatusView		Quitter
-Unknown	NetworkStatusView		Inconnu
-Launching the network preflet failed.\n\nError: 	NetworkStatusView		Le lancement de la preflet réseau a échoué.\n\nErreur : 
+1	french	x-vnd.vos-NetworkStatus	4132392237
 Install in Deskbar	NetworkStatus		Installer dans la Deskbar
-Open network preferences…	NetworkStatusView		Ouvrir les préférences du réseau…
 NetworkStatus	System name		État du réseau
-Broadcast:	NetworkStatusView		Diffusion :
-OK	NetworkStatusView		OK
-No link	NetworkStatusView		Débranché
-Could not join wireless network:\n	NetworkStatusView		Impossible de joinde le réseau sans fil :\n
-Network Status	NetworkStatusView		État du réseau
 Deskbar is not running, giving up.	NetworkStatus		Deskbar n’est pas lancé, abandon.
-Netmask:	NetworkStatusView		Masque réseau :
-No stateful configuration	NetworkStatusView		Pas de configuration dynamique
-IPv4 address:	NetworkStatusView		Adresse IPv4 :
-%ifaceName information:\n	NetworkStatusView		Informations de %ifaceName :\n
 Run in window	NetworkStatus		Exécuter dans une fenêtre
-<no wireless networks found>	NetworkStatusView		<aucun réseaux sans fil détecté>
-Configuring	NetworkStatusView		Configuration en cours

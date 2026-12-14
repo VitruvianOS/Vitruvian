@@ -1,22 +1,19 @@
-1	spanish; castilian	x-vnd.vos-FirstBootPrompt	2968754530
+1	spanish; castilian	x-vnd.vos-FirstBootPrompt	1594955628
 Japanese	KeymapNames		Japonés
 US	KeymapNames		Estadounidense
 Cancel	BootPromptWindow		Cancelar
 Esperanto	KeymapNames		Esperanto
 Belarusian	KeymapNames		Bielorruso
-Brazilian	KeymapNames		Brasileño
 Dvorak	KeymapNames		Dvorak
 Polish	KeymapNames		Polaco
 Latin-American	KeymapNames		Latinoamericano
 Ukrainian	KeymapNames		Ucraniano
 Russian (Yawert)	KeymapNames		Ruso (Yawert)
 United-Kingdom	KeymapNames		Reino Unido
-Welcome!	BootPromptWindow		¡Bienvenido!
 Turkish (Type-F)	KeymapNames		Turco (Tipo F)
 Serbian (Cyrillic)	KeymapNames		Serbio (Cirílico)
 Belgian (point)	KeymapNames		Belga (punto)
 Bulgarian (Cyrillic)	KeymapNames		Búlgaro (Cirílico)
-Finnish	KeymapNames		Finés
 Swedish	KeymapNames		Sueco
 Svorak	KeymapNames		Svorak
 German	KeymapNames		Alemán
@@ -38,16 +35,13 @@ Belarusian (Latin)	KeymapNames		Bielorruso (Latino)
 Belarusian (Mac)	KeymapNames		Bielorruso (Mac)
 Hebrew	KeymapNames		Hebreo
 Greek	KeymapNames		Griego
-Croatian	KeymapNames		Croata
 Faeroese	KeymapNames		Faroés
 Polish (Typewriter)	KeymapNames		Polaco (máquina de escribir)
 French (Mac)	KeymapNames		Francés (Mac)
 Spanish	KeymapNames		Español
-Try it out	BootPromptWindow		Probar
 Ukrainian (Mac)	KeymapNames		Ucraniano (Mac)
 Estonian	KeymapNames		Estonio
 French (Bépo)	KeymapNames		Francés (Bépo)
-Restart system	BootPromptWindow		Reiniciar sistema
 Serbian (Latin)	KeymapNames		Serbio (Latino)
 Russian (Typewriter)	KeymapNames		Ruso (máquina de escribir)
 French	KeymapNames		Francés
@@ -72,7 +66,6 @@ Hungarian	KeymapNames		Húngaro
 Install	BootPromptWindow		Instalar
 Irish	KeymapNames		Irlandés
 Romanian	KeymapNames		Rumano
-Are you sure you want to close this window? This will restart your system!	BootPromptWindow		¿Confirma que quiere cerrar esta ventana? Ello reiniciará el sistema.
 Czech (Mac)	KeymapNames		Checo (Mac)
 Macedonian	KeymapNames		Macedonio
 Brazilian (ABNT2)	KeymapNames		Brasileño (ABNT2)

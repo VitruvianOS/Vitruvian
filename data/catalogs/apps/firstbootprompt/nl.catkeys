@@ -1,22 +1,19 @@
-1	dutch; flemish	x-vnd.vos-FirstBootPrompt	2968754530
+1	dutch; flemish	x-vnd.vos-FirstBootPrompt	1594955628
 Japanese	KeymapNames		Japans
 US	KeymapNames		VS
 Cancel	BootPromptWindow		Annuleren
 Esperanto	KeymapNames		Esperanto
 Belarusian	KeymapNames		Wit-Russisch
-Brazilian	KeymapNames		Braziliaans
 Dvorak	KeymapNames		Dvorak
 Polish	KeymapNames		Pools
 Latin-American	KeymapNames		Latijns-Amerikaans
 Ukrainian	KeymapNames		Oekraïens
 Russian (Yawert)	KeymapNames		Russisch (Yawert)
 United-Kingdom	KeymapNames		Verenigd-Koninkrijk
-Welcome!	BootPromptWindow		Welkom!
 Turkish (Type-F)	KeymapNames		Turks (Type-F)
 Serbian (Cyrillic)	KeymapNames		Servisch (Cyrillisch)
 Belgian (point)	KeymapNames		Belgisch (punt)
 Bulgarian (Cyrillic)	KeymapNames		Bulgaars (Cyrillisch)
-Finnish	KeymapNames		Fins
 Swedish	KeymapNames		Zweeds
 Svorak	KeymapNames		Svorak
 German	KeymapNames		Duits
@@ -38,16 +35,13 @@ Belarusian (Latin)	KeymapNames		Wit-Russisch (Latijns)
 Belarusian (Mac)	KeymapNames		Wit-Russisch (Mac)
 Hebrew	KeymapNames		Hebreeuws
 Greek	KeymapNames		Grieks
-Croatian	KeymapNames		Kroatisch
 Faeroese	KeymapNames		Faeröers
 Polish (Typewriter)	KeymapNames		Pools (Schrijfmachine)
 French (Mac)	KeymapNames		Frans (Mac)
 Spanish	KeymapNames		Spaans
-Try it out	BootPromptWindow		Probeer het uit
 Ukrainian (Mac)	KeymapNames		Oekraïens (Mac)
 Estonian	KeymapNames		Ests
 French (Bépo)	KeymapNames		Frans (Bépo)
-Restart system	BootPromptWindow		Systeem herstarten
 Serbian (Latin)	KeymapNames		Servisch (Latijns)
 Russian (Typewriter)	KeymapNames		Russisch (Schrijfmachine)
 French	KeymapNames		Frans
@@ -72,7 +66,6 @@ Hungarian	KeymapNames		Hongaars
 Install	BootPromptWindow		Installeer
 Irish	KeymapNames		Iers
 Romanian	KeymapNames		Roemeens
-Are you sure you want to close this window? This will restart your system!	BootPromptWindow		Ben je zeker dat je dit venster wil sluiten? Hierdoor zal het systeem opnieuw opstarten!
 Czech (Mac)	KeymapNames		Tsjechisch (Mac)
 Macedonian	KeymapNames		Macedonisch
 Brazilian (ABNT2)	KeymapNames		Braziliaans (ABNT2)

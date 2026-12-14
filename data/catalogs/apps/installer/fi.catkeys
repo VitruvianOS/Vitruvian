@@ -1,75 +1,15 @@
-1	finnish	x-vnd.vos-Installer	2762058751
+1	finnish	x-vnd.vos-Installer	1714483229
 Performing installation.	InstallProgress		Suoritetaan asennus.
-Please close the DriveSetup window before closing the Installer window.	InstallerWindow		Sulje ”Levyasema-asetukset”-ikkuna ennen Asennusohjelman ikkunan sulkemista.
-No optional packages available.	PackagesView		Valinnaisia pakkauksia ei ole saatavilla.
-This operating system has to be installed on a partition that uses the Be File System, but there are currently no such partitions available on your system.	InstallerWindow		Tämä käyttöjärjestelmä on asennettava Be-tiedostojärjestelmää käyttävälle osiolle, mutta tällä hetkellä sellaisia osioita ei ole järjestelmässäsi.
-The mount point could not be retrieved.	InstallProgress		Liittämispisteen noutaminen epäonnistui.
-<none>	InstallerWindow	No partition available	<ei mitään>
-Installation completed. Boot sector has been written to '%s'. Press 'Restart' to restart the computer or choose a new target volume to perform another installation.	InstallerWindow		Asennus valmis. Käynnistyssektori on kirjoitettu kohteeseen ’%s’. Paina ’Käynnistä uudelleen’ tietokoneen käynnistämiseksi tai valitse uusi kohdetaltio toisen asennuksen suorittamiseksi.
-Please choose target	InstallerWindow		Valitse kohde
-Cancel	InstallProgress		Peru
-Are you sure you want to to stop the installation?	InstallerWindow		Oletko varma, että haluat pysäyttää asennuksen?
 Installer	System name		Asennusohjelma
-Press the 'Begin' button to install from '%1s' onto '%2s'.	InstallerWindow		Paina painiketta ’Aloita’ kohteen ’%1s’ asentamiseksi kohteeseen ’%2s’.
-Are you sure you want to stop the installation?	InstallerWindow		Oletko varma, että haluat pysäyttää asennuksen?
 README	InstallerApp		LUEMINUT
 Quit	InstallerWindow		Poistu
-Please close the BootManager window before closing the Installer window.	InstallerWindow		Sulje Käynnistyshallintaikkuna ennen Asennusohjelmaikkunan sulkemista.
-Write boot sector to '%s'	InstallerWindow		Kirjoita käynnistyssektori levylle ’%s’
-Boot sector not written because of an internal error.	InstallProgress		Käynnistyssektoria ei kirjoitettu sisäisen virheen vuoksi.
-Choose the source and destination disk from the pop-up menus. Then click 'Begin'.	InstallerWindow		Valitse lähde- ja kohdelevy ponnahdusvalikoista. Napsauta sitten ’Aloita’.
-Running BootManager and DriveSetup…\n\nClose both applications to continue with the installation.	InstallerWindow		Käynnistyshallinta- ja Levyasema-asetukset-ohjelman suorittaminen…\n\nSulje molemmat sovellukset asennuksen jatkamiseksi.
-Click on 'Set up partitions…' to create one.	InstallerWindow		Napsauta valintaa ’Aseta osiot…’ osion luomiseksi.
-?? of ??	InstallerWindow	Unknown progress	?? / ??
 DriveSetup, the application to configure disk partitions, could not be launched.	InstallerWindow		Levyasema-asetukset -sovelluksen käynnistäminen osioiden asettamiseksi epäonnistui.
-Quit DriveSetup	InstallerWindow		Poistu Levyasema-asetuksista
-Write boot sector	InstallerWindow		Kirjoita käynnistyssektori
-%1ld of %2ld	InstallerWindow	number of files copied	%1ld / %2ld
-Finishing installation.	InstallProgress		Päätetään asennus.
-Install from:	InstallerWindow		Asenna levyltä:
-Additional disk space required: 0.0 KiB	InstallerWindow		Vaadittu lisälevytilaa: 0.0 kibitavua
-This is beta-quality software! It means there is a risk of losing important data. Make frequent backups! You have been warned.\n\n\n	InstallerApp		Tämä on beeta-laatuinen ohjelmisto! Se tarkoittaa, että on olemassa riski menettää tärkeää dataa. Tee usein varmuuskopioita! Sinua on varoitettu.\n\n\n
-???	InstallerWindow	Unknown currently copied item	???
-Install anyway	InstallProgress		Asenna kaikesta huolimatta
-Hide optional packages	InstallerWindow		Piilota valinnaiset pakkaukset
-???	InstallerWindow	Unknown partition name	???
 Quit	InstallerApp		Lopeta
-Quit BootManager and DriveSetup	InstallerWindow		Poistu Käynnistyshallinta- ja Levyasema-asetukset-ohjelmasta
-Error writing boot sector.	InstallProgress		Käynnistyssektorin kirjoitusvirhe.
 OK	InstallerWindow		Valmis
-Try installing anyway	InstallProgress		Yritä asentaa kaikesta huolimatta
-Additional disk space required: %s	InstallerWindow		Vaadittu lisälevytilaa: %s
-Stop	InstallerWindow	In alert after pressing Stop	Pysäytä
-Boot sector successfully written.	InstallProgress		Käynnistyssektorin kirjoittaminen onnistui.
-Failed to launch BootManager	InstallerWindow		Käynnistyshallinnan käynnistäminen epäonnistui
-Writing bootsector.	InstallProgress		Kirjoitetaan käynnistyssektori.
-An error was encountered and the installation was not completed:\n\nError:  %s	InstallerWindow		Kohdattiin virhe ja asennus ei onnistunut:\n\nVirhe:  %s
 Restart	InstallerWindow		Käynnistä uudelleen
-The disk can't be mounted. Please choose a different disk.	InstallProgress		Levyä ei voitu liittää. Valitse eri levy.
-Begin	InstallerWindow		Aloita
 Collecting copy information.	InstallProgress		Kerätään kopiointitietoja.
-Set up boot menu…	InstallerWindow		Aseta alkukäynnistysvalikko…
-Show optional packages	InstallerWindow		Näytä valinnaiset pakkaukset
-No partitions have been found that are suitable for installation. Please set up partitions and format at least one partition with the Be File System.	InstallerWindow		Asennettavaksi sopivaa osiota ei löytynyt. Aseta osiot ja alusta vähintään yksi osio Be-tiedostojärjestelmällä.
-The destination disk may not have enough space. Try choosing a different disk or choose to not install optional items.	InstallProgress		Kohdelevyllä ei ehkä ole riittävästi tilaa. Kokeile eri levyn valitsemista tai jätä valitsematta valinnaisten kohteiden asentaminen.
-Installation canceled.	InstallProgress		Asennus peruttu.
-Stop	InstallerWindow		Pysäytä
 Cancel	InstallerWindow		Peru
-Continue	InstallerWindow	In alert after pressing Stop	Jatka
-Scanning for disks…	InstallerWindow		Etsitään levyjä…
-Running DriveSetup…\n\nClose DriveSetup to continue with the installation.	InstallerWindow		Suoritetaan Levyasema-asetuksia…\n\nSulje Levyasema-asetukset asennuksen jatkamiseksi.
-The installation is not complete yet!\nAre you sure you want to stop it?	InstallerWindow		Asennus ei ole vielä valmis!\nOletko varma, että haluat pysäyttää sen?
-Running BootManager…\n\nClose BootManager to continue with the installation.	InstallerWindow		Käynnistyshallinnan suorittaminen…\n\nSulje Käynnistyshallinta asennuksen jatkamiseksi.
-The partition can't be mounted. Please choose a different partition.	InstallProgress		Osiota ei voi liittää. Valitse eri osio.
-Set up partitions…	InstallerWindow		Aseta osiot…
-Install progress:  	InstallerWindow		Asennuksen eteneminen:  
-You can't install the contents of a disk onto itself. Please choose a different disk.	InstallProgress		Et voi asentaa levyn sisältöä itseensä. Valitse eri levy.
-Please close the BootManager and DriveSetup windows before closing the Installer window.	InstallerWindow		Sulje Käynnistyshallinta- ja Levyasema-asetukset-ikkunat ennen Asennusohjelmaikkunan sulkemista.
-Choose the source disk from the pop-up menu. Then click 'Begin'.	InstallerWindow		Valitse lähdelevy ponnahdusvalikosta. Napsauta sitten ’Aloita’.
 OK	InstallProgress		Valmis
-Quit BootManager	InstallerWindow		Poistu Käynnistyshallinnasta
-Onto:	InstallerWindow		levylle:
 Tools	InstallerWindow		Työkalut
 scanning…	InstallerWindow		etsitään…
-Choose the disk you want to install onto from the pop-up menu. Then click 'Begin'.	InstallerWindow		Valitse ponnahdusvalikosta asennuslevy. Napsauta sitten ’Aloita’.
 Continue	InstallerApp		Jatka

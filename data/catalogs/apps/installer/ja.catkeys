@@ -1,90 +1,15 @@
-1	japanese	x-vnd.vos-Installer	1329577765
+1	japanese	x-vnd.vos-Installer	1714483229
 Performing installation.	InstallProgress		インストールを実行しています。
-Please close the DriveSetup window before closing the Installer window.	InstallerWindow		インストーラーを閉じる前に、DriveSetup を終了してください。
-No optional packages available.	PackagesView		オプショナルパッケージはありません。
-This operating system has to be installed on a partition that uses the Be File System, but there are currently no such partitions available on your system.	InstallerWindow		このオペレーティグシステムはBeファイルシステムを使用するパーティションにインストールする必要がありますが、システムに現在そのようなパーティションがありません。
-The mount point could not be retrieved.	InstallProgress		マウントポイントを取得できません。
-<none>	InstallerWindow	No partition available	<無し>
-Installation completed. Boot sector has been written to '%s'. Press 'Restart' to restart the computer or choose a new target volume to perform another installation.	InstallerWindow		インストールが完了しました。ブートセクターは '%s' に書き込まれました。’再起動’を押してコンピューターを再起動するか、別のインストールを行うボリュームを選択してください。
-Are you sure you want to install onto the current boot disk? The %appname% will have to reboot your machine if you proceed.	InstallProgress		使用中の起動ディスクにインストールしますか?この場合、%appname% はシステムを再起動する必要があります。
-Please choose target	InstallerWindow		インストール先の選択
-Cancel	InstallProgress		中止
-Failed to rename existing loader!	InstallProgress		既存のローダーの名称変更が失敗しました!
-Are you sure you want to to stop the installation?	InstallerWindow		本当にインストールを中断しますか?
 Installer	System name		インストーラー
-EFI loader successfully installed!	InstallProgress		EFIローダーのインストールに成功しました!
-Press the 'Begin' button to install from '%1s' onto '%2s'.	InstallerWindow		'開始' ボタンを押して、'%1s' から '%2s' へのインストールを行います。.
-Failed to read EFI loader file!	InstallProgress		EFIローダーファイルの読み込みが失敗しました!
-Are you sure you want to stop the installation?	InstallerWindow		本当にインストールを中止しますか?
-Failed to create EFI loader directory!	InstallProgress		EFIローダーディレクトリの作成が失敗しました!
 README	InstallerApp		README
 Quit	InstallerWindow		終了
-Please close the BootManager window before closing the Installer window.	InstallerWindow		インストーラーのウィンドウを閉じる前にブートマネージャーのウィンドウを閉じてください。
-Write boot sector to '%s'	InstallerWindow		ブートセクターを'%s'に書き込む
-Boot sector not written because of an internal error.	InstallProgress		内部エラーが発生したため、ブートセクターは更新されていません。
-Choose the source and destination disk from the pop-up menus. Then click 'Begin'.	InstallerWindow		ポップアップメニューよりインストール元とインストール先ディスクを選んでから'開始'ボタンを押してください。
-Running BootManager and DriveSetup…\n\nClose both applications to continue with the installation.	InstallerWindow		ブートマネージャーとDriveSetupが起動中です…\n\nインストールを続行するために両方のアプリケーションを閉じてください。
-Click on 'Set up partitions…' to create one.	InstallerWindow		'パーティションの設定…' をクリックしてパーティションを作成します。
-?? of ??	InstallerWindow	Unknown progress	?? / ??
 DriveSetup, the application to configure disk partitions, could not be launched.	InstallerWindow		パーティションを設定するDriveSetupアプリケーションが起動できません。
-Quit DriveSetup	InstallerWindow		DriveSetup の終了
-Installation completed. Boot sector has been written to '%s'. Press 'Quit' to leave the %appname% or choose a new target volume to perform another installation.	InstallerWindow		インストールが完了しました。ブートセクターは'%s'へ書き込まれました。'終了'を押して%appname%から離れるか、または別のインストールを行うために新しいボリュームを選択します。
-Write boot sector	InstallerWindow		ブートセクターを書き込む
-%1ld of %2ld	InstallerWindow	number of files copied	%1ld / %2ld
-Finishing installation.	InstallProgress		インストールを終了しています。
-Install from:	InstallerWindow		インストール元:
-Additional disk space required: 0.0 KiB	InstallerWindow		必要な追加ディスク容量: 0.0 KiB
-This is beta-quality software! It means there is a risk of losing important data. Make frequent backups! You have been warned.\n\n\n	InstallerApp		ベータ品質のソフトウェアです。重要なデータを失う恐れがあります。こまめにバックアップをとってください! さらに、次の点に留意してください。\n\n\n
-???	InstallerWindow	Unknown currently copied item	???
-Rename	InstallProgress		名前の変更
-Install anyway	InstallProgress		とにかくインストールする
-Unknown type	InstallProgress	Partition content type	不明なタイプ
-Hide optional packages	InstallerWindow		オプショナルパッケージを隠す
-???	InstallerWindow	Unknown partition name	???
-Failed to copy EFI loader to selected partition!	InstallProgress		EFIローダーの選択されたパーティションへのインストールが失敗しました!
 Quit	InstallerApp		終了
-Quit BootManager and DriveSetup	InstallerWindow		ブートマネージャーとDriveSetupを終了します。
-Error writing boot sector.	InstallProgress		ブートセクターの書き込みに失敗しました。
 OK	InstallerWindow		OK
-Failed to find EFI loader file!	InstallProgress		EFIローダーファイルを見つけられませんでした!
-Try installing anyway	InstallProgress		それでもインストールを試みる
-Additional disk space required: %s	InstallerWindow		必要な追加ディスク容量: %s
-Stop	InstallerWindow	In alert after pressing Stop	中断
-Boot sector successfully written.	InstallProgress		ブートセクターの書き込みに成功しました。
-Failed to launch BootManager	InstallerWindow		ブートマネージャーの起動が失敗しました
-Install EFI loader	InstallerWindow		EFIローダーをインストール
-Writing bootsector.	InstallProgress		ブートセクターを書き込んでいます。
-An error was encountered and the installation was not completed:\n\nError:  %s	InstallerWindow		エラーが発生しました。インストールは完了していません:\n\nエラー: %s
 Restart	InstallerWindow		再起動
- (boot disk)	InstallProgress	Marks EFI partitions on boot disk - preserve leading space	 (ブートディスク)
-The disk can't be mounted. Please choose a different disk.	InstallProgress		このディスクをマウントできません。他のディスクを選択してください。
-Begin	InstallerWindow		開始
 Collecting copy information.	InstallProgress		コピー元の情報を集めています...
-Set up boot menu…	InstallerWindow		ブートメニューを設定…
-Show optional packages	InstallerWindow		オプショナルパッケージの表示
-No partitions have been found that are suitable for installation. Please set up partitions and format at least one partition with the Be File System.	InstallerWindow		インストールに適したパーティションが見つかりません。パーティションを構成して少なくとも 1つのパーティションを Be ファイルシステムでフォーマットしてください。
-The destination disk may not have enough space. Try choosing a different disk or choose to not install optional items.	InstallProgress		インストール先ディスクの空き容量が不足している可能性があります。他のディスクを選択するか、インストールするオプションを減らしてください。
-Installation canceled.	InstallProgress		インストールが中断されました。
-Stop	InstallerWindow		中断
 Cancel	InstallerWindow		中止
-Continue	InstallerWindow	In alert after pressing Stop	続ける
-Scanning for disks…	InstallerWindow		ディスクを検出しています...
-Running DriveSetup…\n\nClose DriveSetup to continue with the installation.	InstallerWindow		DriveSetupは実行中です。\n\nDriveSetupを終了させてからインストールを続行してください。
-The installation is not complete yet!\nAre you sure you want to stop it?	InstallerWindow		インストールがまだ完了していません!\n本当に中止しますか?
-Running BootManager…\n\nClose BootManager to continue with the installation.	InstallerWindow		ブートマネージャーが実行中です…\n\nインストールを続行するためにブートマネージャーを閉じてください。
-The partition can't be mounted. Please choose a different partition.	InstallProgress		このパーティションをマウントできません。他のパーティションを選択してください。
-Set up partitions…	InstallerWindow		パーティションの設定...
-Install progress:  	InstallerWindow		進行状況:
-You can't install the contents of a disk onto itself. Please choose a different disk.	InstallProgress		インストール元ディスクへのインストールはできません。他のディスクを選んでください。
-An EFI loader is already installed on the selected partition! Would you like to rename it?	InstallProgress		EFIローダーは選択されたパーティションにすでにインストールされています。名前を変更しますか?
-Please close the BootManager and DriveSetup windows before closing the Installer window.	InstallerWindow		インストーラーのウィンドウを閉じる前にブートマネージャーとDriveSetupのウィンドウを閉じてください。
-Choose the source disk from the pop-up menu. Then click 'Begin'.	InstallerWindow		ポップアップメニューよりインストール元ディスクを選んでから'開始'ボタンを押してください。
-No valid EFI system data partitions found	InstallerWindow		有効なEFIシステムデータパーティションが見つかりません
 OK	InstallProgress		OK
-Quit BootManager	InstallerWindow		ブートマネージャーを終了
-Onto:	InstallerWindow		インストール先:
 Tools	InstallerWindow		ツール
 scanning…	InstallerWindow		ディスクを検出しています...
-Failed to access installation destination!	InstallProgress		インストール先にアクセスできません!
-Choose the disk you want to install onto from the pop-up menu. Then click 'Begin'.	InstallerWindow		ポップアップメニューよりインストールしたいディスクを選んでから'開始'ボタンを押してください。
 Continue	InstallerApp		続ける

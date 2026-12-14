@@ -1,90 +1,15 @@
-1	catalan; valencian	x-vnd.vos-Installer	1329577765
+1	catalan; valencian	x-vnd.vos-Installer	1714483229
 Performing installation.	InstallProgress		Es fa la instal·lació.
-Please close the DriveSetup window before closing the Installer window.	InstallerWindow		Si us plau, tanqueu la finestra del Gestor de discs abans de tancar la finestra de l'instal·lador.
-No optional packages available.	PackagesView		No hi ha paquets opcionals disponibles.
-This operating system has to be installed on a partition that uses the Be File System, but there are currently no such partitions available on your system.	InstallerWindow		Aquest sistema operatiu s'ha d'instal·lar en una partició que usi el sistema de fitxers Be, però actualment no n'hi ha cap de disponible al sistema.
-The mount point could not be retrieved.	InstallProgress		No se n'ha pogut obtenir el punt de muntatge.
-<none>	InstallerWindow	No partition available	<cap>
-Installation completed. Boot sector has been written to '%s'. Press 'Restart' to restart the computer or choose a new target volume to perform another installation.	InstallerWindow		Instal·lació completada. El sector d'arrencada s'ha escrit a %s. Premeu Reinicia per reiniciar l'ordinador o trieu un volum nou de destinació per fer-ne una altra instal·lació.
-Are you sure you want to install onto the current boot disk? The %appname% will have to reboot your machine if you proceed.	InstallProgress		Segur que voleu instal·lar-ho al disc d'arrencada actual? %appname% haurà de reiniciar l'ordinador si continueu.
-Please choose target	InstallerWindow		Si us plau, trieu una destinació.
-Cancel	InstallProgress		Cancel·la
-Failed to rename existing loader!	InstallProgress		Ha fallat canviar el nom del carregador existent!
-Are you sure you want to to stop the installation?	InstallerWindow		Segur que voleu interrompre la instal·lació?
 Installer	System name		Instal·lador
-EFI loader successfully installed!	InstallProgress		El carregador EFI s'ha instal·lat correctament!
-Press the 'Begin' button to install from '%1s' onto '%2s'.	InstallerWindow		Premeu el botó Comença per instal·lar des de %1s a %2s.
-Failed to read EFI loader file!	InstallProgress		Ha fallat llegir el fitxer del carregador EFI!
-Are you sure you want to stop the installation?	InstallerWindow		Segur que voleu interrompre la instal·lació?
-Failed to create EFI loader directory!	InstallProgress		Ha fallat crear el directori del carregador EFI!
 README	InstallerApp		LLEGEIX-ME
 Quit	InstallerWindow		Surt
-Please close the BootManager window before closing the Installer window.	InstallerWindow		Tanqueu la finestra del gestor d'arrencada abans de tancar la finestra de l'instal·lador.
-Write boot sector to '%s'	InstallerWindow		Escriu el sector d'arrencada a %s
-Boot sector not written because of an internal error.	InstallProgress		No s'ha escrit el sector d'arrencada degut a un error intern.
-Choose the source and destination disk from the pop-up menus. Then click 'Begin'.	InstallerWindow		Trieu el disc d'origen i de destinació als menús emergents. A continuació, cliqueu a Comença.
-Running BootManager and DriveSetup…\n\nClose both applications to continue with the installation.	InstallerWindow		S'executen el Gestor d'arrencada i el Gestor de discs...\n\nTanqueu les dues aplicacions per continuar la instal·lació.
-Click on 'Set up partitions…' to create one.	InstallerWindow		Cliqueu a "Configura les particions..." per crear-ne una.
-?? of ??	InstallerWindow	Unknown progress	?? de ??
 DriveSetup, the application to configure disk partitions, could not be launched.	InstallerWindow		No s'ha pogut executar el Gestor de discs, l'aplicació que configura les particions del disc.
-Quit DriveSetup	InstallerWindow		Surt del Gestor de discs
-Installation completed. Boot sector has been written to '%s'. Press 'Quit' to leave the %appname% or choose a new target volume to perform another installation.	InstallerWindow		Instal·lació completada. El sector d'arrencada s'ha escrit a %s. Premeu Surt per sortir de l'aplicació %appname% o trieu un volum de destinació nou per fer una altra instal·lació.
-Write boot sector	InstallerWindow		Escriu el sector d'arrencada
-%1ld of %2ld	InstallerWindow	number of files copied	%1ld de %2ld
-Finishing installation.	InstallProgress		S'acaba la instal·lació.
-Install from:	InstallerWindow		Instal·la des de:
-Additional disk space required: 0.0 KiB	InstallerWindow		L'espai de disc addicional necessari és 0.0 KiB.
-This is beta-quality software! It means there is a risk of losing important data. Make frequent backups! You have been warned.\n\n\n	InstallerApp		Aquest és un programari de qualitat beta! Significa que hi ha risc de perdre dades importants. Feu còpies de seguretat freqüents! Us hem avisat.\n\n\n
-???	InstallerWindow	Unknown currently copied item	???
-Rename	InstallProgress		Canvia'n el nom
-Install anyway	InstallProgress		Instal·la tanmateix
-Unknown type	InstallProgress	Partition content type	Tipus desconegut
-Hide optional packages	InstallerWindow		Amaga els paquets opcionals
-???	InstallerWindow	Unknown partition name	???
-Failed to copy EFI loader to selected partition!	InstallProgress		Ha fallat copiar el carregador EFI a la partició seleccionada!
 Quit	InstallerApp		Surt
-Quit BootManager and DriveSetup	InstallerWindow		Surt del Gestor d'arrencada i del Gestor de discs
-Error writing boot sector.	InstallProgress		Error en escriure el sector d'arrencada.
 OK	InstallerWindow		D'acord
-Failed to find EFI loader file!	InstallProgress		Ha fallat trobar el fitxer del carregador EFI!
-Try installing anyway	InstallProgress		Intenta la instal·lació tanmateix
-Additional disk space required: %s	InstallerWindow		Espai de disc addicional necessari: %s
-Stop	InstallerWindow	In alert after pressing Stop	Interromp
-Boot sector successfully written.	InstallProgress		S'ha escrit correctament el sector d'arrencada.
-Failed to launch BootManager	InstallerWindow		Ha fallat iniciar el gestor d'arrencada.
-Install EFI loader	InstallerWindow		Instal·lació del carregador EFI
-Writing bootsector.	InstallProgress		S'escriu el sector d'arrencada.
-An error was encountered and the installation was not completed:\n\nError:  %s	InstallerWindow		S'ha trobat un error i la instal·lació no s'ha acabat:\n\nError:  %s
 Restart	InstallerWindow		Reinicia
- (boot disk)	InstallProgress	Marks EFI partitions on boot disk - preserve leading space	 (disc d'arrencada)
-The disk can't be mounted. Please choose a different disk.	InstallProgress		No es pot muntar el disc. Si us plau, trieu-ne un altre.
-Begin	InstallerWindow		Comença
 Collecting copy information.	InstallProgress		Es recopila la informació de còpia.
-Set up boot menu…	InstallerWindow		Configura el menú d'arrencada...
-Show optional packages	InstallerWindow		Mostra els paquets opcionals
-No partitions have been found that are suitable for installation. Please set up partitions and format at least one partition with the Be File System.	InstallerWindow		No s'ha trobat cap partició adequada per a la instal·lació. Si us plau, establiu particions i formateu-ne com a mínim una amb el sistema de fitxers Be.
-The destination disk may not have enough space. Try choosing a different disk or choose to not install optional items.	InstallProgress		Pot ser que el disc de destinació no tingui prou espai lliure. Intenteu triar un altre disc o no instal·leu alguns elements opcionals.
-Installation canceled.	InstallProgress		S'ha cancel·lat la instal·lació.
-Stop	InstallerWindow		Interromp
 Cancel	InstallerWindow		Cancel·la
-Continue	InstallerWindow	In alert after pressing Stop	Continua
-Scanning for disks…	InstallerWindow		Se cerquen els discs...
-Running DriveSetup…\n\nClose DriveSetup to continue with the installation.	InstallerWindow		S'executa el Gestor de discs…\n\nPer tal de continuar la instal·lació heu de tancar el Gestor de discs.
-The installation is not complete yet!\nAre you sure you want to stop it?	InstallerWindow		La instal·lació encara no s'ha completat!\nSegur la que voleu interrompre?
-Running BootManager…\n\nClose BootManager to continue with the installation.	InstallerWindow		S'executa el Gestor d'arrencada...\n\nTanqueu-lo per continuar la instal·lació.
-The partition can't be mounted. Please choose a different partition.	InstallProgress		No es pot muntar la partició. Si us plau, trieu-ne una altra.
-Set up partitions…	InstallerWindow		Configura les particions...
-Install progress:  	InstallerWindow		Progrés de la instal·lació:  
-You can't install the contents of a disk onto itself. Please choose a different disk.	InstallProgress		No podeu instal·lar el contingut d'un disc en si mateix. Si us plau, trieu-ne un altre.
-An EFI loader is already installed on the selected partition! Would you like to rename it?	InstallProgress		Ja hi ha un carregador EFI instal·lat a la partició seleccionada! Voleu canviar-ne el nom?
-Please close the BootManager and DriveSetup windows before closing the Installer window.	InstallerWindow		Tanqueu les finestres del Gestor d'arrencada i del Gestor de discs abans de tancar la finestra de l'instal·lador.
-Choose the source disk from the pop-up menu. Then click 'Begin'.	InstallerWindow		Trieu el disc d'origen al menú emergent. A continuació, cliqueu a Comença.
-No valid EFI system data partitions found	InstallerWindow		No s'ha trobat cap partició de dades del sistema EFI vàlida.
 OK	InstallProgress		D'acord
-Quit BootManager	InstallerWindow		Surt del Gestor d'arrencada
-Onto:	InstallerWindow		Cap a:
 Tools	InstallerWindow		Eines
 scanning…	InstallerWindow		s'escaneja...
-Failed to access installation destination!	InstallProgress		Ha fallat accedir a la destinació d'instal·lació!
-Choose the disk you want to install onto from the pop-up menu. Then click 'Begin'.	InstallerWindow		Trieu el disc on voleu instal·lar al menú emergent. A continuació, cliqueu a Comença.
 Continue	InstallerApp		Continua

@@ -1,24 +1,7 @@
-1	swedish	x-vnd.vos-NetworkStatus	3050452699
-IPv6 address:	NetworkStatusView		IPv6-adress:
-Quit	NetworkStatusView		Avsluta
-Unknown	NetworkStatusView		Okänd
-Launching the network preflet failed.\n\nError: 	NetworkStatusView		Öppning av nätverksinställningarna misslyckades.\n\nFel:
+1	swedish	x-vnd.vos-NetworkStatus	1027336695
 Install in Deskbar	NetworkStatus		Installera i Deskbar
-Open network preferences…	NetworkStatusView		Öppna nätverksinställningar...
 NetworkStatus	System name		NätverksStatus
-Broadcast:	NetworkStatusView		Utsända:
-OK	NetworkStatusView		OK
 %appname% options:\n\t--deskbar\tautomatically add replicant to Deskbar\n\t--help\t\tprint this info and exit	NetworkStatus		%appname% alternativ:\n\t--deskbar\tlägger automatiskt till replikant i Deskbar\n\t--help\t\tskriver ut denna information och avslutar
-No link	NetworkStatusView		Ingen länk
-Connected	NetworkStatusView		Ansluten
-Could not join wireless network:\n	NetworkStatusView		Kunde inte ansluta till trådlöst nätverk:\n
-Network Status	NetworkStatusView		Nätverksstatus
 Deskbar is not running, giving up.	NetworkStatus		Deskbar är inte igång, ger upp.
 You can run %appname% in a window or install it in the Deskbar.	NetworkStatus		Du kan köra %appname% i ett fönster eller installera det i Skrivbordsfältet.
-Netmask:	NetworkStatusView		Nätmask:
-No stateful configuration	NetworkStatusView		Ingen förbindelseorienterad konfiguration
-IPv4 address:	NetworkStatusView		IPv4-adress:
-%ifaceName information:\n	NetworkStatusView		%ifaceName information:\n
 Run in window	NetworkStatus		Kör i fönster
-<no wireless networks found>	NetworkStatusView		<inga trådlösa nätverk hittades>
-Configuring	NetworkStatusView		Konfigurerar

@@ -1,22 +1,19 @@
-1	bokmål, norwegian; norwegian bokmål	x-vnd.vos-FirstBootPrompt	2968754530
+1	bokmål, norwegian; norwegian bokmål	x-vnd.vos-FirstBootPrompt	1594955628
 Japanese	KeymapNames		Japansk
 US	KeymapNames		USA
 Cancel	BootPromptWindow		Avbryt
 Esperanto	KeymapNames		Esperanto
 Belarusian	KeymapNames		Hviterussisk
-Brazilian	KeymapNames		Brasiliansk
 Dvorak	KeymapNames		Dvorak
 Polish	KeymapNames		Polsk
 Latin-American	KeymapNames		Latinamerikansk
 Ukrainian	KeymapNames		Ukrainsk
 Russian (Yawert)	KeymapNames		Russisk (Yawert)
 United-Kingdom	KeymapNames		Storbritannia
-Welcome!	BootPromptWindow		Velkommen!
 Turkish (Type-F)	KeymapNames		Tyrkisk (Type-F)
 Serbian (Cyrillic)	KeymapNames		Serbisk (kyrillisk)
 Belgian (point)	KeymapNames		Belgisk (punkt)
 Bulgarian (Cyrillic)	KeymapNames		Bulgarsk (kyrillisk)
-Finnish	KeymapNames		Finsk
 Swedish	KeymapNames		Svensk
 Svorak	KeymapNames		Svorak
 German	KeymapNames		Tysk
@@ -38,16 +35,13 @@ Belarusian (Latin)	KeymapNames		Hviterussisk (Latin)
 Belarusian (Mac)	KeymapNames		Hviterussisk (Mac)
 Hebrew	KeymapNames		Hebraisk
 Greek	KeymapNames		Gresk
-Croatian	KeymapNames		Kroatisk
 Faeroese	KeymapNames		Færøysk
 Polish (Typewriter)	KeymapNames		Polsk (Skrivemaskin)
 French (Mac)	KeymapNames		Fransk (Mac)
 Spanish	KeymapNames		Spansk
-Try it out	BootPromptWindow		Prøv det
 Ukrainian (Mac)	KeymapNames		Ukrainsk (Mac)
 Estonian	KeymapNames		Estisk
 French (Bépo)	KeymapNames		Fransk (Bépo)
-Restart system	BootPromptWindow		Start systemet på nytt
 Serbian (Latin)	KeymapNames		Serbisk (Latin)
 Russian (Typewriter)	KeymapNames		Russisk (Skrivemaskin)
 French	KeymapNames		Fransk
@@ -72,7 +66,6 @@ Hungarian	KeymapNames		Ungarsk
 Install	BootPromptWindow		Installer
 Irish	KeymapNames		Irsk
 Romanian	KeymapNames		Rumensk
-Are you sure you want to close this window? This will restart your system!	BootPromptWindow		Er du sikker på at du vil lukke dette vinduet? Dette vil starte systemet på nytt!
 Czech (Mac)	KeymapNames		Tsjekkisk (Mac)
 Macedonian	KeymapNames		Makedonsk
 Brazilian (ABNT2)	KeymapNames		Brasiliansk (ABNT2)

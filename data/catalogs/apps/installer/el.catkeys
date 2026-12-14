@@ -1,90 +1,15 @@
-1	greek, modern (1453-)	x-vnd.vos-Installer	1329577765
+1	greek, modern (1453-)	x-vnd.vos-Installer	1714483229
 Performing installation.	InstallProgress		Η εγκατάσταση είναι σε εξέλιξη.
-Please close the DriveSetup window before closing the Installer window.	InstallerWindow		Παρακαλώ κλείστε το παράθυρο Διαχειριστή Δίσκου, πριν κλείσετε το Πρόγραμμα Εγκατάστασης.
-No optional packages available.	PackagesView		Δεν υπάρχουν διαθέσιμα προαιρετικά πακέτα.
-This operating system has to be installed on a partition that uses the Be File System, but there are currently no such partitions available on your system.	InstallerWindow		Το λειτουργικό σύστημα πρέπει να εγκατασταθεί σε κατάτμηση που χρησιμοποιεί το Σύστημα Αρχείων Be, αλλά δεν υπάρχουν τέτοιες κατατμήσεις διαθέσιμες στο σύστημά σας.
-The mount point could not be retrieved.	InstallProgress		Το σημείο προσάρτησης δεν μπορεί να ανακτηθεί.
-<none>	InstallerWindow	No partition available	<κανένα>
-Installation completed. Boot sector has been written to '%s'. Press 'Restart' to restart the computer or choose a new target volume to perform another installation.	InstallerWindow		Η εγκατάσταση τελείωσε. Ο τομέας εκκίνησης έχει εγγραφεί στο '%s' . Επιλέξτε "Επανεκκίνηση" για να επανεκκινήσετε τον υπολογιστή ή επιλέξτε νέο τόμο για να εκτελέσετε άλλη εγκατάσταση.
-Are you sure you want to install onto the current boot disk? The %appname% will have to reboot your machine if you proceed.	InstallProgress		Θέλετε σίγουρα να πραγματοποιήσετε την εγκατάσταση στον τρέχοντα δίσκο εκκίνησης; Η εφαρμογή %appname% θα χρειαστεί να επανεκκινήσει το σύστημά σας εάν συνεχίσετε.
-Please choose target	InstallerWindow		Παρακαλώ επιλέξτε δίσκο
-Cancel	InstallProgress		Ακύρωση
-Failed to rename existing loader!	InstallProgress		Απέτυχε η μετονομασία του υπάρχοντος φορτωτή συστήματος!
-Are you sure you want to to stop the installation?	InstallerWindow		Είστε σίγουρος ότι θέλετε να σταματήσετε την εγκατάσταση;
 Installer	System name		Πρόγραμμα Εγκατάστασης
-EFI loader successfully installed!	InstallProgress		Ο φορτωτής συστήματος EFI εγκαταστάθηκε επιτυχώς!
-Press the 'Begin' button to install from '%1s' onto '%2s'.	InstallerWindow		Πατήστε το κουμπί "Έναρξη" για εγκατάσταση από '%1s' σε '%2s'.
-Failed to read EFI loader file!	InstallProgress		Δεν ήταν δυνατή η ανάγνωση του αρχείου φορτωτή συστήματος EFI!
-Are you sure you want to stop the installation?	InstallerWindow		Είστε σίγουρος/η ότι θέλετε να σταματήσετε την εγκατάσταση;
-Failed to create EFI loader directory!	InstallProgress		Απέτυχε η δημιουργία του καταλόγου φορτωτή συστήματος EFI στο δίσκο!
 README	InstallerApp		README
 Quit	InstallerWindow		Έξοδος
-Please close the BootManager window before closing the Installer window.	InstallerWindow		Παρακαλώ κλείστε το παράθυρο του BootManager πριν κλείσετε το παράθυρο της Εγκατάστασης.
-Write boot sector to '%s'	InstallerWindow		Εγγραφή τομέα εκκίνησης σε '%s'
-Boot sector not written because of an internal error.	InstallProgress		Δεν ήταν δυνατή η εγγραφή του τομέα εκκίνησης λόγω εσωτερικού σφάλματος.
-Choose the source and destination disk from the pop-up menus. Then click 'Begin'.	InstallerWindow		Επιλέξτε τους δίσκους προέλευσης και προορισμού από τα αναδυόμενα μενού. Μετά επιλέξτε "Έναρξη".
-Running BootManager and DriveSetup…\n\nClose both applications to continue with the installation.	InstallerWindow		Εκτέλεση BootManager και DriveSetup …\n\nΚλείστε και τις δύο εφαρμογές να συνεχίσετε με την εγκατάσταση.
-Click on 'Set up partitions…' to create one.	InstallerWindow		Επιλέξτε "Ρύθμιση κατατμήσεων..." για να δημιουργήσετε μία.
-?? of ??	InstallerWindow	Unknown progress	?? από ??
 DriveSetup, the application to configure disk partitions, could not be launched.	InstallerWindow		Ο Διαχειριστής Δίσκου, η εφαρμογή για διαμορφώσεις κατατμήσεων δίσκων, δεν μπορεί να εκκινηθεί.
-Quit DriveSetup	InstallerWindow		Έξοδος από τον Διαχειριστή Δίσκου
-Installation completed. Boot sector has been written to '%s'. Press 'Quit' to leave the %appname% or choose a new target volume to perform another installation.	InstallerWindow		Η εγκατάσταση ολοκληρώθηκε. Ο τομέας εκκίνησης εγγράφηκε στο "%s". Πατήστε "Έξοδος" για να τερματίσετε την εφαρμογή %appname% ή επιλέξτε έναν νέο δίσκο προορισμού για να πραγματοποιήσετε μια καινούρια εγκατάσταση του συστήματος.
-Write boot sector	InstallerWindow		Εγγραφή τομέα εκκίνησης
-%1ld of %2ld	InstallerWindow	number of files copied	%1ld από %2ld
-Finishing installation.	InstallProgress		Ολοκλήρωση εγκατάστασης.
-Install from:	InstallerWindow		Εγκατάσταση από:
-Additional disk space required: 0.0 KiB	InstallerWindow		Απαιτείται επιπρόσθετος χώρος στο δίσκο: 0.0 KiB
-This is beta-quality software! It means there is a risk of losing important data. Make frequent backups! You have been warned.\n\n\n	InstallerApp		Το λογισμικό αυτό βρίσκεται σε δοκιμαστική φάση! Αυτό σημαίνει ότι διατρέχετε το ρίσκο απώλειας σημαντικών δεδομένων. Κάντε αντίγραφα ασφαλείας τακτικά! Σας προειδοποιήσαμε.\n\n\n
-???	InstallerWindow	Unknown currently copied item	???
-Rename	InstallProgress		Μετονομασία
-Install anyway	InstallProgress		Εγκατάσταση με αντικατάσταση
-Unknown type	InstallProgress	Partition content type	Άγνωστος τύπος
-Hide optional packages	InstallerWindow		Απόκρυψη προαιρετικών πακέτων
-???	InstallerWindow	Unknown partition name	???
-Failed to copy EFI loader to selected partition!	InstallProgress		Απέτυχε η αντιγραφή του φορτωτή συστήματος EFI στην κατάτμηση προορισμού!
 Quit	InstallerApp		Έξοδος
-Quit BootManager and DriveSetup	InstallerWindow		Κλείσιμο BootManager & DriveSetup
-Error writing boot sector.	InstallProgress		Σφάλμα εγγραφής τομέα εκκίνησης.
 OK	InstallerWindow		Εντάξει
-Failed to find EFI loader file!	InstallProgress		Δεν ήταν δυνατή η εύρεση του αρχείου φορτωτή συστήματος EFI!
-Try installing anyway	InstallProgress		Προσπάθεια εγκατάστασης οπωσδήποτε
-Additional disk space required: %s	InstallerWindow		Επιπλέον χώρος δίσκου που απαιτείται: %s
-Stop	InstallerWindow	In alert after pressing Stop	Τερματισμός εγκατάστασης
-Boot sector successfully written.	InstallProgress		Ο τομέας εκκίνησης εγγράφηκε επιτυχώς.
-Failed to launch BootManager	InstallerWindow		Η εκκίνηση του BootManager απέτυχε
-Install EFI loader	InstallerWindow		Εγκατάσταση φορτωτή συστήματος EFI
-Writing bootsector.	InstallProgress		Εγγραφή τομέα φόρτωσης συστήματος.
-An error was encountered and the installation was not completed:\n\nError:  %s	InstallerWindow		Παρουσιάστηκε ένα σφάλμα και η εγκατάσταση δεν ολοκληρώθηκε:\n\nΣφάλμα: %s
 Restart	InstallerWindow		Επανεκκίνηση
- (boot disk)	InstallProgress	Marks EFI partitions on boot disk - preserve leading space	 (δίσκος εκκίνησης)
-The disk can't be mounted. Please choose a different disk.	InstallProgress		Ο δίσκος δεν μπορεί να προσαρτηθεί. Παρακαλώ επιλέξτε ένα διαφορετικό δίσκο.
-Begin	InstallerWindow		Έναρξη
 Collecting copy information.	InstallProgress		Συλλογή πληροφοριών αντιγραφής.
-Set up boot menu…	InstallerWindow		Ρύθμιση μενού εκκίνησης...
-Show optional packages	InstallerWindow		Εμφάνιση προαιρετικών πακέτων
-No partitions have been found that are suitable for installation. Please set up partitions and format at least one partition with the Be File System.	InstallerWindow		Δεν βρέθηκαν τομές σκληρού δίσκου κατάλληλες για την εγκατάσταση. Παρακαλούμε ρυθμίστε και διαμορφώστε τουλάχιστον μια τομή με σύστημα αρχείων της Be.
-The destination disk may not have enough space. Try choosing a different disk or choose to not install optional items.	InstallProgress		Ο δίσκος προορισμού μπορεί να μην έχει αρκετό χώρο. Δοκιμάστε να επιλέξετε ένα διαφορετικό δίσκο ή επιλέξτε να μην εγκαταστήσετε προαιρετικά στοιχεία.
-Installation canceled.	InstallProgress		Η εγκατάσταση ακυρώθηκε.
-Stop	InstallerWindow		Τερματισμός
 Cancel	InstallerWindow		Ακύρωση
-Continue	InstallerWindow	In alert after pressing Stop	Συνέχεια
-Scanning for disks…	InstallerWindow		Αναζήτηση δίσκων…
-Running DriveSetup…\n\nClose DriveSetup to continue with the installation.	InstallerWindow		Σε εξέλιξη η Διαχείρηση Δίσκου…\n\nΚλείστε τη Διαχείρηση Δίσκου για να συνεχίσετε με την εγκατάσταση.
-The installation is not complete yet!\nAre you sure you want to stop it?	InstallerWindow		Η εγκατάσταση δεν έχει ολοκληρωθεί ακόμη.\nΕίστε σίγουρος/η ότι θέλετε να την σταματήσετε;
-Running BootManager…\n\nClose BootManager to continue with the installation.	InstallerWindow		Το BootManager εκτελείται...\n\nΚλείστε το BootManager για να συνεχίσετε την εγκατάσταση.
-The partition can't be mounted. Please choose a different partition.	InstallProgress		Η κατάτμηση δεν μπορεί να προσαρτηθεί. Παρακαλώ επιλέξτε μία διαφορετική κατάτμηση.
-Set up partitions…	InstallerWindow		Ρύθμιση κατατμήσεων…
-Install progress:  	InstallerWindow		Πρόοδος εγκατάστασης:  
-You can't install the contents of a disk onto itself. Please choose a different disk.	InstallProgress		Δεν μπορείτε να εγκαταστήσετε τα περιεχόμενα του δίσκου επάνω στον ίδιο δίσκο. Παρακαλώ επιλέξτε ένα διαφορετικό δίσκο.
-An EFI loader is already installed on the selected partition! Would you like to rename it?	InstallProgress		Υπάρχει ήδη ένας φορτωτής συστήματος EFI στην επιλεγείσα κατάτμηση. Θα θέλατε να τον μετονομάσετε;
-Please close the BootManager and DriveSetup windows before closing the Installer window.	InstallerWindow		Παρακαλώ κλείστε τα παράθυρα των εφαρμογών BootManager και DriveSetup πριν κλείσετε το παράθυρο της Εγκατάστασης.
-Choose the source disk from the pop-up menu. Then click 'Begin'.	InstallerWindow		Επιλέξτε το δίσκο προέλευσης από το αναδυόμενο μενού. Ύστερα επιλέξτε "Έναρξη".
-No valid EFI system data partitions found	InstallerWindow		Δεν βρέθηκε καμία έγκυρη κατάτμηση EFI
 OK	InstallProgress		Εντάξει
-Quit BootManager	InstallerWindow		Κλείσιμο BootManager
-Onto:	InstallerWindow		Σε:
 Tools	InstallerWindow		Εργαλεία
 scanning…	InstallerWindow		αναζήτηση…
-Failed to access installation destination!	InstallProgress		Σφάλμα κατά την πρόσβαση στον προορισμό της εγκατάστασης!
-Choose the disk you want to install onto from the pop-up menu. Then click 'Begin'.	InstallerWindow		Επιλέξτε το δίσκο όπου θέλετε να πραγματοποιήσετε την εγκατάσταση από το αναδυόμενο μενού. Ύστερα επιλέξτε "Έναρξη".
 Continue	InstallerApp		Συνέχεια

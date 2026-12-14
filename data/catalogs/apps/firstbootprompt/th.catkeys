@@ -1,9 +1,8 @@
-1	thai	x-vnd.vos-FirstBootPrompt	585808223
+1	thai	x-vnd.vos-FirstBootPrompt	2204370689
 Japanese	KeymapNames		ญี่ปุ่น
 US	KeymapNames		อังกฤษ (US)
 Esperanto	KeymapNames		แอสเปอรันโต้
 Belarusian	KeymapNames		เบลารุส
-Brazilian	KeymapNames		โปรตุเกส (บราซิล)
 Dvorak	KeymapNames		Dvorak
 Polish	KeymapNames		โปแลนด์
 Latin-American	KeymapNames		สเปน (ละติน)
@@ -14,7 +13,6 @@ Turkish (Type-F)	KeymapNames		ตุรกี (Type-F)
 Serbian (Cyrillic)	KeymapNames		เซอเบีย (Cyrillic)
 Belgian (point)	KeymapNames		เบลเยี่ยม (point)
 Bulgarian (Cyrillic)	KeymapNames		บัลแกเรีย (Cyrillic)
-Finnish	KeymapNames		ฟินแลนด์
 Swedish	KeymapNames		สวีเดน
 Svorak	KeymapNames		สโลวัค
 German	KeymapNames		เยอรมัน
@@ -36,7 +34,6 @@ Belarusian (Latin)	KeymapNames		เบลารุส (ละติน)
 Belarusian (Mac)	KeymapNames		เบลารุส (Mac)
 Hebrew	KeymapNames		ฮิบบรู
 Greek	KeymapNames		กรีก
-Croatian	KeymapNames		โครเอเชีย
 Faeroese	KeymapNames		หมู่เกาะแฟโร
 Polish (Typewriter)	KeymapNames		โปแลนด์ (Typewriter)
 French (Mac)	KeymapNames		ฝรั่งเศส (Mac)

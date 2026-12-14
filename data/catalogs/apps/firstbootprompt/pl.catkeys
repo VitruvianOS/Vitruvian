@@ -1,22 +1,19 @@
-1	polish	x-vnd.vos-FirstBootPrompt	2968754530
+1	polish	x-vnd.vos-FirstBootPrompt	1594955628
 Japanese	KeymapNames		Japoński
 US	KeymapNames		Amerykański
 Cancel	BootPromptWindow		Anuluj
 Esperanto	KeymapNames		Esperanto
 Belarusian	KeymapNames		Białoruski
-Brazilian	KeymapNames		Brazylijski
 Dvorak	KeymapNames		Dvorak
 Polish	KeymapNames		Polski
 Latin-American	KeymapNames		Latynoamerykański
 Ukrainian	KeymapNames		Ukraiński
 Russian (Yawert)	KeymapNames		Rosyjski (Yawert)
 United-Kingdom	KeymapNames		Brytyjski
-Welcome!	BootPromptWindow		Witaj!
 Turkish (Type-F)	KeymapNames		Turecki (typu F)
 Serbian (Cyrillic)	KeymapNames		Serbski (cyrylicki)
 Belgian (point)	KeymapNames		Belgijski (point)
 Bulgarian (Cyrillic)	KeymapNames		Bułgarski (cyrylicki)
-Finnish	KeymapNames		Fiński
 Swedish	KeymapNames		Szwedzki
 Svorak	KeymapNames		Svorak
 German	KeymapNames		Niemiecki
@@ -38,16 +35,13 @@ Belarusian (Latin)	KeymapNames		Białoruski (łaciński)
 Belarusian (Mac)	KeymapNames		Białoruski (Mac)
 Hebrew	KeymapNames		Hebrajski
 Greek	KeymapNames		Grecki
-Croatian	KeymapNames		Chorwacki
 Faeroese	KeymapNames		Farerski
 Polish (Typewriter)	KeymapNames		Polski (maszynistki)
 French (Mac)	KeymapNames		Francuski (Mac)
 Spanish	KeymapNames		Hiszpański
-Try it out	BootPromptWindow		Wypróbuj
 Ukrainian (Mac)	KeymapNames		Ukraiński (Mac)
 Estonian	KeymapNames		Estoński
 French (Bépo)	KeymapNames		Francuski (Bépo)
-Restart system	BootPromptWindow		Uruchom system ponownie
 Serbian (Latin)	KeymapNames		Serbski (łaciński)
 Russian (Typewriter)	KeymapNames		Rosyjski (maszynistki)
 French	KeymapNames		Francuski
@@ -72,7 +66,6 @@ Hungarian	KeymapNames		Węgierski
 Install	BootPromptWindow		Zainstaluj
 Irish	KeymapNames		Irlandzki
 Romanian	KeymapNames		Rumuński
-Are you sure you want to close this window? This will restart your system!	BootPromptWindow		Na pewno chcesz zamknąć to okno? To uruchomi ponownie komputer!
 Czech (Mac)	KeymapNames		Czeski (Mac)
 Macedonian	KeymapNames		Macedoński
 Brazilian (ABNT2)	KeymapNames		Brazylijski (ABNT2)

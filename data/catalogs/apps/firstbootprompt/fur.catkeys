@@ -1,22 +1,19 @@
-1	friulian	x-vnd.vos-FirstBootPrompt	2968754530
+1	friulian	x-vnd.vos-FirstBootPrompt	1594955628
 Japanese	KeymapNames		Gjaponês
 US	KeymapNames		Statunitens
 Cancel	BootPromptWindow		Anule
 Esperanto	KeymapNames		Esperanto
 Belarusian	KeymapNames		Bielorùs
-Brazilian	KeymapNames		Brasilian
 Dvorak	KeymapNames		Dvorak
 Polish	KeymapNames		Polac
 Latin-American	KeymapNames		Latinoamerican
 Ukrainian	KeymapNames		Ucrain
 Russian (Yawert)	KeymapNames		Rus (Yawert)
 United-Kingdom	KeymapNames		Ream-Unît
-Welcome!	BootPromptWindow		Benvignûts!
 Turkish (Type-F)	KeymapNames		Turc (Type-F)
 Serbian (Cyrillic)	KeymapNames		Serp  (Cirilic)
 Belgian (point)	KeymapNames		Belgjic (pont)
 Bulgarian (Cyrillic)	KeymapNames		Bulgar (Cirilic)
-Finnish	KeymapNames		Finlandês
 Swedish	KeymapNames		Svedês
 Svorak	KeymapNames		Svorak
 German	KeymapNames		Todesc
@@ -38,16 +35,13 @@ Belarusian (Latin)	KeymapNames		Bielorùs (Latin)
 Belarusian (Mac)	KeymapNames		Bielorùs (Mac)
 Hebrew	KeymapNames		Ebraic
 Greek	KeymapNames		Grêc
-Croatian	KeymapNames		Cravuat
 Faeroese	KeymapNames		Faeroês
 Polish (Typewriter)	KeymapNames		Polac (Machine di scrivi)
 French (Mac)	KeymapNames		Francês (Mac)
 Spanish	KeymapNames		Spagnûl
-Try it out	BootPromptWindow		Provilu
 Ukrainian (Mac)	KeymapNames		Ucrain (Mac)
 Estonian	KeymapNames		Eston
 French (Bépo)	KeymapNames		Francês (Bépo)
-Restart system	BootPromptWindow		Torne invie il sisteme
 Serbian (Latin)	KeymapNames		Serp (Latin)
 Russian (Typewriter)	KeymapNames		Rus (Machine di scrivi)
 French	KeymapNames		Francês
@@ -72,7 +66,6 @@ Hungarian	KeymapNames		Ongjarês
 Install	BootPromptWindow		Instale
 Irish	KeymapNames		Irlandês
 Romanian	KeymapNames		Rumen
-Are you sure you want to close this window? This will restart your system!	BootPromptWindow		Sierâ pardabon chest barcon? Tu tornarâs a inviâ il sisteme!
 Czech (Mac)	KeymapNames		Cec (Mac)
 Macedonian	KeymapNames		Macedon
 Brazilian (ABNT2)	KeymapNames		Brasilian (ABNT2)

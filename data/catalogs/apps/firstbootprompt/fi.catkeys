@@ -1,22 +1,19 @@
-1	finnish	x-vnd.vos-FirstBootPrompt	2968754530
+1	finnish	x-vnd.vos-FirstBootPrompt	1594955628
 Japanese	KeymapNames		Japanilainen
 US	KeymapNames		US
 Cancel	BootPromptWindow		Peru
 Esperanto	KeymapNames		Esperanto
 Belarusian	KeymapNames		Valkovenäläinen
-Brazilian	KeymapNames		Brasilialainen
 Dvorak	KeymapNames		Dvorak
 Polish	KeymapNames		Puolalainen
 Latin-American	KeymapNames		Latinalaisamerikkalainen
 Ukrainian	KeymapNames		Ukrainalainen
 Russian (Yawert)	KeymapNames		Venäläinen (Yawert)
 United-Kingdom	KeymapNames		Yhdistynyt kuningaskuntalainen
-Welcome!	BootPromptWindow		Tervetuloa!
 Turkish (Type-F)	KeymapNames		Turkkilainen  (Type-F)
 Serbian (Cyrillic)	KeymapNames		Serbialainen (Kyrillinen)
 Belgian (point)	KeymapNames		Belgialainen (piste)
 Bulgarian (Cyrillic)	KeymapNames		Bulgarialainen (Kyrillinen)
-Finnish	KeymapNames		Suomalainen
 Swedish	KeymapNames		Ruotsalainen
 Svorak	KeymapNames		Svorak
 German	KeymapNames		Saksalainen
@@ -38,16 +35,13 @@ Belarusian (Latin)	KeymapNames		Valkovenäläinen (Latinalainen)
 Belarusian (Mac)	KeymapNames		Valkovenäläinen (Mac)
 Hebrew	KeymapNames		Heprealainen
 Greek	KeymapNames		Kreikkalainen
-Croatian	KeymapNames		Kroatialainen
 Faeroese	KeymapNames		Färsaarelainen
 Polish (Typewriter)	KeymapNames		Puolalainen (Typewriter)
 French (Mac)	KeymapNames		Ranskalainen (Mac)
 Spanish	KeymapNames		Espanjalainen
-Try it out	BootPromptWindow		Kokeile sitä
 Ukrainian (Mac)	KeymapNames		Ukrainalainen (Mac)
 Estonian	KeymapNames		Eestiläinen
 French (Bépo)	KeymapNames		Ranskalainen (Bépo)
-Restart system	BootPromptWindow		Käynnistä järjestelmä uudelleen
 Serbian (Latin)	KeymapNames		Serbialainen (Latinalainen)
 Russian (Typewriter)	KeymapNames		Venäläinen (Kirjoituskone)
 French	KeymapNames		Ranskalainen
@@ -72,7 +66,6 @@ Hungarian	KeymapNames		Unkarilainen
 Install	BootPromptWindow		Asenna
 Irish	KeymapNames		Irlantilainen
 Romanian	KeymapNames		Romanialainen
-Are you sure you want to close this window? This will restart your system!	BootPromptWindow		Oletko varma, että haluat sulkea tämän ikkunan? Se käynnistää järjestelmäsi uudelleen!
 Czech (Mac)	KeymapNames		Tsekkiläinen (Mac)
 Macedonian	KeymapNames		Makedonialainen
 Brazilian (ABNT2)	KeymapNames		Brasilialainen (ABNT2)

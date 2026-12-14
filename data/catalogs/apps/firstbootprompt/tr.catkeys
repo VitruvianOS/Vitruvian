@@ -1,22 +1,19 @@
-1	turkish	x-vnd.vos-FirstBootPrompt	2968754530
+1	turkish	x-vnd.vos-FirstBootPrompt	1594955628
 Japanese	KeymapNames		Japonca
 US	KeymapNames		ABD
 Cancel	BootPromptWindow		Vazgeç
 Esperanto	KeymapNames		Esperanto
 Belarusian	KeymapNames		Beyaz Rusça
-Brazilian	KeymapNames		Brezilya
 Dvorak	KeymapNames		Dvorak
 Polish	KeymapNames		Lehçe
 Latin-American	KeymapNames		Latin Amerika
 Ukrainian	KeymapNames		Ukraynaca
 Russian (Yawert)	KeymapNames		Rusça (Yawert)
 United-Kingdom	KeymapNames		Birleşik Krallık
-Welcome!	BootPromptWindow		Hoş geldiniz!
 Turkish (Type-F)	KeymapNames		Türkçe (F)
 Serbian (Cyrillic)	KeymapNames		Sırpça (Kiril)
 Belgian (point)	KeymapNames		Flamanca (nokta)
 Bulgarian (Cyrillic)	KeymapNames		Bulgarca (Kiril)
-Finnish	KeymapNames		Fince
 Swedish	KeymapNames		İsveççe
 Svorak	KeymapNames		Svorak
 German	KeymapNames		Almanca
@@ -38,16 +35,13 @@ Belarusian (Latin)	KeymapNames		Beyaz Rusça (Latin)
 Belarusian (Mac)	KeymapNames		Beyaz Rusça (Mac)
 Hebrew	KeymapNames		İbranca
 Greek	KeymapNames		Yunanca
-Croatian	KeymapNames		Hırvatça
 Faeroese	KeymapNames		Faroece
 Polish (Typewriter)	KeymapNames		Lehçe (Daktilo)
 French (Mac)	KeymapNames		Fransızca (Mac)
 Spanish	KeymapNames		İspanyolca
-Try it out	BootPromptWindow		Dene
 Ukrainian (Mac)	KeymapNames		Ukraynaca (Mac)
 Estonian	KeymapNames		Estonca
 French (Bépo)	KeymapNames		Fransızca (Bépo)
-Restart system	BootPromptWindow		Sistemi yeniden başlat
 Serbian (Latin)	KeymapNames		Sırpça (Latin)
 Russian (Typewriter)	KeymapNames		Rusça (Daktilo)
 French	KeymapNames		Fransızca
@@ -72,7 +66,6 @@ Hungarian	KeymapNames		Macarca
 Install	BootPromptWindow		Kur
 Irish	KeymapNames		İrlandaca
 Romanian	KeymapNames		Romence
-Are you sure you want to close this window? This will restart your system!	BootPromptWindow		Bu pencereyi kapatmak istediğinizden emin misiniz? Sisteminiz yeniden başlatılacaktır.
 Czech (Mac)	KeymapNames		Çekçe (Mac)
 Macedonian	KeymapNames		Makedonca
 Brazilian (ABNT2)	KeymapNames		Brezilya (ABNT2)

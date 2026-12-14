@@ -1,90 +1,15 @@
-1	czech	x-vnd.vos-Installer	1329577765
+1	czech	x-vnd.vos-Installer	1714483229
 Performing installation.	InstallProgress		Probíhá instalace.
-Please close the DriveSetup window before closing the Installer window.	InstallerWindow		Uzavřete, prosím, okno programu nastavení disků před ukončením Instalátoru.
-No optional packages available.	PackagesView		Volitelné balíčky nejsou k dispozici.
-This operating system has to be installed on a partition that uses the Be File System, but there are currently no such partitions available on your system.	InstallerWindow		Tento operační systém se instaluje na oddíl typu Be, ale žádný takový nebyl nelezen.
-The mount point could not be retrieved.	InstallProgress		Přípojný bod nemohl být obnoven.
-<none>	InstallerWindow	No partition available	<žádné>
-Installation completed. Boot sector has been written to '%s'. Press 'Restart' to restart the computer or choose a new target volume to perform another installation.	InstallerWindow		Nainstalováno, zavaděč byl zapsán do '%s'. Stisknutím 'Restart' restartuje počítač, nebo zvolte jiný oddíl k další instalaci.
-Are you sure you want to install onto the current boot disk? The %appname% will have to reboot your machine if you proceed.	InstallProgress		Opravdu instalovat na současný spouštěcí disk? Jestli budeš pokračovat, %appname% bude muset restartovat počítač.
-Please choose target	InstallerWindow		Zvolte, prosím, cíl
-Cancel	InstallProgress		Zrušit
-Failed to rename existing loader!	InstallProgress		Chyba přejmenování stávajícího zavaděče!
-Are you sure you want to to stop the installation?	InstallerWindow		Určitě chcete instalaci přerušit?
 Installer	System name		Instalační program
-EFI loader successfully installed!	InstallProgress		Úspěšně instalován EFI zavaděč!
-Press the 'Begin' button to install from '%1s' onto '%2s'.	InstallerWindow		Stiskněte tlačítko 'Začít' k instalaci z '%1s' do '%2s'.
-Failed to read EFI loader file!	InstallProgress		Chyba čtení souboru EFI zavaděče!
-Are you sure you want to stop the installation?	InstallerWindow		Opravdu zastavit instalaci?
-Failed to create EFI loader directory!	InstallProgress		Chyba vytvoření složky EFI zavaděče!
 README	InstallerApp		README
 Quit	InstallerWindow		Zavřít
-Please close the BootManager window before closing the Installer window.	InstallerWindow		Nejprve zavřete okno Správce spouštění před ukončením instalace.
-Write boot sector to '%s'	InstallerWindow		Zapsat boot sektor do '%s'
-Boot sector not written because of an internal error.	InstallProgress		Vzhledem k vnitřní chybě nedošlo k zápisu boot sektoru.
-Choose the source and destination disk from the pop-up menus. Then click 'Begin'.	InstallerWindow		Zvolte zdrojový a cílový disk z rozbalovacích nabídek, a pak klikněte na 'Začít'.
-Running BootManager and DriveSetup…\n\nClose both applications to continue with the installation.	InstallerWindow		Správce spouštění a Nastavení disků stále běží…\n\nPro pokračování v instalaci zavřete obě aplikace.
-Click on 'Set up partitions…' to create one.	InstallerWindow		Kliknutím na 'Nastavení oddílů...' si jej vytvořte.
-?? of ??	InstallerWindow	Unknown progress	?? z ??
 DriveSetup, the application to configure disk partitions, could not be launched.	InstallerWindow		Aplikace nastavení disků, určena ke konfiguraci diskových oddílů, nemohla být spuštěna.
-Quit DriveSetup	InstallerWindow		Ukončit nastavení disků
-Installation completed. Boot sector has been written to '%s'. Press 'Quit' to leave the %appname% or choose a new target volume to perform another installation.	InstallerWindow		Instalace hotova. Zaváděcí sektor byl zapsán do '%s'. Stiskni 'Ukončit' pro ukončení %appname% nebo zvol další cílový svazek k další instalaci.
-Write boot sector	InstallerWindow		Zapsat boot sektor
-%1ld of %2ld	InstallerWindow	number of files copied	%1ld z %2ld
-Finishing installation.	InstallProgress		Dokončuji instalaci.
-Install from:	InstallerWindow		Instalovat z:
-Additional disk space required: 0.0 KiB	InstallerWindow		Vyžadován další diskový prostor: 0.0 KiB
-This is beta-quality software! It means there is a risk of losing important data. Make frequent backups! You have been warned.\n\n\n	InstallerApp		Tento software je nedokončený! Znamená to, že můžete přijít o důležitá data. Často zálohujte! Byli jste varováni.\n\n\n
-???	InstallerWindow	Unknown currently copied item	???
-Rename	InstallProgress		Přejmenovat
-Install anyway	InstallProgress		Přesto nainstalovat
-Unknown type	InstallProgress	Partition content type	Neznámý typ
-Hide optional packages	InstallerWindow		Skrýt volitelné balíčky
-???	InstallerWindow	Unknown partition name	???
-Failed to copy EFI loader to selected partition!	InstallProgress		Chyba kopírování EFI zavaděče na zvolený oddíl!
 Quit	InstallerApp		Zavřít
-Quit BootManager and DriveSetup	InstallerWindow		Ukončit Správce spouštění a Nastavení disků
-Error writing boot sector.	InstallProgress		Chyba při zápisu do zaváděcího sektoru.
 OK	InstallerWindow		OK
-Failed to find EFI loader file!	InstallProgress		Chyba, nenalezen soubor EFI zavaděče!
-Try installing anyway	InstallProgress		Zkusit přesto instalovat
-Additional disk space required: %s	InstallerWindow		Vyžadován další diskový prostor: %s
-Stop	InstallerWindow	In alert after pressing Stop	Zastavit
-Boot sector successfully written.	InstallProgress		Boot sektor úspěšně zapsán.
-Failed to launch BootManager	InstallerWindow		Chyba spuštění Správce spouštění
-Install EFI loader	InstallerWindow		Instalace EFI zavaděče
-Writing bootsector.	InstallProgress		Zapisuji startovací sektor.
-An error was encountered and the installation was not completed:\n\nError:  %s	InstallerWindow		Došlo k chybě a instalace nebyla dokončena:\n\nChyba:  %s
 Restart	InstallerWindow		Restartovat
- (boot disk)	InstallProgress	Marks EFI partitions on boot disk - preserve leading space	 (spouštěcí disk)
-The disk can't be mounted. Please choose a different disk.	InstallProgress		Disk nemohl být připojen. Zvolte, prosím, jiný disk.
-Begin	InstallerWindow		Začít
 Collecting copy information.	InstallProgress		Shromažďování informací pro kopírování.
-Set up boot menu…	InstallerWindow		Nastavení zavádění…
-Show optional packages	InstallerWindow		Zobraz volitelné balíčky
-No partitions have been found that are suitable for installation. Please set up partitions and format at least one partition with the Be File System.	InstallerWindow		Nebyly nalezeny žádné oddíly vhodné pro instalaci. Vytvořte a naformátujte alespoň jeden oddíl na systém souborů Be.
-The destination disk may not have enough space. Try choosing a different disk or choose to not install optional items.	InstallProgress		Na cílovém disku není dostatek místa. Zkuste vybrat jiný disk nebo zvolte neinstalovat volitelné položky.
-Installation canceled.	InstallProgress		Instalace zrušena.
-Stop	InstallerWindow		Zastavit
 Cancel	InstallerWindow		Zrušit
-Continue	InstallerWindow	In alert after pressing Stop	Pokračovat
-Scanning for disks…	InstallerWindow		Prohledávám disky…
-Running DriveSetup…\n\nClose DriveSetup to continue with the installation.	InstallerWindow		Spouštění programu pro nastavení disků...\n\nPo ukončení programu pro nastavení disků bude instalace pokračovat.
-The installation is not complete yet!\nAre you sure you want to stop it?	InstallerWindow		Instalace ještě není kompletní!\nOpravdu ji chete přerušit?
-Running BootManager…\n\nClose BootManager to continue with the installation.	InstallerWindow		Správce spouštění stále běží…\n\nPro pokračování v instalaci aplikaci zavřete.
-The partition can't be mounted. Please choose a different partition.	InstallProgress		Oddíl nemohl být připojen. Zvolte, prosím, jiný oddíl.
-Set up partitions…	InstallerWindow		Nastavení oddílů…
-Install progress:  	InstallerWindow		Průběh instalace:  
-You can't install the contents of a disk onto itself. Please choose a different disk.	InstallProgress		Nelze instalovat obsah disk sám na sebe. Zvolte, prosím, jiný disk.
-An EFI loader is already installed on the selected partition! Would you like to rename it?	InstallProgress		Na zvoleném oddílu už EFI zavaděč je! Přejete si jej přejmenovat?
-Please close the BootManager and DriveSetup windows before closing the Installer window.	InstallerWindow		Nejprve zavřete Správce spouštění a Nastavení disků před ukončením instalace.
-Choose the source disk from the pop-up menu. Then click 'Begin'.	InstallerWindow		Zvolte zdrojový disk z rozbalovací nabídky, a pak stiskněte 'Začít'.
-No valid EFI system data partitions found	InstallerWindow		Nenalezen žádný použitelný oddíl pro EFI zavaděč
 OK	InstallProgress		OK
-Quit BootManager	InstallerWindow		Ukončit Správce spouštění
-Onto:	InstallerWindow		Do:
 Tools	InstallerWindow		Nástroje
 scanning…	InstallerWindow		prohledávání…
-Failed to access installation destination!	InstallProgress		Chyba přístupu k cíli!
-Choose the disk you want to install onto from the pop-up menu. Then click 'Begin'.	InstallerWindow		Zvolte cílový disk z rozbalovací nabídky, a pak stiskněte 'Začít'.
 Continue	InstallerApp		Pokračovat

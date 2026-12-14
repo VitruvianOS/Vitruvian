@@ -1,22 +1,19 @@
-1	portuguese	x-vnd.vos-FirstBootPrompt	2968754530
+1	portuguese	x-vnd.vos-FirstBootPrompt	1594955628
 Japanese	KeymapNames		Japonês
 US	KeymapNames		EUA
 Cancel	BootPromptWindow		Cancelar
 Esperanto	KeymapNames		Esperanto
 Belarusian	KeymapNames		Bielorrusso
-Brazilian	KeymapNames		Brasileiro
 Dvorak	KeymapNames		Dvorak
 Polish	KeymapNames		Polaco
 Latin-American	KeymapNames		Latino-americano
 Ukrainian	KeymapNames		Ucraniano
 Russian (Yawert)	KeymapNames		Russo (Yawert)
 United-Kingdom	KeymapNames		Reino Unido
-Welcome!	BootPromptWindow		Bem-vindo(a)!
 Turkish (Type-F)	KeymapNames		Turco (Tipo F)
 Serbian (Cyrillic)	KeymapNames		Sérvio (Cirílico)
 Belgian (point)	KeymapNames		Belga (ponto)
 Bulgarian (Cyrillic)	KeymapNames		Búlgaro (Cirílico)
-Finnish	KeymapNames		Finlandês
 Swedish	KeymapNames		Sueco
 Svorak	KeymapNames		Svorak
 German	KeymapNames		Alemão
@@ -38,16 +35,13 @@ Belarusian (Latin)	KeymapNames		Bielorruso (Latino)
 Belarusian (Mac)	KeymapNames		Bielorrusso (Mac)
 Hebrew	KeymapNames		Hebraico
 Greek	KeymapNames		Grego
-Croatian	KeymapNames		Croata
 Faeroese	KeymapNames		Feroês
 Polish (Typewriter)	KeymapNames		Polaco (máquina de escrever)
 French (Mac)	KeymapNames		Francês (Mac)
 Spanish	KeymapNames		Espanhol
-Try it out	BootPromptWindow		Experimente
 Ukrainian (Mac)	KeymapNames		Ucraniano (Mac)
 Estonian	KeymapNames		Estoniano
 French (Bépo)	KeymapNames		Francês (Bépo)
-Restart system	BootPromptWindow		Reiniciar o sistema
 Serbian (Latin)	KeymapNames		Sérvio (Latino)
 Russian (Typewriter)	KeymapNames		Russo (máquina de escrever)
 French	KeymapNames		Francês
@@ -72,7 +66,6 @@ Hungarian	KeymapNames		Húngaro
 Install	BootPromptWindow		Instalar
 Irish	KeymapNames		Irlandês
 Romanian	KeymapNames		Romeno
-Are you sure you want to close this window? This will restart your system!	BootPromptWindow		Tem a certeza de que pretende fechar esta janela? Se o fizer, o sistema irá reiniciar!
 Czech (Mac)	KeymapNames		Checo (Mac)
 Macedonian	KeymapNames		Macedónio
 Brazilian (ABNT2)	KeymapNames		Brasileiro (ABNT2)

@@ -1,90 +1,15 @@
-1	russian	x-vnd.vos-Installer	1329577765
+1	russian	x-vnd.vos-Installer	1714483229
 Performing installation.	InstallProgress		Выполняется установка…
-Please close the DriveSetup window before closing the Installer window.	InstallerWindow		Пожалуйста, закройте окно разметки диска перед закрытием окна Установщика.
-No optional packages available.	PackagesView		Опциональные пакеты недоступны.
-This operating system has to be installed on a partition that uses the Be File System, but there are currently no such partitions available on your system.	InstallerWindow		Эту операционную систему нужно инсталлировать на раздел, использующий Be File System. Сейчас в Вашей системе таких разделов нет.
-The mount point could not be retrieved.	InstallProgress		Невозможно определить точку подключения.
-<none>	InstallerWindow	No partition available	<пусто>
-Installation completed. Boot sector has been written to '%s'. Press 'Restart' to restart the computer or choose a new target volume to perform another installation.	InstallerWindow		Установка завершена. Загрузочный сектор записан в «%s». Нажмите «Перезапустить» для перезапуска компьютера или выберите новый целевой том для другой инсталляции.
-Are you sure you want to install onto the current boot disk? The %appname% will have to reboot your machine if you proceed.	InstallProgress		Уверены, что хотите выполнить инсталляцию на текущий загрузочный диск? Если вы продолжите, %appname% потребует перезагрузки компьютера.
-Please choose target	InstallerWindow		Выберите раздел для установки
-Cancel	InstallProgress		Отмена
-Failed to rename existing loader!	InstallProgress		Не удалость переименовать существующую папку!
-Are you sure you want to to stop the installation?	InstallerWindow		Вы уверены, что хотите прервать установку?
 Installer	System name		Установщик
-EFI loader successfully installed!	InstallProgress		EFI загрузчик успешно установлен!
-Press the 'Begin' button to install from '%1s' onto '%2s'.	InstallerWindow		Нажмите кнопку «Установить» для инсталляции с «%1s» на «%2s».
-Failed to read EFI loader file!	InstallProgress		Не удалость прочитать файл EFI загрузчика!
-Are you sure you want to stop the installation?	InstallerWindow		Вы уверены, что хотите прервать установку?
-Failed to create EFI loader directory!	InstallProgress		Не удалось создать папку для EFI загрузчика!
 README	InstallerApp		Cопроводительная инструкция
 Quit	InstallerWindow		Выход
-Please close the BootManager window before closing the Installer window.	InstallerWindow		Закройте окно BootManager до закрытия окна программы установки.
-Write boot sector to '%s'	InstallerWindow		Записать загрузочный сектор на раздел «%s»
-Boot sector not written because of an internal error.	InstallProgress		Загрузочный сектор не был записан из-за внутренней ошибки.
-Choose the source and destination disk from the pop-up menus. Then click 'Begin'.	InstallerWindow		Выберите исходный и целевой диски из всплывающих меню. Затем нажмите кнопку «Установить».
-Running BootManager and DriveSetup…\n\nClose both applications to continue with the installation.	InstallerWindow		Выполняются BootManager и DriveSetup…\n\nЗакройте оба приложения перед продолжением инсталляции.
-Click on 'Set up partitions…' to create one.	InstallerWindow		Нажмите «Настройка разделов…», чтобы создать нужный.
-?? of ??	InstallerWindow	Unknown progress	?? из ??
 DriveSetup, the application to configure disk partitions, could not be launched.	InstallerWindow		Невозможно запустить Разметку диска - приложение для настройки диска.
-Quit DriveSetup	InstallerWindow		Закройте Разметку диска
-Installation completed. Boot sector has been written to '%s'. Press 'Quit' to leave the %appname% or choose a new target volume to perform another installation.	InstallerWindow		Инсталляция завершена. Загрузочный сектор записан в «%s». Нажмите «Выйти», чтобы закрыть %appname%, или выберите новый целевой том для другой инсталляции.
-Write boot sector	InstallerWindow		Записать загрузочный сектор
-%1ld of %2ld	InstallerWindow	number of files copied	%1ld из %2ld
-Finishing installation.	InstallProgress		Завершение установки.
-Install from:	InstallerWindow		Установить с:
-Additional disk space required: 0.0 KiB	InstallerWindow		Дополнительно потребуется: 0.0 Кб
-This is beta-quality software! It means there is a risk of losing important data. Make frequent backups! You have been warned.\n\n\n	InstallerApp		Это программное обеспечение пока еще находится в состоянии беты! Это значит, что есть риск потери данных. Чаще делайте резервные копии! Мы вас предупредили.\n\n\n
-???	InstallerWindow	Unknown currently copied item	???
-Rename	InstallProgress		Переименовать
-Install anyway	InstallProgress		Установить в любом случае
-Unknown type	InstallProgress	Partition content type	Неизвестный тип
-Hide optional packages	InstallerWindow		Скрыть опциональные пакеты
-???	InstallerWindow	Unknown partition name	???
-Failed to copy EFI loader to selected partition!	InstallProgress		Не удалось скопировать EFI загрузчик на выбранный раздел!
 Quit	InstallerApp		Выход
-Quit BootManager and DriveSetup	InstallerWindow		Завершить BootManager и DriveSetup
-Error writing boot sector.	InstallProgress		Ошибка при записи загрузочного сектора.
 OK	InstallerWindow		ОК
-Failed to find EFI loader file!	InstallProgress		Не удалость найти файл EFI загрузчика!
-Try installing anyway	InstallProgress		Всё равно попробовать установить
-Additional disk space required: %s	InstallerWindow		Дополнительное потребуется: %s
-Stop	InstallerWindow	In alert after pressing Stop	Остановить
-Boot sector successfully written.	InstallProgress		Загрузочный сектор успешно записан.
-Failed to launch BootManager	InstallerWindow		Сбой при запуске BootManager
-Install EFI loader	InstallerWindow		Установить EFI загрузчик
-Writing bootsector.	InstallProgress		Записывается загрузочный сектор.
-An error was encountered and the installation was not completed:\n\nError:  %s	InstallerWindow		Возникла ошибка из-за которой установка не была завершена:\n\nОшибка: %s
 Restart	InstallerWindow		Перезапустить
- (boot disk)	InstallProgress	Marks EFI partitions on boot disk - preserve leading space	 (загрузочный диск)
-The disk can't be mounted. Please choose a different disk.	InstallProgress		Диск не может быть подключен. Пожалуйста, выберите другой диск.
-Begin	InstallerWindow		Установить
 Collecting copy information.	InstallProgress		Сбор иформации для копирования.
-Set up boot menu…	InstallerWindow		Установить меню загрузки…
-Show optional packages	InstallerWindow		Показать опциональные пакеты
-No partitions have been found that are suitable for installation. Please set up partitions and format at least one partition with the Be File System.	InstallerWindow		Не были найдены разделы подходящие для установки. Подготовьте разделы и инициализируйте хотя бы один из них как Be File System.
-The destination disk may not have enough space. Try choosing a different disk or choose to not install optional items.	InstallProgress		На выбранном диске недостаточно места. Попробуйте выбрать другой диск или не устанавливайте опциональные пакеты.
-Installation canceled.	InstallProgress		Установка отменена.
-Stop	InstallerWindow		Остановить
 Cancel	InstallerWindow		Отмена
-Continue	InstallerWindow	In alert after pressing Stop	Продолжить
-Scanning for disks…	InstallerWindow		Сканирование дисков…
-Running DriveSetup…\n\nClose DriveSetup to continue with the installation.	InstallerWindow		Запущена утилита разметки диска (DriveSetup)…\n\nЗакройте её для продолжения установки.
-The installation is not complete yet!\nAre you sure you want to stop it?	InstallerWindow		Установка ещё не была завершена!\nВы уверены, что хотите прервать установку?
-Running BootManager…\n\nClose BootManager to continue with the installation.	InstallerWindow		Выполняется BootManager…\n\nЗакройте приложение для продолжения инсталляции.
-The partition can't be mounted. Please choose a different partition.	InstallProgress		Раздел не может быть подключен. Пожалуйста, выберите другой раздел.
-Set up partitions…	InstallerWindow		Настройка разделов…
-Install progress:  	InstallerWindow		Прогресс установки:  
-You can't install the contents of a disk onto itself. Please choose a different disk.	InstallProgress		Вы не можете установить содержимое диска на тот же самый диск. Пожалуйста, выберите другой диск.
-An EFI loader is already installed on the selected partition! Would you like to rename it?	InstallProgress		EFI загрузчик уже установлен на выбранном разделе! Хотите переименовать его?
-Please close the BootManager and DriveSetup windows before closing the Installer window.	InstallerWindow		Закройте окна BootManager и DriveSetup до закрытия окна Установщика.
-Choose the source disk from the pop-up menu. Then click 'Begin'.	InstallerWindow		Выберите исходный диск из всплывающего меню. Затем нажмите кнопку «Установить».
-No valid EFI system data partitions found	InstallerWindow		Не найден валидный системный раздел EFI
 OK	InstallProgress		ОК
-Quit BootManager	InstallerWindow		Завершить BootManager
-Onto:	InstallerWindow		На диск:
 Tools	InstallerWindow		Инструменты
 scanning…	InstallerWindow		сканирование…
-Failed to access installation destination!	InstallProgress		Нет доступа к месту инсталляции!
-Choose the disk you want to install onto from the pop-up menu. Then click 'Begin'.	InstallerWindow		Выберите целевой диск из всплывающего меню. Затем нажмите кнопку «Установить».
 Continue	InstallerApp		Продолжить

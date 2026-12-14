@@ -1,22 +1,19 @@
-1	english	x-vnd.vos-FirstBootPrompt	2968754530
+1	english	x-vnd.vos-FirstBootPrompt	1594955628
 Japanese	KeymapNames		Japanese
 US	KeymapNames		US
 Cancel	BootPromptWindow		取消
 Esperanto	KeymapNames		Esperanto
 Belarusian	KeymapNames		Belarusian
-Brazilian	KeymapNames		Brazilian
 Dvorak	KeymapNames		Dvorak
 Polish	KeymapNames		Polish
 Latin-American	KeymapNames		Latin-American
 Ukrainian	KeymapNames		Ukrainian
 Russian (Yawert)	KeymapNames		Russian (Yawert)
 United-Kingdom	KeymapNames		United-Kingdom
-Welcome!	BootPromptWindow		歡迎！
 Turkish (Type-F)	KeymapNames		Turkish (Type-F)
 Serbian (Cyrillic)	KeymapNames		Serbian (Cyrillic)
 Belgian (point)	KeymapNames		Belgian (point)
 Bulgarian (Cyrillic)	KeymapNames		Bulgarian (Cyrillic)
-Finnish	KeymapNames		Finnish
 Swedish	KeymapNames		Swedish
 Svorak	KeymapNames		Svorak
 German	KeymapNames		German
@@ -38,16 +35,13 @@ Belarusian (Latin)	KeymapNames		Belarusian (Latin)
 Belarusian (Mac)	KeymapNames		Belarusian (Mac)
 Hebrew	KeymapNames		Hebrew
 Greek	KeymapNames		Greek
-Croatian	KeymapNames		Croatian
 Faeroese	KeymapNames		Faeroese
 Polish (Typewriter)	KeymapNames		Polish (Typewriter)
 French (Mac)	KeymapNames		French (Mac)
 Spanish	KeymapNames		Spanish
-Try it out	BootPromptWindow		嘗試一下
 Ukrainian (Mac)	KeymapNames		Ukrainian (Mac)
 Estonian	KeymapNames		Estonian
 French (Bépo)	KeymapNames		French (Bépo)
-Restart system	BootPromptWindow		重啟系統
 Serbian (Latin)	KeymapNames		Serbian (Latin)
 Russian (Typewriter)	KeymapNames		Russian (Typewriter)
 French	KeymapNames		French
@@ -72,7 +66,6 @@ Hungarian	KeymapNames		Hungarian
 Install	BootPromptWindow		安裝
 Irish	KeymapNames		Irish
 Romanian	KeymapNames		Romanian
-Are you sure you want to close this window? This will restart your system!	BootPromptWindow		您確定要關閉此視窗嗎？這將重新啟動您的系統！
 Czech (Mac)	KeymapNames		Czech (Mac)
 Macedonian	KeymapNames		Macedonian
 Brazilian (ABNT2)	KeymapNames		Brazilian (ABNT2)

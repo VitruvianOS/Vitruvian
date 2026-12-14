@@ -1,8 +1,7 @@
-1	croatian	x-vnd.vos-FirstBootPrompt	1114084831
+1	croatian	x-vnd.vos-FirstBootPrompt	2732647297
 Japanese	KeymapNames		Japanski
 Esperanto	KeymapNames		Esperanto
 Belarusian	KeymapNames		Bjeloruski
-Brazilian	KeymapNames		Brazilski
 Dvorak	KeymapNames		Dvorak
 Polish	KeymapNames		Poljski
 Latin-American	KeymapNames		Latinoamerički
@@ -12,7 +11,6 @@ United-Kingdom	KeymapNames		Ujedinjena kraljevina
 Turkish (Type-F)	KeymapNames		Turski (Type-F)
 Serbian (Cyrillic)	KeymapNames		Srpski (ćirilica)
 Bulgarian (Cyrillic)	KeymapNames		Bugarski (ćirilica)
-Finnish	KeymapNames		Finski
 Swedish	KeymapNames		Švedski
 Svorak	KeymapNames		Svorak
 German	KeymapNames		Njemački
@@ -31,7 +29,6 @@ Belarusian (Latin)	KeymapNames		Bjeloruski (latinica)
 Belarusian (Mac)	KeymapNames		Bjeloruski (Mac)
 Hebrew	KeymapNames		Hebrejski
 Greek	KeymapNames		Grčki
-Croatian	KeymapNames		Hrvatski
 Faeroese	KeymapNames		Farski
 Polish (Typewriter)	KeymapNames		Poljski (strojopis)
 French (Mac)	KeymapNames		Francuski (Mac)

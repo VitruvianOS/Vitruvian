@@ -1,22 +1,19 @@
-1	italian	x-vnd.vos-FirstBootPrompt	2968754530
+1	italian	x-vnd.vos-FirstBootPrompt	1594955628
 Japanese	KeymapNames		Giapponese
 US	KeymapNames		Inglese (Stati Uniti)
 Cancel	BootPromptWindow		Annulla
 Esperanto	KeymapNames		Esperanto
 Belarusian	KeymapNames		Bielorusso
-Brazilian	KeymapNames		Brasiliano
 Dvorak	KeymapNames		Dvorak
 Polish	KeymapNames		Polacco
 Latin-American	KeymapNames		Latino-Americano
 Ukrainian	KeymapNames		Ucraino
 Russian (Yawert)	KeymapNames		Russo (Yawert)
 United-Kingdom	KeymapNames		Inglese (Regno Unito)
-Welcome!	BootPromptWindow		Benvenuto!
 Turkish (Type-F)	KeymapNames		Turco (Type-F)
 Serbian (Cyrillic)	KeymapNames		Serbo (Cyrillic)
 Belgian (point)	KeymapNames		Belga (punto)
 Bulgarian (Cyrillic)	KeymapNames		Bulgaro (Cirillico)
-Finnish	KeymapNames		Finlandese
 Swedish	KeymapNames		Svedese
 Svorak	KeymapNames		Svorak
 German	KeymapNames		Tedesco
@@ -38,16 +35,13 @@ Belarusian (Latin)	KeymapNames		Bielorusso (Latino)
 Belarusian (Mac)	KeymapNames		Bielorusso (Mac)
 Hebrew	KeymapNames		Ebraico
 Greek	KeymapNames		Greco
-Croatian	KeymapNames		Croato
 Faeroese	KeymapNames		Faeroese
 Polish (Typewriter)	KeymapNames		Polacco (Macchina da Scrivere)
 French (Mac)	KeymapNames		Francese (Mac)
 Spanish	KeymapNames		Spagnolo
-Try it out	BootPromptWindow		Provalo
 Ukrainian (Mac)	KeymapNames		Ucraino (Mac)
 Estonian	KeymapNames		Estone
 French (Bépo)	KeymapNames		Francese (Bépo)
-Restart system	BootPromptWindow		Riavvia il sistema
 Serbian (Latin)	KeymapNames		Serbo (Latino)
 Russian (Typewriter)	KeymapNames		Russo (Macchina da Scrivere)
 French	KeymapNames		Francese
@@ -72,7 +66,6 @@ Hungarian	KeymapNames		Ungherese
 Install	BootPromptWindow		Installa
 Irish	KeymapNames		Irlandese
 Romanian	KeymapNames		Rumeno
-Are you sure you want to close this window? This will restart your system!	BootPromptWindow		Sei sicuro di voler chiudere questa finestra? Così riavvierai il sistema!
 Czech (Mac)	KeymapNames		Ceco (Mac)
 Macedonian	KeymapNames		Macedone
 Brazilian (ABNT2)	KeymapNames		Brasiliano (ABNT2)

@@ -1,60 +1,15 @@
-1	dutch; flemish	x-vnd.vos-Installer	2374527627
+1	dutch; flemish	x-vnd.vos-Installer	1714483229
 Performing installation.	InstallProgress		Uitvoering installatie.
-Please close the DriveSetup window before closing the Installer window.	InstallerWindow		Sluit alstublieft het DriveSetup-venster voordat u het Installer-venster sluit.
-No optional packages available.	PackagesView		Geen optionele paketten beschikbaar.
-The mount point could not be retrieved.	InstallProgress		Het betrekpunt kon niet worden opgehaald.
-<none>	InstallerWindow	No partition available	<geen>
-Please choose target	InstallerWindow		Kies alstublieft een doel
-Cancel	InstallProgress		Annuleren
-Are you sure you want to to stop the installation?	InstallerWindow		Bent u zeker dat u de installatie wilt stoppen?
 Installer	System name		Installatieprogramma
-Are you sure you want to stop the installation?	InstallerWindow		Ben je zeker dat je het installeren wil annuleren?
 README	InstallerApp		LEESMIJ
 Quit	InstallerWindow		Afsluiten
-Write boot sector to '%s'	InstallerWindow		Schrijf opstartsector naar '%s'
-Boot sector not written because of an internal error.	InstallProgress		De Boot sector werd niet geschreven vanwege een interne fout.
-?? of ??	InstallerWindow	Unknown progress	?? van ??
 DriveSetup, the application to configure disk partitions, could not be launched.	InstallerWindow		DriveSetup, het programma om schijfpartities mee te configureren, kon niet gestart worden.
-Quit DriveSetup	InstallerWindow		DriveSetup afsluiten
-Write boot sector	InstallerWindow		Schrijf opstartsector
-%1ld of %2ld	InstallerWindow	number of files copied	%1ld van %2ld
-Finishing installation.	InstallProgress		Installatie afronden.
-Install from:	InstallerWindow		Installeer vanaf:
-Additional disk space required: 0.0 KiB	InstallerWindow		Meer schijfruimte vereist: 0.0 KiB
-This is beta-quality software! It means there is a risk of losing important data. Make frequent backups! You have been warned.\n\n\n	InstallerApp		Dit is bèta kwaliteits-software! Dit betekend dat er een risico is bij het verlies van belangrijke data. Maak geregeld back-ups! U bent gewaarschuwd.\n\n\n
-???	InstallerWindow	Unknown currently copied item	???
-Install anyway	InstallProgress		Toch installeren
-Hide optional packages	InstallerWindow		Optionele paketten niet tonen
-???	InstallerWindow	Unknown partition name	???
 Quit	InstallerApp		Afsluiten
-Error writing boot sector.	InstallProgress		Fout bij het schrijven van de bootsector.
 OK	InstallerWindow		Oké
-Try installing anyway	InstallProgress		Probeer toch te installeren
-Additional disk space required: %s	InstallerWindow		Benodigde aanvullende schijfruimte: %s
-Stop	InstallerWindow	In alert after pressing Stop	Stop
-Boot sector successfully written.	InstallProgress		Schrijven opstartsector geslaagd.
-Writing bootsector.	InstallProgress		Bootsector schrijven
-An error was encountered and the installation was not completed:\n\nError:  %s	InstallerWindow		Er heeft zich een fout voorgedaan en de installatie werd niet afgemaakt:\n\nFout:  %s
 Restart	InstallerWindow		Herstarten
-The disk can't be mounted. Please choose a different disk.	InstallProgress		De schijf kan niet betrokken worden. Kies alstublieft een andere schijf.
-Begin	InstallerWindow		Begin
 Collecting copy information.	InstallProgress		Verzamelt kopie-informatie.
-Show optional packages	InstallerWindow		Toon optionele paketten
-No partitions have been found that are suitable for installation. Please set up partitions and format at least one partition with the Be File System.	InstallerWindow		Er zijn geen bruikbare partities gevonden voor een installatie. Maak partities aan en formatteer ten minste een partitie met het Be bestandssysteem.
-The destination disk may not have enough space. Try choosing a different disk or choose to not install optional items.	InstallProgress		De doelschijf heeft mogelijk niet genoeg ruimte. Probeer een andere schijf te kiezen, of kies ervoor om geen optionele items te installeren.
-Installation canceled.	InstallProgress		Installatie geannuleerd.
-Stop	InstallerWindow		Stop
 Cancel	InstallerWindow		Annuleren
-Continue	InstallerWindow	In alert after pressing Stop	Doorgaan
-Scanning for disks…	InstallerWindow		Zoekt naar schijven…
-Running DriveSetup…\n\nClose DriveSetup to continue with the installation.	InstallerWindow		DriveSetup is actief…\n\nSluit DriveSetup om door te gaan met de installatie.
-The installation is not complete yet!\nAre you sure you want to stop it?	InstallerWindow		De installatie is niet afgerond!\nBen je zeker dat je wil stoppen?
-The partition can't be mounted. Please choose a different partition.	InstallProgress		De partitie kan niet worden betrokken. Kies alstublieft een andere partitie.
-Set up partitions…	InstallerWindow		Instellen van partities…
-Install progress:  	InstallerWindow		Voortgang installatie:  
-You can't install the contents of a disk onto itself. Please choose a different disk.	InstallProgress		U kunt de inhoud van een schijf niet op zichzelf installeren. Kies alstublieft een andere schijf.
 OK	InstallProgress		Oké
-Onto:	InstallerWindow		Naar:
 Tools	InstallerWindow		Gereedschap
 scanning…	InstallerWindow		Scant…
 Continue	InstallerApp		Doorgaan

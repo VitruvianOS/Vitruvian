@@ -1,22 +1,19 @@
-1	czech	x-vnd.vos-FirstBootPrompt	2968754530
+1	czech	x-vnd.vos-FirstBootPrompt	1594955628
 Japanese	KeymapNames		Japonské
 US	KeymapNames		Anglické (Spojené státy)
 Cancel	BootPromptWindow		Storno
 Esperanto	KeymapNames		Esperanto
 Belarusian	KeymapNames		Běloruské
-Brazilian	KeymapNames		Brazilské
 Dvorak	KeymapNames		Dvořákovo
 Polish	KeymapNames		Polské
 Latin-American	KeymapNames		Latinsko-Americké
 Ukrainian	KeymapNames		Ukrajinské
 Russian (Yawert)	KeymapNames		Ruské (YaWERT)
 United-Kingdom	KeymapNames		Anglické (Spojené království)
-Welcome!	BootPromptWindow		Vítejte!
 Turkish (Type-F)	KeymapNames		Turecké (Typ F)
 Serbian (Cyrillic)	KeymapNames		Srbské (Cyrilice)
 Belgian (point)	KeymapNames		Belgické (bod)
 Bulgarian (Cyrillic)	KeymapNames		Bulharské (Cyrilice)
-Finnish	KeymapNames		Finské
 Swedish	KeymapNames		Švédské
 Svorak	KeymapNames		Dvořákovo (Švédské)
 German	KeymapNames		Německé
@@ -38,16 +35,13 @@ Belarusian (Latin)	KeymapNames		Běloruské (latinka)
 Belarusian (Mac)	KeymapNames		Běloruské (Mac)
 Hebrew	KeymapNames		Hebrejské
 Greek	KeymapNames		Řecké
-Croatian	KeymapNames		Chorvatské
 Faeroese	KeymapNames		Faerské
 Polish (Typewriter)	KeymapNames		Polské (psací stroj)
 French (Mac)	KeymapNames		Francouzské (Mac)
 Spanish	KeymapNames		Španělské
-Try it out	BootPromptWindow		Vyzkoušejte
 Ukrainian (Mac)	KeymapNames		Ukrajinské (Mac)
 Estonian	KeymapNames		Estonské
 French (Bépo)	KeymapNames		Francouzské (Bépo)
-Restart system	BootPromptWindow		Restartovat systém
 Serbian (Latin)	KeymapNames		Srbské (latinka)
 Russian (Typewriter)	KeymapNames		Ruské (psací stroj)
 French	KeymapNames		Francouzské
@@ -72,7 +66,6 @@ Hungarian	KeymapNames		Maďarské
 Install	BootPromptWindow		Instalovat
 Irish	KeymapNames		Irské
 Romanian	KeymapNames		Rumunské
-Are you sure you want to close this window? This will restart your system!	BootPromptWindow		Opravdu zavřít okno? Tím se restartuje systém!
 Czech (Mac)	KeymapNames		České (Mac)
 Macedonian	KeymapNames		Makedonské
 Brazilian (ABNT2)	KeymapNames		Brazilské (ABNT2)

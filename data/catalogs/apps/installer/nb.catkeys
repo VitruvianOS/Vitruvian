@@ -1,75 +1,15 @@
-1	bokmål, norwegian; norwegian bokmål	x-vnd.vos-Installer	2762058751
+1	bokmål, norwegian; norwegian bokmål	x-vnd.vos-Installer	1714483229
 Performing installation.	InstallProgress		Utfører installasjon.
-Please close the DriveSetup window before closing the Installer window.	InstallerWindow		Vennligst lukk Diskoppsett-vinduet før du lukker Installer-vinduet.
-No optional packages available.	PackagesView		Ingen valgfrie pakker tilgjengelig.
-This operating system has to be installed on a partition that uses the Be File System, but there are currently no such partitions available on your system.	InstallerWindow		Dette operativsystemet må installeres på en partisjon som bruker Be-filsystemet, men det er for øyeblikket ingen slike partisjoner tilgjengelig på systemet ditt.
-The mount point could not be retrieved.	InstallProgress		Monteringspunktet kunne ikke hentes.
-<none>	InstallerWindow	No partition available	<ingen>
-Installation completed. Boot sector has been written to '%s'. Press 'Restart' to restart the computer or choose a new target volume to perform another installation.	InstallerWindow		Installasjonen fullført. Oppstartssektoren er skrevet til '%s'. Trykk "Start på nytt" for å starte datamaskinen på nytt, eller velg et nytt målvolum for å foreta en ny installasjon.
-Please choose target	InstallerWindow		Vennligst velg mål
-Cancel	InstallProgress		Avbryt
-Are you sure you want to to stop the installation?	InstallerWindow		Er du sikker på at du vil stoppe installasjonen?
 Installer	System name		Installer
-Press the 'Begin' button to install from '%1s' onto '%2s'.	InstallerWindow		Trykk på 'Begynn'-knappen for å installere fra '%1s' til '%2s'.
-Are you sure you want to stop the installation?	InstallerWindow		Er du sikker på at du vil stoppe installasjonen?
 README	InstallerApp		LESMEG
 Quit	InstallerWindow		Avslutt
-Please close the BootManager window before closing the Installer window.	InstallerWindow		Lukk Oppstartsbehandler-vinduet før du lukker installasjonsvinduet.
-Write boot sector to '%s'	InstallerWindow		Skriv oppstartsektor til '%s'
-Boot sector not written because of an internal error.	InstallProgress		Oppstartssektoren kunne ikke skrives på grunn av en intern feil.
-Choose the source and destination disk from the pop-up menus. Then click 'Begin'.	InstallerWindow		Velg kilde- og målvolum fra hurtigmenyene. Klikk deretter 'Begynn'.
-Running BootManager and DriveSetup…\n\nClose both applications to continue with the installation.	InstallerWindow		Kjører Oppstartsbehandler og Diskoppsett…\n\nLukk begge programmene for å fortsette med installasjonen.
-Click on 'Set up partitions…' to create one.	InstallerWindow		Klikk på "Sett opp partisjoner…" for å opprette en.
-?? of ??	InstallerWindow	Unknown progress	?? av ??
 DriveSetup, the application to configure disk partitions, could not be launched.	InstallerWindow		DriveSetup, programmet for å konfigurere diskpartisjoner, kunne ikke startes.
-Quit DriveSetup	InstallerWindow		Avslutt Diskoppsett
-Write boot sector	InstallerWindow		Skriv oppstartssektor
-%1ld of %2ld	InstallerWindow	number of files copied	%1ld av %2ld
-Finishing installation.	InstallProgress		Fullfører installasjonen.
-Install from:	InstallerWindow		Installer fra:
-Additional disk space required: 0.0 KiB	InstallerWindow		Ekstra diskplass påkrevd: 0.0 KiB
-This is beta-quality software! It means there is a risk of losing important data. Make frequent backups! You have been warned.\n\n\n	InstallerApp		Dette er beta-kvalitets programvare! Det betyr at det er en risiko for å miste viktige data. Ta ofte sikkerhetskopier! Du er advart.\n\n\n
-???	InstallerWindow	Unknown currently copied item	???
-Install anyway	InstallProgress		Installer uansett
-Hide optional packages	InstallerWindow		Skjul valgfrie pakker
-???	InstallerWindow	Unknown partition name	???
 Quit	InstallerApp		Avslutt
-Quit BootManager and DriveSetup	InstallerWindow		Avslutt Oppstartsbehandler og Diskoppsett
-Error writing boot sector.	InstallProgress		Feil ved skriving av oppstartssektor.
 OK	InstallerWindow		OK
-Try installing anyway	InstallProgress		Prøv å installere uansett
-Additional disk space required: %s	InstallerWindow		Ekstra diskplass kreves: %s
-Stop	InstallerWindow	In alert after pressing Stop	Avbryt
-Boot sector successfully written.	InstallProgress		Skriving av oppstartsektor var vellykket.
-Failed to launch BootManager	InstallerWindow		Kunne ikke starte Oppstartsbehandler
-Writing bootsector.	InstallProgress		Skriver oppstartssektor.
-An error was encountered and the installation was not completed:\n\nError:  %s	InstallerWindow		Det oppsto en feil og installasjonen ble ikke fullført:\n\nFeil:  %s
 Restart	InstallerWindow		Start på nytt
-The disk can't be mounted. Please choose a different disk.	InstallProgress		Disken kan ikke monteres. Velg en annen disk i stedet.
-Begin	InstallerWindow		Begynn
 Collecting copy information.	InstallProgress		Samler kopieringsinformasjon.
-Set up boot menu…	InstallerWindow		Konfigurer oppstartsmeny…
-Show optional packages	InstallerWindow		Vis valgfrie pakker
-No partitions have been found that are suitable for installation. Please set up partitions and format at least one partition with the Be File System.	InstallerWindow		Det er ikke funnet partisjoner som egner seg for installasjon. Sett opp partisjoner og formater minst én partisjon med Be-filsystemet.
-The destination disk may not have enough space. Try choosing a different disk or choose to not install optional items.	InstallProgress		Det er kankje ikke nok plass på måldisken. Forsøk å velge en annen disk, eller velg å ikke installere valgfrie komponenter.
-Installation canceled.	InstallProgress		Installasjon avbrutt.
-Stop	InstallerWindow		Stopp
 Cancel	InstallerWindow		Avbryt
-Continue	InstallerWindow	In alert after pressing Stop	Fortsett
-Scanning for disks…	InstallerWindow		Søker etter disker…
-Running DriveSetup…\n\nClose DriveSetup to continue with the installation.	InstallerWindow		Kjører Diskoppsett…\n\nLukk Diskoppsett for å fortsette med installasjonen.
-The installation is not complete yet!\nAre you sure you want to stop it?	InstallerWindow		Installasjonen er ikke fullført ennå!\nEr du sikker på at du vil stoppe den?
-Running BootManager…\n\nClose BootManager to continue with the installation.	InstallerWindow		Kjører Oppstartsbehandler…\n\nLukk Oppstartsbehandler for å fortsette med installasjonen.
-The partition can't be mounted. Please choose a different partition.	InstallProgress		Partisjonen kan ikke monteres. Vennligst velg en annen partisjon.
-Set up partitions…	InstallerWindow		Sett opp partisjoner…
-Install progress:  	InstallerWindow		Fremgang:  
-You can't install the contents of a disk onto itself. Please choose a different disk.	InstallProgress		Du kan ikke installere innholdet av en disk på seg selv. Vennligst velg en annen disk.
-Please close the BootManager and DriveSetup windows before closing the Installer window.	InstallerWindow		Lukk Oppstartsbehandler- og Diskoppsett-vinduene før du lukker installasjonsvinduet.
-Choose the source disk from the pop-up menu. Then click 'Begin'.	InstallerWindow		Velg kildedisken fra hurtigmenyen. Klikk deretter 'Begynn'.
 OK	InstallProgress		OK
-Quit BootManager	InstallerWindow		Avslutt Oppstartsbehandler
-Onto:	InstallerWindow		På:
 Tools	InstallerWindow		Verktøy
 scanning…	InstallerWindow		skanner…
-Choose the disk you want to install onto from the pop-up menu. Then click 'Begin'.	InstallerWindow		Velg disken du vil installere på fra hurtigmenyen. Klikk deretter 'Begynn'.
 Continue	InstallerApp		Fortsett

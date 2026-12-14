@@ -1,16 +1,4 @@
-1	belarusian	x-vnd.vos-NetworkStatus	972982814
-Quit	NetworkStatusView		Выйсці
-Unknown	NetworkStatusView		Невядомае
-Launching the network preflet failed.\n\nError: 	NetworkStatusView		Не ўдалося запусціць сеткавыя наладкі.\n\nПамылка: 
+1	belarusian	x-vnd.vos-NetworkStatus	4261296599
 Install in Deskbar	NetworkStatus		Усталяваць на Deskbar
-Open network preferences…	NetworkStatusView		Адкрыць наладкі сеткі…
 NetworkStatus	System name		Статус сеткі
-OK	NetworkStatusView		ОК
-No link	NetworkStatusView		Няма спасылкі
-Could not join wireless network:\n	NetworkStatusView		Не ўдалося далучыцца да бесшнуравой сеткі:\n
-Network Status	NetworkStatusView		Статус сеткі
-No stateful configuration	NetworkStatusView		Няма канфігурацыі для ўліку стану пратакола
-%ifaceName information:\n	NetworkStatusView		Інфармацыя пра %ifaceName:\n
 Run in window	NetworkStatus		Запускаць у вакне
-<no wireless networks found>	NetworkStatusView		<бесшнуравыя сеткі не знойдзеныя>
-Configuring	NetworkStatusView		Наладка

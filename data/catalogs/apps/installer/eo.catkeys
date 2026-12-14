@@ -1,60 +1,15 @@
-1	esperanto	x-vnd.vos-Installer	2374527627
+1	esperanto	x-vnd.vos-Installer	1714483229
 Performing installation.	InstallProgress		Instalante.
-Please close the DriveSetup window before closing the Installer window.	InstallerWindow		Bonvolu fermi la fenestron de la Diskagordilo antaŭ fermi la fenestron de al Instalilo.
-No optional packages available.	PackagesView		Malnepraj pakaĵoj ne estas haveblaj.
-The mount point could not be retrieved.	InstallProgress		La surmetingo ne povis esti ricevita
-<none>	InstallerWindow	No partition available	<neniu>
-Please choose target	InstallerWindow		Bonvolu elekti celon
-Cancel	InstallProgress		Nuligi
-Are you sure you want to to stop the installation?	InstallerWindow		Ĉu vi certas, ke vi volas ĉesigi la instaladon?
 Installer	System name		Instalilo
-Are you sure you want to stop the installation?	InstallerWindow		Ĉu vi estas certe, ke vi volas halti la instaladon?
 README	InstallerApp		LEGU_MIN
 Quit	InstallerWindow		Ĉesi
-Write boot sector to '%s'	InstallerWindow		Skribi la startsektoron al '%s'
-Boot sector not written because of an internal error.	InstallProgress		Praŝarga sektoro ne estis skribita pro interna eraro.
-?? of ??	InstallerWindow	Unknown progress	?? de ??
 DriveSetup, the application to configure disk partitions, could not be launched.	InstallerWindow		Diskagordilo, la programo por agordi subdiskojn, ne povas esti rulita.
-Quit DriveSetup	InstallerWindow		Ĉesi la Diskagordilon
-Write boot sector	InstallerWindow		Skribi praŝargan sektoron
-%1ld of %2ld	InstallerWindow	number of files copied	%1ld el %2ld
-Finishing installation.	InstallProgress		Finas instaladon.
-Install from:	InstallerWindow		Instali el:
-Additional disk space required: 0.0 KiB	InstallerWindow		Ekstra bezonata diskospaco: 0.0 KiB
-This is beta-quality software! It means there is a risk of losing important data. Make frequent backups! You have been warned.\n\n\n	InstallerApp		Ĉi tio estas beta-kvalita programaro! Tio intencas, ke estas hazardo de perdi gravan datumon. Faru oftajn savkopiojn! Vi estis avertita.\n\n\n
-???	InstallerWindow	Unknown currently copied item	???
-Install anyway	InstallProgress		Instali senkondiĉe
-Hide optional packages	InstallerWindow		Kaŝi malneprajn pakaĵojn
-???	InstallerWindow	Unknown partition name	???
 Quit	InstallerApp		Ĉesi
-Error writing boot sector.	InstallProgress		Eraro okazis dum skribado de praŝarga sektoro.
 OK	InstallerWindow		Bone
-Try installing anyway	InstallProgress		Provi instali ĉiuokaze
-Additional disk space required: %s	InstallerWindow		Ekstra bezonata diskospaco: %s
-Stop	InstallerWindow	In alert after pressing Stop	Halti
-Boot sector successfully written.	InstallProgress		La skribado de la startsektoron sukcesis.
-Writing bootsector.	InstallProgress		Skribante praŝarĝparton.
-An error was encountered and the installation was not completed:\n\nError:  %s	InstallerWindow		Eraro estis rekonita kaj la instalado ne estis finita:\n\nEraro:  %s
 Restart	InstallerWindow		Restartigi
-The disk can't be mounted. Please choose a different disk.	InstallProgress		La disko ne eblas muntiĝi. Bonvolu elekti alian.
-Begin	InstallerWindow		Komenci
 Collecting copy information.	InstallProgress		Kunigante kopiajn informojn.
-Show optional packages	InstallerWindow		Montri malneprajn pakaĵojn
-No partitions have been found that are suitable for installation. Please set up partitions and format at least one partition with the Be File System.	InstallerWindow		Subdisko taŭga por instali forestas. Kreu subdiskojn kaj formatigu almenaŭ unuan per dosiersistemo Be.
-The destination disk may not have enough space. Try choosing a different disk or choose to not install optional items.	InstallProgress		La spaco de la ala disko ne sufiĉas. Bonvolu elekti alian diskon aŭ elekti ne instali nedevigajn pakaĵojn.
-Installation canceled.	InstallProgress		Instalado estis nuligita.
-Stop	InstallerWindow		Halti
 Cancel	InstallerWindow		Nuligi
-Continue	InstallerWindow	In alert after pressing Stop	Daŭrigi
-Scanning for disks…	InstallerWindow		Serĉante diskojn…
-Running DriveSetup…\n\nClose DriveSetup to continue with the installation.	InstallerWindow		Lanĉas la Diskagordilon…\n\nFermu la Diskagordilon por daŭrigi la instaladon.
-The installation is not complete yet!\nAre you sure you want to stop it?	InstallerWindow		La instalado ankoraŭ ne estas kompleta!\nĈu vi certas, ke vi halti ĝin?
-The partition can't be mounted. Please choose a different partition.	InstallProgress		La subdisko ne povas esti surmetita. Bonvolu elekti alian subdiskon.
-Set up partitions…	InstallerWindow		Agordi subdiskojn…
-Install progress:  	InstallerWindow		Instalada progreso:  
-You can't install the contents of a disk onto itself. Please choose a different disk.	InstallProgress		Vi ne povas instali la enhavon de disko al ĝi mem. Bonvolu elekti alian diskon.
 OK	InstallProgress		Bone
-Onto:	InstallerWindow		En:
 Tools	InstallerWindow		Iloj
 scanning…	InstallerWindow		skanado…
 Continue	InstallerApp		Daŭrigi

@@ -1,22 +1,19 @@
-1	greek, modern (1453-)	x-vnd.vos-FirstBootPrompt	2968754530
+1	greek, modern (1453-)	x-vnd.vos-FirstBootPrompt	1594955628
 Japanese	KeymapNames		Ιαπωνικό
 US	KeymapNames		ΗΠΑ
 Cancel	BootPromptWindow		Άκυρο
 Esperanto	KeymapNames		Εσπεράντο
 Belarusian	KeymapNames		Λευκορώσικο
-Brazilian	KeymapNames		Βραζιλιάνικο
 Dvorak	KeymapNames		Dvorak
 Polish	KeymapNames		Πολωνικό
 Latin-American	KeymapNames		Λατινοαμερικάνικο
 Ukrainian	KeymapNames		Ουκρανικό
 Russian (Yawert)	KeymapNames		Ρώσικο (Yawert)
 United-Kingdom	KeymapNames		Ηνωμένου Βασιλείου
-Welcome!	BootPromptWindow		Καλώς ήρθατε!
 Turkish (Type-F)	KeymapNames		Τούρκικο (Τύπου-F)
 Serbian (Cyrillic)	KeymapNames		Σέρβικο (Κυριλλικό)
 Belgian (point)	KeymapNames		Βελγικό (point)
 Bulgarian (Cyrillic)	KeymapNames		Βουλγαρικό (Κυριλλικό)
-Finnish	KeymapNames		Φινλαδικό
 Swedish	KeymapNames		Σουηδικό
 Svorak	KeymapNames		Svorak
 German	KeymapNames		Γερμανικό
@@ -38,16 +35,13 @@ Belarusian (Latin)	KeymapNames		Λευκορώσικο (Λατινικό)
 Belarusian (Mac)	KeymapNames		Λευκορώσικο (Mac)
 Hebrew	KeymapNames		Εβραϊκό
 Greek	KeymapNames		Ελληνικό
-Croatian	KeymapNames		Κροατικό
 Faeroese	KeymapNames		Φεροϊκό
 Polish (Typewriter)	KeymapNames		Πολωνικό (Γραφομηχανής)
 French (Mac)	KeymapNames		Γαλλικό (Mac)
 Spanish	KeymapNames		Ισπανικό
-Try it out	BootPromptWindow		Δοκιμή
 Ukrainian (Mac)	KeymapNames		Ουκρανικό (Mac)
 Estonian	KeymapNames		Εσθονικό
 French (Bépo)	KeymapNames		Γαλλικό (Bépo)
-Restart system	BootPromptWindow		Επανεκκίνηση
 Serbian (Latin)	KeymapNames		Σέρβικο (Λατινικό)
 Russian (Typewriter)	KeymapNames		Ρώσικο (Γραφομηχανής)
 French	KeymapNames		Γαλλικό
@@ -72,7 +66,6 @@ Hungarian	KeymapNames		Ουγγρικό
 Install	BootPromptWindow		Εγκατάσταση
 Irish	KeymapNames		Ιρλανδικό
 Romanian	KeymapNames		Ρουμανικό
-Are you sure you want to close this window? This will restart your system!	BootPromptWindow		Είστε σίγουρος/η ότι θέλετε να κλείσετε αυτό το παράθυρο; Αυτό θα προκαλέσει επανεκκίνηση.
 Czech (Mac)	KeymapNames		Τσέχικο (Mac)
 Macedonian	KeymapNames		Βόρειο Μακεδονικό
 Brazilian (ABNT2)	KeymapNames		Βραζιλιάνικο (ABNT2)

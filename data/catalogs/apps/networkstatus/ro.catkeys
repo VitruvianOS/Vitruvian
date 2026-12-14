@@ -1,21 +1,5 @@
-1	romanian	x-vnd.vos-NetworkStatus	2510618206
-IPv6 address:	NetworkStatusView		Adresă IPv6:
-Quit	NetworkStatusView		Ieșire
-Unknown	NetworkStatusView		Necunoscut
-Launching the network preflet failed.\n\nError: 	NetworkStatusView		Lansarea mini-aplicației de preferințe de rețea a eșuat.\n\nEroare: 
+1	romanian	x-vnd.vos-NetworkStatus	4132392237
 Install in Deskbar	NetworkStatus		Instalează pe deskbar
-Open network preferences…	NetworkStatusView		Deschide preferințele de rețea…
 NetworkStatus	System name		NetworkStatus
-Broadcast:	NetworkStatusView		Broadcast:
-OK	NetworkStatusView		OK
-No link	NetworkStatusView		Nicio legătură
-Could not join wireless network:\n	NetworkStatusView		Nu s-a putut alătura rețelei fără fir:\n
-Network Status	NetworkStatusView		Starea de rețea
 Deskbar is not running, giving up.	NetworkStatus		Deskbar nu rulează, se renunță.
-Netmask:	NetworkStatusView		Mască de rețea:
-No stateful configuration	NetworkStatusView		Fără configurație de stare
-IPv4 address:	NetworkStatusView		Adresă IPv4:
-%ifaceName information:\n	NetworkStatusView		Informații %ifaceName:\n
 Run in window	NetworkStatus		Rulează în fereastră
-<no wireless networks found>	NetworkStatusView		<no wireless networks found>
-Configuring	NetworkStatusView		Se configurează

@@ -1,10 +1,9 @@
-1	esperanto	x-vnd.vos-FirstBootPrompt	1022801563
+1	esperanto	x-vnd.vos-FirstBootPrompt	1064660612
 Japanese	KeymapNames		Japana
 US	KeymapNames		Usona
 Cancel	BootPromptWindow		Nuligi
 Esperanto	KeymapNames		Esperanta
 Belarusian	KeymapNames		Belorusa
-Brazilian	KeymapNames		Brazila
 Dvorak	KeymapNames		Dvorak
 Polish	KeymapNames		Pola
 Latin-American	KeymapNames		Latin-Amerika
@@ -15,7 +14,6 @@ Turkish (Type-F)	KeymapNames		Turka (Tipo-F)
 Serbian (Cyrillic)	KeymapNames		Serba (Cirila)
 Belgian (point)	KeymapNames		Belgia (punkto)
 Bulgarian (Cyrillic)	KeymapNames		Bulgara (Cirila)
-Finnish	KeymapNames		Finna
 Swedish	KeymapNames		Sveda
 Svorak	KeymapNames		Svoraka
 German	KeymapNames		Germana
@@ -37,7 +35,6 @@ Belarusian (Latin)	KeymapNames		Belorusa (Latina)
 Belarusian (Mac)	KeymapNames		Belorusa (Makintoŝa)
 Hebrew	KeymapNames		Hebrea
 Greek	KeymapNames		Greka
-Croatian	KeymapNames		Kroata
 Faeroese	KeymapNames		Feroa
 Polish (Typewriter)	KeymapNames		Pola (Skribmaŝina)
 French (Mac)	KeymapNames		Franca (Makintoŝa)
@@ -45,7 +42,6 @@ Spanish	KeymapNames		Hispana
 Ukrainian (Mac)	KeymapNames		Ukraina (Makintoŝa)
 Estonian	KeymapNames		Estona
 French (Bépo)	KeymapNames		Franca (Bépo)
-Restart system	BootPromptWindow		Restartigi sistemon
 Serbian (Latin)	KeymapNames		Serba (Latina)
 Russian (Typewriter)	KeymapNames		Rusa (Skribmaŝina)
 French	KeymapNames		Franca
@@ -69,7 +65,6 @@ Russian	KeymapNames		Rusa
 Hungarian	KeymapNames		Hungara
 Irish	KeymapNames		Irlanda
 Romanian	KeymapNames		Rumana
-Are you sure you want to close this window? This will restart your system!	BootPromptWindow		Ĉu vi certas ke vi volas fermi la fenestron? Tio restartigos vian sistemon!
 Czech (Mac)	KeymapNames		Ĉeĥa (Makintoŝa)
 Macedonian	KeymapNames		Makedona
 Brazilian (ABNT2)	KeymapNames		Brazila (ABNT2)

@@ -1,76 +1,15 @@
-1	english	x-vnd.vos-Installer	863709719
+1	english	x-vnd.vos-Installer	1714483229
 Performing installation.	InstallProgress		正在執行安裝。
-Please close the DriveSetup window before closing the Installer window.	InstallerWindow		請先關閉 DriveSetup 視窗，然後再關閉安裝程式視窗。
-No optional packages available.	PackagesView		無可用的可選套件。
-This operating system has to be installed on a partition that uses the Be File System, but there are currently no such partitions available on your system.	InstallerWindow		該作業系統必須安裝在使用Be檔案系統的分割區上，但您的系統上目前沒有可用的此類分割區。
-The mount point could not be retrieved.	InstallProgress		無法檢索裝載點。
-<none>	InstallerWindow	No partition available	<無>
-Installation completed. Boot sector has been written to '%s'. Press 'Restart' to restart the computer or choose a new target volume to perform another installation.	InstallerWindow		安裝完成。引導扇區已寫入'%s'。按「重新啟動」重新啟動電腦或選擇新的目標卷以執行另一次安裝。
-Please choose target	InstallerWindow		請選擇目標
-Cancel	InstallProgress		取消
-Are you sure you want to to stop the installation?	InstallerWindow		您確定要中止安裝嗎？
 Installer	System name		安裝程式
-Press the 'Begin' button to install from '%1s' onto '%2s'.	InstallerWindow		點擊 '開始' 按鍵以安裝從 '%1s' 到 '%2s'。
-Are you sure you want to stop the installation?	InstallerWindow		您確定要中止安裝嗎？
-Failed to create EFI loader directory!	InstallProgress		無法創建EFI loader目錄!
 README	InstallerApp		README
 Quit	InstallerWindow		退出
-Please close the BootManager window before closing the Installer window.	InstallerWindow		請先關閉BootManager視窗，然後再關閉Installer視窗。
-Write boot sector to '%s'	InstallerWindow		將引導扇區寫入'%s'
-Boot sector not written because of an internal error.	InstallProgress		由於一個内部錯誤，引導扇區未能寫入。
-Choose the source and destination disk from the pop-up menus. Then click 'Begin'.	InstallerWindow		從彈出菜單中選擇源磁盤和目標磁盤。然後點擊'開始'。
-Running BootManager and DriveSetup…\n\nClose both applications to continue with the installation.	InstallerWindow		正在運行 BootManager 以及 DriveSetup ... \n\n結束這兩個程序以繼續安裝。
-Click on 'Set up partitions…' to create one.	InstallerWindow		單擊「設置分區... 」以創建一個。
-?? of ??	InstallerWindow	Unknown progress	?? 的 ??
 DriveSetup, the application to configure disk partitions, could not be launched.	InstallerWindow		無法啟動用於配置磁盤分區的應用程式 DriveSetup。
-Quit DriveSetup	InstallerWindow		退出DriveSetup
-Write boot sector	InstallerWindow		寫入引導扇區
-%1ld of %2ld	InstallerWindow	number of files copied	%1ld 的 %2ld
-Finishing installation.	InstallProgress		正在完成安裝。
-Install from:	InstallerWindow		安裝自：
-Additional disk space required: 0.0 KiB	InstallerWindow		所需額外磁盤空間: 0.0 KiB
-This is beta-quality software! It means there is a risk of losing important data. Make frequent backups! You have been warned.\n\n\n	InstallerApp		這是測試版軟件！這意味著有丟失重要數據的風險。請經常備份！您已被事先警告了。\n\n\n
-???	InstallerWindow	Unknown currently copied item	???
-Install anyway	InstallProgress		无论如何都要安装
-Hide optional packages	InstallerWindow		隐藏可选套件
-???	InstallerWindow	Unknown partition name	???
 Quit	InstallerApp		退出
-Quit BootManager and DriveSetup	InstallerWindow		退出 BootManager 和 DriveSetup
-Error writing boot sector.	InstallProgress		寫入引導扇區時出錯。
 OK	InstallerWindow		確定
-Try installing anyway	InstallProgress		無論如何嘗試安裝
-Additional disk space required: %s	InstallerWindow		需要額外磁盤空間：%s
-Stop	InstallerWindow	In alert after pressing Stop	終止
-Boot sector successfully written.	InstallProgress		引導扇區寫入成功。
-Failed to launch BootManager	InstallerWindow		無法啟動 BootManager
-Writing bootsector.	InstallProgress		寫入引導扇區。
-An error was encountered and the installation was not completed:\n\nError:  %s	InstallerWindow		遇到錯誤並且安裝未完成：\n\n錯誤： %s
 Restart	InstallerWindow		重新啟動
-The disk can't be mounted. Please choose a different disk.	InstallProgress		磁盤無法掛載。請選擇不同的磁盤。
-Begin	InstallerWindow		開始
 Collecting copy information.	InstallProgress		正在收集副本信息。
-Set up boot menu…	InstallerWindow		設置啓動菜單…
-Show optional packages	InstallerWindow		顯示可選套件
-No partitions have been found that are suitable for installation. Please set up partitions and format at least one partition with the Be File System.	InstallerWindow		未找到適合安裝的分區。請設置分區並使用Be檔案系統格式化至少一個分割區。
-The destination disk may not have enough space. Try choosing a different disk or choose to not install optional items.	InstallProgress		目標磁盤可能沒有足夠的空間。嘗試選擇不同的磁盤或選擇不安裝可選項目。
-Installation canceled.	InstallProgress		安裝已取消。
-Stop	InstallerWindow		停止
 Cancel	InstallerWindow		取消
-Continue	InstallerWindow	In alert after pressing Stop	繼續
-Scanning for disks…	InstallerWindow		正在掃描磁盤…
-Running DriveSetup…\n\nClose DriveSetup to continue with the installation.	InstallerWindow		正在運行DriveSetup…\n\n关闭DriveSetup以继续安装。
-The installation is not complete yet!\nAre you sure you want to stop it?	InstallerWindow		安裝尚未完成！\n您確定要中止它嗎？
-Running BootManager…\n\nClose BootManager to continue with the installation.	InstallerWindow		正在運行BootManager ... \n\n關閉BootManager以繼續安裝。
-The partition can't be mounted. Please choose a different partition.	InstallProgress		分割區無法掛載。請選擇不同的分割區。
-Set up partitions…	InstallerWindow		設置分區…
-Install progress:  	InstallerWindow		安裝進度:
-You can't install the contents of a disk onto itself. Please choose a different disk.	InstallProgress		您無法將磁盤的內容安裝到其自身上。請選擇不同的磁盤。
-Please close the BootManager and DriveSetup windows before closing the Installer window.	InstallerWindow		請先關閉 BootManager 和 DriveSetup 視窗，然後再關閉安裝程序視窗。
-Choose the source disk from the pop-up menu. Then click 'Begin'.	InstallerWindow		從彈出菜單中選擇源磁盤。然後單擊「開始」。
 OK	InstallProgress		確定
-Quit BootManager	InstallerWindow		退出引導管理器
-Onto:	InstallerWindow		到：
 Tools	InstallerWindow		工具
 scanning…	InstallerWindow		掃描中…
-Choose the disk you want to install onto from the pop-up menu. Then click 'Begin'.	InstallerWindow		從彈出菜單中選擇要安裝的磁盤。然後單擊'開始'。
 Continue	InstallerApp		繼續

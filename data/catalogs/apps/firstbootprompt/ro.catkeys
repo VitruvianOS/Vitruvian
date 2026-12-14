@@ -1,22 +1,19 @@
-1	romanian	x-vnd.vos-FirstBootPrompt	2968754530
+1	romanian	x-vnd.vos-FirstBootPrompt	1594955628
 Japanese	KeymapNames		Japoneză
 US	KeymapNames		US
 Cancel	BootPromptWindow		Anulează
 Esperanto	KeymapNames		Esperanto
 Belarusian	KeymapNames		Belarusă
-Brazilian	KeymapNames		Braziliană
 Dvorak	KeymapNames		Dvorak
 Polish	KeymapNames		Poloneză
 Latin-American	KeymapNames		Latino-Americană
 Ukrainian	KeymapNames		Ucrainiană
 Russian (Yawert)	KeymapNames		Rusă (Yawert)
 United-Kingdom	KeymapNames		Regatul Unit
-Welcome!	BootPromptWindow		Bine ați venit!
 Turkish (Type-F)	KeymapNames		Turcă (tip-F)
 Serbian (Cyrillic)	KeymapNames		Sârbă (chirilică)
 Belgian (point)	KeymapNames		Belgiană (punct)
 Bulgarian (Cyrillic)	KeymapNames		Bulgară (chirilică)
-Finnish	KeymapNames		Finlandeză
 Swedish	KeymapNames		Suedeză
 Svorak	KeymapNames		Svorak
 German	KeymapNames		Germană
@@ -38,16 +35,13 @@ Belarusian (Latin)	KeymapNames		Belarusă (latină)
 Belarusian (Mac)	KeymapNames		Belarusă (Mac)
 Hebrew	KeymapNames		Ebraică
 Greek	KeymapNames		Greacă
-Croatian	KeymapNames		Croată
 Faeroese	KeymapNames		Feroeză
 Polish (Typewriter)	KeymapNames		Poloneză (mașină de scris)
 French (Mac)	KeymapNames		Franceză (Mac)
 Spanish	KeymapNames		Spaniolă
-Try it out	BootPromptWindow		Încercați-l
 Ukrainian (Mac)	KeymapNames		Ucraineană (Mac)
 Estonian	KeymapNames		Estonă
 French (Bépo)	KeymapNames		Franceză (Bépo)
-Restart system	BootPromptWindow		Repornire sistem
 Serbian (Latin)	KeymapNames		Sârbă (latină)
 Russian (Typewriter)	KeymapNames		Rusă (mașină de scris)
 French	KeymapNames		Franceză
@@ -72,7 +66,6 @@ Hungarian	KeymapNames		Ungară
 Install	BootPromptWindow		Instalează
 Irish	KeymapNames		Irlandeză
 Romanian	KeymapNames		Română
-Are you sure you want to close this window? This will restart your system!	BootPromptWindow		Sigur doriți să închideți această fereastră? Acest lucru vă va reporni sistemul!
 Czech (Mac)	KeymapNames		Cehă (Mac)
 Macedonian	KeymapNames		Macedoneană
 Brazilian (ABNT2)	KeymapNames		Braziliană (ABNT2)

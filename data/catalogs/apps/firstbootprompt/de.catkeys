@@ -1,22 +1,19 @@
-1	german	x-vnd.vos-FirstBootPrompt	2968754530
+1	german	x-vnd.vos-FirstBootPrompt	1594955628
 Japanese	KeymapNames		Japanisch
 US	KeymapNames		US-amerikanisch
 Cancel	BootPromptWindow		Abbrechen
 Esperanto	KeymapNames		Esperanto
 Belarusian	KeymapNames		Weißrussisch
-Brazilian	KeymapNames		Brasilianisch
 Dvorak	KeymapNames		Dvorak
 Polish	KeymapNames		Polnisch
 Latin-American	KeymapNames		Latein-amerikanisch
 Ukrainian	KeymapNames		Ukrainisch
 Russian (Yawert)	KeymapNames		Russisch (Yawert)
 United-Kingdom	KeymapNames		GB-englisch
-Welcome!	BootPromptWindow		Willkommen!
 Turkish (Type-F)	KeymapNames		Türkisch (Typ-F)
 Serbian (Cyrillic)	KeymapNames		Serbisch (kyrillisch)
 Belgian (point)	KeymapNames		Belgisch (Punkt)
 Bulgarian (Cyrillic)	KeymapNames		Bulgarisch (kyrillisch)
-Finnish	KeymapNames		Finnisch
 Swedish	KeymapNames		Schwedisch
 Svorak	KeymapNames		Svorak
 German	KeymapNames		Deutsch
@@ -38,16 +35,13 @@ Belarusian (Latin)	KeymapNames		Weißrussisch (Latein)
 Belarusian (Mac)	KeymapNames		Weißrussisch (Mac)
 Hebrew	KeymapNames		Hebräisch
 Greek	KeymapNames		Griechisch
-Croatian	KeymapNames		Kroatisch
 Faeroese	KeymapNames		Färöisch
 Polish (Typewriter)	KeymapNames		Polnisch (Schreibmaschine)
 French (Mac)	KeymapNames		Französisch (Mac)
 Spanish	KeymapNames		Spanisch
-Try it out	BootPromptWindow		Ausprobieren
 Ukrainian (Mac)	KeymapNames		Ukrainisch (Mac)
 Estonian	KeymapNames		Estnisch
 French (Bépo)	KeymapNames		Französisch (Bépo)
-Restart system	BootPromptWindow		Neustarten
 Serbian (Latin)	KeymapNames		Serbisch (Latein)
 Russian (Typewriter)	KeymapNames		Russisch (Schreibmaschine)
 French	KeymapNames		Französisch
@@ -72,7 +66,6 @@ Hungarian	KeymapNames		Ungarisch
 Install	BootPromptWindow		Installieren
 Irish	KeymapNames		Irisch
 Romanian	KeymapNames		Romänisch
-Are you sure you want to close this window? This will restart your system!	BootPromptWindow		Soll dieses Fenster tatsächlich geschlossen werden? Dadurch wird das System neu gestartet!
 Czech (Mac)	KeymapNames		Tschechisch (Mac)
 Macedonian	KeymapNames		Mazedonisch
 Brazilian (ABNT2)	KeymapNames		Brasilianisch (ABNT2)

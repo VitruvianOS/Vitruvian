@@ -1,21 +1,5 @@
-1	italian	x-vnd.vos-NetworkStatus	2510618206
-IPv6 address:	NetworkStatusView		Indirizzo IPv6 :
-Quit	NetworkStatusView		Esci
-Unknown	NetworkStatusView		Sconosciuto
-Launching the network preflet failed.\n\nError: 	NetworkStatusView		L'avvio della preflet di rete è fallita.\n\nErrore: 
+1	italian	x-vnd.vos-NetworkStatus	4132392237
 Install in Deskbar	NetworkStatus		Installa sulla Deskbar
-Open network preferences…	NetworkStatusView		Apri le preferenze di rete…
 NetworkStatus	System name		Stato Rete
-Broadcast:	NetworkStatusView		Brodcast :
-OK	NetworkStatusView		OK
-No link	NetworkStatusView		Nessun collegamento
-Could not join wireless network:\n	NetworkStatusView		Impossibile accedere alla rete wireless:\n
-Network Status	NetworkStatusView		Stato rete
 Deskbar is not running, giving up.	NetworkStatus		Deskbar non in esecuzione, operazione non completata.
-Netmask:	NetworkStatusView		Maschera di rete:
-No stateful configuration	NetworkStatusView		Configurazione senza stato
-IPv4 address:	NetworkStatusView		Indirizzo IPv4:
-%ifaceName information:\n	NetworkStatusView		%ifaceName informazioni:\n
 Run in window	NetworkStatus		Avvia in finestra
-<no wireless networks found>	NetworkStatusView		<nessuna rete wireless trovata>
-Configuring	NetworkStatusView		Configurazione in corso

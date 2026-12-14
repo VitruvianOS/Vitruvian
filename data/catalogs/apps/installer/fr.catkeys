@@ -1,75 +1,15 @@
-1	french	x-vnd.vos-Installer	2762058751
+1	french	x-vnd.vos-Installer	1714483229
 Performing installation.	InstallProgress		Installation en cours.
-Please close the DriveSetup window before closing the Installer window.	InstallerWindow		Veuillez fermer la fenêtre du Gestionnaire de Disques avant celle de l’Installeur.
-No optional packages available.	PackagesView		Pas de paquets optionnels disponibles.
-This operating system has to be installed on a partition that uses the Be File System, but there are currently no such partitions available on your system.	InstallerWindow		Ce système d’exploitation doit être installé sur une partition qui utilise le système de fichiers Be, mais aucune partition de ce type n’est actuellement disponible sur votre système.
-The mount point could not be retrieved.	InstallProgress		Le point de montage n’a pu être récupéré.
-<none>	InstallerWindow	No partition available	<aucun>
-Installation completed. Boot sector has been written to '%s'. Press 'Restart' to restart the computer or choose a new target volume to perform another installation.	InstallerWindow		L’installation est terminée. Le secteur d’amorce a été écrit dans « %s ». Appuyez sur « Redémarrer » pour redémarrer l’ordinateur ou choisissez un nouveau volume cible pour effectuer une autre installation.
-Please choose target	InstallerWindow		Veuillez sélectionner la destination
-Cancel	InstallProgress		Annuler
-Are you sure you want to to stop the installation?	InstallerWindow		Êtes vous sur de vouloir arrêter l’installation ?
 Installer	System name		Installeur
-Press the 'Begin' button to install from '%1s' onto '%2s'.	InstallerWindow		Cliquez sur le bouton « Commencer » pour installer « %1s » sur « %2s ».
-Are you sure you want to stop the installation?	InstallerWindow		Voulez-vous vraiment interrompre l’installation ?
 README	InstallerApp		LISEZ-MOI
 Quit	InstallerWindow		Quitter
-Please close the BootManager window before closing the Installer window.	InstallerWindow		Veuillez fermer la fenêtre du Gestionnaire d’amorçage avant de fermer la fenêtre de l’Installeur.
-Write boot sector to '%s'	InstallerWindow		Écrire le secteur d’amorce sur « %s »
-Boot sector not written because of an internal error.	InstallProgress		Le secteur d’amorçage n’a pas été écrit à cause d’une erreur interne.
-Choose the source and destination disk from the pop-up menus. Then click 'Begin'.	InstallerWindow		Choisissez le disque source et le disque de destination dans la liste déroulante, puis cliquez sur « Commencer ».
-Running BootManager and DriveSetup…\n\nClose both applications to continue with the installation.	InstallerWindow		Le Gestionnaire d’amorçage et le Gestionnaire de disques sont en cours d’exécution…\n\nFermez les deux applications pour continuer l’installation.
-Click on 'Set up partitions…' to create one.	InstallerWindow		Cliquez sur « Ajuster les partitions… » pour en créer une.
-?? of ??	InstallerWindow	Unknown progress	?? sur ??
 DriveSetup, the application to configure disk partitions, could not be launched.	InstallerWindow		Le gestionnaire de disques, qui permet de configurer les partitions sur le disque, n’a pas pu être lancé.
-Quit DriveSetup	InstallerWindow		Quitter le Gestionnaire de Disques
-Write boot sector	InstallerWindow		Écrire le secteur d’amorce
-%1ld of %2ld	InstallerWindow	number of files copied	%1ld sur %2ld
-Finishing installation.	InstallProgress		Finalisation de l’installation.
-Install from:	InstallerWindow		Installer depuis :
-Additional disk space required: 0.0 KiB	InstallerWindow		Espace disque additionnel requis: 0.0 Kio
-This is beta-quality software! It means there is a risk of losing important data. Make frequent backups! You have been warned.\n\n\n	InstallerApp		Ce logiciel est de qualité bêta ! Cela signifie que vous risquez de perdre des données importantes. Faites des sauvegardes fréquentes ! Vous aurez été prévenus.\n\n\n
-???	InstallerWindow	Unknown currently copied item	???
-Install anyway	InstallProgress		Installer quand même
-Hide optional packages	InstallerWindow		Cacher les paquets optionnels
-???	InstallerWindow	Unknown partition name	???
 Quit	InstallerApp		Quitter
-Quit BootManager and DriveSetup	InstallerWindow		Quitter le Gestionnaire d’amorçage et le Gestionnaire de disques
-Error writing boot sector.	InstallProgress		Erreur d’écriture du secteur d’amorce.
 OK	InstallerWindow		OK
-Try installing anyway	InstallProgress		Essayer d’installer quand même
-Additional disk space required: %s	InstallerWindow		Espace disque requis supplémentaire : %s
-Stop	InstallerWindow	In alert after pressing Stop	Arrêt
-Boot sector successfully written.	InstallProgress		Écriture du secteur d’amorce réussie.
-Failed to launch BootManager	InstallerWindow		Échec au lancement du Gestionnaire d’amorçage
-Writing bootsector.	InstallProgress		Écriture du secteur d’amorce.
-An error was encountered and the installation was not completed:\n\nError:  %s	InstallerWindow		Une erreur a empêché l’installation de se terminer :\n\nErreur : %s
 Restart	InstallerWindow		Redémarrer
-The disk can't be mounted. Please choose a different disk.	InstallProgress		Impossible de monter ce disque. Veuillez en choisir un autre.
-Begin	InstallerWindow		Commencer
 Collecting copy information.	InstallProgress		Récupération des informations de copie.
-Set up boot menu…	InstallerWindow		Mettre en place le menu de démarrage…
-Show optional packages	InstallerWindow		Montrer les paquets optionnels
-No partitions have been found that are suitable for installation. Please set up partitions and format at least one partition with the Be File System.	InstallerWindow		Aucune partition adaptée à l’installation n’a été trouvée. Veuillez configurer les partitions et en formater au moins une avec le système de fichiers Be.
-The destination disk may not have enough space. Try choosing a different disk or choose to not install optional items.	InstallProgress		Le disque de destination pourrait ne pas avoir assez de place. Sélectionnez un autre disque ou retirez certains objets optionnels.
-Installation canceled.	InstallProgress		Installation annulée.
-Stop	InstallerWindow		Arrêter
 Cancel	InstallerWindow		Annuler
-Continue	InstallerWindow	In alert after pressing Stop	Continuer
-Scanning for disks…	InstallerWindow		Recherche des disques…
-Running DriveSetup…\n\nClose DriveSetup to continue with the installation.	InstallerWindow		Le Gestionnaire de Disques est en cours d’exécution…\n\nFermer le Gestionnaire de Disques pour continuer l’installation.
-The installation is not complete yet!\nAre you sure you want to stop it?	InstallerWindow		L’installation n’est pas encore achevée !\nÊtes-vous sûr de vouloir l’interrompre ?
-Running BootManager…\n\nClose BootManager to continue with the installation.	InstallerWindow		Le Gestionnaire d’amorçage est en cours d’exécution…\n\nFermez le Gestionnaire d’amorçage pour continuer l’installation.
-The partition can't be mounted. Please choose a different partition.	InstallProgress		Impossible de monter la partition. Veuillez en choisir une autre.
-Set up partitions…	InstallerWindow		Ajuster les partitions…
-Install progress:  	InstallerWindow		Avancement de l’installation :  
-You can't install the contents of a disk onto itself. Please choose a different disk.	InstallProgress		Vous ne pouvez pas installer le contenu d’un disque sur lui-même. Sélectionnez un autre disque.
-Please close the BootManager and DriveSetup windows before closing the Installer window.	InstallerWindow		Veuillez fermer les fenêtres du Gestionnaire d’amorçage et du Gestionnaire de Disques avant de fermer la fenêtre de l’Installeur.
-Choose the source disk from the pop-up menu. Then click 'Begin'.	InstallerWindow		Choisissez le disque source dans la liste déroulante, puis cliquez sur « Commencer ».
 OK	InstallProgress		OK
-Quit BootManager	InstallerWindow		Quitter le Gestionnaire d’amorçage
-Onto:	InstallerWindow		Vers :
 Tools	InstallerWindow		Outils
 scanning…	InstallerWindow		recherche…
-Choose the disk you want to install onto from the pop-up menu. Then click 'Begin'.	InstallerWindow		Choisissez dans la liste déroulante, le disque sur lequel vous souhaitez effectuer l’installation, puis cliquez sur « Commencer ».
 Continue	InstallerApp		Continuer

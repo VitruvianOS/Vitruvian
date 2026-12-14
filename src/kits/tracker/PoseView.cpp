@@ -8481,6 +8481,9 @@ BPoseView::DeletePose(const node_ref* itemNode, BPose* pose, int32 index)
 
 	if (pose != NULL) {
 		fInsertedNodes.Remove(*itemNode);
+		// The event's node can differ from the one the pose was added
+		// under, a stale key would hide a later file with that node.
+		fInsertedNodes.Remove(*pose->TargetModel()->NodeRef());
 		if (pose->TargetModel()->IsSymLink()) {
 			fBrokenLinks->RemoveItem(pose->TargetModel());
 			StopWatchingParentsOf(pose->TargetModel()->EntryRef());

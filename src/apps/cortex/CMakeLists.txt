@@ -24,3 +24,4 @@ target_include_directories(Cortex PRIVATE
 target_link_libraries(Cortex PRIVATE
 	${GSTREAMER_LIBRARIES}
 )
+DoCatalogs("x-vnd.vos-Cortex" apps/cortex)

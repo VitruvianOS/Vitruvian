@@ -5,6 +5,7 @@
 
 #include "CortexGraphView.h"
 
+#include <Catalog.h>
 #include <InterfaceDefs.h>
 #include <Menu.h>
 #include <MenuItem.h>
@@ -19,6 +20,10 @@
 #include <media2/FilterCatalog.h>
 
 #include "CortexWindow.h"
+
+
+#undef B_TRANSLATION_CONTEXT
+#define B_TRANSLATION_CONTEXT "CortexGraphView"
 
 
 static const float kNodeWidth = 280.0f;
@@ -103,13 +108,13 @@ CortexKindLabel(cortex_node_kind kind)
 {
 	switch (kind) {
 		case kCortexNodeOwn:
-			return "Unit";
+			return B_TRANSLATE("Unit");
 		case kCortexNodeDevice:
-			return "Device";
+			return B_TRANSLATE("Device");
 		case kCortexNodeStream:
-			return "Stream";
+			return B_TRANSLATE("Stream");
 		default:
-			return "Foreign";
+			return B_TRANSLATE("Foreign");
 	}
 }
 
@@ -246,7 +251,9 @@ CortexModel::Rebuild(BObjectList<BMediaClient, true>* ownClients,
 			node->pwNodeId = 0;
 			node->name.SetTo(client->Name());
 			if (!client->IsStarted())
-				node->name << " [stopped]";
+				{
+				node->name << " " << B_TRANSLATE("[stopped]");
+			}
 			node->mediaClass.SetTo("in-process client");
 			node->ownClient = client;
 			node->hasVolume = false;
@@ -981,7 +988,8 @@ CortexGraphView::Draw(BRect updateRect)
 			sub << "  " << node->mediaClass;
 		if (node->defaultRole != 0) {
 			sub << "  ";
-			sub << (node->defaultRole == 1 ? "default out" : "default in");
+			sub << (node->defaultRole == 1 ? B_TRANSLATE("default out")
+				: B_TRANSLATE("default in"));
 		}
 		if (sub.Length() > 0) {
 			TruncateString(&sub, B_TRUNCATE_END, textWidth);
@@ -1208,7 +1216,8 @@ CortexGraphView::_ShowLinkMenu(int32 linkIndex, BPoint where)
 	BPopUpMenu* menu = new BPopUpMenu("link menu");
 	BMessage* removeMessage = new BMessage(kMsgRemoveLink);
 	removeMessage->AddInt32("link", linkIndex);
-	BMenuItem* removeItem = new BMenuItem("Remove link", removeMessage);
+	BMenuItem* removeItem = new BMenuItem(B_TRANSLATE("Remove link"),
+		removeMessage);
 	removeItem->SetTarget(window);
 	menu->AddItem(removeItem);
 
@@ -1224,7 +1233,7 @@ CortexGraphView::_ShowLinkMenu(int32 linkIndex, BPoint where)
 
 		BObjectList<BFilterCatalog::Entry, true> entries;
 		BFilterCatalog::ListEntries(&entries, filterKind);
-		BMenu* insertMenu = new BMenu("Insert filter");
+		BMenu* insertMenu = new BMenu(B_TRANSLATE("Insert filter"));
 		for (int32 i = 0; i < entries.CountItems(); i++) {
 			BFilterCatalog::Entry* entry = entries.ItemAt(i);
 			BMessage* insertMessage = new BMessage(kMsgInsertFilter);
@@ -1241,7 +1250,8 @@ CortexGraphView::_ShowLinkMenu(int32 linkIndex, BPoint where)
 
 		BMessage* filterMessage = new BMessage(kMsgRemoveFilter);
 		filterMessage->AddInt32("link", linkIndex);
-		BMenuItem* filterItem = new BMenuItem("Remove filter", filterMessage);
+		BMenuItem* filterItem = new BMenuItem(B_TRANSLATE("Remove filter"),
+			filterMessage);
 		filterItem->SetTarget(window);
 		filterItem->SetEnabled(window->LinkHasFilter(linkIndex));
 		menu->AddItem(filterItem);
@@ -1251,7 +1261,7 @@ CortexGraphView::_ShowLinkMenu(int32 linkIndex, BPoint where)
 		BMessage* monitorMessage = new BMessage(kMsgMonitorPin);
 		monitorMessage->AddInt32("node", link->outputNode);
 		monitorMessage->AddInt32("pin", link->outputPin);
-		BMenuItem* monitorItem = new BMenuItem("Monitor video",
+		BMenuItem* monitorItem = new BMenuItem(B_TRANSLATE("Monitor video"),
 			monitorMessage);
 		monitorItem->SetTarget(window);
 		menu->AddItem(monitorItem);

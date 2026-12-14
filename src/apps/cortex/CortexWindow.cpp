@@ -8,6 +8,7 @@
 #include <Alert.h>
 #include <Application.h>
 #include <Button.h>
+#include <Catalog.h>
 #include <Directory.h>
 #include <Entry.h>
 #include <FilePanel.h>
@@ -48,6 +49,10 @@
 #include "CortexMonitor.h"
 #include "CortexMediaUnits.h"
 #include "CortexNodes.h"
+
+
+#undef B_TRANSLATION_CONTEXT
+#define B_TRANSLATION_CONTEXT "CortexWindow"
 
 
 // A scanned media add-on image and the units it offers.
@@ -142,7 +147,7 @@ CortexVolumeWindow::CortexVolumeWindow(media_client_id id, bool isStream,
 {
 	BLayoutBuilder::Group<>(this, B_VERTICAL, 10)
 		.SetInsets(10)
-		.Add(fSlider = new BSlider("volume", "Volume", NULL,
+		.Add(fSlider = new BSlider("volume", B_TRANSLATE("Volume"), NULL,
 			0, 100, B_HORIZONTAL))
 		.AddGlue();
 	fSlider->SetValue((int32)(value * 100.0f));
@@ -181,7 +186,8 @@ CortexVolumeWindow::MessageReceived(BMessage* message)
 
 CortexWindow::CortexWindow()
 	:
-	BWindow(BRect(80, 80, 1100, 760), "Cortex", B_TITLED_WINDOW,
+	BWindow(BRect(80, 80, 1100, 760),
+		B_TRANSLATE_SYSTEM_NAME("Cortex"), B_TITLED_WINDOW,
 		B_AUTO_UPDATE_SIZE_LIMITS | B_ASYNCHRONOUS_CONTROLS),
 	fView(NULL),
 	fModel(NULL),
@@ -197,24 +203,25 @@ CortexWindow::CortexWindow()
 {
 	BRect bounds = Bounds();
 
-	BMenu* fileMenu = new BMenu("File");
-	fileMenu->AddItem(new BMenuItem("Quit",
+	BMenu* fileMenu = new BMenu(B_TRANSLATE("File"));
+	fileMenu->AddItem(new BMenuItem(B_TRANSLATE("Quit"),
 		new BMessage(B_QUIT_REQUESTED), 'Q'));
 
-	fAddMenu = new BMenu("Add");
+	fAddMenu = new BMenu(B_TRANSLATE("Add"));
 
 	BMenuBar* menuBar = new BMenuBar("menu bar");
 	menuBar->AddItem(fileMenu);
 	menuBar->AddItem(fAddMenu);
 
-	BMenu* unitsMenu = new BMenu("Units");
+	BMenu* unitsMenu = new BMenu(B_TRANSLATE("Units"));
 	for (int32 i = 0; i < CortexUnitCatalog::CountUnits(); i++) {
 		const CortexUnitInfo* info = CortexUnitCatalog::UnitInfoAt(i);
 		if (info == NULL)
 			continue;
 		BMessage* message = new BMessage(kMsgInsertUnit);
 		message->AddInt32("unit", i);
-		unitsMenu->AddItem(new BMenuItem(info->name, message));
+		unitsMenu->AddItem(new BMenuItem(
+			B_TRANSLATE_CONTEXT(info->name, "CortexUnits"), message));
 	}
 	menuBar->AddItem(unitsMenu);
 	fileMenu->SetTargetForItems(this);
@@ -226,7 +233,8 @@ CortexWindow::CortexWindow()
 	fModel = new(std::nothrow) CortexModel();
 	fView = new(std::nothrow) CortexGraphView(graphFrame);
 
-	BButton* restoreButton = new BButton("restore", "Restore routes",
+	BButton* restoreButton = new BButton("restore",
+		B_TRANSLATE("Restore routes"),
 		new BMessage(kMsgRestoreRoutes));
 
 	BLayoutBuilder::Group<>(this, B_VERTICAL, 0)
@@ -401,7 +409,7 @@ CortexWindow::MessageReceived(BMessage* message)
 							continue;
 						BMidiUnit* unit = dynamic_cast<BMidiUnit*>(client);
 						if (unit != NULL) {
-							_ReportStatus("send test note",
+							_ReportStatus(B_TRANSLATE_MARK("send test note"),
 								SendCortexTestNote(unit));
 						}
 					}
@@ -467,7 +475,7 @@ CortexWindow::MessageReceived(BMessage* message)
 			if (fFilePanel != NULL)
 				fFilePanel->Show();
 			else
-				_ReportStatus("load plugin", B_NO_MEMORY);
+				_ReportStatus(B_TRANSLATE_MARK("load plugin"), B_NO_MEMORY);
 			break;
 		}
 
@@ -582,13 +590,13 @@ CortexWindow::_InsertUnit(int32 unitIndex)
 {
 	const CortexUnitInfo* info = CortexUnitCatalog::UnitInfoAt(unitIndex);
 	if (info == NULL) {
-		_ReportStatus("insert unit", B_BAD_VALUE);
+		_ReportStatus(B_TRANSLATE_MARK("insert unit"), B_BAD_VALUE);
 		return;
 	}
 
 	BMediaClient* client = CortexUnitCatalog::CreateUnit(unitIndex);
 	if (client == NULL) {
-		_ReportStatus("insert unit", B_ERROR);
+		_ReportStatus(B_TRANSLATE_MARK("insert unit"), B_ERROR);
 		return;
 	}
 
@@ -785,11 +793,11 @@ CortexWindow::ShowNodeMenu(int32 nodeIndex, BPoint screenPoint)
 		CortexKindLabel(node->kind));
 
 	BPopUpMenu* menu = new BPopUpMenu("node menu");
-	menu->AddItem(new BMenuItem("Info...",
+	menu->AddItem(new BMenuItem(B_TRANSLATE("Info..."),
 		new BMessage(kMsgInfo)));
-	menu->AddItem(new BMenuItem("Control panel",
+	menu->AddItem(new BMenuItem(B_TRANSLATE("Control panel"),
 		new BMessage(kMsgControlPanel)));
-	menu->AddItem(new BMenuItem("Plugin UI" B_UTF8_ELLIPSIS,
+	menu->AddItem(new BMenuItem(B_TRANSLATE("Plugin UI" B_UTF8_ELLIPSIS),
 		new BMessage(kMsgPluginUI)));
 
 	BMessage* infoMessage = menu->ItemAt(0)->Message();
@@ -801,7 +809,7 @@ CortexWindow::ShowNodeMenu(int32 nodeIndex, BPoint screenPoint)
 
 	if (!_NodeHasControls(node)) {
 		menu->ItemAt(1)->SetLabel(
-			"Control panel (this node has no controls)");
+			B_TRANSLATE("Control panel (this node has no controls)"));
 		menu->ItemAt(1)->SetEnabled(false);
 	}
 
@@ -809,7 +817,8 @@ CortexWindow::ShowNodeMenu(int32 nodeIndex, BPoint screenPoint)
 		BMessage* runMessage = new BMessage(kMsgToggleRun);
 		runMessage->AddInt32("node", nodeIndex);
 		const bool started = node->ownClient->IsStarted();
-		BMenuItem* runItem = new BMenuItem(started ? "Stop" : "Start",
+		BMenuItem* runItem = new BMenuItem(
+			started ? B_TRANSLATE("Stop") : B_TRANSLATE("Start"),
 			runMessage);
 		runItem->SetTarget(this);
 		menu->AddItem(runItem);
@@ -830,7 +839,8 @@ CortexWindow::ShowNodeMenu(int32 nodeIndex, BPoint screenPoint)
 		BMessage* muteMessage = new BMessage(kMsgToggleMute);
 		muteMessage->AddUInt32("device_id", (uint32)node->id);
 		BMenuItem* muteItem = new BMenuItem(
-			node->muted ? "Unmute" : "Mute", muteMessage);
+			node->muted ? B_TRANSLATE("Unmute") : B_TRANSLATE("Mute"),
+			muteMessage);
 		muteItem->SetTarget(this);
 		menu->AddItem(muteItem);
 
@@ -844,7 +854,8 @@ CortexWindow::ShowNodeMenu(int32 nodeIndex, BPoint screenPoint)
 		if (node->isSink) {
 			BMessage* defaultMessage = new BMessage(kMsgSetDefaultOut);
 			defaultMessage->AddUInt32("device_id", (uint32)node->id);
-			BMenuItem* defaultItem = new BMenuItem("Set default output",
+			BMenuItem* defaultItem = new BMenuItem(
+				B_TRANSLATE("Set default output"),
 				defaultMessage);
 			defaultItem->SetTarget(this);
 			menu->AddItem(defaultItem);
@@ -852,7 +863,8 @@ CortexWindow::ShowNodeMenu(int32 nodeIndex, BPoint screenPoint)
 		if (node->isSource) {
 			BMessage* defaultMessage = new BMessage(kMsgSetDefaultIn);
 			defaultMessage->AddUInt32("device_id", (uint32)node->id);
-			BMenuItem* defaultItem = new BMenuItem("Set default input",
+			BMenuItem* defaultItem = new BMenuItem(
+				B_TRANSLATE("Set default input"),
 				defaultMessage);
 			defaultItem->SetTarget(this);
 			menu->AddItem(defaultItem);
@@ -864,7 +876,7 @@ CortexWindow::ShowNodeMenu(int32 nodeIndex, BPoint screenPoint)
 			if (graph->GetDeviceProfiles((media_client_id)node->id,
 					&profiles, &active) == B_OK
 				&& profiles.CountItems() > 0) {
-				BMenu* profileMenu = new BMenu("Profile");
+				BMenu* profileMenu = new BMenu(B_TRANSLATE("Profile"));
 				for (int32 i = 0; i < profiles.CountItems(); i++) {
 					BMediaGraph::DeviceProfileInfo* profile
 						= profiles.ItemAt(i);
@@ -888,7 +900,7 @@ CortexWindow::ShowNodeMenu(int32 nodeIndex, BPoint screenPoint)
 			BObjectList<BMediaGraph::DevicePortInfo, true> ports;
 			if (graph->GetDevicePorts((media_client_id)node->id,
 					&ports) == B_OK && ports.CountItems() > 0) {
-				BMenu* portMenu = new BMenu("Port");
+				BMenu* portMenu = new BMenu(B_TRANSLATE("Port"));
 				for (int32 i = 0; i < ports.CountItems(); i++) {
 					BMediaGraph::DevicePortInfo* port = ports.ItemAt(i);
 					BMessage* portMessage = new BMessage(kMsgSetPort);
@@ -919,7 +931,7 @@ CortexWindow::ShowNodeMenu(int32 nodeIndex, BPoint screenPoint)
 		BObjectList<BMediaGraph::DevicePortInfo, true> unused;
 		BObjectList<media_client_id, true> devices;
 		if (graph->GetClients(&devices) == B_OK && devices.CountItems() > 0) {
-			BMenu* moveMenu = new BMenu("Move to device");
+			BMenu* moveMenu = new BMenu(B_TRANSLATE("Move to device"));
 			for (int32 i = 0; i < devices.CountItems(); i++) {
 				media_client_id deviceId = *devices.ItemAt(i);
 				BMessage info;
@@ -930,7 +942,7 @@ CortexWindow::ShowNodeMenu(int32 nodeIndex, BPoint screenPoint)
 				moveMessage->AddUInt32("device_id", (uint32)node->id);
 				moveMessage->AddUInt32("target_id", (uint32)deviceId);
 				BMenuItem* item = new BMenuItem(
-					name.Length() > 0 ? name.String() : "device",
+					name.Length() > 0 ? name.String() : B_TRANSLATE("device"),
 					moveMessage);
 				item->SetTarget(this);
 				moveMenu->AddItem(item);
@@ -946,7 +958,7 @@ CortexWindow::ShowNodeMenu(int32 nodeIndex, BPoint screenPoint)
 		if (isMidi) {
 			BMessage* noteMessage = new BMessage(kMsgSendTestNote);
 			noteMessage->AddUInt32("device_id", (uint32)node->id);
-			BMenuItem* noteItem = new BMenuItem("Send test note",
+			BMenuItem* noteItem = new BMenuItem(B_TRANSLATE("Send test note"),
 				noteMessage);
 			noteItem->SetTarget(this);
 			menu->AddItem(noteItem);
@@ -960,7 +972,7 @@ CortexWindow::ShowNodeMenu(int32 nodeIndex, BPoint screenPoint)
 			disconnectMessage->AddInt32("node", nodeIndex);
 			disconnectMessage->AddInt32("pin", p);
 			BMenuItem* item = new BMenuItem(
-				BString().SetToFormat("Disconnect %s",
+				BString(B_TRANSLATE("Disconnect %pin%")).ReplaceFirst("%pin%",
 					pin->name.String()).String(),
 				disconnectMessage);
 			item->SetTarget(this);
@@ -981,7 +993,7 @@ CortexWindow::ShowNodeMenu(int32 nodeIndex, BPoint screenPoint)
 		monitorMessage->AddInt32("node", nodeIndex);
 		monitorMessage->AddInt32("pin", p);
 		BMenuItem* monitorItem = new BMenuItem(
-			BString().SetToFormat("Monitor %s",
+			BString(B_TRANSLATE("Monitor %pin%")).ReplaceFirst("%pin%",
 				pin->name.String()).String(), monitorMessage);
 		monitorItem->SetTarget(this);
 		menu->AddItem(monitorItem);
@@ -990,7 +1002,8 @@ CortexWindow::ShowNodeMenu(int32 nodeIndex, BPoint screenPoint)
 	menu->AddSeparatorItem();
 	BMessage* bottomInfoMessage = new BMessage(kMsgInfo);
 	bottomInfoMessage->AddInt32("node", nodeIndex);
-	BMenuItem* bottomInfo = new BMenuItem("Graph info...", bottomInfoMessage);
+	BMenuItem* bottomInfo = new BMenuItem(B_TRANSLATE("Graph info..."),
+		bottomInfoMessage);
 	bottomInfo->SetTarget(this);
 	menu->AddItem(bottomInfo);
 
@@ -1039,8 +1052,9 @@ CortexWindow::TryConnectPins(int32 outNodeIndex, int32 outPinIndex,
 	CortexNode* inPinNode = a->isOutput ? inNode : outNode;
 
 	if (outPin == inPin || !outPin->isOutput || inPin->isOutput) {
-		BAlert* alert = new(std::nothrow) BAlert("Connect",
-			"A link needs one output pin and one input pin.", "OK");
+		BAlert* alert = new(std::nothrow) BAlert(B_TRANSLATE("Connect"),
+			B_TRANSLATE("A link needs one output pin and one input pin."),
+			B_TRANSLATE("OK"));
 		if (alert != NULL)
 			alert->Go();
 		return;
@@ -1048,17 +1062,19 @@ CortexWindow::TryConnectPins(int32 outNodeIndex, int32 outPinIndex,
 
 	if (outPin->kind != kCortexPinUnknown && inPin->kind != kCortexPinUnknown
 		&& outPin->kind != inPin->kind) {
-		BAlert* alert = new(std::nothrow) BAlert("Connect",
-			"Those pins carry different media types.", "OK");
+		BAlert* alert = new(std::nothrow) BAlert(B_TRANSLATE("Connect"),
+			B_TRANSLATE("Those pins carry different media types."),
+			B_TRANSLATE("OK"));
 		if (alert != NULL)
 			alert->Go();
 		return;
 	}
 
 	if (outPinNode->ownClient == NULL && inPinNode->ownClient == NULL) {
-		BAlert* alert = new(std::nothrow) BAlert("Connect",
-			"Foreign to foreign links belong to WirePlumber. Cortex is a "
-			"view and a trigger, not a policy engine.", "OK");
+		BAlert* alert = new(std::nothrow) BAlert(B_TRANSLATE("Connect"),
+			B_TRANSLATE("Foreign to foreign links belong to WirePlumber. "
+			"Cortex is a view and a trigger, not a policy engine."),
+			B_TRANSLATE("OK"));
 		if (alert != NULL)
 			alert->Go();
 		return;
@@ -1067,9 +1083,10 @@ CortexWindow::TryConnectPins(int32 outNodeIndex, int32 outPinIndex,
 	// One in-process input takes one link; fan-in goes through the
 	// mixer's per source inputs, which PipeWire fans in on its side.
 	if (inPin->input != NULL && inPin->input->IsConnected()) {
-		BAlert* alert = new(std::nothrow) BAlert("Connect",
-			"That input pin already has a link. To mix several sources "
-			"into one destination, link them to a Mixer's inputs.", "OK");
+		BAlert* alert = new(std::nothrow) BAlert(B_TRANSLATE("Connect"),
+			B_TRANSLATE("That input pin already has a link. To mix several "
+			"sources into one destination, link them to a Mixer's inputs."),
+			B_TRANSLATE("OK"));
 		if (alert != NULL)
 			alert->Go();
 		return;
@@ -1088,7 +1105,7 @@ CortexWindow::TryConnectPins(int32 outNodeIndex, int32 outPinIndex,
 	}
 
 	if (status != B_OK)
-		_ReportStatus("connect", status);
+		_ReportStatus(B_TRANSLATE_MARK("connect"), status);
 
 	_Rebuild();
 }
@@ -1221,7 +1238,7 @@ CortexWindow::RemoveLink(int32 linkIndex)
 			store->RemoveRoute(route);
 	}
 
-	_ReportStatus("remove link", status);
+	_ReportStatus(B_TRANSLATE_MARK("remove link"), status);
 
 	_Rebuild();
 }
@@ -1303,10 +1320,17 @@ CortexWindow::_RestoreRoutes()
 
 	_Rebuild();
 
-	BString text;
-	text.SetToFormat("Restored %ld routes, %ld could not be applied.",
-		(long)restored, (long)skipped);
-	BAlert* alert = new(std::nothrow) BAlert("Cortex", text.String(), "OK");
+	BString text(B_TRANSLATE("Restored %restored% routes, %skipped% could "
+		"not be applied."));
+	BString count;
+	count << (int32)restored;
+	text.ReplaceFirst("%restored%", count);
+	count = "";
+	count << (int32)skipped;
+	text.ReplaceFirst("%skipped%", count);
+	BAlert* alert = new(std::nothrow) BAlert(
+		B_TRANSLATE_SYSTEM_NAME("Cortex"), text.String(),
+		B_TRANSLATE("OK"));
 	if (alert != NULL)
 		alert->Go(NULL);
 }
@@ -1337,11 +1361,13 @@ CortexWindow::_DisconnectOwn(int32 nodeIndex, int32 pinIndex)
 		return;
 
 	if (pin->output != NULL)
-		_ReportStatus("disconnect", graph->Disconnect(pin->output,
-			dynamic_cast<BMediaInput*>(binding)));
+		_ReportStatus(B_TRANSLATE_MARK("disconnect"),
+			graph->Disconnect(pin->output,
+				dynamic_cast<BMediaInput*>(binding)));
 	else
-		_ReportStatus("disconnect", graph->Disconnect(
-			dynamic_cast<BMediaOutput*>(binding), pin->input));
+		_ReportStatus(B_TRANSLATE_MARK("disconnect"),
+			graph->Disconnect(dynamic_cast<BMediaOutput*>(binding),
+				pin->input));
 }
 
 
@@ -1381,34 +1407,43 @@ CortexWindow::_OpenInfo(int32 nodeIndex)
 		return;
 
 	BString text;
-	text.SetToFormat(
-		"Name: %s\n"
-		"Kind: %s\n"
-		"Media class: %s\n"
-		"Id: %ld\n",
-		node->name.String(),
-		CortexKindLabel(node->kind),
-		node->mediaClass.String(),
-		(long)node->id);
+	text = B_TRANSLATE("Name: %name%\nKind: %kind%\nMedia class: %class%\n"
+		"Id: %id%\n");
+	BString id;
+	id << (int32)node->id;
+	text.ReplaceFirst("%name%", node->name);
+	text.ReplaceFirst("%kind%", CortexKindLabel(node->kind));
+	text.ReplaceFirst("%class%", node->mediaClass);
+	text.ReplaceFirst("%id%", id);
 
 	if (node->ownClient != NULL) {
-		text << "Inputs: " << node->ownClient->CountInputs() << "\n";
-		text << "Outputs: " << node->ownClient->CountOutputs() << "\n";
+		BString count(B_TRANSLATE("Inputs: %count%\n"));
+		BString number;
+		number << node->ownClient->CountInputs();
+		count.ReplaceFirst("%count%", number);
+		text << count;
+		count = B_TRANSLATE("Outputs: %count%\n");
+		number = "";
+		number << node->ownClient->CountOutputs();
+		count.ReplaceFirst("%count%", number);
+		text << count;
 		for (int32 p = 0; p < node->pins.CountItems(); p++) {
 			CortexPin* pin = node->pins.ItemAt(p);
 			if (pin == NULL || pin->formatText.Length() == 0)
 				continue;
-			text << (pin->isOutput ? "Out " : "In  ") << pin->name << ": "
-				<< pin->formatText << "\n";
+			BString line(pin->isOutput ? B_TRANSLATE("Out %pin%: %format%\n")
+				: B_TRANSLATE("In  %pin%: %format%\n"));
+			line.ReplaceFirst("%pin%", pin->name);
+			line.ReplaceFirst("%format%", pin->formatText);
+			text << line;
 		}
 	} else if (node->kind == kCortexNodeDevice) {
-		text << "Role: ";
 		if (node->defaultRole == 1)
-			text << "default audio output\n";
+			text << B_TRANSLATE("Role: default audio output\n");
 		else if (node->defaultRole == 2)
-			text << "default audio input\n";
+			text << B_TRANSLATE("Role: default audio input\n");
 		else
-			text << "none\n";
+			text << B_TRANSLATE("Role: none\n");
 		if (node->hasVolume)
 			text << "Volume: " << node->volume
 				<< (node->muted ? " (muted)" : "") << "\n";
@@ -1418,7 +1453,8 @@ CortexWindow::_OpenInfo(int32 nodeIndex)
 				<< (node->muted ? " (muted)" : "") << "\n";
 	}
 
-	BAlert* alert = new(std::nothrow) BAlert("Node info", text.String(), "OK");
+	BAlert* alert = new(std::nothrow) BAlert(B_TRANSLATE("Node info"),
+		text.String(), B_TRANSLATE("OK"));
 	if (alert != NULL)
 		alert->Go();
 }
@@ -1440,18 +1476,19 @@ CortexWindow::_OpenControlPanel(int32 nodeIndex)
 		controllable = _DeviceControllable(node->id);
 
 	if (controllable == NULL || controllable->Web() == NULL) {
-		_ReportStatus("control panel", B_NOT_SUPPORTED);
+		_ReportStatus(B_TRANSLATE_MARK("control panel"), B_NOT_SUPPORTED);
 		return;
 	}
 
 	BView* view = BMediaTheme::ViewFor(controllable->Web());
 	if (view == NULL) {
-		_ReportStatus("control panel", B_ERROR);
+		_ReportStatus(B_TRANSLATE_MARK("control panel"), B_ERROR);
 		return;
 	}
 
 	BString title;
-	title.SetToFormat("%s: Control panel", node->name.String());
+	title = B_TRANSLATE("%node%: Control panel");
+	title.ReplaceFirst("%node%", node->name);
 	BRect frame(150, 150, 150 + 360, 150 + 280);
 	BWindow* panel = new(std::nothrow) BWindow(frame, title.String(),
 		B_TITLED_WINDOW, B_AUTO_UPDATE_SIZE_LIMITS);
@@ -1522,8 +1559,12 @@ CortexWindow::_ReportStatus(const char* action, status_t status)
 		return;
 
 	BString text;
-	text.SetToFormat("%s failed: %s", action, strerror(status));
-	BAlert* alert = new(std::nothrow) BAlert("Cortex", text.String(), "OK");
+	text = B_TRANSLATE("%action% failed: %error%");
+	text.ReplaceFirst("%action%", B_TRANSLATE(action));
+	text.ReplaceFirst("%error%", strerror(status));
+	BAlert* alert = new(std::nothrow) BAlert(
+		B_TRANSLATE_SYSTEM_NAME("Cortex"), text.String(),
+		B_TRANSLATE("OK"));
 	if (alert != NULL)
 		alert->Go();
 }
@@ -1636,7 +1677,7 @@ CortexWindow::_InsertFilter(int32 linkIndex, const char* id)
 		}
 	}
 	if (chosen == NULL) {
-		_ReportStatus("insert filter", B_ENTRY_NOT_FOUND);
+		_ReportStatus(B_TRANSLATE_MARK("insert filter"), B_ENTRY_NOT_FOUND);
 		return;
 	}
 
@@ -1650,7 +1691,7 @@ CortexWindow::_InsertFilter(int32 linkIndex, const char* id)
 	CortexEndpoint to;
 	if (!_EndpointFor(outNode, outPin, &from)
 		|| !_EndpointFor(inNode, inPin, &to)) {
-		_ReportStatus("insert filter", B_ENTRY_NOT_FOUND);
+		_ReportStatus(B_TRANSLATE_MARK("insert filter"), B_ENTRY_NOT_FOUND);
 		return;
 	}
 
@@ -1660,7 +1701,7 @@ CortexWindow::_InsertFilter(int32 linkIndex, const char* id)
 	if (unit == NULL || unit->InitCheck() != B_OK
 		|| unit->InputAt(0) == NULL || unit->OutputAt(0) == NULL) {
 		delete unit;
-		_ReportStatus("insert filter", B_NO_INIT);
+		_ReportStatus(B_TRANSLATE_MARK("insert filter"), B_NO_INIT);
 		return;
 	}
 
@@ -1683,7 +1724,7 @@ CortexWindow::_InsertFilter(int32 linkIndex, const char* id)
 
 	if (status != B_OK) {
 		delete unit;
-		_ReportStatus("insert filter", status);
+		_ReportStatus(B_TRANSLATE_MARK("insert filter"), status);
 		_Rebuild();
 		return;
 	}
@@ -1768,7 +1809,7 @@ CortexWindow::_RemoveFilter(int32 linkIndex)
 
 	if (haveFrom && haveTo)
 		_SetRoute(fromNode, fromPin, toNode, toPin, true);
-	_ReportStatus("remove filter", status);
+	_ReportStatus(B_TRANSLATE_MARK("remove filter"), status);
 	_Rebuild();
 }
 
@@ -1854,7 +1895,7 @@ CortexWindow::_OpenMonitor(int32 nodeIndex, int32 pinIndex)
 		entry->window->Lock();
 		entry->window->Quit();
 		delete entry;
-		_ReportStatus("monitor", status);
+		_ReportStatus(B_TRANSLATE_MARK("monitor"), status);
 		_Rebuild();
 		return;
 	}
@@ -1965,10 +2006,10 @@ CortexWindow::_PopulateAddMenu(BMenu* menu, const BPoint* at)
 		const char*	kind;
 		const char*	label;
 	} kBuiltIns[] = {
-		{ "mixer", "Mixer" },
-		{ "splitter", "Splitter" },
-		{ "tone", "Tone generator" },
-		{ "midi-out", "MIDI Out" }
+		{ "mixer", B_TRANSLATE_MARK("Mixer") },
+		{ "splitter", B_TRANSLATE_MARK("Splitter") },
+		{ "tone", B_TRANSLATE_MARK("Tone generator") },
+		{ "midi-out", B_TRANSLATE_MARK("MIDI Out") }
 	};
 	for (size_t i = 0; i < sizeof(kBuiltIns) / sizeof(kBuiltIns[0]); i++) {
 		BMessage* message = new BMessage(kMsgAddUnit);
@@ -1978,7 +2019,8 @@ CortexWindow::_PopulateAddMenu(BMenu* menu, const BPoint* at)
 			message->AddFloat("x", at->x);
 			message->AddFloat("y", at->y);
 		}
-		BMenuItem* item = new BMenuItem(kBuiltIns[i].label, message);
+		BMenuItem* item = new BMenuItem(B_TRANSLATE(kBuiltIns[i].label),
+			message);
 		item->SetTarget(this);
 		menu->AddItem(item);
 	}
@@ -2067,7 +2109,8 @@ CortexWindow::_PopulateAddMenu(BMenu* menu, const BPoint* at)
 
 	if (menu->CountItems() > 0)
 		menu->AddSeparatorItem();
-	BMenuItem* loadItem = new BMenuItem("Load plugin" B_UTF8_ELLIPSIS,
+	BMenuItem* loadItem = new BMenuItem(
+		B_TRANSLATE("Load plugin" B_UTF8_ELLIPSIS),
 		new BMessage(kMsgLoadPlugin));
 	loadItem->SetTarget(this);
 	menu->AddItem(loadItem);
@@ -2183,7 +2226,8 @@ CortexWindow::_AddUnit(BMessage* message)
 			unit = new(std::nothrow) BToneUnit();
 		else if (kind != NULL && strcmp(kind, "midi-out") == 0)
 			unit = CreateCortexMidiOut("MIDI Out");
-		_AdoptUnit(unit, "add unit", hasPoint ? &point : NULL);
+		_AdoptUnit(unit, B_TRANSLATE_MARK("add unit"),
+			hasPoint ? &point : NULL);
 		return;
 	}
 
@@ -2205,7 +2249,7 @@ CortexWindow::_AddUnit(BMessage* message)
 			}
 		}
 		if (chosen == NULL) {
-			_ReportStatus("add unit", B_ENTRY_NOT_FOUND);
+			_ReportStatus(B_TRANSLATE_MARK("add unit"), B_ENTRY_NOT_FOUND);
 			return;
 		}
 
@@ -2216,7 +2260,8 @@ CortexWindow::_AddUnit(BMessage* message)
 			unit = BFilterCatalog::CreateMidiUnit(*chosen);
 		else
 			unit = BFilterCatalog::CreateAudioUnit(*chosen);
-		_AdoptUnit(unit, "add unit", hasPoint ? &point : NULL);
+		_AdoptUnit(unit, B_TRANSLATE_MARK("add unit"),
+			hasPoint ? &point : NULL);
 		return;
 	}
 
@@ -2230,11 +2275,12 @@ CortexWindow::_AddUnit(BMessage* message)
 			continue;
 		if (addOn->instantiate == NULL || index < 0 || index >= addOn->count)
 			break;
-		_AdoptUnit(addOn->instantiate(index), "add unit",
+		_AdoptUnit(addOn->instantiate(index),
+		B_TRANSLATE_MARK("add unit"),
 			hasPoint ? &point : NULL);
 		return;
 	}
-	_ReportStatus("add unit", B_ENTRY_NOT_FOUND);
+	_ReportStatus(B_TRANSLATE_MARK("add unit"), B_ENTRY_NOT_FOUND);
 }
 
 
@@ -2247,10 +2293,10 @@ CortexWindow::_LoadPluginFile(const char* path)
 		if (addOn->loadFile == NULL)
 			continue;
 		BMediaClient* unit = addOn->loadFile(path);
-		_AdoptUnit(unit, "load plugin", NULL);
+		_AdoptUnit(unit, B_TRANSLATE_MARK("load plugin"), NULL);
 		return;
 	}
-	_ReportStatus("load plugin", B_NOT_SUPPORTED);
+	_ReportStatus(B_TRANSLATE_MARK("load plugin"), B_NOT_SUPPORTED);
 }
 
 

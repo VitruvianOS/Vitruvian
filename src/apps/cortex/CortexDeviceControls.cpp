@@ -9,6 +9,7 @@
 #include <string.h>
 
 #include <Autolock.h>
+#include <Catalog.h>
 #include <Locker.h>
 #include <ObjectList.h>
 #include <OS.h>
@@ -16,6 +17,10 @@
 
 #include <media2/MediaGraph.h>
 #include <media2/ParameterWeb.h>
+
+
+#undef B_TRANSLATION_CONTEXT
+#define B_TRANSLATION_CONTEXT "CortexDeviceControls"
 
 
 enum {
@@ -52,7 +57,7 @@ CortexDeviceControllable::_BuildWeb()
 	if (web == NULL)
 		return;
 
-	BParameterGroup* volume = web->MakeGroup("Volume");
+	BParameterGroup* volume = web->MakeGroup(B_TRANSLATE("Volume"));
 	if (volume == NULL) {
 		delete web;
 		return;
@@ -62,12 +67,12 @@ CortexDeviceControllable::_BuildWeb()
 	bool mute = false;
 	graph->GetDeviceVolume(fId, &master, &mute);
 	volume->MakeContinuousParameter(kDeviceVolume, B_MEDIA_NO_TYPE,
-		"Master Volume", B_MASTER_GAIN, "", 0.0f, 1.0f, 0.01f);
+		B_TRANSLATE("Master volume"), B_MASTER_GAIN, "", 0.0f, 1.0f, 0.01f);
 	BDiscreteParameter* muteParameter = volume->MakeDiscreteParameter(
-		kDeviceMute, B_MEDIA_NO_TYPE, "Mute", B_MUTE);
+		kDeviceMute, B_MEDIA_NO_TYPE, B_TRANSLATE("Mute"), B_MUTE);
 	if (muteParameter != NULL) {
-		muteParameter->AddItem(0, "Off");
-		muteParameter->AddItem(1, "On");
+		muteParameter->AddItem(0, B_TRANSLATE("Off"));
+		muteParameter->AddItem(1, B_TRANSLATE("On"));
 	}
 
 	float channelVolumes[kMaxDeviceChannels];
@@ -79,27 +84,31 @@ CortexDeviceControllable::_BuildWeb()
 		channelCount = kMaxDeviceChannels;
 	for (size_t i = 0; i < channelCount; i++) {
 		BString name;
-		name.SetToFormat("Channel %d", (int)i + 1);
+		BString number;
+		number << (int32)i + 1;
+		name = B_TRANSLATE("Channel %number%");
+		name.ReplaceFirst("%number%", number);
 		volume->MakeContinuousParameter((int32)(kChannelVolumeBase + i),
 			B_MEDIA_NO_TYPE, name.String(), B_GENERIC, "", 0.0f, 1.0f,
 			0.01f);
 	}
 
-	BParameterGroup* routing = web->MakeGroup("Routing");
+	BParameterGroup* routing = web->MakeGroup(B_TRANSLATE("Routing"));
 	if (routing != NULL) {
 		BObjectList<BMediaGraph::DeviceProfileInfo, true> profiles;
 		int32 active = -1;
 		if (graph->GetDeviceProfiles(fId, &profiles, &active) == B_OK
 			&& profiles.CountItems() > 0) {
 			BDiscreteParameter* profile = routing->MakeDiscreteParameter(
-				kDeviceProfile, B_MEDIA_NO_TYPE, "Profile", B_GENERIC);
+				kDeviceProfile, B_MEDIA_NO_TYPE, B_TRANSLATE("Profile"),
+				B_GENERIC);
 			if (profile != NULL) {
 				for (int32 i = 0; i < profiles.CountItems(); i++) {
 					BMediaGraph::DeviceProfileInfo* info
 						= profiles.ItemAt(i);
 					profile->AddItem(info->index,
 						info->name.Length() > 0
-							? info->name.String() : "profile");
+							? info->name.String() : B_TRANSLATE("profile"));
 				}
 			}
 		}
@@ -108,13 +117,13 @@ CortexDeviceControllable::_BuildWeb()
 		if (graph->GetDevicePorts(fId, &ports) == B_OK
 			&& ports.CountItems() > 0) {
 			BDiscreteParameter* port = routing->MakeDiscreteParameter(
-				kDevicePort, B_MEDIA_NO_TYPE, "Port", B_INPUT_MUX);
+				kDevicePort, B_MEDIA_NO_TYPE, B_TRANSLATE("Port"), B_INPUT_MUX);
 			if (port != NULL) {
 				for (int32 i = 0; i < ports.CountItems(); i++) {
 					BMediaGraph::DevicePortInfo* info = ports.ItemAt(i);
 					port->AddItem(info->portId,
 						info->name.Length() > 0
-							? info->name.String() : "port");
+							? info->name.String() : B_TRANSLATE("port"));
 				}
 			}
 		}

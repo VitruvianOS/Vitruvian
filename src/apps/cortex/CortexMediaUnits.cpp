@@ -9,6 +9,7 @@
 #include <string.h>
 
 #include <Autolock.h>
+#include <Catalog.h>
 
 #include <media2/MediaFile.h>
 #include <media2/MediaTrack.h>
@@ -22,10 +23,12 @@ namespace {
 
 
 const CortexUnitInfo kCortexUnits[] = {
-	{ "decoder", "Decoder", "codec" },
-	{ "encoder", "Encoder", "codec" },
-	{ "file-reader", "File Reader", "file" },
-	{ "file-writer", "File Writer", "file" }
+	{ "decoder", B_TRANSLATE_MARK_CONTEXT("Decoder", "CortexUnits"), "codec" },
+	{ "encoder", B_TRANSLATE_MARK_CONTEXT("Encoder", "CortexUnits"), "codec" },
+	{ "file-reader",
+		B_TRANSLATE_MARK_CONTEXT("File Reader", "CortexUnits"), "file" },
+	{ "file-writer",
+		B_TRANSLATE_MARK_CONTEXT("File Writer", "CortexUnits"), "file" }
 };
 
 

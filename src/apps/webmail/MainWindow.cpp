@@ -6,6 +6,7 @@
 #include "WebMailStrings.h"
 #include "EmptyStateView.h"
 #include "MainWindow.h"
+#include <Catalog.h>
 #include <FlexibleLabels.h>
 #include <WindowFrameSettings.h>
 
@@ -43,6 +44,10 @@
 #include <vector>
 
 
+#undef B_TRANSLATION_CONTEXT
+#define B_TRANSLATION_CONTEXT "MainWindow"
+
+
 namespace {
 
 
@@ -55,7 +60,7 @@ const uint32 kMsgAccountSettings = 'WmSt';
 
 MainWindow::MainWindow(BRect frame)
 	:
-	BWindow(frame, "WebMail", B_TITLED_WINDOW, B_AUTO_UPDATE_SIZE_LIMITS),
+	BWindow(frame, B_TRANSLATE_SYSTEM_NAME("WebMail"), B_TITLED_WINDOW, B_AUTO_UPDATE_SIZE_LIMITS),
 	fMenuBar(NULL),
 	fSidebar(NULL),
 	fSidebarSeparator(NULL),
@@ -103,30 +108,30 @@ MainWindow::~MainWindow()
 void
 MainWindow::_BuildMenus()
 {
-	BMenu* fileMenu = new BMenu("File");
-	fileMenu->AddItem(new BMenuItem("Add Account" B_UTF8_ELLIPSIS,
+	BMenu* fileMenu = new BMenu(B_TRANSLATE("File"));
+	fileMenu->AddItem(new BMenuItem(B_TRANSLATE("Add Account" B_UTF8_ELLIPSIS),
 		new BMessage(MSG_ADD_ACCOUNT), 'N'));
-	fileMenu->AddItem(new BMenuItem("Remove Account",
+	fileMenu->AddItem(new BMenuItem(B_TRANSLATE("Remove Account"),
 		new BMessage(MSG_REMOVE_ACCOUNT)));
 	fileMenu->AddSeparatorItem();
-	fileMenu->AddItem(new BMenuItem("Compose",
+	fileMenu->AddItem(new BMenuItem(B_TRANSLATE("Compose"),
 		new BMessage(kMsgCompose), 'M'));
 	fileMenu->AddSeparatorItem();
-	fileMenu->AddItem(new BMenuItem("Quit",
+	fileMenu->AddItem(new BMenuItem(B_TRANSLATE("Quit"),
 		new BMessage(B_QUIT_REQUESTED), 'Q'));
 	fMenuBar->AddItem(fileMenu);
 
-	BMenu* accountMenu = new BMenu("Account");
-	accountMenu->AddItem(new BMenuItem("Check Mail",
+	BMenu* accountMenu = new BMenu(B_TRANSLATE("Account"));
+	accountMenu->AddItem(new BMenuItem(B_TRANSLATE("Check Mail"),
 		new BMessage(MSG_NEW_MAIL), 'Y'));
-	accountMenu->AddItem(new BMenuItem("Account Settings" B_UTF8_ELLIPSIS,
+	accountMenu->AddItem(new BMenuItem(B_TRANSLATE("Account Settings" B_UTF8_ELLIPSIS),
 		new BMessage(kMsgAccountSettings)));
-	accountMenu->AddItem(new BMenuItem("Sign In (OAuth2)" B_UTF8_ELLIPSIS,
+	accountMenu->AddItem(new BMenuItem(B_TRANSLATE("Sign In (OAuth2)" B_UTF8_ELLIPSIS),
 		new BMessage(MSG_OAUTH_FINISHED)));
 	fMenuBar->AddItem(accountMenu);
 
-	BMenu* helpMenu = new BMenu("Help");
-	helpMenu->AddItem(new BMenuItem("About WebMail",
+	BMenu* helpMenu = new BMenu(B_TRANSLATE("Help"));
+	helpMenu->AddItem(new BMenuItem(B_TRANSLATE("About WebMail"),
 		new BMessage(B_ABOUT_REQUESTED)));
 	fMenuBar->AddItem(helpMenu);
 }
@@ -208,8 +213,10 @@ MainWindow::_SelectAccount(const char* accountId)
 
 	Account account;
 	if (fAccounts->LoadAccount(accountId, account) != B_OK) {
-		BString error = BString("Cannot load account ") << accountId;
-		(new BAlert("WebMail", error.String(), "OK"))->Go();
+		BString error(B_TRANSLATE("Cannot load account %id%"));
+		error.ReplaceFirst("%id%", accountId);
+		(new BAlert(B_TRANSLATE_SYSTEM_NAME("WebMail"), error.String(),
+			B_TRANSLATE("OK")))->Go();
 		return;
 	}
 
@@ -231,9 +238,9 @@ MainWindow::_NotifyNewMail(const char* accountId, const char* subject)
 {
 	BNotification notification(B_INFORMATION_NOTIFICATION);
 	notification.SetGroup(BString("webmail:") << accountId);
-	notification.SetTitle("New mail");
+	notification.SetTitle(B_TRANSLATE("New mail"));
 	BString content = subject != NULL && subject[0] != '\0'
-		? subject : "You have new mail";
+		? subject : B_TRANSLATE("You have new mail");
 	notification.SetContent(content);
 	notification.SetOnClickApp("application/x-vnd.vos-webmail");
 	notification.Send();
@@ -245,7 +252,7 @@ MainWindow::_HandleMailto(const char* url)
 {
 	MailView* view = _CurrentView();
 	if (view == NULL) {
-		(new BAlert("WebMail", "Select an account first.", "OK"))
+		(new BAlert(B_TRANSLATE_SYSTEM_NAME("WebMail"), "Select an account first.", "OK"))
 			->Go();
 		return;
 	}
@@ -282,8 +289,10 @@ MainWindow::_HandleOAuthFinished(BMessage* message)
 	const char* error = NULL;
 	if (message->FindString(WEBMAIL_ERROR_FIELD, &error) == B_OK
 		&& error != NULL) {
-		BString text = BString("Sign-in failed: ") << error;
-		(new BAlert("WebMail", text.String(), "OK"))->Go();
+		BString text(B_TRANSLATE("Sign-in failed: %error%"));
+		text.ReplaceFirst("%error%", error);
+		(new BAlert(B_TRANSLATE_SYSTEM_NAME("WebMail"), text.String(),
+			B_TRANSLATE("OK")))->Go();
 		return;
 	}
 
@@ -321,8 +330,9 @@ MainWindow::ShowSettings()
 	if (item == NULL)
 		return;
 	if (item->GetAccount().kind == WEB_ACCOUNT) {
-		(new BAlert("WebMail",
-			"Web accounts have no WebMail settings.", "OK"))->Go();
+		(new BAlert(B_TRANSLATE_SYSTEM_NAME("WebMail"),
+			B_TRANSLATE("Web accounts have no WebMail settings."),
+			B_TRANSLATE("OK")))->Go();
 		return;
 	}
 
@@ -413,10 +423,11 @@ MainWindow::MessageReceived(BMessage* message)
 			if (item == NULL)
 				break;
 			BString id = item->GetAccount().id;
-			BString text = BString("Remove the account ")
-				<< item->GetAccount().name << "?";
-			BAlert* alert = new BAlert("WebMail", text.String(), "Cancel",
-				"Remove", NULL, B_WIDTH_AS_USUAL, B_WARNING_ALERT);
+			BString text(B_TRANSLATE("Remove the account %name%?"));
+			text.ReplaceFirst("%name%", item->GetAccount().name.String());
+			BAlert* alert = new BAlert(B_TRANSLATE_SYSTEM_NAME("WebMail"),
+				text.String(), B_TRANSLATE("Cancel"), B_TRANSLATE("Remove"),
+				NULL, B_WIDTH_AS_USUAL, B_WARNING_ALERT);
 			alert->SetShortcut(0, B_ESCAPE);
 			if (alert->Go() != 1)
 				break;
@@ -550,10 +561,10 @@ MainWindow::MessageReceived(BMessage* message)
 		}
 		case B_ABOUT_REQUESTED:
 		{
-			BAlert* alert = new BAlert("About WebMail",
-				"WebMail 0.1\nMail for V\\OS\n"
-				"WPE WebKit + libetpan",
-				"OK");
+			BAlert* alert = new BAlert(B_TRANSLATE("About WebMail"),
+				B_TRANSLATE("WebMail 0.1\nMail for V\\OS\n"
+				"WPE WebKit + libetpan"),
+				B_TRANSLATE("OK"));
 			alert->Go();
 			break;
 		}

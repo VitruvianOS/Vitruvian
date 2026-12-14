@@ -56,3 +56,4 @@ set_target_properties(WebMail PROPERTIES
 install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/ui
 	DESTINATION /system/data/WebMail
 )
+DoCatalogs("x-vnd.vos-webmail" apps/webmail)

@@ -827,8 +827,10 @@ Model::FinishSettingUpType()
 			break;
 
 		default:
-			if (fMimeType.Length() <= 0)
+			if (fMimeType.Length() <= 0) {
 				fMimeType = B_FILE_MIMETYPE;
+				SniffMimeIfNeeded();
+			}
 			break;
 	}
 }
@@ -1376,8 +1378,15 @@ Model::SniffMimeIfNeeded()
 	if (fMimeType != B_FILE_MIMETYPE)
 		return;
 
+	// sniff in memory when the type can't be stored
 	BVolume volume(fStatBuf.st_dev);
-	if (volume.InitCheck() == B_OK && !volume.KnowsMime()) {
+	bool canStore = volume.InitCheck() == B_OK && volume.KnowsMime();
+	if (canStore) {
+		BPath path;
+		GetPath(&path);
+		canStore = path.InitCheck() == B_OK && access(path.Path(), W_OK) == 0;
+	}
+	if (volume.InitCheck() == B_OK && !canStore) {
 		BMimeType mimeType;
 		if (BMimeType::GuessMimeType(&fEntryRef, &mimeType) == B_OK)
 			fMimeType = mimeType.Type();

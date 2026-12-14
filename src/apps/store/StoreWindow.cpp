@@ -63,14 +63,14 @@ static const struct {
 	const char*	category;
 	const char*	label;
 } kAppCategories[] = {
-	{ "Network", "Internet" },
-	{ "Graphics", "Graphics" },
-	{ "AudioVideo", "Media" },
-	{ "Game", "Games" },
-	{ "Office", "Office" },
-	{ "Development", "Development" },
-	{ "Utility", "Utilities" },
-	{ "System", "System" },
+	{ "Network", B_TRANSLATE_MARK("Internet") },
+	{ "Graphics", B_TRANSLATE_MARK("Graphics") },
+	{ "AudioVideo", B_TRANSLATE_MARK("Media") },
+	{ "Game", B_TRANSLATE_MARK("Games") },
+	{ "Office", B_TRANSLATE_MARK("Office") },
+	{ "Development", B_TRANSLATE_MARK("Development") },
+	{ "Utility", B_TRANSLATE_MARK("Utilities") },
+	{ "System", B_TRANSLATE_MARK("System") },
 	{ NULL, NULL }
 };
 
@@ -86,7 +86,7 @@ _categoryLabel(const BString& category)
 {
 	for (int32 i = 0; kAppCategories[i].category != NULL; i++) {
 		if (category == kAppCategories[i].category)
-			return kAppCategories[i].label;
+			return B_TRANSLATE(kAppCategories[i].label);
 	}
 	return category.String();
 }

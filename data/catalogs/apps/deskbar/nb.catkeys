@@ -1,9 +1,8 @@
-1	bokmål, norwegian; norwegian bokmål	x-vnd.Be-TSKB	2381744795
+1	bokmål, norwegian; norwegian bokmål	x-vnd.Be-TSKB	2691296524
 Auto-hide	PreferencesWindow		Skjul automatisk
 Show all	WindowMenu		Vis alle
 Edit in Tracker…	PreferencesWindow		Rediger i Tracker…
 Menu	PreferencesWindow		Meny
-Location	PreferencesWindow		Sted
 Tracker always first	PreferencesWindow		Tracker alltid først
 Hide clock	TimeView		Skjul klokke
 Large	PreferencesWindow		Stor
@@ -17,7 +16,6 @@ Recent documents:	PreferencesWindow		Nylig brukte dokumenter
 Auto-raise	PreferencesWindow		Fremhev automatisk
 Mount	DeskbarMenu		Monter
 Icon size	PreferencesWindow		Ikonstørrelse
-About Haiku	DeskbarMenu		Om Haiku
 Small	PreferencesWindow		Liten
 Show calendar…	TimeView		Vis kalender…
 Find…	DeskbarMenu		Finn…

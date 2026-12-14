@@ -1,4 +1,4 @@
-1	thai	x-vnd.vos-Terminal	1994404726
+1	thai	x-vnd.vos-Terminal	288153984
 Close other tabs	Terminal TermWindow		ปิดแท็บอื่น ๆ
 Insert path	Terminal TermView		แทรกเส้นทาง
 Text encoding	Terminal TermWindow		การเข้ารหัสข้อความ
@@ -89,6 +89,5 @@ Set window title	Terminal TermWindow		ตั้งชื่อหน้าต่
 Increase	Terminal TermWindow		เพิ่มขึ้น
 OK	Terminal TermWindow		ตกลง
 Close window	Terminal TermWindow		ปิดหน้าต่าง
-Haiku Terminal\nCopyright 2001-2019 Haiku, Inc.\nCopyright(C) 1999 Kazuho Okui and Takashi Murai.\n\nUsage: %s [OPTION] [SHELL]\n	Terminal TermApp		Haiku Terminal\nลิขสิทธิ์ 2001-2019 Haiku, Inc.\nลิขสิทธิ์(C) 1999 Kazuho Okui และ Takashi Murai.\n\nการใช้งาน: %s [OPTION] [SHELL]\n
 Clear all	Terminal TermWindow		ลบทั้งหมด
 Search forward	Terminal FindWindow		ค้นหาข้างหน้า

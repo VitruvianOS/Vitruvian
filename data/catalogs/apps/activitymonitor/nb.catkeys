@@ -1,4 +1,4 @@
-1	bokmål, norwegian; norwegian bokmål	x-vnd.vos-ActivityMonitor	775588635
+1	bokmål, norwegian; norwegian bokmål	x-vnd.vos-ActivityMonitor	923507156
 Teams	DataSource		Lag
 Temp	DataSource		Temp
 Block cache memory	DataSource		Blokkhurtigbufferminne
@@ -10,10 +10,8 @@ ActivityMonitor	System name		Aktivitetsoversikt
 CPU %d	DataSource		CPU %d
 Update time interval:	SettingsWindow		Oppdateringsintervall:
 Settings…	ActivityWindow		Innstillinger…
-Unknown thermal sensor	SystemInfoHandler		Ukjent termosensor
 Block cache	DataSource		Blokk-hurtigbuffer
 Memory	DataSource		Minne
-No thermal sensor	SystemInfoHandler		Ingen termosensor
 CPU speed	DataSource		CPU-hastighet
 CPU usage	DataSource		CPU-bruk
 Raw clipboard	DataSource		Data på utklippstavle

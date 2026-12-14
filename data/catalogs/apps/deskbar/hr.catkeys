@@ -1,4 +1,4 @@
-1	croatian	x-vnd.Be-TSKB	3917022454
+1	croatian	x-vnd.Be-TSKB	549949161
 Auto-hide	PreferencesWindow		Samoskrivanje
 Show all	WindowMenu		Pokaži sve
 Menu	PreferencesWindow		Izbornik
@@ -14,7 +14,6 @@ Recent documents:	PreferencesWindow		Nedavni dokumenti:
 Auto-raise	PreferencesWindow		Samopodizanje
 Mount	DeskbarMenu		Montiraj
 Icon size	PreferencesWindow		Veličina ikone
-About Haiku	DeskbarMenu		O Haiku
 Small	PreferencesWindow		Malen
 Show calendar…	TimeView		Pokaži kalendar...
 Find…	DeskbarMenu		Nađi…

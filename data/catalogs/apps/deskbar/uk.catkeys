@@ -1,9 +1,8 @@
-1	ukrainian	x-vnd.Be-TSKB	2381744795
+1	ukrainian	x-vnd.Be-TSKB	2691296524
 Auto-hide	PreferencesWindow		Ховати автоматично
 Show all	WindowMenu		Показати все
 Edit in Tracker…	PreferencesWindow		Змінити меню у Tracker…
 Menu	PreferencesWindow		Меню
-Location	PreferencesWindow		Розташування
 Tracker always first	PreferencesWindow		Tracker завжди перший
 Hide clock	TimeView		Сховати годинник
 Large	PreferencesWindow		Великі
@@ -17,7 +16,6 @@ Recent documents:	PreferencesWindow		Недавні документи:
 Auto-raise	PreferencesWindow		Випливати автоматично
 Mount	DeskbarMenu		Підключити
 Icon size	PreferencesWindow		Розмір значків
-About Haiku	DeskbarMenu		Про систему Haiku
 Small	PreferencesWindow		Маленькі
 Show calendar…	TimeView		Показати календар…
 Find…	DeskbarMenu		Знайти…

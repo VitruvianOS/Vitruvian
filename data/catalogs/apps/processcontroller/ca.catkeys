@@ -1,7 +1,6 @@
-1	catalan; valencian	x-vnd.vos-ProcessController	3503705742
+1	catalan; valencian	x-vnd.vos-ProcessController	3874724626
 Error saving file	ProcessController		Error en desar el fitxer
 Display priority	ProcessController		Mostra'n la prioritat
-That's no Fun!	ProcessController		No té cap gràcia!
 What do you want to do with the team \"%s\"?	ProcessController		Què voleu fer amb l’equip \"%s\"?
 Your setting file could not be saved!\n(%s)	ProcessController		No s'ha pogut desar la configuració!\n(%s)
 Processor %d	ProcessController		Processador %d
@@ -43,7 +42,5 @@ Restart Tracker	ProcessController		Reinicia el Rastrejador
 System resources & caches…	ProcessController		Recursos i memòria cau del sistema…
 Damned!	ProcessController		Maleït!
 New Terminal	ProcessController		Terminal nou
-Power saving	ProcessController		Estalvi d'energia
-This is the last active processor…\nYou can't turn it off!	ProcessController		Aquest és l'últim processador actiu ...\nNo podeu aturar-lo!
 This thread is already gone…	ProcessController		Aquest fil ja no hi és...
 Run in window	ProcessController		Executa en una finestra

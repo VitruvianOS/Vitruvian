@@ -1,4 +1,4 @@
-1	indonesian	x-vnd.Be-TSKB	3780974715
+1	indonesian	x-vnd.Be-TSKB	413901422
 Auto-hide	PreferencesWindow		Sembunyi otomatis
 Show all	WindowMenu		Tampilkan semua
 Edit in Tracker…	PreferencesWindow		Menyunting di Tracker…
@@ -15,7 +15,6 @@ Recent documents:	PreferencesWindow		Dokumen terkini:
 Auto-raise	PreferencesWindow		Bangkitkan otomatis
 Mount	DeskbarMenu		Pasang
 Icon size	PreferencesWindow		Ukuran ikon
-About Haiku	DeskbarMenu		Tentang Haiku
 Small	PreferencesWindow		Kecil
 Show calendar…	TimeView		Tampilkan kalender ...
 Find…	DeskbarMenu		Cari…

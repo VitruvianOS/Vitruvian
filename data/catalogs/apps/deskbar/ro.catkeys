@@ -1,4 +1,4 @@
-1	romanian	x-vnd.Be-TSKB	3780974715
+1	romanian	x-vnd.Be-TSKB	413901422
 Auto-hide	PreferencesWindow		Ascundere automată
 Show all	WindowMenu		Afișează toate
 Edit in Tracker…	PreferencesWindow		Editare în Tracker…
@@ -15,7 +15,6 @@ Recent documents:	PreferencesWindow		Documente recente:
 Auto-raise	PreferencesWindow		Ridicare automată
 Mount	DeskbarMenu		Montare
 Icon size	PreferencesWindow		Dimensiune pictogramă
-About Haiku	DeskbarMenu		Despre Haiku
 Small	PreferencesWindow		Mic
 Show calendar…	TimeView		Arată calendarul…
 Find…	DeskbarMenu		Căutare…

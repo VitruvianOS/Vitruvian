@@ -1,4 +1,4 @@
-1	german	x-vnd.vos-ActivityMonitor	775588635
+1	german	x-vnd.vos-ActivityMonitor	923507156
 Teams	DataSource		Teams
 Temp	DataSource		Temp
 Block cache memory	DataSource		Block-Cache-Speicher
@@ -10,10 +10,8 @@ ActivityMonitor	System name		Aktivitätsanzeige
 CPU %d	DataSource		CPU %d
 Update time interval:	SettingsWindow		Aktualisierungsintervall:
 Settings…	ActivityWindow		Einstellungen …
-Unknown thermal sensor	SystemInfoHandler		Unbekannter Wärmesensor
 Block cache	DataSource		Block-Cache
 Memory	DataSource		Speicher
-No thermal sensor	SystemInfoHandler		Kein Wärmesensor
 CPU speed	DataSource		CPU-Takt
 CPU usage	DataSource		CPU-Auslastung
 Raw clipboard	DataSource		Raw-Ablage

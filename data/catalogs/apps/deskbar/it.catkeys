@@ -1,4 +1,4 @@
-1	italian	x-vnd.Be-TSKB	3780974715
+1	italian	x-vnd.Be-TSKB	413901422
 Auto-hide	PreferencesWindow		Nascondi automaticamente
 Show all	WindowMenu		Mostra tutto
 Edit in Tracker…	PreferencesWindow		Modifica…
@@ -15,7 +15,6 @@ Recent documents:	PreferencesWindow		Documenti recenti:
 Auto-raise	PreferencesWindow		Automaticamente in primo piano
 Mount	DeskbarMenu		Monta
 Icon size	PreferencesWindow		Dimensione icone
-About Haiku	DeskbarMenu		Informazioni su Haiku
 Small	PreferencesWindow		Piccole
 Show calendar…	TimeView		Mostra il calendario…
 Find…	DeskbarMenu		Trova...

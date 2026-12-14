@@ -1,9 +1,8 @@
-1	friulian	x-vnd.Be-TSKB	2381744795
+1	friulian	x-vnd.Be-TSKB	2691296524
 Auto-hide	PreferencesWindow		Plate in automatic
 Show all	WindowMenu		Mostre dut
 Edit in Tracker…	PreferencesWindow		Modifiche in Tracker…
 Menu	PreferencesWindow		Menù
-Location	PreferencesWindow		Posizion
 Tracker always first	PreferencesWindow		Tracker simpri par prin
 Hide clock	TimeView		Plate orloi
 Large	PreferencesWindow		Grandis
@@ -17,7 +16,6 @@ Recent documents:	PreferencesWindow		Documents resints:
 Auto-raise	PreferencesWindow		Tire sù in automatic
 Mount	DeskbarMenu		Monte
 Icon size	PreferencesWindow		Dimensions iconis
-About Haiku	DeskbarMenu		Informazions su Haiku
 Small	PreferencesWindow		Piçulis
 Show calendar…	TimeView		Mostre il calendari…
 Find…	DeskbarMenu		Cjate…

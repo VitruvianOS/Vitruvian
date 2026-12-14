@@ -1,9 +1,8 @@
-1	swedish	x-vnd.Be-TSKB	2381744795
+1	swedish	x-vnd.Be-TSKB	2691296524
 Auto-hide	PreferencesWindow		Dölj automatiskt
 Show all	WindowMenu		Visa alla
 Edit in Tracker…	PreferencesWindow		Editera i Tracker…
 Menu	PreferencesWindow		Meny
-Location	PreferencesWindow		Plats
 Tracker always first	PreferencesWindow		Visa Tracker först
 Hide clock	TimeView		Dölj klockan
 Large	PreferencesWindow		Stor
@@ -17,7 +16,6 @@ Recent documents:	PreferencesWindow		Senaste dokument:
 Auto-raise	PreferencesWindow		Höj vid närkontakt
 Mount	DeskbarMenu		Montera
 Icon size	PreferencesWindow		Ikonstorlek
-About Haiku	DeskbarMenu		Om Haiku
 Small	PreferencesWindow		Liten
 Show calendar…	TimeView		Visa kalender...
 Find…	DeskbarMenu		Sök...

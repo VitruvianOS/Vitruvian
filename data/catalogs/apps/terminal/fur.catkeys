@@ -1,4 +1,4 @@
-1	friulian	x-vnd.vos-Terminal	1164274475
+1	friulian	x-vnd.vos-Terminal	3752991029
 Close other tabs	Terminal TermWindow		Siere altris schedis
 Insert path	Terminal TermView		Inserìs percors
 Text encoding	Terminal TermWindow		Codifiche dal test
@@ -129,7 +129,6 @@ ANSI bright white color	Terminal ThemeView		Colôr blanc slusint ANSI
 Close window	Terminal TermWindow		Siere barcon
 ANSI magenta color	Terminal ThemeView		Colôr magenta ANSI
 New %appname%	Terminal TermWindow		Gnûf %appname%
-Haiku Terminal\nCopyright 2001-2019 Haiku, Inc.\nCopyright(C) 1999 Kazuho Okui and Takashi Murai.\n\nUsage: %s [OPTION] [SHELL]\n	Terminal TermApp		Terminâl di Haiku\nCopyright 2001-2019 Haiku, Inc.\nCopyright(C) 1999 Kazuho Okui e Takashi Murai.\n\nÛs: %s [OPZION] [SHELL]\n
 cyan	Terminal ThemeView		ciano
 Clear all	Terminal TermWindow		Nete dut
 Cursor	Terminal ThemeView		Cursôr

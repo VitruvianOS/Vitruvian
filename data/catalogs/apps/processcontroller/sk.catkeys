@@ -1,7 +1,6 @@
-1	slovak	x-vnd.vos-ProcessController	805862030
+1	slovak	x-vnd.vos-ProcessController	1508781583
 Error saving file	ProcessController		Chyba pri ukladaní súboru
 Display priority	ProcessController		Priorita zobrazenie
-That's no Fun!	ProcessController		To nie je sranda!
 What do you want to do with the team \"%s\"?	ProcessController		Čo chcete robiť s tímom „%s“?
 Your setting file could not be saved!\n(%s)	ProcessController		Váš súbor s nastavením nebolo možné uložiť!\n(%s)
 Processor %d	ProcessController		Procesor %d
@@ -39,6 +38,5 @@ Restart Tracker	ProcessController		Reštartovať Tracker
 System resources & caches…	ProcessController		Zdroje a vyrovnávacia pamäť systému…
 Damned!	ProcessController		Sakra!
 New Terminal	ProcessController		Nový terminál
-Power saving	ProcessController		Šetrenie energie
 This thread is already gone…	ProcessController		Toto vlákno už je preč…
 Run in window	ProcessController		Spustiť v okne

@@ -1,4 +1,4 @@
-1	russian	x-vnd.vos-ActivityMonitor	775588635
+1	russian	x-vnd.vos-ActivityMonitor	923507156
 Teams	DataSource		Процессы
 Temp	DataSource		Температура
 Block cache memory	DataSource		Память блокового кэша
@@ -10,10 +10,8 @@ ActivityMonitor	System name		Монитор активности
 CPU %d	DataSource		Процессор %d
 Update time interval:	SettingsWindow		Интервал обновления:
 Settings…	ActivityWindow		Настройки…
-Unknown thermal sensor	SystemInfoHandler		Неизвестный датчик температуры
 Block cache	DataSource		Блоковый кэш
 Memory	DataSource		Память
-No thermal sensor	SystemInfoHandler		Нет термальных сенсоров
 CPU speed	DataSource		Скорость ЦП
 CPU usage	DataSource		Использование ЦПУ
 Raw clipboard	DataSource		Полный буфер обмена

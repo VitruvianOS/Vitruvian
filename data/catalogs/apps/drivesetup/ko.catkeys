@@ -1,5 +1,4 @@
-1	korean	x-vnd.vos-DriveSetup	2345310783
-Could not unmount partition %s.	MainWindow		%s 파티션을 마운트 해제할 수 없습니다.
+1	korean	x-vnd.vos-DriveSetup	3380679635
 Mount all	MainWindow		모두 마운트
 Disk	MainWindow		디스크
 Are you sure you want to write the changes back to disk now?\n\nAll data on the selected partition will be irretrievably lost if you do so!	MainWindow		변경 사항을 지금 디스크에 기록하시겠습니까?\n\n선택된 파티션의 모든 데이터가 영원히 지워질것입니다!
@@ -39,17 +38,14 @@ Attributes	PartitionList		속성
 Failed to delete the partition. No changes have been written to disk.	MainWindow		파티션 삭제를 실패했습니다. 변경사항이 디스크에 기록되지 않았습니다.
 Change parameters…	MainWindow		매개변수 변경…
 Format	InitializeParametersPanel		포맷
-Could not unmount partition	MainWindow		파티션을 마운트 해제할 수 없습니다
 Create	CreateParametersPanel		생성
 File system	PartitionList		파일 시스템
-Unknown (%s)	PartitionList		알 수 없음 (%s)
 The selected partition does not contain a partitioning system.	MainWindow		선택된 파티션에 파티션 시스템이 없습니다.
 End: %s	Support		끝: %s
 Partition type	PartitionList		파티션 종류
 Unable to find the selected partition by ID.	MainWindow		선택된 파티션 ID를 찾을 수 없습니다.
 The currently selected partition is not empty.	MainWindow		선택된 파티션이 비어있지 않습니다.
 The currently selected partition does not have a parent partition.	MainWindow		현재 선택된 파티션은 부모 파티션을 가지고 있지 않습니다.
-Wipe (not implemented)	MainWindow		지우기 (구현되지 않음)
 Are you sure you want to format a raw disk? (Most people initialize the disk with a partitioning system first) You will be asked again before changes are written to the disk.	MainWindow		정말 Raw 디스크를 포맷 하시겠습니까? (대부분의 경우 파티션 시스템으로 초기화를 먼저 합니다) 변경사항을 디스크에 기록 할 때 다시 확인 받을 것입니다.
 Validation of the given initialization parameters failed.	MainWindow		지정된 초기화 매개 변수의 유효성 검사에 실패했습니다.
 Failed to create the partition. No changes have been written to disk.	MainWindow		파티션 생성에 실패했습니다. 어떠한 변경사항도 디스크에 기록되지 않았습니다.
@@ -74,7 +70,6 @@ Open with DiskProbe	MainWindow		DiskProbe로 열기
 Are you sure you want to initialize the selected disk? All data will be lost. You will be asked again before changes are written to the disk.\n	MainWindow		정말 선택한 디스크를 초기화 하시겠습니까? 모든 데이터가 사라질 것입니다. 변경사항을 디스크에 기록 할 때 다시 확인 받을 것입니다.\n
 There was an error preparing the disk for modifications.	MainWindow		수정을 위해 디스크를 준비하는 중 오류가 발생했습니다.
 The disk has been successfully initialized.\n	MainWindow		디스크가 정상적으로 초기화되었습니다.\n
-Should unmounting be forced?\n\nNote: If an application is currently writing to the volume, unmounting it now might result in loss of data.\n	MainWindow		강제로 마운트를 해제 하시겠습니까?\n\n주의: 만약 응용 프로그램이 볼륨에 기록하던 중이었다면 지금 마운트 해제 시 데이터가 사라질 것습니다.\n
 Cancel	MainWindow		취소
 Free space	PartitionList		유휴 공간
 Queries	PartitionList		쿼리
@@ -91,7 +86,6 @@ Parameters	PartitionList		매개변수
 Could not acquire partitioning information.	MainWindow		파티셔닝 정보를 받아올 수 없습니다.
 Cannot delete the selected partition.	MainWindow		선택한 파티션을 지울 수 없습니다.
 Continue	MainWindow		계속하기
-Could not mount partition %s.	MainWindow		%s 파티션을 마운트 할 수 없습니다.
 Are you sure you want to format the partition? You will be asked again before changes are written to the disk.	MainWindow		정말 파티션을 포맷하시겠습니까? 변경사항을 디스크에 기록 할 때 다시 확인 받을 것입니다.
 The selected disk is read-only.	MainWindow		선택된 디스크는 읽기 전용입니다.
 The partition %s is already unmounted.	MainWindow		%s 파티션은 이미 마운트 해제되었습니다.

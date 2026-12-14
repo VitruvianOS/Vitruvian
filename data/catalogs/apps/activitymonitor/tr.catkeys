@@ -1,4 +1,4 @@
-1	turkish	x-vnd.vos-ActivityMonitor	775588635
+1	turkish	x-vnd.vos-ActivityMonitor	923507156
 Teams	DataSource		Takımlar
 Temp	DataSource		Sıcaklık
 Block cache memory	DataSource		Blok önbellek dosyası
@@ -10,10 +10,8 @@ ActivityMonitor	System name		Etkinlik Monitörü
 CPU %d	DataSource		CPU %d
 Update time interval:	SettingsWindow		Yenileme aralığı:
 Settings…	ActivityWindow		Ayarlar…
-Unknown thermal sensor	SystemInfoHandler		Bilinmeyen ısı algılayıcısı
 Block cache	DataSource		Blok önbelleği
 Memory	DataSource		Bellek
-No thermal sensor	SystemInfoHandler		Termal algılayıcı yok
 CPU speed	DataSource		CPU hızı
 CPU usage	DataSource		CPU kullanımı
 Raw clipboard	DataSource		Ham pano

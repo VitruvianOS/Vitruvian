@@ -1,9 +1,8 @@
-1	hungarian	x-vnd.Be-TSKB	2381744795
+1	hungarian	x-vnd.Be-TSKB	2691296524
 Auto-hide	PreferencesWindow		Automatikus elrejtés
 Show all	WindowMenu		Összes megjelenítése
 Edit in Tracker…	PreferencesWindow		Szerkesztés a Nyomkövetőben…
 Menu	PreferencesWindow		Menü
-Location	PreferencesWindow		Hely
 Tracker always first	PreferencesWindow		A Nyomkövető mindig az első
 Hide clock	TimeView		Óra elrejtése
 Large	PreferencesWindow		Nagy
@@ -17,7 +16,6 @@ Recent documents:	PreferencesWindow		Legutóbb használt fájlok:
 Auto-raise	PreferencesWindow		Automatikus előrehozás
 Mount	DeskbarMenu		Csatolás
 Icon size	PreferencesWindow		Ikon mérete
-About Haiku	DeskbarMenu		Haiku névjegye
 Small	PreferencesWindow		Kicsi
 Show calendar…	TimeView		Naptár megjelenítése…
 Find…	DeskbarMenu		Keresés…

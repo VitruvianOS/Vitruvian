@@ -1,7 +1,6 @@
-1	portuguese	x-vnd.vos-ProcessController	2724038695
+1	portuguese	x-vnd.vos-ProcessController	3095057579
 Error saving file	ProcessController		Erro ao guardar o ficheiro
 Display priority	ProcessController		Prioridade de apresentação
-That's no Fun!	ProcessController		Isso não tem piada!
 What do you want to do with the team \"%s\"?	ProcessController		O que pretende fazer com a equipa \"%s\"?
 Your setting file could not be saved!\n(%s)	ProcessController		O seu ficheiro de configuração não pôde ser guardado!\n(%s)
 Processor %d	ProcessController		Processador %d
@@ -40,7 +39,5 @@ Restart Tracker	ProcessController		Reiniciar o Tracker
 System resources & caches…	ProcessController		Caches e recursos de sistema…
 Damned!	ProcessController		Caramba!
 New Terminal	ProcessController		Novo Terminal
-Power saving	ProcessController		Poupança de energia
-This is the last active processor…\nYou can't turn it off!	ProcessController		Este é o último processador ativo…\nNão o pode desligar!
 This thread is already gone…	ProcessController		Esta thread já se foi…
 Run in window	ProcessController		Executar numa janela

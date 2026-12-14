@@ -1,5 +1,4 @@
-1	japanese	x-vnd.vos-DriveSetup	2351839435
-Could not unmount partition %s.	MainWindow		パーティション %s をマウント解除できません。
+1	japanese	x-vnd.vos-DriveSetup	3387208287
 Register disk image…	MainWindow		ディスクイメージを登録…
 Mount all	MainWindow		すべてマウント
 Disk	MainWindow		ディスク
@@ -49,18 +48,15 @@ Attributes	PartitionList		属性
 Failed to delete the partition. No changes have been written to disk.	MainWindow		パーティションの削除に失敗しました。変更は保存されていません。
 Change parameters…	MainWindow		パラメーターの変更...
 Format	InitializeParametersPanel		フォーマット
-Could not unmount partition	MainWindow		パーティションをマウント解除できません。
 Target partition is read only.	MainWindow		目的のパーティションは読み取り専用です。
 Create	CreateParametersPanel		新規作成
 File system	PartitionList		ファイルシステム
-Unknown (%s)	PartitionList		不明なパーティション (%s)
 The selected partition does not contain a partitioning system.	MainWindow		選択されたパーティションにパーティションシステムはありません。
 End: %s	Support		終了位置: %s
 Partition type	PartitionList		パーティション種別 
 Unable to find the selected partition by ID.	MainWindow		選択されたパーティションを ID で検出できません。
 The currently selected partition is not empty.	MainWindow		選択されたパーティションにデータがあります。
 The currently selected partition does not have a parent partition.	MainWindow		選択されたパーティションには親パーティションがありません。
-Wipe (not implemented)	MainWindow		ワイプ (実装されていません)
 Are you sure you want to format a raw disk? (Most people initialize the disk with a partitioning system first) You will be asked again before changes are written to the disk.	MainWindow		ディスクをそのままフォーマットしますか (ほとんどの人はまずパーティションシステムを作成して初期化します)? 変更がディスクに書き込まれる前にもう一度確認します。
 Validation of the given initialization parameters failed.	MainWindow		指定された初期化パラメーターの検証に失敗しました
 Failed to create the partition. No changes have been written to disk.	MainWindow		パーティションの作成に失敗しました。ディスクへ変更は書き込まれませんでした。
@@ -94,7 +90,6 @@ Open with DiskProbe	MainWindow		DiskProbe で開く
 Are you sure you want to initialize the selected disk? All data will be lost. You will be asked again before changes are written to the disk.\n	MainWindow		選択したディスクを初期化しますか? データはすべて失われます。変更をディスクに書き込む直前に再度確認します。\n
 There was an error preparing the disk for modifications.	MainWindow		ディスクの変更のための準備をする際、エラーが発生しました。
 The disk has been successfully initialized.\n	MainWindow		ディスクは正常に初期化されました。\n
-Should unmounting be forced?\n\nNote: If an application is currently writing to the volume, unmounting it now might result in loss of data.\n	MainWindow		強制的にマウント解除しても良いですか?\n\n注: アプリケーションが現在ボリュームに書き込み中の場合、マウント解除するとデータが失われるかもしれません。\n
 Disk image has been removed.	MainWindow		ディスクイメージは除去されました。
 No file disk device found with the given ID, trying file '%s'.	MainWindow		与えられた ID を持つディスクデバイスがありません、ファイル '%s' を試してください。
 Cancel	MainWindow		中止
@@ -115,7 +110,6 @@ Disk image successfully written to the target.	MainWindow		ディスクイメー
 Could not acquire partitioning information.	MainWindow		パーティション情報の取得に失敗しました。
 Cannot delete the selected partition.	MainWindow		選択されたパーティションを削除できません。
 Continue	MainWindow		続ける
-Could not mount partition %s.	MainWindow		パーティション %s をマウントできません。
 Are you sure you want to format the partition? You will be asked again before changes are written to the disk.	MainWindow		パーティションをフォーマットしますか? 変更をディスクに書き込む直前に再度確認します。
 %appname% error	MainWindow		%appname% エラー
 The selected disk is read-only.	MainWindow		選択されたディスクは読み取り専用です。

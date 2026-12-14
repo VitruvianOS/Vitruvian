@@ -1,4 +1,4 @@
-1	finnish	x-vnd.vos-LaunchBox	574531707
+1	finnish	x-vnd.vos-LaunchBox	226668833
 Set description…	LaunchBox		Aseta kuvaus...
 Really close this pad?\n(The pad will not be remembered.)	LaunchBox		Haluatko todella sulkea alustan?\n(Alustaa ei muisteta.)
 OK	LaunchBox		Valmis
@@ -14,7 +14,6 @@ Failed to open folder - is Tracker running?	LaunchBox		Kansion avaaminen epäonn
 Failed to launch 'something', error in Pad data.	LaunchBox		’Jonkin’ käynnistäminen epäonnistui, virhe alustatiedoissa.
 LaunchBox	System name		Käynnistysikkuna
 Auto-raise	LaunchBox		Automaattisesti päällimmäinen
-%ld × %ld	LaunchBox	The '×' is the Unicode multiplication sign U+00D7	%ld × %ld
 Icon size	LaunchBox		Kuvakekoko
 Open containing folder	LaunchBox		Avaa sisältyvä kansio
 Add button here	LaunchBox		Lisää painike tänne

@@ -1,5 +1,4 @@
-1	french	x-vnd.vos-DriveSetup	964266778
-Could not unmount partition %s.	MainWindow		Impossible de démonter la partition %s.
+1	french	x-vnd.vos-DriveSetup	1999635630
 Mount all	MainWindow		Monter tout
 Disk	MainWindow		Disque
 Are you sure you want to write the changes back to disk now?\n\nAll data on the selected partition will be irretrievably lost if you do so!	MainWindow		Êtes-vous sûr de vouloir écrire les modifications sur le disque ?\n\nToutes les données de la partition sélectionnée seront irrémédiablement perdues si vous le faites !
@@ -37,17 +36,14 @@ Attributes	PartitionList		Attributs
 Failed to delete the partition. No changes have been written to disk.	MainWindow		Impossible de supprimer la partition. Aucun changement n’a été écrit sur le disque.
 Change parameters…	MainWindow		Modifier les paramètres…
 Format	InitializeParametersPanel		Format
-Could not unmount partition	MainWindow		Impossible de démonter la partition
 Create	CreateParametersPanel		Créer
 File system	PartitionList		Système de fichiers
-Unknown (%s)	PartitionList		Inconnu (%s)
 The selected partition does not contain a partitioning system.	MainWindow		La partition sélectionnée ne contient pas de système de partitionnement.
 End: %s	Support		Fin : %s
 Partition type	PartitionList		Type de partition
 Unable to find the selected partition by ID.	MainWindow		Impossible de trouver la partition sélectionnée par son ID.
 The currently selected partition is not empty.	MainWindow		La partition sélectionnée n’est pas vide.
 The currently selected partition does not have a parent partition.	MainWindow		La partition sélectionnée n’a pas de partition parente.
-Wipe (not implemented)	MainWindow		Effacer (non implémenté)
 Are you sure you want to format a raw disk? (Most people initialize the disk with a partitioning system first) You will be asked again before changes are written to the disk.	MainWindow		Êtes vous sûr de vouloir formater un disque brut ? (En général, on initialise le disque avec un système de partitionnement) Une confirmation vous sera à nouveau demandée avant que des changements ne soient écrits sur le disque.
 Validation of the given initialization parameters failed.	MainWindow		Le contrôle des paramètres d’initialisation donnés a échoué.
 Failed to create the partition. No changes have been written to disk.	MainWindow		La création de la partition a échoué. Aucune modification n’a été écrite sur le disque.
@@ -72,7 +68,6 @@ Open with DiskProbe	MainWindow		Ouvrir avec Sondeur de disque
 Are you sure you want to initialize the selected disk? All data will be lost. You will be asked again before changes are written to the disk.\n	MainWindow		Êtes-vous sûr de vouloir initialiser le disque sélectionné ? Toutes les données seront perdues. Une confirmation vous sera à nouveau demandée avant que les changements ne soient écrits sur le disque.\n
 There was an error preparing the disk for modifications.	MainWindow		Une erreur est survenue pendant la préparation des modifications du disque.
 The disk has been successfully initialized.\n	MainWindow		Le disque a été correctement initialisé.\n
-Should unmounting be forced?\n\nNote: If an application is currently writing to the volume, unmounting it now might result in loss of data.\n	MainWindow		Faut-il forcer le démontage ?\n\nRemarque : si une application est en train d’écrire sur le volume, le démonter maintenant peut entraîner une perte de données.\n
 Cancel	MainWindow		Annuler
 Free space	PartitionList		Espace libre
 Queries	PartitionList		Requêtes
@@ -89,7 +84,6 @@ Parameters	PartitionList		Paramètres
 Could not acquire partitioning information.	MainWindow		Impossible de récupérer les informations sur les partitions.
 Cannot delete the selected partition.	MainWindow		La partition sélectionnée ne peut pas être supprimée.
 Continue	MainWindow		Continuer
-Could not mount partition %s.	MainWindow		Impossible de monter la partition %s.
 Are you sure you want to format the partition? You will be asked again before changes are written to the disk.	MainWindow		Êtes-vous sûr de vouloir formater la partition ? Une confirmation vous sera à nouveau demandée avant que les changements ne soient écrits sur le disque.
 The selected disk is read-only.	MainWindow		Le disque choisi est en lecture seule.
 The partition %s is already unmounted.	MainWindow		La partition %s est déjà démontée.

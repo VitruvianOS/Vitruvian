@@ -1,7 +1,6 @@
-1	belarusian	x-vnd.vos-ProcessController	805862030
+1	belarusian	x-vnd.vos-ProcessController	1508781583
 Error saving file	ProcessController		Памылка пры захаванні файла
 Display priority	ProcessController		Прыярытэт адлюстравання
-That's no Fun!	ProcessController		Гэта непрыкольна!
 What do you want to do with the team \"%s\"?	ProcessController		Што вы жадаеце зрабіць з патокам \"%s\"?
 Your setting file could not be saved!\n(%s)	ProcessController		Немагчыма захаваць файл з наладкамі!\n(%s)
 Processor %d	ProcessController		Працэсар %d
@@ -39,6 +38,5 @@ Restart Tracker	ProcessController		Перазапусціць Трэкер
 System resources & caches…	ProcessController		Сістэмныя рэсурсы & кэш…
 Damned!	ProcessController		Чорт!
 New Terminal	ProcessController		Новы Тэрмінал
-Power saving	ProcessController		Захаванне энергіі
 This thread is already gone…	ProcessController		Гэты паток ўжо не існуе…
 Run in window	ProcessController		Запускаць у вакне

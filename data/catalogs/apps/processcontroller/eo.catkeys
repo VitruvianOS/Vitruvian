@@ -1,7 +1,6 @@
-1	esperanto	x-vnd.vos-ProcessController	2724038695
+1	esperanto	x-vnd.vos-ProcessController	3095057579
 Error saving file	ProcessController		Eraro dum konservado de dosiero
 Display priority	ProcessController		Prioritaton de montrado
-That's no Fun!	ProcessController		Tio ne estas ŝerco!
 What do you want to do with the team \"%s\"?	ProcessController		Kion vi volas fari kun la procezaro \"%s\"?
 Your setting file could not be saved!\n(%s)	ProcessController		Ne povas konservi vian dosieron de agordo!\n(%s)
 Processor %d	ProcessController		Procesoro %d
@@ -40,7 +39,5 @@ Restart Tracker	ProcessController		Restartigi Spurilon
 System resources & caches…	ProcessController		Sistemaj risurcoj & kaŝmemoroj…
 Damned!	ProcessController		Damne!
 New Terminal	ProcessController		Nova la Terminalo
-Power saving	ProcessController		Ŝparado de energio
-This is the last active processor…\nYou can't turn it off!	ProcessController		Ĉi tio estas la lasta aktiva procesoro...\nVi ne povas malŝalti ĝin!!
 This thread is already gone…	ProcessController		Ĉi procezo jam estas ĉesigita…
 Run in window	ProcessController		Ruli en fenestro

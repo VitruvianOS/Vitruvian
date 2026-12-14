@@ -1,4 +1,4 @@
-1	polish	x-vnd.Be-TSKB	3780974715
+1	polish	x-vnd.Be-TSKB	413901422
 Auto-hide	PreferencesWindow		Autoukrywanie
 Show all	WindowMenu		Pokaż wszystkie
 Edit in Tracker…	PreferencesWindow		Edytuj w Trakerze…
@@ -15,7 +15,6 @@ Recent documents:	PreferencesWindow		Ostatnio używane dokumenty:
 Auto-raise	PreferencesWindow		Autoaktywacja
 Mount	DeskbarMenu		Zamontuj
 Icon size	PreferencesWindow		Rozmiar ikon
-About Haiku	DeskbarMenu		Informacje o Haiku
 Small	PreferencesWindow		Małe
 Show calendar…	TimeView		Pokaż kalendarz…
 Find…	DeskbarMenu		Znajdź…

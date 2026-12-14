@@ -1,7 +1,6 @@
-1	english	x-vnd.vos-ProcessController	2724038695
+1	english	x-vnd.vos-ProcessController	3095057579
 Error saving file	ProcessController		儲存檔案時發生錯誤
 Display priority	ProcessController		顯示優先權
-That's no Fun!	ProcessController		那不好玩！
 What do you want to do with the team \"%s\"?	ProcessController		你想與團隊 \"%s\" 做什麼?
 Your setting file could not be saved!\n(%s)	ProcessController		無法存儲您的設定檔！\n(%s)
 Processor %d	ProcessController		處理器 %d
@@ -40,7 +39,5 @@ Restart Tracker	ProcessController		重啓Tracker
 System resources & caches…	ProcessController		系統資源和快取…
 Damned!	ProcessController		該死！
 New Terminal	ProcessController		新創終端機
-Power saving	ProcessController		節電
-This is the last active processor…\nYou can't turn it off!	ProcessController		這是最後一個活躍處理器…\n您不能關閉它！
 This thread is already gone…	ProcessController		線程已故…
 Run in window	ProcessController		在視窗中運行

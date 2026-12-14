@@ -1,4 +1,4 @@
-1	french	x-vnd.Be-TSKB	3717898356
+1	french	x-vnd.Be-TSKB	350825063
 Auto-hide	PreferencesWindow		Masquer automatiquement
 Show all	WindowMenu		Montrer tout
 Edit in Tracker…	PreferencesWindow		Éditer dans le Tracker…
@@ -16,7 +16,6 @@ Recent documents:	PreferencesWindow		Documents récents :
 Auto-raise	PreferencesWindow		Rehausser automatiquement
 Mount	DeskbarMenu		Monter
 Icon size	PreferencesWindow		Taille des icônes
-About Haiku	DeskbarMenu		À propos de Haiku
 Small	PreferencesWindow		Petite
 Show calendar…	TimeView		Montrer le calendrier…
 Find…	DeskbarMenu		Rechercher…

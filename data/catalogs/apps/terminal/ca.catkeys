@@ -1,4 +1,4 @@
-1	catalan; valencian	x-vnd.vos-Terminal	1164274475
+1	catalan; valencian	x-vnd.vos-Terminal	3752991029
 Close other tabs	Terminal TermWindow		Tanca altres pestanyes
 Insert path	Terminal TermView		Insereix un camí
 Text encoding	Terminal TermWindow		Codificació del text
@@ -129,7 +129,6 @@ ANSI bright white color	Terminal ThemeView		Color blanc brillant ANSI
 Close window	Terminal TermWindow		Tanca la finestra
 ANSI magenta color	Terminal ThemeView		Color magenta ANSI
 New %appname%	Terminal TermWindow		%appname% nova
-Haiku Terminal\nCopyright 2001-2019 Haiku, Inc.\nCopyright(C) 1999 Kazuho Okui and Takashi Murai.\n\nUsage: %s [OPTION] [SHELL]\n	Terminal TermApp		Terminal del Haiku\nCopyright 2001-2019 Haiku, Inc.\nCopyright(C) 1999 Kazuho Okui i Takashi Murai.\n\nÚs: %s [OPCIÓ] [SHELL]\n
 cyan	Terminal ThemeView		cian
 Clear all	Terminal TermWindow		Neteja-ho tot
 Cursor	Terminal ThemeView		Cursor

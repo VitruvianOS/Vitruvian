@@ -1,4 +1,4 @@
-1	japanese	x-vnd.vos-ShowImage	1444474662
+1	japanese	x-vnd.vos-ShowImage	3946555957
 ShowImage	System name		画像ビューワ
 Page setup…	Menus		ページ設定...
 Previous file	Menus		前のファイル
@@ -52,7 +52,6 @@ Previous page	Menus		前のページ
 Fit to window	Menus		ウィンドウに合わせる
 Go to page	Menus		指定ページへ
 Browse	Menus		閲覧
-Progress monitor	ProgressWindow		進捗状況モニター
 Edit	Menus		編集
 Move to Trash	Menus		ごみ箱に移動する
 Use as background…	Menus		背景にする...

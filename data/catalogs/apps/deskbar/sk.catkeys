@@ -1,4 +1,4 @@
-1	slovak	x-vnd.Be-TSKB	3780974715
+1	slovak	x-vnd.Be-TSKB	413901422
 Auto-hide	PreferencesWindow		Automaticky skrývať
 Show all	WindowMenu		Zobraziť všetky
 Edit in Tracker…	PreferencesWindow		Upraviť v Trackeri…
@@ -15,7 +15,6 @@ Recent documents:	PreferencesWindow		Nedávne dokumenty:
 Auto-raise	PreferencesWindow		Automaticky aktivovať
 Mount	DeskbarMenu		Pripojiť
 Icon size	PreferencesWindow		Veľkosť ikon
-About Haiku	DeskbarMenu		O Haiku
 Small	PreferencesWindow		Malé
 Show calendar…	TimeView		Zobraziť kalendár…
 Find…	DeskbarMenu		Nájsť…

@@ -1,4 +1,4 @@
-1	japanese	x-vnd.vos-Terminal	1164274475
+1	japanese	x-vnd.vos-Terminal	3752991029
 Close other tabs	Terminal TermWindow		他のタブを閉じる
 Insert path	Terminal TermView		パスの挿入
 Text encoding	Terminal TermWindow		文字コード
@@ -129,7 +129,6 @@ ANSI bright white color	Terminal ThemeView		ANSI ブライトホワイト
 Close window	Terminal TermWindow		ウィンドウを閉じる
 ANSI magenta color	Terminal ThemeView		ANSI マゼンタ
 New %appname%	Terminal TermWindow		新しい %appname%
-Haiku Terminal\nCopyright 2001-2019 Haiku, Inc.\nCopyright(C) 1999 Kazuho Okui and Takashi Murai.\n\nUsage: %s [OPTION] [SHELL]\n	Terminal TermApp		Haiku Terminal\nCopyright 2001-2019 Haiku, Inc.\nCopyright(C) 1999 Kazuho Okui and Takashi Murai.\n\nUsage: %s [OPTION] [SHELL]\n
 cyan	Terminal ThemeView		シアン
 Clear all	Terminal TermWindow		すべて消去
 Cursor	Terminal ThemeView		カーソル

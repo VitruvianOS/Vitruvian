@@ -1,5 +1,4 @@
-1	bokmål, norwegian; norwegian bokmål	x-vnd.vos-DriveSetup	1303787107
-Could not unmount partition %s.	MainWindow		Kunne ikke avmontere partisjon %s.
+1	bokmål, norwegian; norwegian bokmål	x-vnd.vos-DriveSetup	2339155959
 Register disk image…	MainWindow		Registrer diskbilde…
 Mount all	MainWindow		Monter alle
 Disk	MainWindow		Disk
@@ -49,18 +48,15 @@ Attributes	PartitionList		Attributter
 Failed to delete the partition. No changes have been written to disk.	MainWindow		Klarte ikke å slette partisjonen. Ingen endringer er skrevet til disken.
 Change parameters…	MainWindow		Endre parametere…
 Format	InitializeParametersPanel		Formater
-Could not unmount partition	MainWindow		Kunne ikke avmontere partisjonen
 Target partition is read only.	MainWindow		Målpartisjonen er skrivebeskyttet.
 Create	CreateParametersPanel		Opprett
 File system	PartitionList		Filsystem
-Unknown (%s)	PartitionList		Ukjent (%s)
 The selected partition does not contain a partitioning system.	MainWindow		Den valgte partisjonen inneholder ikke et partisjoneringssystem.
 End: %s	Support		Slutt: %s
 Partition type	PartitionList		Partisjonstype
 Unable to find the selected partition by ID.	MainWindow		Kan ikke finne den valgte partisjonen ved hjelp av ID.
 The currently selected partition is not empty.	MainWindow		Den valgte partisjonen er ikke tom.
 The currently selected partition does not have a parent partition.	MainWindow		Den valgte partisjonen har ingen forelderpartisjon.
-Wipe (not implemented)	MainWindow		Slett data (ikke implementert)
 Are you sure you want to format a raw disk? (Most people initialize the disk with a partitioning system first) You will be asked again before changes are written to the disk.	MainWindow		Er du sikker på at du vil formatere en rådisk? (De fleste initialiserer disken med et partisjoneringssystem først). Du vil bli spurt på nytt før endringer skrives til disken.
 Validation of the given initialization parameters failed.	MainWindow		Mislykket validering av de oppgitte initialiseringsparametrene.
 Failed to create the partition. No changes have been written to disk.	MainWindow		Kunne ikke opprette partisjonen. Ingen endringer er skrevet til disken.
@@ -93,7 +89,6 @@ Open with DiskProbe	MainWindow		Åpne med DiskProbe
 Are you sure you want to initialize the selected disk? All data will be lost. You will be asked again before changes are written to the disk.\n	MainWindow		Er du sikker på at du ønsker å initialisere den valgte disken? Alle data vil bli slettet. Du vil bli spurt igjen før endringer blir skrevet til disken.\n
 There was an error preparing the disk for modifications.	MainWindow		Det oppsto en feil da disken skulle forberedes for endringer.
 The disk has been successfully initialized.\n	MainWindow		Initialiseringen av disken var vellykket.\n
-Should unmounting be forced?\n\nNote: If an application is currently writing to the volume, unmounting it now might result in loss of data.\n	MainWindow		Skal avmontering tvinges gjennom?\n\nMerk: Hvis et program for øyeblikket skriver til volumet, kan det føre til tap av data å avmontere volumet nå.\n
 Cancel	MainWindow		Avbryt
 Free space	PartitionList		Ledig plass
 Queries	PartitionList		Spørringer
@@ -110,7 +105,6 @@ Parameters	PartitionList		Parametre
 Could not acquire partitioning information.	MainWindow		Kunne ikke hente informasjon om partisjonering.
 Cannot delete the selected partition.	MainWindow		Kan ikke slette den valgte partisjonen.
 Continue	MainWindow		Fortsett
-Could not mount partition %s.	MainWindow		Kunne ikke montere partisjonen %s
 Are you sure you want to format the partition? You will be asked again before changes are written to the disk.	MainWindow		Er du sikker på at du ønsker å formatere partisjonen? Du vil bli spurt igjen før endringer blir skrevet til disken.
 The selected disk is read-only.	MainWindow		Den valgte disken er skrivebeskyttet.
 The partition %s is already unmounted.	MainWindow		Partisjonen %s er allerede avmontert.

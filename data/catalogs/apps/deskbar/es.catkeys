@@ -1,4 +1,4 @@
-1	spanish; castilian	x-vnd.Be-TSKB	3780974715
+1	spanish; castilian	x-vnd.Be-TSKB	413901422
 Auto-hide	PreferencesWindow		Ocultar automáticamente
 Show all	WindowMenu		Mostar todo
 Edit in Tracker…	PreferencesWindow		Editar en Tracker…
@@ -15,7 +15,6 @@ Recent documents:	PreferencesWindow		Documentos recientes:
 Auto-raise	PreferencesWindow		Redimensionar automáticamente
 Mount	DeskbarMenu		Montar
 Icon size	PreferencesWindow		Tamaño de icono
-About Haiku	DeskbarMenu		Acerca de Haiku
 Small	PreferencesWindow		Pequeño
 Show calendar…	TimeView		Mostar calendario…
 Find…	DeskbarMenu		Buscar…

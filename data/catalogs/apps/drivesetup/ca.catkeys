@@ -1,5 +1,4 @@
-1	catalan; valencian	x-vnd.vos-DriveSetup	2351839435
-Could not unmount partition %s.	MainWindow		No s'ha pogut desmuntar la partició %s.
+1	catalan; valencian	x-vnd.vos-DriveSetup	3387208287
 Register disk image…	MainWindow		Registra la imatge del disc...
 Mount all	MainWindow		Munta-ho tot
 Disk	MainWindow		Disc
@@ -49,18 +48,15 @@ Attributes	PartitionList		Atributs
 Failed to delete the partition. No changes have been written to disk.	MainWindow		Ha fallat suprimir la partició. No s'ha escrit cap canvi al disc.
 Change parameters…	MainWindow		Canvia'n els paràmetres...
 Format	InitializeParametersPanel		Format
-Could not unmount partition	MainWindow		No s'ha pogut desmuntar la partició.
 Target partition is read only.	MainWindow		La partició de destinació és de només lectura.
 Create	CreateParametersPanel		Crea
 File system	PartitionList		Sistema de fitxers
-Unknown (%s)	PartitionList		Desconegut (%s)
 The selected partition does not contain a partitioning system.	MainWindow		La partició seleccionada no conté un sistema de particions.
 End: %s	Support		Final: %s
 Partition type	PartitionList		Tipus de partició
 Unable to find the selected partition by ID.	MainWindow		No s'ha pogut trobar la partició seleccionada per l'identificador.
 The currently selected partition is not empty.	MainWindow		La partició seleccionada no és buida.
 The currently selected partition does not have a parent partition.	MainWindow		La partició seleccionada actualment no té una partició superior.
-Wipe (not implemented)	MainWindow		Esborra (no implementat)
 Are you sure you want to format a raw disk? (Most people initialize the disk with a partitioning system first) You will be asked again before changes are written to the disk.	MainWindow		Segur que voleu formatar un disc en cru? (La majoria de persones primer inicien el disc amb un sistema de particions.) Se us preguntarà un cop més abans d'escriure els canvis al disc.
 Validation of the given initialization parameters failed.	MainWindow		Ha fallat validar els paràmetres d'iniciació indicats.
 Failed to create the partition. No changes have been written to disk.	MainWindow		Ha fallat crear la partició. No s'ha escrit cap canvi al disc.
@@ -94,7 +90,6 @@ Open with DiskProbe	MainWindow		Obre amb DiskProbe
 Are you sure you want to initialize the selected disk? All data will be lost. You will be asked again before changes are written to the disk.\n	MainWindow		Segur que voleu iniciar el disc seleccionat? Se'n perdran totes les dades. Se us preguntarà un cop més abans d'escriure els canvis al disc.\n
 There was an error preparing the disk for modifications.	MainWindow		Hi ha hagut un error en preparar el disc per a les modificacions.
 The disk has been successfully initialized.\n	MainWindow		El disc s'ha iniciat correctament.\n
-Should unmounting be forced?\n\nNote: If an application is currently writing to the volume, unmounting it now might result in loss of data.\n	MainWindow		Cal forçar el desmuntatge?\n\nNota: si hi ha alguna aplicació escrivint al volum, desmuntar-lo ara podria comportar una pèrdua de dades.\n
 Disk image has been removed.	MainWindow		S'ha suprimit la imatge de disc.
 No file disk device found with the given ID, trying file '%s'.	MainWindow		No s'ha trobat cap dispositiu de disc de fitxers amb l'ID proporcionat. S'intenta el fitxer %s.
 Cancel	MainWindow		Cancel·la
@@ -115,7 +110,6 @@ Disk image successfully written to the target.	MainWindow		La imatge de disc s'h
 Could not acquire partitioning information.	MainWindow		No s'ha pogut obtenir la informació de les particions.
 Cannot delete the selected partition.	MainWindow		No es pot suprimir la partició seleccionada.
 Continue	MainWindow		Continua
-Could not mount partition %s.	MainWindow		No s'ha pogut muntar la partició %s.
 Are you sure you want to format the partition? You will be asked again before changes are written to the disk.	MainWindow		Segur que voleu formatar la partició? Se us preguntarà un cop més abans d'escriure els canvis al disc.
 %appname% error	MainWindow		Error de l'aplicació %appname%
 The selected disk is read-only.	MainWindow		El disc seleccionat és només de lectura.

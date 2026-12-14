@@ -1,7 +1,6 @@
-1	indonesian	x-vnd.vos-ProcessController	1137762699
+1	indonesian	x-vnd.vos-ProcessController	1508781583
 Error saving file	ProcessController		Kesalahan menyimpan file
 Display priority	ProcessController		Prioritas tampilan
-That's no Fun!	ProcessController		Itu tidak seru!
 What do you want to do with the team \"%s\"?	ProcessController		Apa yang ingin Anda lakukan dengan tim \"%s\"?
 Your setting file could not be saved!\n(%s)	ProcessController		Berkas pengaturan anda tidak dapat disimpan\n(%s)
 Processor %d	ProcessController		Prosesor %d
@@ -39,7 +38,5 @@ Restart Tracker	ProcessController		Mulai Ulang Tracker
 System resources & caches…	ProcessController		Sumber daya sistem & cache…
 Damned!	ProcessController		Terlalu!
 New Terminal	ProcessController		Terminal baru
-Power saving	ProcessController		Penghematan energi
-This is the last active processor…\nYou can't turn it off!	ProcessController		Ini adalah prosesor aktif terakhir…\nAnda tidak dapat mematikannya!
 This thread is already gone…	ProcessController		Utas ini sudah tidak ada…
 Run in window	ProcessController		Jalankan di jendela

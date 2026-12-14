@@ -1,4 +1,4 @@
-1	finnish	x-vnd.vos-ShowImage	3394555425
+1	finnish	x-vnd.vos-ShowImage	1601669424
 ShowImage	System name		Kuvakatselin
 Page setup…	Menus		Sivuasetus...
 Previous file	Menus		Edellinen tiedosto
@@ -50,7 +50,6 @@ Previous page	Menus		Edellinen sivu
 Fit to window	Menus		Sovita ikkunaan
 Go to page	Menus		Siirry sivulle
 Browse	Menus		Selaa
-Progress monitor	ProgressWindow		Edistymisvalvonta
 Edit	Menus		Muokkaa
 Move to Trash	Menus		Siirrä roskakoriin
 Use as background…	Menus		Käytä taustana…

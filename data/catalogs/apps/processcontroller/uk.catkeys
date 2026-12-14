@@ -1,7 +1,6 @@
-1	ukrainian	x-vnd.vos-ProcessController	3503705742
+1	ukrainian	x-vnd.vos-ProcessController	3874724626
 Error saving file	ProcessController		Помилка при збереженні файлу
 Display priority	ProcessController		Пріоритет відображення
-That's no Fun!	ProcessController		Це не жарт!
 What do you want to do with the team \"%s\"?	ProcessController		Що Ви бажаєте зробити з процесом \«%s\»?
 Your setting file could not be saved!\n(%s)	ProcessController		Файл настройки не був збережений!\n(%s)
 Processor %d	ProcessController		Процесор %d
@@ -43,7 +42,5 @@ Restart Tracker	ProcessController		Перезапустити Tracker
 System resources & caches…	ProcessController		Системні ресурси & кеш…
 Damned!	ProcessController		Чорт забирай!
 New Terminal	ProcessController		Новий Термінал
-Power saving	ProcessController		Режим енергозбереження
-This is the last active processor…\nYou can't turn it off!	ProcessController		Це останній активний процесор…\nВи не можете вимкнути його!
 This thread is already gone…	ProcessController		Цих потоків вже немає…
 Run in window	ProcessController		Виконувати у вікні

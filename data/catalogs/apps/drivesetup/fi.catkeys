@@ -1,5 +1,4 @@
-1	finnish	x-vnd.vos-DriveSetup	2981641960
-Could not unmount partition %s.	MainWindow		Osion %s irrottaminen epäonnistui.
+1	finnish	x-vnd.vos-DriveSetup	4017010812
 Register disk image…	MainWindow		Registeröi levykuva…
 Mount all	MainWindow		Liitä kaikki
 Disk	MainWindow		Levy
@@ -49,18 +48,15 @@ Attributes	PartitionList		Attribuutit
 Failed to delete the partition. No changes have been written to disk.	MainWindow		Osion poistaminen epäonnistui. Mitään muutoksia ei ole kirjoitettu levylle.
 Change parameters…	MainWindow		Vaihda parametreja...
 Format	InitializeParametersPanel		Alusta
-Could not unmount partition	MainWindow		Osion irrottaminen epäonnistui
 Target partition is read only.	MainWindow		Kohdeosio on kirjoitussuojattu.
 Create	CreateParametersPanel		Luo
 File system	PartitionList		Tiedostojärjestelmä
-Unknown (%s)	PartitionList		Tuntematon (%s)
 The selected partition does not contain a partitioning system.	MainWindow		Valittu osio ei sisällä osiointijärjestelmää.
 End: %s	Support		Loppu: %s
 Partition type	PartitionList		Osiotyyppi
 Unable to find the selected partition by ID.	MainWindow		Valitun osion löytäminen tunnisteen perusteella epäonnistui.
 The currently selected partition is not empty.	MainWindow		Nykyinen valittu osio ei ole tyhjä.
 The currently selected partition does not have a parent partition.	MainWindow		Nykyisellä valitulla osiolla ei ole yläosiota.
-Wipe (not implemented)	MainWindow		Alustus (ei ole toteutettu)
 Are you sure you want to format a raw disk? (Most people initialize the disk with a partitioning system first) You will be asked again before changes are written to the disk.	MainWindow		Oletko varma, että haluat alustaa raakadatamuotoisen levyn? (Useimmat ihmiset jakavat levyn ensin osioihin) Asiaa kysytään uudelleen ennen muutosten tallentamista levylle.
 Validation of the given initialization parameters failed.	MainWindow		Annettujen alustusparametrien todentaminen epäonnistui.
 Failed to create the partition. No changes have been written to disk.	MainWindow		Osion luominen epäonnistui. Levylle ei ole kirjoitettu mitään muutoksia.
@@ -94,7 +90,6 @@ Open with DiskProbe	MainWindow		Avaa DiskProbe-ohjelmalla
 Are you sure you want to initialize the selected disk? All data will be lost. You will be asked again before changes are written to the disk.\n	MainWindow		Oletko varma, etä haluat alustaa valitun levyn? Kaikki olemassaolevat tiedot katoavat. Samaa kysytään uudelleen ennen kuin muutokset kirjoitetaan levylle.\n
 There was an error preparing the disk for modifications.	MainWindow		Tapahtui virhe valmisteltaessa levyä muutoksia varten.
 The disk has been successfully initialized.\n	MainWindow		Levyn alustus onnistui.\n
-Should unmounting be forced?\n\nNote: If an application is currently writing to the volume, unmounting it now might result in loss of data.\n	MainWindow		Pitäisikö irrottaminen pakottaa?\n\nHuomaa: Jos sovellus parhaillaan kirjoittaa taltiolle, irrottaminen saattaa aiheuttaa datan katoamista.\n
 Disk image has been removed.	MainWindow		Levykuva on poistettu.
 No file disk device found with the given ID, trying file '%s'.	MainWindow		Tiedostopohjaisen levylaitteen etsintä epäonnistui annetulla tunnisteella, yritetään tiedostoa '%s'.
 Cancel	MainWindow		Peru
@@ -115,7 +110,6 @@ Disk image successfully written to the target.	MainWindow		Levykuvan kirjoitus k
 Could not acquire partitioning information.	MainWindow		Osiointitietojen hakeminen epäonnistui.
 Cannot delete the selected partition.	MainWindow		Valitun osion poistaminen epäonnistui.
 Continue	MainWindow		Jatka
-Could not mount partition %s.	MainWindow		Osion %s liittäminen epäonnistui.
 Are you sure you want to format the partition? You will be asked again before changes are written to the disk.	MainWindow		Oletko varma, että haluat alustaa osion? Samaa kysytään uudelleen ennen muutosten kirjoittamista levylle.
 %appname% error	MainWindow		%appname% -virhe
 The selected disk is read-only.	MainWindow		Valittu levy on kirjoitussuojattu.

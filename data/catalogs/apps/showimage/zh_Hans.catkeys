@@ -1,4 +1,4 @@
-1	english	x-vnd.vos-ShowImage	3394555425
+1	english	x-vnd.vos-ShowImage	1601669424
 ShowImage	System name		图像查看器
 Page setup…	Menus		页面启动...
 Previous file	Menus		前一个文件
@@ -50,7 +50,6 @@ Previous page	Menus		上一页
 Fit to window	Menus		适合窗口
 Go to page	Menus		转到
 Browse	Menus		浏览
-Progress monitor	ProgressWindow		任务管理器
 Edit	Menus		编辑
 Move to Trash	Menus		移动到垃圾箱
 Use as background…	Menus		设置为桌面背景…

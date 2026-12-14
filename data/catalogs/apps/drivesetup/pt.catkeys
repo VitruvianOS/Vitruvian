@@ -1,5 +1,4 @@
-1	portuguese	x-vnd.vos-DriveSetup	3844018628
-Could not unmount partition %s.	MainWindow		Não foi possível desmontar a partição %s.
+1	portuguese	x-vnd.vos-DriveSetup	1999635630
 Mount all	MainWindow		Montar todos
 Disk	MainWindow		Disco
 Are you sure you want to write the changes back to disk now?\n\nAll data on the selected partition will be irretrievably lost if you do so!	MainWindow		Tem a certeza de que pretende aplicar todas as alterações no disco agora?\n\nTodos os dados na partição seleccionada serão perdidos de forma irrecuperável se o fizer!
@@ -37,7 +36,6 @@ Attributes	PartitionList		Atributos
 Failed to delete the partition. No changes have been written to disk.	MainWindow		Não foi possível eliminar a partição. Não foram guardadas quaisquer alterações no disco.
 Change parameters…	MainWindow		Alterar parâmetros…
 Format	InitializeParametersPanel		Formatar
-Could not unmount partition	MainWindow		Não foi possível desmontar a partição
 Create	CreateParametersPanel		Criar
 File system	PartitionList		Sistema de ficheiros
 The selected partition does not contain a partitioning system.	MainWindow		A partição seleccionada não contém um sistema de partições.
@@ -46,7 +44,6 @@ Partition type	PartitionList		Tipo de partição
 Unable to find the selected partition by ID.	MainWindow		Não foi possível encontrar a partição seleccionada pelo ID.
 The currently selected partition is not empty.	MainWindow		A partição actualmente seleccionada não está vazia.
 The currently selected partition does not have a parent partition.	MainWindow		A partição seleccionada actualmente não tem uma partição principal.
-Wipe (not implemented)	MainWindow		Apagar completamente (não implementado)
 Are you sure you want to format a raw disk? (Most people initialize the disk with a partitioning system first) You will be asked again before changes are written to the disk.	MainWindow		Tem a certeza de que pretende formatar um disco completo? (A maior parte das pessoas inicializam primeiro o disco com um sistema de partições.) Será perguntado novamente antes de escrever as alterações no disco.
 Validation of the given initialization parameters failed.	MainWindow		A validação dos parâmetros de criação introduzidos falhou.
 Failed to create the partition. No changes have been written to disk.	MainWindow		Ocorreu um erro ao criar a partição. Nenhuma alteração foi escrita no disco.
@@ -71,7 +68,6 @@ Open with DiskProbe	MainWindow		Abrir com o Analisador de Disco
 Are you sure you want to initialize the selected disk? All data will be lost. You will be asked again before changes are written to the disk.\n	MainWindow		Tem a certeza de que pretende inicializar o disco selecionado? Todos os dados serão perdidos. Será questionado novamente antes de escrever as alterações no disco.\n
 There was an error preparing the disk for modifications.	MainWindow		Ocorreu um erro ao preparar o disco para as alterações.
 The disk has been successfully initialized.\n	MainWindow		O disco foi inicializado com sucesso.\n
-Should unmounting be forced?\n\nNote: If an application is currently writing to the volume, unmounting it now might result in loss of data.\n	MainWindow		Desmontagem deve ser forçada?\n\nNota: Se uma aplicação estiver atualmente a escrever para o volume, desmontá-lo agora poderá provocar perda de dados.\n
 Cancel	MainWindow		Cancelar
 Free space	PartitionList		Espaço livre
 Queries	PartitionList		Consultas
@@ -88,7 +84,6 @@ Parameters	PartitionList		Parâmetros
 Could not acquire partitioning information.	MainWindow		Não foi possível obter informação do particionamento.
 Cannot delete the selected partition.	MainWindow		Não pode eliminar a partição seleccionada.
 Continue	MainWindow		Continuar
-Could not mount partition %s.	MainWindow		Não foi possível montar a partição %s.
 Are you sure you want to format the partition? You will be asked again before changes are written to the disk.	MainWindow		Tem a certeza de que pretende formatar a partição? Será perguntado novamente antes de escrever as alterações no disco.
 The selected disk is read-only.	MainWindow		O disco selecionado está marcado como só de leitura.
 The partition %s is already unmounted.	MainWindow		A partição %s já se encontra desmontada.

@@ -1,4 +1,4 @@
-1	russian	x-vnd.vos-ShowImage	1444474662
+1	russian	x-vnd.vos-ShowImage	3946555957
 ShowImage	System name		Просмотр изображений
 Page setup…	Menus		Настройка печати…
 Previous file	Menus		Предыдущий файл
@@ -52,7 +52,6 @@ Previous page	Menus		Предыдущая страница
 Fit to window	Menus		Подогнать под размер окна
 Go to page	Menus		Перейти к странице
 Browse	Menus		Просмотр
-Progress monitor	ProgressWindow		Монитор состояния
 Edit	Menus		Правка
 Move to Trash	Menus		Переместить в корзину
 Use as background…	Menus		Сделать фоном рабочего стола…

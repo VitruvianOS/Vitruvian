@@ -1,4 +1,4 @@
-1	english	x-vnd.vos-Terminal	3011636080
+1	english	x-vnd.vos-Terminal	1305385338
 Close other tabs	Terminal TermWindow		關閉其他選項卡
 Insert path	Terminal TermView		插入路徑
 Text encoding	Terminal TermWindow		文字編碼
@@ -125,7 +125,6 @@ Text under cursor	Terminal ThemeView		遊標下的文本
 ANSI bright white color	Terminal ThemeView		ANSI 亮白色
 Close window	Terminal TermWindow		關閉視窗
 ANSI magenta color	Terminal ThemeView		ANSI 洋紅色
-Haiku Terminal\nCopyright 2001-2019 Haiku, Inc.\nCopyright(C) 1999 Kazuho Okui and Takashi Murai.\n\nUsage: %s [OPTION] [SHELL]\n	Terminal TermApp		Haiku終端機\n版權所有 2001-2019 Haiku, Inc.\n版權所有(C) 1999 Kazuho Okui 和 Takashi Murai。 \n\n用法: %s [OPTION] [SHELL]\n
 cyan	Terminal ThemeView		青色
 Clear all	Terminal TermWindow		全部清除
 Cursor	Terminal ThemeView		游標

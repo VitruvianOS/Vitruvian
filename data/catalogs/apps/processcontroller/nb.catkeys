@@ -1,7 +1,6 @@
-1	bokmål, norwegian; norwegian bokmål	x-vnd.vos-ProcessController	2724038695
+1	bokmål, norwegian; norwegian bokmål	x-vnd.vos-ProcessController	3095057579
 Error saving file	ProcessController		Feil ved lagring av fil
 Display priority	ProcessController		Visningsprioritet
-That's no Fun!	ProcessController		Ikke morsomt!
 What do you want to do with the team \"%s\"?	ProcessController		Hva vil du gjøre med teamet \"%s\"?
 Your setting file could not be saved!\n(%s)	ProcessController		Innstillingsfilen kunne ikke lagres!\n(%s)
 Processor %d	ProcessController		Prosessor %d
@@ -40,7 +39,5 @@ Restart Tracker	ProcessController		Start Tracker på nytt
 System resources & caches…	ProcessController		Systemressurser & buffere
 Damned!	ProcessController		Farsken!
 New Terminal	ProcessController		Ny Terminal
-Power saving	ProcessController		Strømsparing
-This is the last active processor…\nYou can't turn it off!	ProcessController		Dette er den siste aktive prosessoren…\nDu kan ikke skru den av!
 This thread is already gone…	ProcessController		Tråden er allerede borte…
 Run in window	ProcessController		Kjør i vindu

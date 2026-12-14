@@ -1,4 +1,4 @@
-1	german	x-vnd.vos-ShowImage	1444474662
+1	german	x-vnd.vos-ShowImage	3946555957
 ShowImage	System name		Bildbetrachter
 Page setup…	Menus		Seite einrichten …
 Previous file	Menus		Vorherige Datei
@@ -52,7 +52,6 @@ Previous page	Menus		Vorherige Seite
 Fit to window	Menus		An Fenstergröße anpassen
 Go to page	Menus		Gehe zu Seite
 Browse	Menus		Blättern
-Progress monitor	ProgressWindow		Fortschrittsanzeige
 Edit	Menus		Bearbeiten
 Move to Trash	Menus		In Papierkorb verschieben
 Use as background…	Menus		Als Hintergrund verwenden …

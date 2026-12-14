@@ -1,4 +1,4 @@
-1	ukrainian	x-vnd.vos-ActivityMonitor	775588635
+1	ukrainian	x-vnd.vos-ActivityMonitor	923507156
 Teams	DataSource		Процеси
 Temp	DataSource		Температура
 Block cache memory	DataSource		Блок кеш-пам'яті
@@ -10,10 +10,8 @@ ActivityMonitor	System name		ActivityMonitor
 CPU %d	DataSource		CPU %d
 Update time interval:	SettingsWindow		Інтервал оновлення:
 Settings…	ActivityWindow		Інтервал…
-Unknown thermal sensor	SystemInfoHandler		Невідомий датчик температури
 Block cache	DataSource		Блок (лінія) кешу
 Memory	DataSource		Пам'ять
-No thermal sensor	SystemInfoHandler		Датчик температури відсутній
 CPU speed	DataSource		Частота CPU
 CPU usage	DataSource		Використання CPU
 Raw clipboard	DataSource		Буфер обміну (Raw)

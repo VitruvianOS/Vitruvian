@@ -1,4 +1,4 @@
-1	spanish; castilian	x-vnd.vos-ShowImage	3394555425
+1	spanish; castilian	x-vnd.vos-ShowImage	1601669424
 ShowImage	System name		Mostrar Imagen
 Page setup…	Menus		Configuración de la pagina…
 Previous file	Menus		Archivo anterior
@@ -50,7 +50,6 @@ Previous page	Menus		Página anterior
 Fit to window	Menus		Ajustarse a la ventana
 Go to page	Menus		Ir a página
 Browse	Menus		Navegar
-Progress monitor	ProgressWindow		Monitor de progresos
 Edit	Menus		Editar
 Move to Trash	Menus		Mover a la papelera
 Use as background…	Menus		Usar como fondo de pantalla…

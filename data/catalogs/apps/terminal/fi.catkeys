@@ -1,4 +1,4 @@
-1	finnish	x-vnd.vos-Terminal	3011636080
+1	finnish	x-vnd.vos-Terminal	1305385338
 Close other tabs	Terminal TermWindow		Sulje muut välilehdet
 Insert path	Terminal TermView		Lisää polku
 Text encoding	Terminal TermWindow		Tekstikoodaus
@@ -125,7 +125,6 @@ Text under cursor	Terminal ThemeView		Teksti kohdistimen alla
 ANSI bright white color	Terminal ThemeView		ANSI-vaaleanvalkoinen väri
 Close window	Terminal TermWindow		Sulje ikkuna
 ANSI magenta color	Terminal ThemeView		ANSI-violetti väri
-Haiku Terminal\nCopyright 2001-2019 Haiku, Inc.\nCopyright(C) 1999 Kazuho Okui and Takashi Murai.\n\nUsage: %s [OPTION] [SHELL]\n	Terminal TermApp		Haiku-pääteikkuna\nCopyright 2001-2019 Haiku, Inc.\nCopyright(C) 1999 Kazuho Okui ja Takashi Murai.\n\nKäyttö: %s [VALITSIN] [KUORI]\n
 cyan	Terminal ThemeView		sinivihreä
 Clear all	Terminal TermWindow		Tyhjennä kaikki
 Cursor	Terminal ThemeView		Kohdistin

@@ -1,4 +1,4 @@
-1	turkish	x-vnd.vos-ShowImage	1444474662
+1	turkish	x-vnd.vos-ShowImage	3946555957
 ShowImage	System name		Görsel Görüntüleyicisi
 Page setup…	Menus		Sayfa yapısı…
 Previous file	Menus		Önceki dosya
@@ -52,7 +52,6 @@ Previous page	Menus		Önceki sayfa
 Fit to window	Menus		Pencereye sığdır
 Go to page	Menus		Sayfaya git
 Browse	Menus		Göz at
-Progress monitor	ProgressWindow		İlerleme monitörü
 Edit	Menus		Düzen
 Move to Trash	Menus		Çöpe at
 Use as background…	Menus		Arka plan olarak kullan…

@@ -1,5 +1,4 @@
-1	swedish	x-vnd.vos-DriveSetup	2351839435
-Could not unmount partition %s.	MainWindow		Kunde inte avmontera partition %s.
+1	swedish	x-vnd.vos-DriveSetup	3387208287
 Register disk image…	MainWindow		Registrera diskavbildning...
 Mount all	MainWindow		Montera alla
 Disk	MainWindow		Disk
@@ -49,18 +48,15 @@ Attributes	PartitionList		Attribut
 Failed to delete the partition. No changes have been written to disk.	MainWindow		Kunde inte radera partitionen. Inga ändringar har skrivits till disken.
 Change parameters…	MainWindow		Ändra parametrar...
 Format	InitializeParametersPanel		Formatera
-Could not unmount partition	MainWindow		Kunde inte avmontera partition
 Target partition is read only.	MainWindow		Målpartitionen är skrivskyddad.
 Create	CreateParametersPanel		Skapa
 File system	PartitionList		Filsystem
-Unknown (%s)	PartitionList		Okänd (%s)
 The selected partition does not contain a partitioning system.	MainWindow		Den valda partitionen innehåller inget partitionssystem.
 End: %s	Support		Slutar: %s
 Partition type	PartitionList		Partitionstyp
 Unable to find the selected partition by ID.	MainWindow		Kunde inte hitta den valda partitionen via ID.
 The currently selected partition is not empty.	MainWindow		Den valda partitionen är inte tom.
 The currently selected partition does not have a parent partition.	MainWindow		Den valda partitionen saknar omslutande partition.
-Wipe (not implemented)	MainWindow		Formatera (inte implementerat)
 Are you sure you want to format a raw disk? (Most people initialize the disk with a partitioning system first) You will be asked again before changes are written to the disk.	MainWindow		Är du säker på att du vill formatera en rå disk?(De flesta initierar disken med en partion först). Du kommer att få en fråga igen innan ändringar skrivs till disk.
 Validation of the given initialization parameters failed.	MainWindow		Utvärdering av de givna initialiseringsparametrarna misslyckades.
 Failed to create the partition. No changes have been written to disk.	MainWindow		Det gick inte att skapa partitionen. Inga ändringar har skrivits till disken.
@@ -94,7 +90,6 @@ Open with DiskProbe	MainWindow		Öppna med DiskInspekterare
 Are you sure you want to initialize the selected disk? All data will be lost. You will be asked again before changes are written to the disk.\n	MainWindow		Är du säker att du vill initiera den valda disken? All data kommer att förloras. Du kommet att få frågan igen innan ändringarna skrivs till disk.\n
 There was an error preparing the disk for modifications.	MainWindow		Det blev ett fel när diskändringarna förbereddes.
 The disk has been successfully initialized.\n	MainWindow		Partitionen har initierats.\n
-Should unmounting be forced?\n\nNote: If an application is currently writing to the volume, unmounting it now might result in loss of data.\n	MainWindow		Ska vi tvinga avmonteringen?\n\nNotering: Om ett program skriver till enheten som avmonteras så kan informationen försvinna.\n
 Disk image has been removed.	MainWindow		Diskavbildningen har tagits bort.
 No file disk device found with the given ID, trying file '%s'.	MainWindow		Ingen fildiskenhet hittades med angivet ID, försöker med filen '%s'.
 Cancel	MainWindow		Avbryt
@@ -115,7 +110,6 @@ Disk image successfully written to the target.	MainWindow		Diskavbildningen har 
 Could not acquire partitioning information.	MainWindow		Kunde inte läsa partitionsinformation.
 Cannot delete the selected partition.	MainWindow		Kan inte radera den valda partitionen.
 Continue	MainWindow		Fortsätt
-Could not mount partition %s.	MainWindow		Kunde inte montera partition %s.
 Are you sure you want to format the partition? You will be asked again before changes are written to the disk.	MainWindow		Är du säker på att du vill formatera partitionen? Du kommer att så frågan igen innan ändringarna skrivs till disk.
 %appname% error	MainWindow		%appname% fel
 The selected disk is read-only.	MainWindow		Den valda disken är inte skrivbar.

@@ -1,4 +1,4 @@
-1	turkish	x-vnd.vos-LaunchBox	574531707
+1	turkish	x-vnd.vos-LaunchBox	226668833
 Set description…	LaunchBox		Açıklama koy…
 Really close this pad?\n(The pad will not be remembered.)	LaunchBox		Bu rampa gerçekten kaldırılsın mı?\n(Rampa hatırlanmayacaktır.)
 OK	LaunchBox		Tamam
@@ -14,7 +14,6 @@ Failed to open folder - is Tracker running?	LaunchBox		Klasör açılamadı — 
 Failed to launch 'something', error in Pad data.	LaunchBox		“Bir şey” başlatılamadı, Rampa verisinde hata.
 LaunchBox	System name		Başlatma Rampası
 Auto-raise	LaunchBox		Kendiliğinden öne getir
-%ld × %ld	LaunchBox	The '×' is the Unicode multiplication sign U+00D7	%ld × %ld
 Icon size	LaunchBox		Simge boyutu
 Open containing folder	LaunchBox		İçeren klasörü aç
 Add button here	LaunchBox		Buraya düğme ekle

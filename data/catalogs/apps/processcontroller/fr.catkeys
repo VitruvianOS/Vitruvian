@@ -1,7 +1,6 @@
-1	french	x-vnd.vos-ProcessController	3402929872
+1	french	x-vnd.vos-ProcessController	3773948756
 Error saving file	ProcessController		Erreur à l’enregistrement du fichier
 Display priority	ProcessController		Priorité affichage
-That's no Fun!	ProcessController		C’est pas fun !
 What do you want to do with the team \"%s\"?	ProcessController		Que voulez vous faire du processus « %s » ?
 Your setting file could not be saved!\n(%s)	ProcessController		Impossible d’enregistrer votre fichier de réglages !\n(%s)
 Processor %d	ProcessController		Processeur %d
@@ -41,7 +40,5 @@ Restart Tracker	ProcessController		Redémarrer le Tracker
 System resources & caches…	ProcessController		Resources du système & caches…
 Damned!	ProcessController		Damnation !
 New Terminal	ProcessController		Nouveau Terminal
-Power saving	ProcessController		Économie d’énergie
-This is the last active processor…\nYou can't turn it off!	ProcessController		C’est le dernier processeur actif…\nVous ne pouvez pas l’éteindre !
 This thread is already gone…	ProcessController		Cette tâche n’existe déjà plus…
 Run in window	ProcessController		Exécuter dans une fenêtre

@@ -1,4 +1,4 @@
-1	belarusian	x-vnd.Be-TSKB	3780974715
+1	belarusian	x-vnd.Be-TSKB	413901422
 Auto-hide	PreferencesWindow		Схаваць аўтаматычна
 Show all	WindowMenu		Паказаць усё
 Edit in Tracker…	PreferencesWindow		Рэдагаваць у Тракеры…
@@ -15,7 +15,6 @@ Recent documents:	PreferencesWindow		Нядаўнія дакументы:
 Auto-raise	PreferencesWindow		Узнікаць аўтаматычна
 Mount	DeskbarMenu		Прымацаваць
 Icon size	PreferencesWindow		Памер значак
-About Haiku	DeskbarMenu		Пра Haiku
 Small	PreferencesWindow		Малы
 Show calendar…	TimeView		Паказаць календар…
 Find…	DeskbarMenu		Знайсці…

@@ -1,4 +1,4 @@
-1	german	x-vnd.vos-LaunchBox	574531707
+1	german	x-vnd.vos-LaunchBox	226668833
 Set description…	LaunchBox		Beschreibung ändern …
 Really close this pad?\n(The pad will not be remembered.)	LaunchBox		Wirklich diesen Block schließen?\n(Der Block wird nicht gespeichert.)
 OK	LaunchBox		OK
@@ -14,7 +14,6 @@ Failed to open folder - is Tracker running?	LaunchBox		Ordner konnte nicht geöf
 Failed to launch 'something', error in Pad data.	LaunchBox		Start von 'irgendwas' fehlgeschlagen, Fehler in den Daten des Blocks.
 LaunchBox	System name		LaunchBox
 Auto-raise	LaunchBox		Automatisch nach vorn holen
-%ld × %ld	LaunchBox	The '×' is the Unicode multiplication sign U+00D7	%ld × %ld
 Icon size	LaunchBox		Icongröße
 Open containing folder	LaunchBox		Speicherort öffnen
 Add button here	LaunchBox		Feld hier einfügen

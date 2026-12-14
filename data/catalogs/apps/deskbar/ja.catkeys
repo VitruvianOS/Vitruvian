@@ -1,9 +1,8 @@
-1	japanese	x-vnd.Be-TSKB	2381744795
+1	japanese	x-vnd.Be-TSKB	2691296524
 Auto-hide	PreferencesWindow		自動的に隠す
 Show all	WindowMenu		すべて表示
 Edit in Tracker…	PreferencesWindow		Tracker で編集...
 Menu	PreferencesWindow		メニュー
-Location	PreferencesWindow		Location
 Tracker always first	PreferencesWindow		Tracker を常時先頭に表示
 Hide clock	TimeView		時計を隠す
 Large	PreferencesWindow		大
@@ -17,7 +16,6 @@ Recent documents:	PreferencesWindow		最近使ったドキュメント:
 Auto-raise	PreferencesWindow		マウスオーバーで手前に
 Mount	DeskbarMenu		マウント
 Icon size	PreferencesWindow		アイコンサイズ
-About Haiku	DeskbarMenu		Haiku について
 Small	PreferencesWindow		小
 Show calendar…	TimeView		カレンダーの表示...
 Find…	DeskbarMenu		検索...

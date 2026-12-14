@@ -1,4 +1,4 @@
-1	hungarian	x-vnd.vos-ActivityMonitor	775588635
+1	hungarian	x-vnd.vos-ActivityMonitor	923507156
 Teams	DataSource		Csapatok
 Temp	DataSource		Hőfok
 Block cache memory	DataSource		Blokk gyorsítótár
@@ -10,10 +10,8 @@ ActivityMonitor	System name		Folyamatmonitor
 CPU %d	DataSource		CPU %d
 Update time interval:	SettingsWindow		Frissítési gyakoriság:
 Settings…	ActivityWindow		Beállítások…
-Unknown thermal sensor	SystemInfoHandler		Ismeretlen hőmérséklet érzékelő
 Block cache	DataSource		Blokk gyorsítótár
 Memory	DataSource		Memória
-No thermal sensor	SystemInfoHandler		Nincs hőérzékelő
 CPU speed	DataSource		Processzor sebessége
 CPU usage	DataSource		Processzor használat
 Raw clipboard	DataSource		Nyers vágólap

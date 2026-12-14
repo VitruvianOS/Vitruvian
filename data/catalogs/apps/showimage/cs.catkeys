@@ -1,4 +1,4 @@
-1	czech	x-vnd.vos-ShowImage	1444474662
+1	czech	x-vnd.vos-ShowImage	3946555957
 ShowImage	System name		Prohlížeč obrázků
 Page setup…	Menus		Nastavení stránky…
 Previous file	Menus		Předchozí soubor
@@ -52,7 +52,6 @@ Previous page	Menus		Předchozí stránka
 Fit to window	Menus		Přizpůsobit oknu
 Go to page	Menus		Jít na stránku
 Browse	Menus		Prohlížet
-Progress monitor	ProgressWindow		Sledování pokroku
 Edit	Menus		Editovat
 Move to Trash	Menus		Přesunout do koše
 Use as background…	Menus		Použít jako pozadí…

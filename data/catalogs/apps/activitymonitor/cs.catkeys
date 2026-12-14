@@ -1,4 +1,4 @@
-1	czech	x-vnd.vos-ActivityMonitor	775588635
+1	czech	x-vnd.vos-ActivityMonitor	923507156
 Teams	DataSource		Týmy
 Temp	DataSource		Horko
 Block cache memory	DataSource		Bloková vyrovnávací paměť
@@ -10,10 +10,8 @@ ActivityMonitor	System name		Monitor aktivit
 CPU %d	DataSource		CPU %d
 Update time interval:	SettingsWindow		Interval obnovení:
 Settings…	ActivityWindow		Nastavení…
-Unknown thermal sensor	SystemInfoHandler		Neznámý teploměr
 Block cache	DataSource		Bloková vyrovnávací paměť
 Memory	DataSource		Paměť
-No thermal sensor	SystemInfoHandler		Žádný teploměr
 CPU speed	DataSource		Rychlost CPU
 CPU usage	DataSource		Využití CPU
 Raw clipboard	DataSource		Schránka bez formátu

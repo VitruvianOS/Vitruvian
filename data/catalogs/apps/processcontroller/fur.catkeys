@@ -1,7 +1,6 @@
-1	friulian	x-vnd.vos-ProcessController	3503705742
+1	friulian	x-vnd.vos-ProcessController	3874724626
 Error saving file	ProcessController		Erôr tal salvâ il file
 Display priority	ProcessController		Prioritât di visualizazion
-That's no Fun!	ProcessController		Nol fâs ridi!
 What do you want to do with the team \"%s\"?	ProcessController		Ce vûstu fâ cul team \"%s\"?
 Your setting file could not be saved!\n(%s)	ProcessController		Nol è stât pussibil salvâ il to file des impostazions!\n(%s)
 Processor %d	ProcessController		Processôr %d
@@ -43,7 +42,5 @@ Restart Tracker	ProcessController		Torne invie Tracker
 System resources & caches…	ProcessController		Risorsis di sisteme e cache…
 Damned!	ProcessController		Maledizion!
 New Terminal	ProcessController		Gnûf terminâl
-Power saving	ProcessController		Sparagn energjetic
-This is the last active processor…\nYou can't turn it off!	ProcessController		Chest al è l'ultin processôr atîf…\nNo tu puedis distudâlu!
 This thread is already gone…	ProcessController		Chest thread al è za lât…
 Run in window	ProcessController		Eseguìs tal barcon

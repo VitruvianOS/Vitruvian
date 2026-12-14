@@ -1,4 +1,4 @@
-1	finnish	x-vnd.vos-ActivityMonitor	775588635
+1	finnish	x-vnd.vos-ActivityMonitor	923507156
 Teams	DataSource		Ryhmät
 Temp	DataSource		Lämpö
 Block cache memory	DataSource		Lohkovälimuisti
@@ -10,10 +10,8 @@ ActivityMonitor	System name		Aktiviteettivalvonta
 CPU %d	DataSource		CPU %d
 Update time interval:	SettingsWindow		Päivitä aikaväli:
 Settings…	ActivityWindow		Asetukset...
-Unknown thermal sensor	SystemInfoHandler		Tuntematon lämpöanturi
 Block cache	DataSource		Lohkovälimuisti
 Memory	DataSource		Muisti
-No thermal sensor	SystemInfoHandler		Ei lämpöanturia
 CPU speed	DataSource		Prosessorinopeus
 CPU usage	DataSource		Suoritinkäyttö
 Raw clipboard	DataSource		Raakadataleikepöytä

@@ -1,4 +1,4 @@
-1	swedish	x-vnd.vos-ActivityMonitor	775588635
+1	swedish	x-vnd.vos-ActivityMonitor	923507156
 Teams	DataSource		Processer
 Temp	DataSource		Temp
 Block cache memory	DataSource		Blockcacheminne
@@ -10,10 +10,8 @@ ActivityMonitor	System name		AktivitetsÖvervakare
 CPU %d	DataSource		CPU %d
 Update time interval:	SettingsWindow		Uppdateringsintervall:
 Settings…	ActivityWindow		Inställningar...
-Unknown thermal sensor	SystemInfoHandler		Okänd termisk sensor
 Block cache	DataSource		Blockbuffert
 Memory	DataSource		Minne
-No thermal sensor	SystemInfoHandler		Ingen termisk sensor
 CPU speed	DataSource		CPU-hastighet
 CPU usage	DataSource		CPU användning
 Raw clipboard	DataSource		Urklipp rådata

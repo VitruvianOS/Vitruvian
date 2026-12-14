@@ -1,9 +1,8 @@
-1	russian	x-vnd.Be-TSKB	2381744795
+1	russian	x-vnd.Be-TSKB	2691296524
 Auto-hide	PreferencesWindow		Скрывать автоматически
 Show all	WindowMenu		Показать все
 Edit in Tracker…	PreferencesWindow		Изменить меню…
 Menu	PreferencesWindow		Меню
-Location	PreferencesWindow		Размещение
 Tracker always first	PreferencesWindow		Tracker всегда первый
 Hide clock	TimeView		Скрыть часы
 Large	PreferencesWindow		Крупные
@@ -17,7 +16,6 @@ Recent documents:	PreferencesWindow		Недавние документы:
 Auto-raise	PreferencesWindow		Всплывать при наведении
 Mount	DeskbarMenu		Подключить
 Icon size	PreferencesWindow		Размер значков
-About Haiku	DeskbarMenu		О системе Haiku
 Small	PreferencesWindow		Маленькие
 Show calendar…	TimeView		Показать календарь…
 Find…	DeskbarMenu		Найти…

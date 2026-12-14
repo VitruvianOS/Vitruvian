@@ -1,9 +1,8 @@
-1	finnish	x-vnd.Be-TSKB	152797572
+1	finnish	x-vnd.Be-TSKB	462349301
 Auto-hide	PreferencesWindow		Piilota automaattisesti
 Show all	WindowMenu		Näytä kaikki
 Edit in Tracker…	PreferencesWindow		Muokkaa Seuraajassa…
 Menu	PreferencesWindow		Valikko
-Location	PreferencesWindow		Sijainti
 Tracker always first	PreferencesWindow		Seuraaja aina ensimmäisenä
 Hide clock	TimeView		Piilota kello
 Large	PreferencesWindow		Suuri
@@ -17,7 +16,6 @@ Recent documents:	PreferencesWindow		Äskettäiset asiakirjat:
 Auto-raise	PreferencesWindow		Nosta automaattisesti
 Mount	DeskbarMenu		Liitä
 Icon size	PreferencesWindow		Kuvakekoko
-About Haiku	DeskbarMenu		Haikusta
 Small	PreferencesWindow		Pieni
 Show calendar…	TimeView		Näytä kalenteri...
 Find…	DeskbarMenu		Etsi...

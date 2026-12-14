@@ -1,7 +1,6 @@
-1	lithuanian	x-vnd.vos-ProcessController	805862030
+1	lithuanian	x-vnd.vos-ProcessController	1508781583
 Error saving file	ProcessController		Klaida įrašant failą
 Display priority	ProcessController		Rodymo prioritetas
-That's no Fun!	ProcessController		Visai nejuokinga!
 What do you want to do with the team \"%s\"?	ProcessController		Ką norite daryti su procesų grupe „%s“?
 Your setting file could not be saved!\n(%s)	ProcessController		Nepavyko įrašyti Jūsų nuostatų failo!\n(%s)
 Processor %d	ProcessController		%d–asis procesorius
@@ -39,6 +38,5 @@ Restart Tracker	ProcessController		Perleisti Pėdsekį
 System resources & caches…	ProcessController		Sistemos ištekliai ir podėliai…
 Damned!	ProcessController		Po velnių!
 New Terminal	ProcessController		Naujas terminalas
-Power saving	ProcessController		Energijos taupymas
 This thread is already gone…	ProcessController		Šios gijos jau nebėra…
 Run in window	ProcessController		Paleisti lange

@@ -1,4 +1,4 @@
-1	thai	x-vnd.Be-TSKB	3780974715
+1	thai	x-vnd.Be-TSKB	413901422
 Auto-hide	PreferencesWindow		ซ่อน อัตโนมัติ
 Show all	WindowMenu		แสดงทั้งหมด
 Edit in Tracker…	PreferencesWindow		แก้ไขในตัวติดตาม
@@ -15,7 +15,6 @@ Recent documents:	PreferencesWindow		เอกสารล่าสุด:
 Auto-raise	PreferencesWindow		ขยายอัตโนมัติ
 Mount	DeskbarMenu		เลือก
 Icon size	PreferencesWindow		ขนาดไอคอน
-About Haiku	DeskbarMenu		เกี่ยวกับ Haiku
 Small	PreferencesWindow		ขนาดเล็ก
 Show calendar…	TimeView		แสดงปฎิทิน
 Find…	DeskbarMenu		ค้นหา

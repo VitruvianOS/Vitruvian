@@ -1,5 +1,4 @@
-1	friulian	x-vnd.vos-DriveSetup	2351839435
-Could not unmount partition %s.	MainWindow		Impussibil dismontâ la partizion %s.
+1	friulian	x-vnd.vos-DriveSetup	3387208287
 Register disk image…	MainWindow		Regjistre imagjin disc…
 Mount all	MainWindow		Monte dut
 Disk	MainWindow		Disc
@@ -49,18 +48,15 @@ Attributes	PartitionList		Atribûts
 Failed to delete the partition. No changes have been written to disk.	MainWindow		No si è rivâts a eliminâ la partizion. Nissune modifiche e je stade scrite sul disc.
 Change parameters…	MainWindow		Modifiche i parametris…
 Format	InitializeParametersPanel		Formate
-Could not unmount partition	MainWindow		Impussibil dismontâ la partizion
 Target partition is read only.	MainWindow		La partizion di destinazion e je in dome-leture.
 Create	CreateParametersPanel		Cree
 File system	PartitionList		File system
-Unknown (%s)	PartitionList		No cognossût (%s)
 The selected partition does not contain a partitioning system.	MainWindow		La partizion selezionade no conten un sisteme di partizionament.
 End: %s	Support		Fin: %s
 Partition type	PartitionList		Gjenar di partizion
 Unable to find the selected partition by ID.	MainWindow		Impussibil cjatâ la partizion selezionade midiant ID.
 The currently selected partition is not empty.	MainWindow		La partizion atualmentri selezionade no je vueide.
 The currently selected partition does not have a parent partition.	MainWindow		La partizion atualmentri selezionade no à une sore-partizion.
-Wipe (not implemented)	MainWindow		Nete vie (no implementât)
 Are you sure you want to format a raw disk? (Most people initialize the disk with a partitioning system first) You will be asked again before changes are written to the disk.	MainWindow		Formatâ pardabon un disc grês? (La plui part des personis, prime a inizializin il disc cuntun sisteme di partizionament) Prime di scrivi lis modifichis sul disc, e vignarà domandade di gnûf une conferme.
 Validation of the given initialization parameters failed.	MainWindow		La convalide dai parametris di inizializazion definîts e je falide.
 Failed to create the partition. No changes have been written to disk.	MainWindow		Impussibil creâ la partizion. No je stade scrite nissune modifiche sul disc.
@@ -94,7 +90,6 @@ Open with DiskProbe	MainWindow		Vierç cun Scandai dal disc
 Are you sure you want to initialize the selected disk? All data will be lost. You will be asked again before changes are written to the disk.\n	MainWindow		Inizializâ pardabon il disc selezionât? Ducj i dâts a laran pierdûts. Prime di scrivi lis modifichis sul disc, e vignarà domandade di gnûf une conferme.\n
 There was an error preparing the disk for modifications.	MainWindow		Si è verificât un erôr tal preparâ il disc aes modifichis.
 The disk has been successfully initialized.\n	MainWindow		Il disc al è stât inizializât cun sucès.\n
-Should unmounting be forced?\n\nNote: If an application is currently writing to the volume, unmounting it now might result in loss of data.\n	MainWindow		Si aial di sfuarçâ il dismontaç?\n\nNote: Se une aplicazion e sta scrivint in chel moment sul volum, il dismontâlu al podarès puartâ a pierditis di dâts.\n
 Disk image has been removed.	MainWindow		La imagjin dal disc e je stade gjavade.
 No file disk device found with the given ID, trying file '%s'.	MainWindow		Nissun dispositîf disc di file cjatât cul ID indicât, si prove cul file '%s'.
 Cancel	MainWindow		Anule
@@ -115,7 +110,6 @@ Disk image successfully written to the target.	MainWindow		Imagjin dal disc scri
 Could not acquire partitioning information.	MainWindow		Impussibil acuisî lis informazion di partizionament.
 Cannot delete the selected partition.	MainWindow		Impussibil eliminâ la partizion selezionade.
 Continue	MainWindow		Continue
-Could not mount partition %s.	MainWindow		Impussibil montâ la partizion %s.
 Are you sure you want to format the partition? You will be asked again before changes are written to the disk.	MainWindow		Formatâ pardabon la partizion? Prime di scrivi lis modifichis sul disc, e vignarà domandade di gnûf une conferme.
 %appname% error	MainWindow		Erôr di %appname%
 The selected disk is read-only.	MainWindow		Il disc selezionât al è di dome-leture.

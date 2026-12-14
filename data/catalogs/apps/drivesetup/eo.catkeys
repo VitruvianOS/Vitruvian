@@ -1,5 +1,4 @@
-1	esperanto	x-vnd.vos-DriveSetup	1447537064
-Could not unmount partition %s.	MainWindow		Ne sukcesis demeti subdiskon %s.
+1	esperanto	x-vnd.vos-DriveSetup	3898121362
 Mount all	MainWindow		Surmeti ĉiujn
 Disk	MainWindow		Disko
 Are you sure you want to write the changes back to disk now?\n\nAll data on the selected partition will be irretrievably lost if you do so!	MainWindow		Ĉu vi certas, ke vi volas konservi la ŝanĝojn al disko nun?\n\nĈiu datumo en la elektita subdisko estos senespere perdita se vi faras tion!
@@ -36,7 +35,6 @@ Attributes	PartitionList		Atributoj
 Failed to delete the partition. No changes have been written to disk.	MainWindow		Ne povis forigi la subdiskon. Ŝanĝoj ne estis skribitaj al la disko.
 Change parameters…	MainWindow		Ŝanĝi parametrojn…
 Format	InitializeParametersPanel		Strukturi
-Could not unmount partition	MainWindow		Ne povis demeti subdiskon
 Create	CreateParametersPanel		Krei
 File system	PartitionList		Dosiersistemo
 The selected partition does not contain a partitioning system.	MainWindow		La elektita subdisko ne enhavas subdiskan sistemon.
@@ -45,7 +43,6 @@ Partition type	PartitionList		Subdiska tipo
 Unable to find the selected partition by ID.	MainWindow		Ne povis trovi la elektitan subdiskon per identigilo.
 The currently selected partition is not empty.	MainWindow		La nuntempe elektita subdisko ne estas malplena.
 The currently selected partition does not have a parent partition.	MainWindow		La nuntempe elektita subdisko ne havas patran subdiskon.
-Wipe (not implemented)	MainWindow		Viŝi (ne estas realigita)
 Are you sure you want to format a raw disk? (Most people initialize the disk with a partitioning system first) You will be asked again before changes are written to the disk.	MainWindow		Ĉu vi certas, ke vi volas strukturi krudan diskon? (Kutime homoj pravalorizas la diskon per subdiska sistemo antaŭe) Ni ankaŭ demandos vin antaŭ ŝanĝoj estos konservitaj al la disko.
 Validation of the given initialization parameters failed.	MainWindow		Validigo de la donitaj pravalorizadaj parametroj malsukcesis.
 Failed to create the partition. No changes have been written to disk.	MainWindow		Malsukcesis krei la subdiskon. Neniu ŝanĝo estas konservita al disko.
@@ -70,7 +67,6 @@ Open with DiskProbe	MainWindow		Uzi per la DiskSondilo
 Are you sure you want to initialize the selected disk? All data will be lost. You will be asked again before changes are written to the disk.\n	MainWindow		Ĉu vi certas, ke vi volas pravalorizi la elektitan diskon? Ĉiu datumo estos perdita. Vi estos pridemandita aldone antaŭ ŝanĝoj estos konservitaj al la disko.\n
 There was an error preparing the disk for modifications.	MainWindow		Estis eraro kiam pretigi la diskon por modifoj.
 The disk has been successfully initialized.\n	MainWindow		La disko sukcese estis pravalorizita.\n
-Should unmounting be forced?\n\nNote: If an application is currently writing to the volume, unmounting it now might result in loss of data.\n	MainWindow		Ĉu demetado estu devigita?\n\nNoto: Se programo nuntempe skribas al la datumportilo, demeti ĝin nun eble rezultos en perdo da datumoj.\n
 Cancel	MainWindow		Nuligi
 Free space	PartitionList		Libera spaco
 Queries	PartitionList		Serĉmendoj
@@ -87,7 +83,6 @@ Parameters	PartitionList		Parametroj
 Could not acquire partitioning information.	MainWindow		Ne povis akiri subdiskan informon.
 Cannot delete the selected partition.	MainWindow		Ne povas forigi la elektitan subdiskon.
 Continue	MainWindow		Daŭri
-Could not mount partition %s.	MainWindow		Ne povis surmeti subdiskon %s.
 Are you sure you want to format the partition? You will be asked again before changes are written to the disk.	MainWindow		Ĉu vi certas, ke vi volas strukturi la subdiskon? Ni ankoraŭ demandos vin antaŭ ŝanĝoj estos konservitaj al la disko. 
 The selected disk is read-only.	MainWindow		La elektita disko estas nurlegebla.
 The partition %s is already unmounted.	MainWindow		La subdisko %s jam estas surmetita.

@@ -1,7 +1,6 @@
-1	romanian	x-vnd.vos-ProcessController	2724038695
+1	romanian	x-vnd.vos-ProcessController	3095057579
 Error saving file	ProcessController		Eroare la salvarea fișierului
 Display priority	ProcessController		Prioritate de afișaj
-That's no Fun!	ProcessController		Nu este distractiv!
 What do you want to do with the team \"%s\"?	ProcessController		Ce doriți să faceți cu echipa \„%s\”?
 Your setting file could not be saved!\n(%s)	ProcessController		Fișierul de configurare nu a putut fi salvat!\n(%s)
 Processor %d	ProcessController		Procesorul %d
@@ -40,7 +39,5 @@ Restart Tracker	ProcessController		Repornire Tracker
 System resources & caches…	ProcessController		Resurse de sistem și cache-uri…
 Damned!	ProcessController		Aiurea!
 New Terminal	ProcessController		Terminal nou
-Power saving	ProcessController		Economisire de energie
-This is the last active processor…\nYou can't turn it off!	ProcessController		Acesta este ultimul procesor activ…\nNu îl puteți opri!
 This thread is already gone…	ProcessController		Acest thread a dispărut deja…
 Run in window	ProcessController		Rulează în fereastră

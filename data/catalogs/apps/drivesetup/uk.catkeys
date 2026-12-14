@@ -1,5 +1,4 @@
-1	ukrainian	x-vnd.vos-DriveSetup	2351839435
-Could not unmount partition %s.	MainWindow		Неможливо відключити розділ %s.
+1	ukrainian	x-vnd.vos-DriveSetup	3387208287
 Register disk image…	MainWindow		Монтувати образ диска…
 Mount all	MainWindow		Підключити все
 Disk	MainWindow		Диск
@@ -49,18 +48,15 @@ Attributes	PartitionList		Атрибути
 Failed to delete the partition. No changes have been written to disk.	MainWindow		Збій видалення розділу. Жодні зміни не були записані на диск.
 Change parameters…	MainWindow		Змінити параметри…
 Format	InitializeParametersPanel		Форматувати
-Could not unmount partition	MainWindow		Неможливо відключити розділ
 Target partition is read only.	MainWindow		Цільовий розділ доступний тільки для читання.
 Create	CreateParametersPanel		Створити
 File system	PartitionList		Файлова система
-Unknown (%s)	PartitionList		Невідомо (%s)
 The selected partition does not contain a partitioning system.	MainWindow		Вибраний розділ не містить таблиці розділів.
 End: %s	Support		Кінець: %s
 Partition type	PartitionList		Тип розділу
 Unable to find the selected partition by ID.	MainWindow		Неможливо знайти розділ за ID.
 The currently selected partition is not empty.	MainWindow		Поточний вибраний розділ не порожній.
 The currently selected partition does not have a parent partition.	MainWindow		Поточний розділ не має батіківського розділу.
-Wipe (not implemented)	MainWindow		Затерти (не реалізовано)
 Are you sure you want to format a raw disk? (Most people initialize the disk with a partitioning system first) You will be asked again before changes are written to the disk.	MainWindow		Ви впевнені, що бажаєте форматувати весь диск як одне ціле? (Зазвичай, спочатку на диску створюються розділи). Повторний запит буде безпосередньо перед записом змін на диск.
 Validation of the given initialization parameters failed.	MainWindow		Збій валідації параметрів введених при ініціалізації.
 Failed to create the partition. No changes have been written to disk.	MainWindow		Не вдалося створити розділ. Ніякі зміни на диск не записувалися.
@@ -94,7 +90,6 @@ Open with DiskProbe	MainWindow		Відкрити у DiskProbe
 Are you sure you want to initialize the selected disk? All data will be lost. You will be asked again before changes are written to the disk.\n	MainWindow		Ви впевнені, що бажаєте ініціалізувати вибраний диск? Всі дані на цьому диску будуть втрачені. Повторний запит буде видано безпосередньо перед записом змін на диск.\n
 There was an error preparing the disk for modifications.	MainWindow		Сталася помилка при збереженні змін на диск.
 The disk has been successfully initialized.\n	MainWindow		Диск був успішно ініціалізований.\n
-Should unmounting be forced?\n\nNote: If an application is currently writing to the volume, unmounting it now might result in loss of data.\n	MainWindow		Відключити цей розділ примусово?\n\nПримітка: якщо якась програма в даний момент записує дані на цей розділ, то його відключення може призвести до їх втрати.\n
 Disk image has been removed.	MainWindow		Образ диска було видалено.
 No file disk device found with the given ID, trying file '%s'.	MainWindow		Файл дискового пристрою з вказаним ID не знайдено, буде використаний «%s».
 Cancel	MainWindow		Скасувати
@@ -115,7 +110,6 @@ Disk image successfully written to the target.	MainWindow		Образ успіш
 Could not acquire partitioning information.	MainWindow		Не вдалося отримати інформацію про розділи.
 Cannot delete the selected partition.	MainWindow		Неможливо видалити вибраний розділ.
 Continue	MainWindow		Продовжити
-Could not mount partition %s.	MainWindow		Неможливо підключити розділ %s.
 Are you sure you want to format the partition? You will be asked again before changes are written to the disk.	MainWindow		Ви впевнені, що бажаєте форматувати розділ? Повторний запит буде видано безпосередньо перед записом змін на диск.
 %appname% error	MainWindow		%appname% помилка
 The selected disk is read-only.	MainWindow		Вибраний диск тільки для читання.

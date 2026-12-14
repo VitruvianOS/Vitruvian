@@ -1,4 +1,4 @@
-1	friulian	x-vnd.vos-ActivityMonitor	775588635
+1	friulian	x-vnd.vos-ActivityMonitor	923507156
 Teams	DataSource		Teams
 Temp	DataSource		Temp
 Block cache memory	DataSource		Memorie cache a blocs
@@ -10,10 +10,8 @@ ActivityMonitor	System name		VisôrAtivitâts
 CPU %d	DataSource		CPU %d
 Update time interval:	SettingsWindow		Interval di inzornament:
 Settings…	ActivityWindow		Impostazions…
-Unknown thermal sensor	SystemInfoHandler		Sensôr termic no cognossût
 Block cache	DataSource		Bloche cache
 Memory	DataSource		Memorie
-No thermal sensor	SystemInfoHandler		Nissun sensôr di temperadure
 CPU speed	DataSource		Velocitât de CPU
 CPU usage	DataSource		CPU doprade
 Raw clipboard	DataSource		Notis gresis

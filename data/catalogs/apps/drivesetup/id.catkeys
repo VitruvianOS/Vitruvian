@@ -1,5 +1,4 @@
-1	indonesian	x-vnd.vos-DriveSetup	3842679924
-Could not unmount partition %s.	MainWindow		Tidak dapat melepas partisi %s.
+1	indonesian	x-vnd.vos-DriveSetup	1998296926
 Mount all	MainWindow		Pasang semua
 Disk	MainWindow		Diska
 Are you sure you want to write the changes back to disk now?\n\nAll data on the selected partition will be irretrievably lost if you do so!	MainWindow		Anda yakin ingin menulis perubahan kembali ke diska sekarang?\n\nSemua data pada partisi yang dipilih tidak akan hilang jika Anda melakukannya!
@@ -36,7 +35,6 @@ Attributes	PartitionList		Atribut
 Failed to delete the partition. No changes have been written to disk.	MainWindow		Gagal menghapus partisi. Tidak ada perubahan yang ditulis ke diska.
 Change parameters…	MainWindow		Ubah parameter…
 Format	InitializeParametersPanel		Format
-Could not unmount partition	MainWindow		Tidak bisa melepas partisi
 Create	CreateParametersPanel		Buat
 File system	PartitionList		Sistem berkas
 The selected partition does not contain a partitioning system.	MainWindow		Partisi yang dipilih tidak mengandung sistem partisi.
@@ -45,7 +43,6 @@ Partition type	PartitionList		Tipe partisi
 Unable to find the selected partition by ID.	MainWindow		Tidak dapat menemukan partisi yang dipilih berdasarkan ID.
 The currently selected partition is not empty.	MainWindow		Partisi yang saat ini dipilih tidak kosong.
 The currently selected partition does not have a parent partition.	MainWindow		Partisi yang saat ini dipilih tidak memiliki partisi induk.
-Wipe (not implemented)	MainWindow		Sapu(tidak diimplementasikan)
 Are you sure you want to format a raw disk? (Most people initialize the disk with a partitioning system first) You will be asked again before changes are written to the disk.	MainWindow		Anda yakin ingin memformat diska mentah? (Kebanyakan orang menginisialisasi disk dengan sistem partisi terlebih dahulu) Anda akan ditanya lagi sebelum perubahan ditulis ke diska.
 Validation of the given initialization parameters failed.	MainWindow		Validasi parameter inisialisasi yang diberikan gagal.
 MIMEs	PartitionList		MIME
@@ -67,7 +64,6 @@ Open with DiskProbe	MainWindow		Buka dengan DiskProbe
 Are you sure you want to initialize the selected disk? All data will be lost. You will be asked again before changes are written to the disk.\n	MainWindow		Anda yakin ingin menginisialisasi diska yang dipilih? Semua data akan hilang. Anda akan ditanya lagi sebelum perubahan ditulis ke diska.\n
 There was an error preparing the disk for modifications.	MainWindow		Terjadi kesalahan saat mempersiapkan disk untuk modifikasi.
 The disk has been successfully initialized.\n	MainWindow		Disk telah berhasil diinisialisasi.\n
-Should unmounting be forced?\n\nNote: If an application is currently writing to the volume, unmounting it now might result in loss of data.\n	MainWindow		Haruskah dilepas dipaksa?\n\nCatatan: Jika aplikasi sedang menulis ke volume, dilepas sekarang dapat menyebabkan hilangnya data.\n
 Cancel	MainWindow		Batalkan
 Free space	PartitionList		Ruang kosong
 Queries	PartitionList		Kueri
@@ -83,7 +79,6 @@ Parameters	PartitionList		Parameter
 Could not acquire partitioning information.	MainWindow		Tidak dapat memperoleh informasi partisi.
 Cannot delete the selected partition.	MainWindow		Tidak dapat menghapus partisi yang dipilih.
 Continue	MainWindow		Lanjutkan
-Could not mount partition %s.	MainWindow		Tidak bisa memasang partisi %s.
 Are you sure you want to format the partition? You will be asked again before changes are written to the disk.	MainWindow		Anda yakin ingin memformat partisi? Anda akan ditanya lagi sebelum perubahan ditulis ke diska.
 The selected disk is read-only.	MainWindow		Disk yang dipilih hanya-baca.
 The partition %s is already unmounted.	MainWindow		Partisi %s sudah dilepas.

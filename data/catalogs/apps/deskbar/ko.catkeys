@@ -1,4 +1,4 @@
-1	korean	x-vnd.Be-TSKB	3780974715
+1	korean	x-vnd.Be-TSKB	413901422
 Auto-hide	PreferencesWindow		자동 숨김
 Show all	WindowMenu		모두 보이기
 Edit in Tracker…	PreferencesWindow		트래커에서 편집…
@@ -15,7 +15,6 @@ Recent documents:	PreferencesWindow		최근 문서:
 Auto-raise	PreferencesWindow		자동 확장
 Mount	DeskbarMenu		마운트
 Icon size	PreferencesWindow		아이콘 크기
-About Haiku	DeskbarMenu		Haiku에 대하여
 Small	PreferencesWindow		작게
 Show calendar…	TimeView		달력 보이기
 Find…	DeskbarMenu		찾기...

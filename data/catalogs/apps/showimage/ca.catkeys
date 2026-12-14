@@ -1,4 +1,4 @@
-1	catalan; valencian	x-vnd.vos-ShowImage	1444474662
+1	catalan; valencian	x-vnd.vos-ShowImage	3946555957
 ShowImage	System name		Mostra la imatge
 Page setup…	Menus		Configuració de la pàgina...
 Previous file	Menus		Fitxer anterior
@@ -52,7 +52,6 @@ Previous page	Menus		Pàgina anterior
 Fit to window	Menus		Ajusta a la finestra
 Go to page	Menus		Ves a la pàgina
 Browse	Menus		Navega
-Progress monitor	ProgressWindow		Monitor del progrés
 Edit	Menus		Edita
 Move to Trash	Menus		Mou a la paperera
 Use as background…	Menus		Usa com a fons...

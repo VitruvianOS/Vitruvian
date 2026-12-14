@@ -1,4 +1,4 @@
-1	esperanto	x-vnd.Be-TSKB	3780974715
+1	esperanto	x-vnd.Be-TSKB	413901422
 Auto-hide	PreferencesWindow		Aŭtomate kaŝi
 Show all	WindowMenu		Montri ĉiujn
 Edit in Tracker…	PreferencesWindow		Redakti per Spurilo…
@@ -15,7 +15,6 @@ Recent documents:	PreferencesWindow		Ĵusaj dokumentoj:
 Auto-raise	PreferencesWindow		Aŭtomate antaŭigi
 Mount	DeskbarMenu		Surmeti
 Icon size	PreferencesWindow		Piktograma grando
-About Haiku	DeskbarMenu		Pri Haiku
 Small	PreferencesWindow		Malgranda
 Show calendar…	TimeView		Montri kalendaron…
 Find…	DeskbarMenu		Serĉi…

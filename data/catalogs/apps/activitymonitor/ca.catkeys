@@ -1,4 +1,4 @@
-1	catalan; valencian	x-vnd.vos-ActivityMonitor	775588635
+1	catalan; valencian	x-vnd.vos-ActivityMonitor	923507156
 Teams	DataSource		Equips
 Temp	DataSource		Temp.
 Block cache memory	DataSource		Bloca la memòria cau
@@ -10,10 +10,8 @@ ActivityMonitor	System name		Monitor d'activitat
 CPU %d	DataSource		CPU %d
 Update time interval:	SettingsWindow		Interval d'actualització:
 Settings…	ActivityWindow		Paràmetres...
-Unknown thermal sensor	SystemInfoHandler		Sensor tèrmic desconegut
 Block cache	DataSource		Bloca la cau
 Memory	DataSource		Memòria
-No thermal sensor	SystemInfoHandler		Sense sensor tèrmic
 CPU speed	DataSource		Velocitat de la CPU
 CPU usage	DataSource		Ús de la CPU
 Raw clipboard	DataSource		Porta-retalls en cru

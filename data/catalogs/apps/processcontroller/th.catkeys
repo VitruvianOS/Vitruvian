@@ -1,7 +1,6 @@
-1	thai	x-vnd.vos-ProcessController	1137762699
+1	thai	x-vnd.vos-ProcessController	1508781583
 Error saving file	ProcessController		การบันทึกไฟล์ผิดพลาด
 Display priority	ProcessController		แสดงลำดับความสำคัญ
-That's no Fun!	ProcessController		ไม่สนุกเลย!
 What do you want to do with the team \"%s\"?	ProcessController		คุณต้องการทำอะไรกับทีม \"%s\"?
 Your setting file could not be saved!\n(%s)	ProcessController		ไม่สามารถบันทึกไฟล์การตั้งค่าของคุณได้! \n(%s)
 Processor %d	ProcessController		หน่วยประมวลผล %d
@@ -39,7 +38,5 @@ Restart Tracker	ProcessController		รีสตาร์ท Tracker
 System resources & caches…	ProcessController		ทรัพยากรระบบ & แคช
 Damned!	ProcessController		Damned!
 New Terminal	ProcessController		เทอร์มินัลใหม่
-Power saving	ProcessController		ประหยัดพลังงาน
-This is the last active processor…\nYou can't turn it off!	ProcessController		นี่เป็นโปรเซสเซอร์ที่ใช้งานล่าสุด… \nคุณไม่สามารถปิดได้!
 This thread is already gone…	ProcessController		เธรดนี้หายไปแล้ว
 Run in window	ProcessController		ทำงานในหน้าต่าง

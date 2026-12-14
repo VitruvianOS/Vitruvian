@@ -1,7 +1,6 @@
-1	dutch; flemish	x-vnd.vos-ProcessController	2724038695
+1	dutch; flemish	x-vnd.vos-ProcessController	3095057579
 Error saving file	ProcessController		Fout bij bestandsopslag
 Display priority	ProcessController		Weergave prioriteit
-That's no Fun!	ProcessController		Da's niet Leuk!
 What do you want to do with the team \"%s\"?	ProcessController		Wat wilt u met het team \"%s\" doen?
 Your setting file could not be saved!\n(%s)	ProcessController		Uw instellingenbestand kon niet opgeslagen worden!\n(%s)
 Processor %d	ProcessController		Processor %d
@@ -40,7 +39,5 @@ Restart Tracker	ProcessController		Tracker herstarten
 System resources & caches…	ProcessController		Systeembronnen en -caches...
 Damned!	ProcessController		Verdomme!
 New Terminal	ProcessController		Nieuwe Terminal
-Power saving	ProcessController		Energiebesparing
-This is the last active processor…\nYou can't turn it off!	ProcessController		Dit is de laatste actieve processor…\nDeze kan u niet uitschakelen!
 This thread is already gone…	ProcessController		Deze thread is al weg...
 Run in window	ProcessController		Actief in venster

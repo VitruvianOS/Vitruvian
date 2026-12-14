@@ -1,9 +1,8 @@
-1	german	x-vnd.Be-TSKB	2381744795
+1	german	x-vnd.Be-TSKB	2691296524
 Auto-hide	PreferencesWindow		Automatisch ausblenden
 Show all	WindowMenu		Alle einblenden
 Edit in Tracker…	PreferencesWindow		Im Tracker bearbeiten …
 Menu	PreferencesWindow		Menü
-Location	PreferencesWindow		Position
 Tracker always first	PreferencesWindow		Tracker immer zuerst
 Hide clock	TimeView		Uhr ausblenden
 Large	PreferencesWindow		Groß
@@ -17,7 +16,6 @@ Recent documents:	PreferencesWindow		Letzte Dokumente:
 Auto-raise	PreferencesWindow		Automatisch nach vorn holen
 Mount	DeskbarMenu		Einhängen
 Icon size	PreferencesWindow		Icon-Größe
-About Haiku	DeskbarMenu		Über Haiku
 Small	PreferencesWindow		Klein
 Show calendar…	TimeView		Kalender anzeigen …
 Find…	DeskbarMenu		Suchen …

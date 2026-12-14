@@ -1,7 +1,6 @@
-1	czech	x-vnd.vos-ProcessController	3503705742
+1	czech	x-vnd.vos-ProcessController	3874724626
 Error saving file	ProcessController		Chyba při ukládání souboru
 Display priority	ProcessController		Priorita zobrazování
-That's no Fun!	ProcessController		Todle není sranda!
 What do you want to do with the team \"%s\"?	ProcessController		Co chcete dělat s touto skupinou \"%s\"?
 Your setting file could not be saved!\n(%s)	ProcessController		Váš soubor nastavení nemohl být uložen!\n(%s)
 Processor %d	ProcessController		Procesor %d
@@ -43,7 +42,5 @@ Restart Tracker	ProcessController		Restartovat Tracker
 System resources & caches…	ProcessController		Systémové zdroje & cache…
 Damned!	ProcessController		Dokoprdele!
 New Terminal	ProcessController		Nový terminál
-Power saving	ProcessController		Úspora napájení
-This is the last active processor…\nYou can't turn it off!	ProcessController		Toto je poslední aktivní processor…\nNemůžete ho vypnout!
 This thread is already gone…	ProcessController		Toto vlákno je již pryč…
 Run in window	ProcessController		Spustit v okně

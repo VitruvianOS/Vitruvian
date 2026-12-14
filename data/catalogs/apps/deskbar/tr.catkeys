@@ -1,9 +1,8 @@
-1	turkish	x-vnd.Be-TSKB	2381744795
+1	turkish	x-vnd.Be-TSKB	2691296524
 Auto-hide	PreferencesWindow		Kendiliğinden gizle
 Show all	WindowMenu		Tümünü göster
 Edit in Tracker…	PreferencesWindow		İzleyici’de düzenle…
 Menu	PreferencesWindow		Menü
-Location	PreferencesWindow		Konum
 Tracker always first	PreferencesWindow		İzleyici her zaman ilk sırada
 Hide clock	TimeView		Saati gizle
 Large	PreferencesWindow		Büyük
@@ -17,7 +16,6 @@ Recent documents:	PreferencesWindow		Son kullanılan belgeler:
 Auto-raise	PreferencesWindow		Kendiliğinden öne getir
 Mount	DeskbarMenu		Bağla
 Icon size	PreferencesWindow		Simge boyutu
-About Haiku	DeskbarMenu		Haiku hakkında
 Small	PreferencesWindow		Küçük
 Show calendar…	TimeView		Takvimi göster…
 Find…	DeskbarMenu		Bul…

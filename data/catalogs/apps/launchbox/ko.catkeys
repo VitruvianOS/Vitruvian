@@ -1,4 +1,4 @@
-1	korean	x-vnd.vos-LaunchBox	1878360293
+1	korean	x-vnd.vos-LaunchBox	1530497419
 Set description…	LaunchBox		설명 추가..
 Really close this pad?\n(The pad will not be remembered.)	LaunchBox		정말 패드를 닫으시겠습니까?\n(이 패드는 기억되지 않을 것입니다.)
 OK	LaunchBox		확인
@@ -13,7 +13,6 @@ Show window border	LaunchBox		창 테두리 보이기
 Failed to launch 'something', error in Pad data.	LaunchBox		패드 데이터에 오류가 있어 '무언가를' 실행 할 수 없습니다.
 LaunchBox	System name		LaunchBox
 Auto-raise	LaunchBox		자동으로 올리기
-%ld × %ld	LaunchBox	The '×' is the Unicode multiplication sign U+00D7	%ld × %ld
 Icon size	LaunchBox		아이콘 크기
 Open containing folder	LaunchBox		저장된 폴더 열기
 Add button here	LaunchBox		여기에 버튼 추가

@@ -1,7 +1,6 @@
-1	greek, modern (1453-)	x-vnd.vos-ProcessController	3503705742
+1	greek, modern (1453-)	x-vnd.vos-ProcessController	3874724626
 Error saving file	ProcessController		Σφάλμα αποθήκευσης αρχείου
 Display priority	ProcessController		Προτεραιότητα εμφάνισης
-That's no Fun!	ProcessController		Αυτό δεν έχει πλάκα!
 What do you want to do with the team \"%s\"?	ProcessController		Τι θέλετε να κάνετε με την ομάδα \"%s\";
 Your setting file could not be saved!\n(%s)	ProcessController		Το αρχείο ρυθμίσεων δεν μπορούσε να αποθηκευτεί!\n(%s)
 Processor %d	ProcessController		Επεξεργαστής %d
@@ -43,7 +42,5 @@ Restart Tracker	ProcessController		Επανεκκίνηση Ιχνηλάτη
 System resources & caches…	ProcessController		Πόροι & λανθάνουσα μνήμη συστήματος…
 Damned!	ProcessController		Να πάρει!
 New Terminal	ProcessController		Νέο Τερματικό
-Power saving	ProcessController		Εξοικονόμηση ενέργειας
-This is the last active processor…\nYou can't turn it off!	ProcessController		Αυτός είναι ο μόνος ενεργός επεξεργαστής...\nΔεν μπορείτε να τον απενεργοποιήσετε!
 This thread is already gone…	ProcessController		Αυτό το νήμα έχει ήδη εξαφανιστεί…
 Run in window	ProcessController		Εκτέλεση σε παράθυρο

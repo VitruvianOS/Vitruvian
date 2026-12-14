@@ -1,9 +1,8 @@
-1	greek, modern (1453-)	x-vnd.Be-TSKB	2381744795
+1	greek, modern (1453-)	x-vnd.Be-TSKB	2691296524
 Auto-hide	PreferencesWindow		Αυτόματη απόκρυψη
 Show all	WindowMenu		Εμφάνιση όλων
 Edit in Tracker…	PreferencesWindow		Επεξεργασία στον Ιχνηλάτη…
 Menu	PreferencesWindow		Μενού
-Location	PreferencesWindow		Τοποθεσία
 Tracker always first	PreferencesWindow		Να βρίσκεται ο Ιχνηλάτης πάντα στην κορυφή
 Hide clock	TimeView		Απόκρυψη ρολογιού
 Large	PreferencesWindow		Μεγάλο
@@ -17,7 +16,6 @@ Recent documents:	PreferencesWindow		Πρόσφατα έγγραφα:
 Auto-raise	PreferencesWindow		Αυτόματη ανύψωση
 Mount	DeskbarMenu		Προσάρτηση
 Icon size	PreferencesWindow		Μέγεθος εικονιδίων
-About Haiku	DeskbarMenu		Σχετικά με το Haiku
 Small	PreferencesWindow		Μικρό
 Show calendar…	TimeView		Εμφάνιση ημερολογίου…
 Find…	DeskbarMenu		Αναζήτηση…

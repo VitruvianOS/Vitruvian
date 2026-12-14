@@ -1,5 +1,4 @@
-1	croatian	x-vnd.vos-DriveSetup	3158390307
-Could not unmount partition %s.	MainWindow		Ne mogu odmontirati particiju %s.
+1	croatian	x-vnd.vos-DriveSetup	1008009478
 Mount all	MainWindow		Montiraj sve
 Disk	MainWindow		Disk
 Are you sure you want to write the changes back to disk now?\n\nAll data on the selected partition will be irretrievably lost if you do so!	MainWindow		Jeste li sigurni da želite zapisati promjene natrag na disk?\n\nSvi podati na odabranoj particiji biti će nepovratno izgubljeni ako tonapravite!
@@ -28,7 +27,6 @@ Attributes	PartitionList		Atributi
 Failed to delete the partition. No changes have been written to disk.	MainWindow		Neuspjelo brisanje particije. Promjene neće biti zapisane na disk.
 Change parameters…	MainWindow		Promjeni parametere...
 Format	InitializeParametersPanel		Formatiraj
-Could not unmount partition	MainWindow		Ne mogu odmontirati particiju
 Create	CreateParametersPanel		Napravi
 File system	PartitionList		Datotečni sustav
 The selected partition does not contain a partitioning system.	MainWindow		Odabrana particija ne sadrži particijski sustav.
@@ -62,7 +60,6 @@ Parameters	PartitionList		Parametri
 Could not acquire partitioning information.	MainWindow		Nisam mogao dobiti informacije o particioniranju.
 Cannot delete the selected partition.	MainWindow		Ne mogu obrisati odabranu particiju.
 Continue	MainWindow		Nastavi
-Could not mount partition %s.	MainWindow		Ne mogu montirati particiju %s.
 Are you sure you want to format the partition? You will be asked again before changes are written to the disk.	MainWindow		Jeste li sigurni da želite formatirati particiju? Biti ćete upitani ponovno prije nego promjene budu zapisane na disk.
 The selected disk is read-only.	MainWindow		Odabrani disk je samo za čitanje.
 The partition %s is already unmounted.	MainWindow		Particija %s je već odmontirana.

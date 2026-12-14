@@ -1,5 +1,4 @@
-1	czech	x-vnd.vos-DriveSetup	2351839435
-Could not unmount partition %s.	MainWindow		Oddíl %s nelze odpojit.
+1	czech	x-vnd.vos-DriveSetup	3387208287
 Register disk image…	MainWindow		Zaregistrovat obraz disku…
 Mount all	MainWindow		Připojit vše
 Disk	MainWindow		Disk
@@ -49,18 +48,15 @@ Attributes	PartitionList		Atributy
 Failed to delete the partition. No changes have been written to disk.	MainWindow		Odstranění oddílu selhalo. Žádné změny nebyly na disk zapsány.
 Change parameters…	MainWindow		Změnit parametry…
 Format	InitializeParametersPanel		Formátovat
-Could not unmount partition	MainWindow		Nepodařilo se odpojit svazek
 Target partition is read only.	MainWindow		Cílový oddíl je jen pro čtení.
 Create	CreateParametersPanel		Vytvořit
 File system	PartitionList		Systém souborů
-Unknown (%s)	PartitionList		Neznámý (%s)
 The selected partition does not contain a partitioning system.	MainWindow		Vybraný oddíl neobsahuje oddílovací systém.
 End: %s	Support		Konec: %s
 Partition type	PartitionList		Typ oddílu
 Unable to find the selected partition by ID.	MainWindow		Vybraný oddíl podle ID nelze nalézt.
 The currently selected partition is not empty.	MainWindow		Právě vybraný oddíl není prázdný.
 The currently selected partition does not have a parent partition.	MainWindow		Právě vybraný oddíl nemá nadřazený oddíl.
-Wipe (not implemented)	MainWindow		Vymazat (není implementováno)
 Are you sure you want to format a raw disk? (Most people initialize the disk with a partitioning system first) You will be asked again before changes are written to the disk.	MainWindow		Opravdu chcete naformátovat čistý disk? (Většina lidí nejprve inicializuje disk zapsáním tabulky oddílů) Budete požádáni znovu, než budou na disk zapsány změny.
 Validation of the given initialization parameters failed.	MainWindow		Ověření zadaných inicializačních parametrů selhalo.
 Failed to create the partition. No changes have been written to disk.	MainWindow		Nepodařilo se vytvořit oddíl. Změny nebyly zapsány na disk.
@@ -94,7 +90,6 @@ Open with DiskProbe	MainWindow		Otevřít diskovou sondou
 Are you sure you want to initialize the selected disk? All data will be lost. You will be asked again before changes are written to the disk.\n	MainWindow		Opravdu chcete inicializovat vybraný disk? Všechna data budou ztracena. Budete požádáni znovu, než budou na disk zapsány změny.\n
 There was an error preparing the disk for modifications.	MainWindow		Při přípravě disku na úpravy došlo k chybě.
 The disk has been successfully initialized.\n	MainWindow		Disk byl v pořádku inicializován.\n
-Should unmounting be forced?\n\nNote: If an application is currently writing to the volume, unmounting it now might result in loss of data.\n	MainWindow		Má být vynuceno odpojení?\n\nPoznámka: Pokud aplikace momentálně zapisuje do svazku, odpojení může vést ke ztrátě dat.\n
 Disk image has been removed.	MainWindow		Obraz disku byl odebrán.
 No file disk device found with the given ID, trying file '%s'.	MainWindow		Se zadaným ID nenalezeno žádné zařízení souborového disku, zkouší soubor '%s'.
 Cancel	MainWindow		Zrušit
@@ -115,7 +110,6 @@ Disk image successfully written to the target.	MainWindow		Obraz disku úspěšn
 Could not acquire partitioning information.	MainWindow		Nepodařilo se získat informace o diskových oblastech.
 Cannot delete the selected partition.	MainWindow		Nelze odstranit vybraný oddíl.
 Continue	MainWindow		Pokračovat
-Could not mount partition %s.	MainWindow		Nemohu připojit oddíl %s.
 Are you sure you want to format the partition? You will be asked again before changes are written to the disk.	MainWindow		Opravdu chcete formátovat oddíl? Budete požádáni znovu, než budou na disk zapsány změny.
 %appname% error	MainWindow		Chyba %appname%
 The selected disk is read-only.	MainWindow		Vybraný disk je pouze pro čtení.

@@ -1,4 +1,4 @@
-1	english	x-vnd.Be-TSKB	3780974715
+1	english	x-vnd.Be-TSKB	413901422
 Auto-hide	PreferencesWindow		自动隐藏
 Show all	WindowMenu		显示所有
 Edit in Tracker…	PreferencesWindow		在文件浏览器中编辑…
@@ -15,7 +15,6 @@ Recent documents:	PreferencesWindow		最近文档：
 Auto-raise	PreferencesWindow		自动提升
 Mount	DeskbarMenu		挂载
 Icon size	PreferencesWindow		图标大小
-About Haiku	DeskbarMenu		关于Haiku
 Small	PreferencesWindow		小
 Show calendar…	TimeView		显示日历...
 Find…	DeskbarMenu		查找...

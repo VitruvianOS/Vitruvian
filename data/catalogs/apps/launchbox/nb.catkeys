@@ -1,4 +1,4 @@
-1	bokmål, norwegian; norwegian bokmål	x-vnd.vos-LaunchBox	574531707
+1	bokmål, norwegian; norwegian bokmål	x-vnd.vos-LaunchBox	226668833
 Set description…	LaunchBox		Sett beskrivelse
 Really close this pad?\n(The pad will not be remembered.)	LaunchBox		Vil du virkelig lukke denne padden?\n
 OK	LaunchBox		OK
@@ -14,7 +14,6 @@ Failed to open folder - is Tracker running?	LaunchBox		Kunne ikke åpne mappen -
 Failed to launch 'something', error in Pad data.	LaunchBox		Kunne ikke starte "noe", feil i Pad-data.
 LaunchBox	System name		LaunchBox
 Auto-raise	LaunchBox		Automatisk heving
-%ld × %ld	LaunchBox	The '×' is the Unicode multiplication sign U+00D7	%ld × %ld
 Icon size	LaunchBox		Ikonstørrelse
 Open containing folder	LaunchBox		Åpne overordnet mappe
 Add button here	LaunchBox		Legg til knapp her

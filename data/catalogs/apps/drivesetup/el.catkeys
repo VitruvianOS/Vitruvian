@@ -1,5 +1,4 @@
-1	greek, modern (1453-)	x-vnd.vos-DriveSetup	2281659502
-Could not unmount partition %s.	MainWindow		Δεν ήταν δυνατή η αποπροσάρτηση της κατάτμησης %s.
+1	greek, modern (1453-)	x-vnd.vos-DriveSetup	3317028354
 Mount all	MainWindow		Προσάρτηση όλων
 Disk	MainWindow		Δίσκος
 Are you sure you want to write the changes back to disk now?\n\nAll data on the selected partition will be irretrievably lost if you do so!	MainWindow		Είστε σίγουρος πως θέλετε να εγγράψετε τις αλλαγές στον δίσκο τώρα;\n\nΌλα τα δεδομένα στην επιλεγμένη κατάτμηση θα διαγραφούν οριστικά!
@@ -39,17 +38,14 @@ Attributes	PartitionList		Σημαίες
 Failed to delete the partition. No changes have been written to disk.	MainWindow		Η διαγραφή της κατάτμησης απέτυχε. Δεν έχει γίνει καμία αλλαγή στον δίσκο.
 Change parameters…	MainWindow		Αλλαγή παραμέτρων…
 Format	InitializeParametersPanel		Διαμόρφωση
-Could not unmount partition	MainWindow		Δεν ήταν δυνατή η αποπροσάρτηση κατάτμησης
 Create	CreateParametersPanel		Δημιουργία
 File system	PartitionList		Σύστημα αρχείων
-Unknown (%s)	PartitionList		Άγνωστο (%s)
 The selected partition does not contain a partitioning system.	MainWindow		Η επιλεγμένη κατάτμηση δεν περιέχει σύστημα διαμέρισης.
 End: %s	Support		Τέλος: %s
 Partition type	PartitionList		Είδος κατάτμησης
 Unable to find the selected partition by ID.	MainWindow		Δεν ήταν δυνατή η εύρεση της επιλεγμένη κατάτμησης με το αναγνωριστικό της.
 The currently selected partition is not empty.	MainWindow		Η τρέχουσα επιλεγμένη κατάτμηση δεν είναι άδεια.
 The currently selected partition does not have a parent partition.	MainWindow		Η τρέχουσα επιλεγμένη κατάτμηση δεν έχει κατάτμηση γονέα.
-Wipe (not implemented)	MainWindow		Εκκαθάριση (δεν έχει ενσωματωθεί ακόμα)
 Are you sure you want to format a raw disk? (Most people initialize the disk with a partitioning system first) You will be asked again before changes are written to the disk.	MainWindow		Είστε σίγουρος ότι θέλετε να διαμορφώσετε έναν κενό δίσκο; (Οι περισσότεροι αρχικοποιούν πρώτα τον δίσκο με ένα σύστημα κατάτμησης) Θα ρωτηθείτε ξανά πριν εγγραφούν οι αλλαγές στον δίσκο.
 Validation of the given initialization parameters failed.	MainWindow		Η επικύρωση των δοθέντων παραμέτρων αρχικοποίησης απέτυχε.
 Failed to create the partition. No changes have been written to disk.	MainWindow		Η δημιουργία τομής απέτυχε. Καμιά αλλαγή δεν πραγματοποιήθηκε στο δίσκο.
@@ -76,7 +72,6 @@ Open with DiskProbe	MainWindow		Άνοιγμα με Ελεγχτή Δίσκου
 Are you sure you want to initialize the selected disk? All data will be lost. You will be asked again before changes are written to the disk.\n	MainWindow		Είστε σίγουρος ότι θέλετε να αρχικοποιήσετε τον επιλεγμένο δίσκο; Όλα τα δεδομένα θα διαγραφούν. Θα ρωτηθείτε ξανά πριν εγγραφούν οι αλλαγές στον δίσκο.\n
 There was an error preparing the disk for modifications.	MainWindow		Υπήρξε ένα σφάλμα κατά την προετοιμασία του δίσκου για τροποποιήσεις.
 The disk has been successfully initialized.\n	MainWindow		Ο δίσκος αρχικοποιήθηκε με επιτυχία.\n
-Should unmounting be forced?\n\nNote: If an application is currently writing to the volume, unmounting it now might result in loss of data.\n	MainWindow		Θέλετε να αποπροσαρτήσετε τον τόμο εξαναγκαστικά;\n\nΣημείωση: Αν υπάρχει εφαρμογή που εγγράφει δεδομένα στον τόμο αυτήν την στιγμή, η αποπροσάρτηση ενδεχομένως να οδηγήσει σε απώλεια δεδομένων.\n
 Cancel	MainWindow		Άκυρο
 Free space	PartitionList		Ελεύθερος χώρος
 Queries	PartitionList		Αιτήματα
@@ -93,7 +88,6 @@ Parameters	PartitionList		Παράμετροι
 Could not acquire partitioning information.	MainWindow		Η απόκτηση πληροφοριών κατατμήσεων απέτυχε.
 Cannot delete the selected partition.	MainWindow		Δεν μπορείτε να διαγράψετε την επιλεγμένη κατάτμηση.
 Continue	MainWindow		Συνέχεια
-Could not mount partition %s.	MainWindow		Αδυναμία προσάρτησης της κατάτμησης %s.
 Are you sure you want to format the partition? You will be asked again before changes are written to the disk.	MainWindow		Είστε σίγουρος ότι θέλετε να διαμορφώσετε την κατάτμηση; Θα ρωτηθείτε ξανά πριν εγγραφούν οι αλλαγές στον δίσκο.
 The selected disk is read-only.	MainWindow		Ο επιλεγμένος δίσκος είναι μόνο για ανάγνωση.
 The partition %s is already unmounted.	MainWindow		Η κατάτμηση %s έχει ήδη αποπροσαρτηθεί.

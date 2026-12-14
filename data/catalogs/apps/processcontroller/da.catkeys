@@ -1,7 +1,6 @@
-1	danish	x-vnd.vos-ProcessController	2724038695
+1	danish	x-vnd.vos-ProcessController	3095057579
 Error saving file	ProcessController		Fejl ved gemning af fil
 Display priority	ProcessController		Visningsprioritet
-That's no Fun!	ProcessController		Det var kedeligt!
 What do you want to do with the team \"%s\"?	ProcessController		Hvad vil du gøre med temaet \"%s\"?
 Your setting file could not be saved!\n(%s)	ProcessController		Din indstillingsfil kunne ikke gemmes!\n(%s)
 Processor %d	ProcessController		Processor %d
@@ -40,7 +39,5 @@ Restart Tracker	ProcessController		Genstart Tracker
 System resources & caches…	ProcessController		Systemresurser og mellemlagre…
 Damned!	ProcessController		Forbandet!
 New Terminal	ProcessController		Ny terminal
-Power saving	ProcessController		Strømbesparende
-This is the last active processor…\nYou can't turn it off!	ProcessController		Dette er den sidste igangværende processor …\nDu kan ikke slå den fra!
 This thread is already gone…	ProcessController		Tråden er allerede væk…
 Run in window	ProcessController		Kør i vindue

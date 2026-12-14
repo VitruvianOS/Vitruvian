@@ -1,4 +1,4 @@
-1	lithuanian	x-vnd.Be-TSKB	3780974715
+1	lithuanian	x-vnd.Be-TSKB	413901422
 Auto-hide	PreferencesWindow		Automatiškai slėpti
 Show all	WindowMenu		Rodyti visus
 Edit in Tracker…	PreferencesWindow		Tvarkyti Pėdsekyje…
@@ -15,7 +15,6 @@ Recent documents:	PreferencesWindow		Paskiausi dokumentai:
 Auto-raise	PreferencesWindow		Automatiškai iškilti
 Mount	DeskbarMenu		Prijungti diską
 Icon size	PreferencesWindow		Piktogramų dydis
-About Haiku	DeskbarMenu		Apie „Haiku“
 Small	PreferencesWindow		Mažos
 Show calendar…	TimeView		Rodyti kalendorių…
 Find…	DeskbarMenu		Ieškoti…

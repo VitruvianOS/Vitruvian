@@ -1,5 +1,4 @@
-1	hungarian	x-vnd.vos-DriveSetup	2351839435
-Could not unmount partition %s.	MainWindow		Nem lehet leválasztani a partíciót (%s).
+1	hungarian	x-vnd.vos-DriveSetup	3387208287
 Register disk image…	MainWindow		Lemezkép regisztrálása…
 Mount all	MainWindow		Összes csatolása
 Disk	MainWindow		Lemez
@@ -49,18 +48,15 @@ Attributes	PartitionList		Jellemzők
 Failed to delete the partition. No changes have been written to disk.	MainWindow		Nem sikerült törölni a partíciót, a lemez tartalma érintetlen maradt.
 Change parameters…	MainWindow		Paraméterek módosítása…
 Format	InitializeParametersPanel		Formázás
-Could not unmount partition	MainWindow		Nem lehet leválasztani a partíciót
 Target partition is read only.	MainWindow		A célpartíció írásvédett.
 Create	CreateParametersPanel		Létrehoz
 File system	PartitionList		Fájlrendszer
-Unknown (%s)	PartitionList		Ismeretlen (%s)
 The selected partition does not contain a partitioning system.	MainWindow		A kiválasztott partíción nincs particionálási séma.
 End: %s	Support		Vége: %s
 Partition type	PartitionList		Partíció típusa
 Unable to find the selected partition by ID.	MainWindow		Nincs ilyen azonosítójú partíció.
 The currently selected partition is not empty.	MainWindow		A kijelölt partíció nem üres.
 The currently selected partition does not have a parent partition.	MainWindow		A kiválasztott partíciónak nincs főpartíciója.
-Wipe (not implemented)	MainWindow		Formázás (még nem működik)
 Are you sure you want to format a raw disk? (Most people initialize the disk with a partitioning system first) You will be asked again before changes are written to the disk.	MainWindow		Biztosan formázni szeretnéd a teljes lemezt? (Elsőként ajánlott beállítani a lemezt.) A változtatások előtt még egyszer meg kell erősíteni.
 Validation of the given initialization parameters failed.	MainWindow		Az előkészítéshez megadott paramétereket nem sikerült érvényesíteni.
 Failed to create the partition. No changes have been written to disk.	MainWindow		Nem sikerült a partíció létrehozása. Nem történt változtatás a lemezem.
@@ -94,7 +90,6 @@ Open with DiskProbe	MainWindow		Megnyitás a Lemezfürkésszel
 Are you sure you want to initialize the selected disk? All data will be lost. You will be asked again before changes are written to the disk.\n	MainWindow		Biztosan elő szeretnéd készíteni a megadott lemezt? Az összes adat el fog veszni. Ezt majd még egyszer meg kell erősítened.\n
 There was an error preparing the disk for modifications.	MainWindow		Hiba történt a változtatások lemezre írása közben.
 The disk has been successfully initialized.\n	MainWindow		A lemez hiba nélkül elő lett készítve.\n
-Should unmounting be forced?\n\nNote: If an application is currently writing to the volume, unmounting it now might result in loss of data.\n	MainWindow		Megpróbáljuk kényszeríteni a leválasztást?\n\nMegjegyzés: ha egy program épp ír a lemezre, akkor az adatvesztést okozhat.\n
 Disk image has been removed.	MainWindow		Lemezkép eltávolítva.
 No file disk device found with the given ID, trying file '%s'.	MainWindow		Nem található a megadott azonosítóval fájllemez-eszköz, próbálkozom a fájlal: '%s'.
 Cancel	MainWindow		Mégse
@@ -115,7 +110,6 @@ Disk image successfully written to the target.	MainWindow		A lemezkép írása s
 Could not acquire partitioning information.	MainWindow		A partíciók állapotát nem lehetett lekérdezni.
 Cannot delete the selected partition.	MainWindow		A kijelölt partíció nem törölhető.
 Continue	MainWindow		Folytatás
-Could not mount partition %s.	MainWindow		A partíció (%s) nem csatolható.
 Are you sure you want to format the partition? You will be asked again before changes are written to the disk.	MainWindow		Biztosan formázod a partíciót? Ezt még egyszer meg kell majd erősítened a tényleges művelet előtt.
 %appname% error	MainWindow		%appname% hiba
 The selected disk is read-only.	MainWindow		A kiválasztott lemez nem írható.

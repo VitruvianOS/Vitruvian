@@ -1,5 +1,4 @@
-1	portuguese (brazil)	x-vnd.vos-DriveSetup	1447537064
-Could not unmount partition %s.	MainWindow		Não foi possível desmontar a partição %s.
+1	portuguese (brazil)	x-vnd.vos-DriveSetup	3898121362
 Mount all	MainWindow		Montar tudo
 Disk	MainWindow		Disco
 Are you sure you want to write the changes back to disk now?\n\nAll data on the selected partition will be irretrievably lost if you do so!	MainWindow		Tem certeza que deseja aplicar todas as alterações agora?\n\nTodos os dados na partição selecionada serão perdidos de forma irrecuperável se continuar!
@@ -36,7 +35,6 @@ Attributes	PartitionList		Atributos
 Failed to delete the partition. No changes have been written to disk.	MainWindow		Falha ao excluir a partição. Nenhuma alteração foi gravada no disco.
 Change parameters…	MainWindow		Modificar parâmetros…
 Format	InitializeParametersPanel		Formatar
-Could not unmount partition	MainWindow		Não foi possível desmontar a partição
 Create	CreateParametersPanel		Criar
 File system	PartitionList		Sistema de arquivos
 The selected partition does not contain a partitioning system.	MainWindow		A partição selecionada não contém um sistema de partições.
@@ -45,7 +43,6 @@ Partition type	PartitionList		Tipo de partição
 Unable to find the selected partition by ID.	MainWindow		Não foi possível encontrar a partição selecionada pelo ID.
 The currently selected partition is not empty.	MainWindow		A partição selecionada não está vazia.
 The currently selected partition does not have a parent partition.	MainWindow		A partição selecionada não tem uma partição principal.
-Wipe (not implemented)	MainWindow		Limpar (não implementado)
 Are you sure you want to format a raw disk? (Most people initialize the disk with a partitioning system first) You will be asked again before changes are written to the disk.	MainWindow		Está certo de que deseja formatar um disco não processado? (A maioria das pessoas inicializa o disco com um sistema de particionamento primeiro) Você será questionado novamente antes que mudanças sejam gravadas no disco.
 Validation of the given initialization parameters failed.	MainWindow		A validação dos parâmetros de criação inseridas falhou.
 Failed to create the partition. No changes have been written to disk.	MainWindow		Falha ao criar a partição. Nenhuma mudança foi gravada no disco.
@@ -70,7 +67,6 @@ Open with DiskProbe	MainWindow		Abrir com o Analisador de Disco
 Are you sure you want to initialize the selected disk? All data will be lost. You will be asked again before changes are written to the disk.\n	MainWindow		Deseja realmente inicializar o disco selecionado? Todos os dados serão perdidos. Perguntaremos de novo antes das alterações serem gravadas.\n
 There was an error preparing the disk for modifications.	MainWindow		Há um erro ao preparar o disco para modificações.
 The disk has been successfully initialized.\n	MainWindow		O disco foi inicializado com sucesso.\n
-Should unmounting be forced?\n\nNote: If an application is currently writing to the volume, unmounting it now might result in loss of data.\n	MainWindow		Desmontar a força?\n\nNota: se um aplicativo está gravando no volume, desmontá-lo agora pode resultar em perda de dados.\n
 Cancel	MainWindow		Cancelar
 Free space	PartitionList		Espaço livre
 Queries	PartitionList		Consultas
@@ -87,7 +83,6 @@ Parameters	PartitionList		Parâmetros
 Could not acquire partitioning information.	MainWindow		Não foi possível obter informação do particionamento.
 Cannot delete the selected partition.	MainWindow		Não foi possível deletar a partição selecionada.
 Continue	MainWindow		Continuar
-Could not mount partition %s.	MainWindow		Não foi possível montar a partição %s.
 Are you sure you want to format the partition? You will be asked again before changes are written to the disk.	MainWindow		Deseja realmente formatar a partição? Você será consultado de novo antes das alterações gravadas no disco.
 The selected disk is read-only.	MainWindow		O disco selecionado está marcado como somente leitura.
 The partition %s is already unmounted.	MainWindow		A partição %s já está desmontada.

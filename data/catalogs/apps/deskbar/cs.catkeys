@@ -1,9 +1,8 @@
-1	czech	x-vnd.Be-TSKB	2381744795
+1	czech	x-vnd.Be-TSKB	2691296524
 Auto-hide	PreferencesWindow		Automaticky skrývat
 Show all	WindowMenu		Ukázat vše
 Edit in Tracker…	PreferencesWindow		Upravit v Trackeru…
 Menu	PreferencesWindow		Nabídka
-Location	PreferencesWindow		Umístění
 Tracker always first	PreferencesWindow		Tracker vždy první
 Hide clock	TimeView		Skrýt hodiny
 Large	PreferencesWindow		Velké
@@ -17,7 +16,6 @@ Recent documents:	PreferencesWindow		Nedávné dokumenty:
 Auto-raise	PreferencesWindow		Automatické zvětšení
 Mount	DeskbarMenu		Připojit
 Icon size	PreferencesWindow		Velikost ikon
-About Haiku	DeskbarMenu		O Haiku
 Small	PreferencesWindow		Malé
 Show calendar…	TimeView		Zobrazit kalendář…
 Find…	DeskbarMenu		Hledat…

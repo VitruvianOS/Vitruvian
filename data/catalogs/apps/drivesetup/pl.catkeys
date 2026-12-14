@@ -1,5 +1,4 @@
-1	polish	x-vnd.vos-DriveSetup	964266778
-Could not unmount partition %s.	MainWindow		Nie można odmontować partycji %s.
+1	polish	x-vnd.vos-DriveSetup	1999635630
 Mount all	MainWindow		Zamontuj wszystko
 Disk	MainWindow		Dysk
 Are you sure you want to write the changes back to disk now?\n\nAll data on the selected partition will be irretrievably lost if you do so!	MainWindow		Na pewno chcesz zapisać zmiany na dysk?\n\nWszystkie dane na wybranej partycji bedą bezpowrotnie utracone!
@@ -37,17 +36,14 @@ Attributes	PartitionList		Atrybuty
 Failed to delete the partition. No changes have been written to disk.	MainWindow		Błąd podczas usuwania partycji. Żadne zmiany nie zostały zapisane na dysk.
 Change parameters…	MainWindow		Zmień parametry…
 Format	InitializeParametersPanel		Formatuj
-Could not unmount partition	MainWindow		Nie można odmontować partycji
 Create	CreateParametersPanel		Utwórz
 File system	PartitionList		System plików
-Unknown (%s)	PartitionList		Nieznany (%s)
 The selected partition does not contain a partitioning system.	MainWindow		Wybrana partycja nie posiada systemu partycjonowania.
 End: %s	Support		Koniec: %s
 Partition type	PartitionList		Typ partycji
 Unable to find the selected partition by ID.	MainWindow		Nie można znaleźć wybranej partycji po ID.
 The currently selected partition is not empty.	MainWindow		Zaznaczona partycja nie jest pusta.
 The currently selected partition does not have a parent partition.	MainWindow		Wybrana partycja nie posiada partycji nadrzędnej.
-Wipe (not implemented)	MainWindow		Wyczyść (nie zaimplementowane)
 Are you sure you want to format a raw disk? (Most people initialize the disk with a partitioning system first) You will be asked again before changes are written to the disk.	MainWindow		Na pewno chcesz sformatować surowy dysk? (Większość osób najpierw inicjalizuje dysk systemem partycjonowania.) Ponowne pytanie padnie przed zapisaniem zmian na dysku.
 Validation of the given initialization parameters failed.	MainWindow		Sprawdzenie poprawności parametrów inicjalizacji nie powiodło się.
 Failed to create the partition. No changes have been written to disk.	MainWindow		Nie udało się stworzyć partycji. Zmiany nie zostały zapisane na dysku.
@@ -72,7 +68,6 @@ Open with DiskProbe	MainWindow		Otwórz w DiskProbe
 Are you sure you want to initialize the selected disk? All data will be lost. You will be asked again before changes are written to the disk.\n	MainWindow		Na pewno chcesz zainicjalizować zaznaczony dysk? Wszystkie dane zostaną utracone. Ponowne pytanie padnie przed zapisaniem zmian na dysku.\n
 There was an error preparing the disk for modifications.	MainWindow		Wystąpił błąd podczas przygotowywania dysku do modyfikacji.
 The disk has been successfully initialized.\n	MainWindow		Dysk został poprawnie zainicjalizowany.\n
-Should unmounting be forced?\n\nNote: If an application is currently writing to the volume, unmounting it now might result in loss of data.\n	MainWindow		Wymusić odmontowanie?\n\nUwaga: Jeśli aplikacja aktualnie zapisuje dane na partycji, jej odmontowanie może skutkować utratą danych.\n
 Cancel	MainWindow		Anuluj
 Free space	PartitionList		Wolna przestrzeń
 Queries	PartitionList		Zapytania
@@ -89,7 +84,6 @@ Parameters	PartitionList		Parametry
 Could not acquire partitioning information.	MainWindow		Nie można uzyskać informacji na temat partycji.
 Cannot delete the selected partition.	MainWindow		Nie mozna usunąć wybranej partycji.
 Continue	MainWindow		Kontynuuj
-Could not mount partition %s.	MainWindow		Nie można zamontować partycji %s.
 Are you sure you want to format the partition? You will be asked again before changes are written to the disk.	MainWindow		Na pewno chcesz sformatować tę partycję? Ponowne pytanie padnie przed zapisaniem zmian na dysku.
 The selected disk is read-only.	MainWindow		Wybrany dysk jest w trybie tylko do odczytu.
 The partition %s is already unmounted.	MainWindow		Partycja %s została już odmontowana.

@@ -1,4 +1,4 @@
-1	english	x-vnd.vos-LaunchBox	574531707
+1	english	x-vnd.vos-LaunchBox	226668833
 Set description…	LaunchBox		補充描述設定…
 Really close this pad?\n(The pad will not be remembered.)	LaunchBox		真的關閉這個pad嗎？\n（該pad將不會被記住。）
 OK	LaunchBox		確認
@@ -14,7 +14,6 @@ Failed to open folder - is Tracker running?	LaunchBox		無法開啟資料夾 - T
 Failed to launch 'something', error in Pad data.	LaunchBox		無法啟動'某物'，Pad資料錯誤。
 LaunchBox	System name		LaunchBox
 Auto-raise	LaunchBox		自動升起
-%ld × %ld	LaunchBox	The '×' is the Unicode multiplication sign U+00D7	%ld × %ld
 Icon size	LaunchBox		圖示大小
 Open containing folder	LaunchBox		打開所在資料夾
 Add button here	LaunchBox		在此新增按鍵

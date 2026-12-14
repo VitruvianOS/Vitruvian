@@ -23,6 +23,7 @@
 #include <StackOrHeapArray.h>
 
 #include <errno.h>
+#include <pthread.h>
 #include <pwd.h>
 #include <string.h>
 #include <sys/stat.h>
@@ -241,6 +242,19 @@ get_user_home_path(char* buffer, size_t bufferSize)
 		return strlcpy(buffer, kUserDirectory, bufferSize);
 	}
 
+	// find_directory() is called often; don't parse the passwd file each time
+	static pthread_mutex_t cacheLock = PTHREAD_MUTEX_INITIALIZER;
+	static uid_t cachedUser = (uid_t)-1;
+	static char cachedHome[B_PATH_NAME_LENGTH];
+
+	pthread_mutex_lock(&cacheLock);
+	if (cachedUser == user) {
+		size_t length = strlcpy(buffer, cachedHome, bufferSize);
+		pthread_mutex_unlock(&cacheLock);
+		return length;
+	}
+	pthread_mutex_unlock(&cacheLock);
+
 	struct passwd pwBuffer;
 	char pwStringBuffer[MAX_PASSWD_BUFFER_SIZE];
 	struct passwd* pw;
@@ -249,6 +263,12 @@ get_user_home_path(char* buffer, size_t bufferSize)
 			sizeof(pwStringBuffer), &pw) == 0
 		&& pw != NULL) {
 		home = pw->pw_dir;
+		if (strlen(home) < sizeof(cachedHome)) {
+			pthread_mutex_lock(&cacheLock);
+			strlcpy(cachedHome, home, sizeof(cachedHome));
+			cachedUser = user;
+			pthread_mutex_unlock(&cacheLock);
+		}
 	}
 #endif	// USE_PWENTS
 	if (home == NULL) {

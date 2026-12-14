@@ -6,6 +6,7 @@
 
 #include "DownloadsWindow.h"
 
+#include <Catalog.h>
 #include <Alert.h>
 #include <Button.h>
 #include <Entry.h>
@@ -23,6 +24,10 @@
 #include <web/WebView.h>
 
 #include <cstdio>
+
+
+#undef B_TRANSLATION_CONTEXT
+#define B_TRANSLATION_CONTEXT "DownloadsWindow"
 
 
 static const uint32 kMsgCancelDownload = 'dlca';
@@ -114,7 +119,7 @@ DownloadsWindow::DownloadsWindow(BRect frame, BWebView* webView)
 	:
 	// No B_QUIT_ON_WINDOW_CLOSE: closing the downloads window must
 	// not take the browser with it.
-	BWindow(frame, "Downloads", B_TITLED_WINDOW, 0),
+	BWindow(frame, B_TRANSLATE("Downloads"), B_TITLED_WINDOW, 0),
 	fList(NULL),
 	fCancelButton(NULL),
 	fOpenButton(NULL),
@@ -125,9 +130,9 @@ DownloadsWindow::DownloadsWindow(BRect frame, BWebView* webView)
 	fList->SetSelectionMessage(new BMessage(kMsgListSelection));
 	BScrollView* scroller = new BScrollView("scroll", fList, 0, true, true);
 
-	fCancelButton = new BButton("Cancel", new BMessage(kMsgCancelDownload));
-	fOpenButton = new BButton("Open", new BMessage(kMsgOpenDownload));
-	fShowButton = new BButton("Show in Tracker",
+	fCancelButton = new BButton(B_TRANSLATE("Cancel"), new BMessage(kMsgCancelDownload));
+	fOpenButton = new BButton(B_TRANSLATE("Open"), new BMessage(kMsgOpenDownload));
+	fShowButton = new BButton(B_TRANSLATE("Show in Tracker"),
 		new BMessage(kMsgShowInTracker));
 	fCancelButton->SetEnabled(false);
 	fOpenButton->SetEnabled(false);
@@ -242,14 +247,20 @@ DownloadsWindow::_UpdateLabel(DownloadItem* item)
 	BString label;
 	label << item->fFilename;
 	if (item->fFailed) {
-		label << " (failed)";
+		label << " " << B_TRANSLATE("(failed)");
 	} else if (item->fFinished) {
-		label << " (done)";
+		label << " " << B_TRANSLATE("(done)");
 	} else if (item->fTotal > 0) {
 		int percent = (int)((double)item->fReceived * 100.0
 			/ (double)item->fTotal);
-		label << " (" << percent << "%, " << formatBytes(item->fReceived)
-			<< " of " << formatBytes(item->fTotal) << ")";
+		BString progress(B_TRANSLATE("(%percent%%, %received% of %total%)"));
+		BString percentText;
+		percentText << percent;
+		progress.ReplaceFirst("%percent%", percentText.String());
+		progress.ReplaceFirst("%received%",
+			formatBytes(item->fReceived).String());
+		progress.ReplaceFirst("%total%", formatBytes(item->fTotal).String());
+		label << " " << progress;
 	} else {
 		label << " (" << formatBytes(item->fReceived) << ")";
 	}
@@ -313,8 +324,8 @@ DownloadsWindow::MessageReceived(BMessage* message)
 
 			if (finished && filename != NULL) {
 				BNotification notification(B_INFORMATION_NOTIFICATION);
-				notification.SetGroup("NetPlus");
-				notification.SetTitle("Download finished");
+				notification.SetGroup(B_TRANSLATE_SYSTEM_NAME("NetPlus"));
+				notification.SetTitle(B_TRANSLATE("Download finished"));
 				notification.SetContent(filename);
 				notification.Send();
 			}

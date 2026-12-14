@@ -7,6 +7,7 @@
 #include "NetPlusApp.h"
 #include "NetPlusMessages.h"
 
+#include <Catalog.h>
 #include <Alert.h>
 #include <Button.h>
 #include <CheckBox.h>
@@ -25,6 +26,10 @@
 #include <vector>
 
 #include <web/WebExtensions.h>
+
+
+#undef B_TRANSLATION_CONTEXT
+#define B_TRANSLATION_CONTEXT "ExtensionsWindow"
 
 
 static ExtensionsWindow* sInstance = NULL;
@@ -47,7 +52,7 @@ ExtensionsWindow::ShowWindow(BRect frame)
 
 ExtensionsWindow::ExtensionsWindow(BRect frame)
 	:
-	BWindow(frame, "NetPlus Extensions", B_TITLED_WINDOW,
+	BWindow(frame, B_TRANSLATE("NetPlus Extensions"), B_TITLED_WINDOW,
 		B_NOT_MINIMIZABLE | B_AUTO_UPDATE_SIZE_LIMITS),
 	fScroll(NULL),
 	fList(NULL),
@@ -60,7 +65,7 @@ ExtensionsWindow::ExtensionsWindow(BRect frame)
 
 	fScroll = new BScrollView("scroll", fList, B_FRAME_EVENTS
 		| B_WILL_DRAW, false, true);
-	fInstallButton = new BButton("Install From Folder" B_UTF8_ELLIPSIS,
+	fInstallButton = new BButton(B_TRANSLATE("Install From Folder" B_UTF8_ELLIPSIS),
 		new BMessage(MSG_EXTENSION_INSTALL));
 
 	BLayoutBuilder::Group<>(this, B_VERTICAL, B_USE_SMALL_SPACING)
@@ -109,14 +114,14 @@ ExtensionsWindow::_AddRow(const WebExtensionInfo& info)
 	if (!info.licence.empty())
 		meta << ", " << info.licence.c_str();
 	if (info.userOwned)
-		meta << ", user";
+		meta << ", " << B_TRANSLATE("user");
 	if (!info.available)
-		meta << ", unavailable";
+		meta << ", " << B_TRANSLATE("unavailable");
 	BStringView* details = new BStringView("details", meta.String());
 
 	BView* row = new BView("row", B_WILL_DRAW);
 	if (info.userOwned) {
-		BButton* remove = new BButton("Remove",
+		BButton* remove = new BButton(B_TRANSLATE("Remove"),
 			new BMessage(MSG_EXTENSION_REMOVE));
 		remove->Message()->AddString("id", info.id.c_str());
 		BLayoutBuilder::Group<>(row, B_HORIZONTAL)
@@ -146,7 +151,7 @@ ExtensionsWindow::_RebuildList()
 	std::vector<WebExtensionInfo> list = extensions->List();
 	if (list.empty()) {
 		fList->AddChild(new BStringView("empty",
-			"No extensions installed"));
+			B_TRANSLATE("No extensions installed")));
 		return;
 	}
 	for (const auto& info : list)
@@ -183,8 +188,8 @@ ExtensionsWindow::MessageReceived(BMessage* message)
 				break;
 			std::string error;
 			if (extensions->RemoveUserExtension(id, &error) != B_OK) {
-				BAlert* alert = new BAlert("Remove Extension",
-					error.c_str(), "OK");
+				BAlert* alert = new BAlert(B_TRANSLATE("Remove Extension"),
+					error.c_str(), B_TRANSLATE("OK"));
 				alert->Go();
 			}
 			break;
@@ -215,8 +220,8 @@ ExtensionsWindow::MessageReceived(BMessage* message)
 			std::string error;
 			if (extensions->InstallFromFolder(path.Path(), &error)
 				!= B_OK) {
-				BAlert* alert = new BAlert("Install Extension",
-					error.c_str(), "OK");
+				BAlert* alert = new BAlert(B_TRANSLATE("Install Extension"),
+					error.c_str(), B_TRANSLATE("OK"));
 				alert->Go();
 			}
 			break;

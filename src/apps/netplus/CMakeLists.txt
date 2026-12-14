@@ -22,7 +22,7 @@ Application(
 	UrlInput.cpp
 	WebAppManifest.cpp
 
-	LIBS web tracker translation
+	LIBS web tracker translation localestub
 
 	RDEF NetPlus.rdef
 )
@@ -38,3 +38,4 @@ set_target_properties(NetPlus PROPERTIES
 	CXX_STANDARD 17
 	CXX_STANDARD_REQUIRED ON
 )
+DoCatalogs("x-vnd.vos-NetPlus" apps/netplus)

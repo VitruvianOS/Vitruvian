@@ -9,6 +9,7 @@
 #include "ToolbarView.h"
 #include "UrlBarView.h"
 
+#include <Catalog.h>
 #include <Bitmap.h>
 #include <Button.h>
 #include <ControlLook.h>
@@ -18,6 +19,10 @@
 #include <Message.h>
 #include <String.h>
 #include <ToolBar.h>
+
+
+#undef B_TRANSLATION_CONTEXT
+#define B_TRANSLATION_CONTEXT "ToolbarView"
 
 
 static BBitmap*
@@ -94,15 +99,15 @@ ToolbarView::AttachedToWindow()
 		return;
 
 	fToolBar->AddAction(MSG_NAV_BACK, Window(), kNetPlusBackIcon,
-		kNetPlusBackIconSize, "Back");
+		kNetPlusBackIconSize, B_TRANSLATE("Back"));
 	fToolBar->AddAction(MSG_NAV_FORWARD, Window(), kNetPlusForwardIcon,
-		kNetPlusForwardIconSize, "Forward");
+		kNetPlusForwardIconSize, B_TRANSLATE("Forward"));
 	fToolBar->AddAction(new BMessage(MSG_NAV_RELOAD), Window(), fReloadIcon,
-		"Reload");
+		B_TRANSLATE("Reload"));
 	fToolBar->AddAction(MSG_NAV_HOME, Window(), kNetPlusHomeIcon,
-		kNetPlusHomeIconSize, "Home");
+		kNetPlusHomeIconSize, B_TRANSLATE("Home"));
 	fToolBar->AddAction(MSG_READER_TOGGLE, Window(), kNetPlusReaderIcon,
-		kNetPlusReaderIconSize, "Reader mode");
+		kNetPlusReaderIconSize, B_TRANSLATE("Reader mode"));
 
 	// BToolBar hosts buttons, not arbitrary controls: the address
 	// field is embedded with AddView, so it shares the strip and the
@@ -111,9 +116,9 @@ ToolbarView::AttachedToWindow()
 	fToolBar->AddView(fURLBar);
 
 	fToolBar->AddAction(MSG_DOWNLOADS, this, fDownloadIcon,
-		"Downloads");
+		B_TRANSLATE("Downloads"));
 	fToolBar->AddAction(MSG_APP_MENU, this, kNetPlusMenuIcon,
-		kNetPlusMenuIconSize, "Main menu");
+		kNetPlusMenuIconSize, B_TRANSLATE("Main menu"));
 
 	fToolBar->SetActionEnabled(MSG_NAV_BACK, false);
 	fToolBar->SetActionEnabled(MSG_NAV_FORWARD, false);
@@ -215,10 +220,10 @@ ToolbarView::SetLoading(bool loading)
 
 	if (loading) {
 		button->SetIcon(fStopIcon);
-		button->SetToolTip("Stop");
+		button->SetToolTip(B_TRANSLATE("Stop"));
 	} else {
 		button->SetIcon(fReloadIcon);
-		button->SetToolTip("Reload");
+		button->SetToolTip(B_TRANSLATE("Reload"));
 	}
 }
 
@@ -246,12 +251,14 @@ ToolbarView::SetDownloadsActive(int32 count)
 
 	if (count > 0) {
 		button->SetIcon(fDownloadActiveIcon);
-		BString tip("Downloads (");
-		tip << count << " in progress)";
+		BString tip(B_TRANSLATE("Downloads (%count% in progress)"));
+		BString number;
+		number << count;
+		tip.ReplaceFirst("%count%", number.String());
 		button->SetToolTip(tip.String());
 	} else {
 		button->SetIcon(fDownloadIcon);
-		button->SetToolTip("Downloads");
+		button->SetToolTip(B_TRANSLATE("Downloads"));
 	}
 }
 

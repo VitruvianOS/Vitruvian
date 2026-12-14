@@ -12,6 +12,7 @@
 #include "UrlBarView.h"
 #include "UrlInput.h"
 
+#include <Catalog.h>
 #include <Bitmap.h>
 #include <Clipboard.h>
 #include <ControlLook.h>
@@ -32,6 +33,10 @@
 #include <ctype.h>
 #include <math.h>
 #include <vector>
+
+
+#undef B_TRANSLATION_CONTEXT
+#define B_TRANSLATION_CONTEXT "UrlBarView"
 
 
 static const float kIconInset = 20.0f;
@@ -915,7 +920,7 @@ void
 UrlBarView::_ShowEditContextMenu(BPoint where)
 {
 	BPopUpMenu menu("edit");
-	menu.AddItem(new BMenuItem("Paste and Go",
+	menu.AddItem(new BMenuItem(B_TRANSLATE("Paste and Go"),
 		new BMessage(MSG_PASTE_AND_GO)));
 
 	ConvertToScreen(&where);

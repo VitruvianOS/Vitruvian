@@ -18,6 +18,7 @@
 #include "UrlBarView.h"
 #include "UrlInput.h"
 
+#include <Catalog.h>
 #include <WebDefs.h>
 #include <WebExtensions.h>
 #include <WebView.h>
@@ -61,6 +62,10 @@
 
 #include <string>
 #include <vector>
+
+
+#undef B_TRANSLATION_CONTEXT
+#define B_TRANSLATION_CONTEXT "MainWindow"
 
 // Built-in start page until the homepage becomes a setting.
 static const char* kHomePage = "vos-about:";
@@ -196,7 +201,7 @@ _PermissionLabels(uint32_t bits)
 {
 	std::vector<std::string> labels;
 	if ((bits & 1) != 0)
-		labels.push_back("Notifications");
+		labels.push_back(B_TRANSLATE("Notifications"));
 	return labels;
 }
 
@@ -247,7 +252,7 @@ _PwaTitle(const PwaLaunchInfo* pwa)
 {
 	if (pwa != NULL && pwa->installed && !pwa->name.empty())
 		return pwa->name;
-	return std::string("NetPlus");
+	return std::string(B_TRANSLATE_SYSTEM_NAME("NetPlus"));
 }
 
 
@@ -308,10 +313,10 @@ MainWindow::MainWindow(BRect frame, const char* url, bool privateWindow,
 				bits = it->second;
 			if ((bits & 1) != 0)
 				return true;
-			BString text("Allow notifications from ");
-			text << host.c_str() << "?";
-			BAlert* alert = new BAlert("Notifications", text.String(),
-				"Deny", "Allow");
+			BString text(B_TRANSLATE("Allow notifications from %host%?"));
+			text.ReplaceFirst("%host%", host.c_str());
+			BAlert* alert = new BAlert(B_TRANSLATE("Notifications"),
+				text.String(), B_TRANSLATE("Deny"), B_TRANSLATE("Allow"));
 			bool allow = alert->Go() == 1;
 			if (allow)
 				fSitePermissions[host] = bits | 1;
@@ -332,9 +337,9 @@ MainWindow::MainWindow(BRect frame, const char* url, bool privateWindow,
 	} else if (fPwaDisplay == kManifestDisplayMinimalUi) {
 		// minimal-ui keeps a back/reload strip and nothing else.
 		BView* chrome = new BView(viewRect, "pwachrome", B_FOLLOW_NONE, 0);
-		BButton* back = new BButton("Back", new BMessage(MSG_NAV_BACK));
+		BButton* back = new BButton(B_TRANSLATE("Back"), new BMessage(MSG_NAV_BACK));
 		BButton* reload
-			= new BButton("Reload", new BMessage(MSG_NAV_RELOAD));
+			= new BButton(B_TRANSLATE("Reload"), new BMessage(MSG_NAV_RELOAD));
 		BLayoutBuilder::Group<>(chrome, B_HORIZONTAL, B_USE_SMALL_SPACING)
 			.Add(back)
 			.Add(reload)
@@ -704,10 +709,11 @@ MainWindow::_ShowDownloadsMenu(BPoint anchor, const BRect& toggle)
 	}
 
 	PanelMenuModel model;
-	int32_t root = model.AddPage("Downloads");
+	int32_t root = model.AddPage(B_TRANSLATE("Downloads"));
 	int32 count = fDownloadsModel.Count();
 	if (count == 0)
-		model.AddActionRow(root, "No downloads", 0, NULL, NULL, -1, false);
+		model.AddActionRow(root, B_TRANSLATE("No downloads"),
+			0, NULL, NULL, -1, false);
 	// Newest first, the last five.
 	for (int32 i = count - 1; i >= 0 && i >= count - 5; i--) {
 		const DownloadRecord& item = fDownloadsModel.ItemAt(i);
@@ -718,13 +724,13 @@ MainWindow::_ShowDownloadsMenu(BPoint anchor, const BRect& toggle)
 					label << " (" << (int32)(item.receivedBytes * 100
 						/ item.totalBytes) << "%)";
 				} else
-					label << " (downloading)";
+					label << " " << B_TRANSLATE("(downloading)");
 				break;
 			case kDownloadStateFailed:
-				label << " (failed)";
+				label << " " << B_TRANSLATE("(failed)");
 				break;
 			case kDownloadStateCancelled:
-				label << " (cancelled)";
+				label << " " << B_TRANSLATE("(cancelled)");
 				break;
 			default:
 				break;
@@ -734,7 +740,8 @@ MainWindow::_ShowDownloadsMenu(BPoint anchor, const BRect& toggle)
 			item.destination.c_str(), -1, done);
 	}
 	model.AddSeparatorRow(root);
-	model.AddActionRow(root, "Show All Downloads", MSG_SHOW_DOWNLOADS,
+	model.AddActionRow(root, B_TRANSLATE("Show All Downloads"),
+		MSG_SHOW_DOWNLOADS,
 		"Ctrl+J");
 
 	fAppMenu = new PanelMenu(model, BMessenger(this));
@@ -757,31 +764,35 @@ MainWindow::_ShowAppMenu(BPoint anchor, const BRect& toggle)
 	// apart by rules alone, and a page that would hold no row is
 	// never offered.
 	PanelMenuModel model;
-	int32_t root = model.AddPage("Main menu");
+	int32_t root = model.AddPage(B_TRANSLATE("Main menu"));
 
-	model.AddActionRow(root, "New Window", MSG_PANEL_NEW_WINDOW,
+	model.AddActionRow(root, B_TRANSLATE("New Window"), MSG_PANEL_NEW_WINDOW,
 		"Ctrl+N");
-	model.AddActionRow(root, "Open Location" B_UTF8_ELLIPSIS,
+	model.AddActionRow(root, B_TRANSLATE("Open Location" B_UTF8_ELLIPSIS),
 		MSG_OPEN_LOCATION, "Ctrl+L");
-	model.AddActionRow(root, "New Private Window", MSG_PANEL_NEW_PRIVATE,
+	model.AddActionRow(root, B_TRANSLATE("New Private Window"),
+		MSG_PANEL_NEW_PRIVATE,
 		"Ctrl+Shift+N");
 	model.AddSeparatorRow(root);
 
 	// Back and Forward only claim to act when the view can go
 	// there; the model carries the disabled state.
-	model.AddActionRow(root, "Back", MSG_NAV_BACK, "Ctrl+Left", NULL,
+	model.AddActionRow(root, B_TRANSLATE("Back"),
+		MSG_NAV_BACK, "Ctrl+Left", NULL,
 		-1, fWebView != NULL && fWebView->CanGoBack());
-	model.AddActionRow(root, "Forward", MSG_NAV_FORWARD, "Ctrl+Right",
+	model.AddActionRow(root, B_TRANSLATE("Forward"),
+		MSG_NAV_FORWARD, "Ctrl+Right",
 		NULL, -1, fWebView != NULL && fWebView->CanGoForward());
-	model.AddActionRow(root, "Reload", MSG_NAV_RELOAD, "Ctrl+R");
-	model.AddActionRow(root, "Stop", MSG_NAV_STOP);
-	model.AddActionRow(root, "Home", MSG_NAV_HOME, "Ctrl+H");
-	model.AddActionRow(root, "Reader Mode", MSG_READER_TOGGLE);
+	model.AddActionRow(root, B_TRANSLATE("Reload"), MSG_NAV_RELOAD, "Ctrl+R");
+	model.AddActionRow(root, B_TRANSLATE("Stop"), MSG_NAV_STOP);
+	model.AddActionRow(root, B_TRANSLATE("Home"), MSG_NAV_HOME, "Ctrl+H");
+	model.AddActionRow(root, B_TRANSLATE("Reader Mode"), MSG_READER_TOGGLE);
 	model.AddSeparatorRow(root);
 
-	model.AddActionRow(root, "Zoom In", MSG_ZOOM_IN, "Ctrl++");
-	model.AddActionRow(root, "Zoom Out", MSG_ZOOM_OUT, "Ctrl+-");
-	model.AddActionRow(root, "Reset Zoom", MSG_ZOOM_RESET, "Ctrl+0");
+	model.AddActionRow(root, B_TRANSLATE("Zoom In"), MSG_ZOOM_IN, "Ctrl++");
+	model.AddActionRow(root, B_TRANSLATE("Zoom Out"), MSG_ZOOM_OUT, "Ctrl+-");
+	model.AddActionRow(root, B_TRANSLATE("Reset Zoom"),
+		MSG_ZOOM_RESET, "Ctrl+0");
 	model.AddSeparatorRow(root);
 
 
@@ -790,8 +801,8 @@ MainWindow::_ShowAppMenu(BPoint anchor, const BRect& toggle)
 	// doing the separating for the next group.
 	const std::vector<std::string>& entries = fHistory.Entries();
 	if (!entries.empty()) {
-		int32_t history = model.AddPage("History");
-		model.AddSubPageRow(root, "History", history);
+		int32_t history = model.AddPage(B_TRANSLATE("History"));
+		model.AddSubPageRow(root, B_TRANSLATE("History"), history);
 		for (size_t i = 0; i < entries.size(); i++) {
 			model.AddActionRow(history, entries[i].c_str(),
 				MSG_OPEN_URL, nullptr, entries[i].c_str());
@@ -800,15 +811,17 @@ MainWindow::_ShowAppMenu(BPoint anchor, const BRect& toggle)
 	}
 
 	BWebBookmarks* bookmarks = NetPlusApp::Bookmarks();
-	int32_t bookmarkPage = model.AddPage("Bookmarks");
-	model.AddSubPageRow(root, "Bookmarks", bookmarkPage);
-	model.AddActionRow(bookmarkPage, "Add Bookmark", MSG_BOOKMARK_ADD,
+	int32_t bookmarkPage = model.AddPage(B_TRANSLATE("Bookmarks"));
+	model.AddSubPageRow(root, B_TRANSLATE("Bookmarks"), bookmarkPage);
+	model.AddActionRow(bookmarkPage, B_TRANSLATE("Add Bookmark"),
+		MSG_BOOKMARK_ADD,
 		"Ctrl+D");
 	if (bookmarks->Count() > 0) {
 		// Same rule as History: the remove page only exists while
 		// there is a bookmark to remove.
-		int32_t removePage = model.AddPage("Remove Bookmark");
-		model.AddSubPageRow(bookmarkPage, "Remove Bookmark", removePage);
+		int32_t removePage = model.AddPage(B_TRANSLATE("Remove Bookmark"));
+		model.AddSubPageRow(bookmarkPage, B_TRANSLATE("Remove Bookmark"),
+			removePage);
 		model.AddSeparatorRow(bookmarkPage);
 		for (int32 i = 0; i < bookmarks->Count(); i++) {
 			model.AddActionRow(bookmarkPage, bookmarks->TitleAt(i),
@@ -820,7 +833,8 @@ MainWindow::_ShowAppMenu(BPoint anchor, const BRect& toggle)
 	model.AddSeparatorRow(root);
 
 	if (fManifest.IsValid()) {
-		model.AddActionRow(root, "Install as app", MSG_INSTALL_APP);
+		model.AddActionRow(root, B_TRANSLATE("Install as app"),
+			MSG_INSTALL_APP);
 		model.AddSeparatorRow(root);
 	}
 
@@ -839,8 +853,8 @@ MainWindow::_ShowAppMenu(BPoint anchor, const BRect& toggle)
 			bool offHere = extensions->IsDisabledOnSite(
 				info.id.c_str(), siteHost.c_str());
 			BString label(info.name.c_str());
-			label << (offHere ? " (off on this site)"
-				: " (on for this site)");
+			label << " " << (offHere ? B_TRANSLATE("(off on this site)")
+				: B_TRANSLATE("(on for this site)"));
 			model.AddActionRow(root, label.String(),
 				MSG_SITE_EXT_TOGGLE, NULL, info.id.c_str());
 			rows++;
@@ -849,11 +863,15 @@ MainWindow::_ShowAppMenu(BPoint anchor, const BRect& toggle)
 			model.AddSeparatorRow(root);
 	}
 
-	model.AddActionRow(root, "Downloads", MSG_SHOW_DOWNLOADS, "Ctrl+J");
-	model.AddActionRow(root, "Extensions" B_UTF8_ELLIPSIS, MSG_SHOW_EXTENSIONS);
-	model.AddActionRow(root, "Settings" B_UTF8_ELLIPSIS, MSG_SHOW_SETTINGS);
-	model.AddActionRow(root, "About NetPlus", B_ABOUT_REQUESTED);
-	model.AddActionRow(root, "Quit NetPlus", B_QUIT_REQUESTED, "Ctrl+Q");
+	model.AddActionRow(root, B_TRANSLATE("Downloads"),
+		MSG_SHOW_DOWNLOADS, "Ctrl+J");
+	model.AddActionRow(root, B_TRANSLATE("Extensions" B_UTF8_ELLIPSIS),
+		MSG_SHOW_EXTENSIONS);
+	model.AddActionRow(root, B_TRANSLATE("Settings" B_UTF8_ELLIPSIS),
+		MSG_SHOW_SETTINGS);
+	model.AddActionRow(root, B_TRANSLATE("About NetPlus"), B_ABOUT_REQUESTED);
+	model.AddActionRow(root, B_TRANSLATE("Quit NetPlus"),
+		B_QUIT_REQUESTED, "Ctrl+Q");
 
 	fAppMenu = new PanelMenu(model, BMessenger(this));
 	fAppMenuWindow = BMessenger(fAppMenu);
@@ -931,11 +949,11 @@ MainWindow::MessageReceived(BMessage* message)
 	switch (message->what) {
 		case B_ABOUT_REQUESTED:
 		{
-			BAlert* alert = new BAlert("About NetPlus",
-				"NetPlus Browser 0.7\n"
+			BAlert* alert = new BAlert(B_TRANSLATE("About NetPlus"),
+				B_TRANSLATE("NetPlus Browser 0.7\n"
 				"WPE WebKit + V\\OS\n"
-				"\nCopyright (c) Dario Casalinuovo",
-				"OK");
+				"\nCopyright (c) Dario Casalinuovo"),
+				B_TRANSLATE("OK"));
 			alert->Go(nullptr);
 			break;
 		}
@@ -1041,29 +1059,29 @@ MainWindow::MessageReceived(BMessage* message)
 			item->SetEnabled(false);
 			menu.AddItem(item);
 
-			const char* connection = "Local page";
+			const char* connection = B_TRANSLATE("Local page");
 			if (state == kUrlSecurityHttp)
-				connection = "Not encrypted (HTTP)";
+				connection = B_TRANSLATE("Not encrypted (HTTP)");
 			else if (state == kUrlSecurityHttps)
-				connection = "Encrypted (HTTPS)";
+				connection = B_TRANSLATE("Encrypted (HTTPS)");
 			else if (state == kUrlSecurityMixed)
-				connection = "Encrypted, with mixed content";
+				connection = B_TRANSLATE("Encrypted, with mixed content");
 			else if (state == kUrlSecurityCertError)
-				connection = "Certificate problem";
+				connection = B_TRANSLATE("Certificate problem");
 			item = new BMenuItem(connection, NULL);
 			item->SetEnabled(false);
 			menu.AddItem(item);
 
 			if (tls.hasCertificate) {
-				BString issuer("Issuer: ");
-				issuer << tls.issuerName.c_str();
+				BString issuer(B_TRANSLATE("Issuer: %issuer%"));
+				issuer.ReplaceFirst("%issuer%", tls.issuerName.c_str());
 				item = new BMenuItem(issuer.String(), NULL);
 				item->SetEnabled(false);
 				menu.AddItem(item);
 
-				BString valid("Valid: ");
-				valid << tls.validFrom.c_str() << " to "
-					<< tls.validUntil.c_str();
+				BString valid(B_TRANSLATE("Valid: %from% to %until%"));
+				valid.ReplaceFirst("%from%", tls.validFrom.c_str());
+				valid.ReplaceFirst("%until%", tls.validUntil.c_str());
 				item = new BMenuItem(valid.String(), NULL);
 				item->SetEnabled(false);
 				menu.AddItem(item);
@@ -1078,14 +1096,14 @@ MainWindow::MessageReceived(BMessage* message)
 
 			std::vector<std::string> labels = _PermissionLabels(bits);
 			for (size_t i = 0; i < labels.size(); i++) {
-				BString label("Revoke ");
-				label << labels[i].c_str();
+				BString label(B_TRANSLATE("Revoke %permission%"));
+				label.ReplaceFirst("%permission%", labels[i].c_str());
 				BMessage* revoke = new BMessage(MSG_SITE_REVOKE_PERM);
 				revoke->AddString("permission", labels[i].c_str());
 				menu.AddItem(new BMenuItem(label.String(), revoke));
 			}
 
-			menu.AddItem(new BMenuItem("Clear site data",
+			menu.AddItem(new BMenuItem(B_TRANSLATE("Clear site data"),
 				new BMessage(MSG_SITE_CLEAR_DATA)));
 			menu.Go(anchor);
 			break;
@@ -1331,8 +1349,8 @@ MainWindow::MessageReceived(BMessage* message)
 				&& title != nullptr && title[0] != '\0') {
 				// Installed apps keep the manifest name in the title bar.
 				if (!fPwaMode) {
-					BString windowTitle("NetPlus - ");
-					windowTitle << title;
+					BString windowTitle(B_TRANSLATE("NetPlus - %title%"));
+					windowTitle.ReplaceFirst("%title%", title);
 					SetTitle(windowTitle.String());
 				}
 				fHistory.SetTitle(fWebView->CurrentURL(), title);
@@ -1406,7 +1424,7 @@ MainWindow::MessageReceived(BMessage* message)
 		case B_WEB_PAGE_PROCESS_CRASHED:
 			if (fStatusBar != NULL)
 				fStatusBar->SetStatusText(
-					"The page crashed. Use Reload to try again.");
+					B_TRANSLATE("The page crashed. Use Reload to try again."));
 			_UpdateNavState();
 			break;
 
@@ -1662,12 +1680,13 @@ MainWindow::_StartInstall()
 	if (name.empty() || startUrl.empty())
 		return;
 
-	BString text("Install ");
-	text << name.c_str() << " as an app?\n\nStarts at: "
-		<< startUrl.c_str();
+	BString text(B_TRANSLATE("Install %name% as an app?\n\nStarts at: %url%"));
+	text.ReplaceFirst("%name%", name.c_str());
+	text.ReplaceFirst("%url%", startUrl.c_str());
 
-	BAlert* alert = new BAlert("Install app", text.String(), "Install",
-		"Cancel", NULL, B_WIDTH_AS_USUAL, B_INFO_ALERT);
+	BAlert* alert = new BAlert(B_TRANSLATE("Install app"), text.String(),
+		B_TRANSLATE("Install"), B_TRANSLATE("Cancel"), NULL, B_WIDTH_AS_USUAL,
+		B_INFO_ALERT);
 	alert->Go(new BInvoker(new BMessage(MSG_INSTALL_CONFIRM),
 		BMessenger(this)));
 }
@@ -1726,9 +1745,10 @@ MainWindow::_FinishInstall(const std::string& iconPath)
 		return;
 	}
 
-	BString done("Installed ");
-	done << name.c_str();
-	BAlert* alert = new BAlert("Install app", done.String(), "OK", NULL,
+	BString done(B_TRANSLATE("Installed %name%"));
+	done.ReplaceFirst("%name%", name.c_str());
+	BAlert* alert = new BAlert(B_TRANSLATE("Install app"), done.String(),
+		B_TRANSLATE("OK"), NULL,
 		NULL, B_WIDTH_AS_USUAL, B_INFO_ALERT);
 	alert->Go();
 }

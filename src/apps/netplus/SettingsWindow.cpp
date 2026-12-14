@@ -8,6 +8,7 @@
 #include "NetPlusMessages.h"
 #include "SettingsWindow.h"
 
+#include <Catalog.h>
 #include <Alert.h>
 #include <Button.h>
 #include <CheckBox.h>
@@ -29,6 +30,10 @@
 #include <cstdio>
 
 
+#undef B_TRANSLATION_CONTEXT
+#define B_TRANSLATION_CONTEXT "SettingsWindow"
+
+
 static const uint32 kMsgApply = 'stap';
 static const uint32 kMsgBrowse = 'stbr';
 static const uint32 kMsgBrowseDone = 'stbd';
@@ -40,10 +45,10 @@ static const struct {
 	const char*	label;
 	const char*	url;
 } kHomeChoices[] = {
-	{ "NetPlus start page", "vos-about:" },
+	{ B_TRANSLATE_MARK("NetPlus start page"), "vos-about:" },
 	{ "DuckDuckGo", "https://duckduckgo.com/" },
 	{ "Wikipedia", "https://www.wikipedia.org/" },
-	{ "Custom", NULL },
+	{ B_TRANSLATE_MARK("Custom"), NULL },
 };
 
 static SettingsWindow* sInstance = NULL;
@@ -66,7 +71,7 @@ SettingsWindow::ShowWindow(BRect frame)
 
 SettingsWindow::SettingsWindow(BRect frame)
 	:
-	BWindow(frame, "NetPlus Settings", B_TITLED_WINDOW,
+	BWindow(frame, B_TRANSLATE("NetPlus Settings"), B_TITLED_WINDOW,
 		B_NOT_MINIMIZABLE | B_NOT_RESIZABLE | B_AUTO_UPDATE_SIZE_LIMITS),
 	fHomepage(NULL),
 	fSearchEngine(NULL),
@@ -87,14 +92,16 @@ SettingsWindow::SettingsWindow(BRect frame)
 {
 	BPopUpMenu* homes = new BPopUpMenu("homes");
 	for (const auto& choice : kHomeChoices) {
-		BMenuItem* item = new BMenuItem(choice.label,
+		BMenuItem* item = new BMenuItem(B_TRANSLATE_NOCOLLECT(choice.label),
 			new BMessage(kMsgHomeChanged));
 		item->SetTarget(this);
 		homes->AddItem(item);
 	}
-	fHomeChoice = new BMenuField("Homepage", homes);
-	fHomepage = new BTextControl("Homepage URL", "", new BMessage(kMsgApply));
-	fCustomTemplate = new BTextControl("Custom search URL (%s = query)", "", new BMessage(kMsgApply));
+	fHomeChoice = new BMenuField(B_TRANSLATE("Homepage"), homes);
+	fHomepage = new BTextControl(B_TRANSLATE("Homepage URL"), "", new BMessage(kMsgApply));
+	fCustomTemplate = new BTextControl(
+		B_TRANSLATE("Custom search URL (%s = query)"), "",
+		new BMessage(kMsgApply));
 
 	BPopUpMenu* engines = new BPopUpMenu("engines");
 	const char* kEngines[] = {
@@ -107,32 +114,46 @@ SettingsWindow::SettingsWindow(BRect frame)
 		item->SetTarget(this);
 		engines->AddItem(item);
 	}
-	fSearchEngine = new BMenuField("Search engine", engines);
+	fSearchEngine = new BMenuField(B_TRANSLATE("Search engine"), engines);
 
-	fDownloadDir = new BTextControl("Download folder", "", new BMessage(kMsgApply));
-	fBrowseButton = new BButton("Browse", new BMessage(kMsgBrowse));
-	fAskDownload = new BCheckBox("Ask where to save each download", new BMessage(kMsgApply));
-	fJavaScript = new BCheckBox("Enable JavaScript", new BMessage(kMsgApply));
-	fImages = new BCheckBox("Load images", new BMessage(kMsgApply));
-	fUserAgentSuffix = new BTextControl("User-agent suffix", "", new BMessage(kMsgApply));
-	fBlockedDomains = new BTextControl("Blocked domains (comma list)", "", new BMessage(kMsgApply));
+	fDownloadDir = new BTextControl(B_TRANSLATE("Download folder"), "",
+		new BMessage(kMsgApply));
+	fBrowseButton = new BButton(B_TRANSLATE("Browse"), new BMessage(kMsgBrowse));
+	fAskDownload = new BCheckBox(
+		B_TRANSLATE("Ask where to save each download"),
+		new BMessage(kMsgApply));
+	fJavaScript = new BCheckBox(B_TRANSLATE("Enable JavaScript"),
+		new BMessage(kMsgApply));
+	fImages = new BCheckBox(B_TRANSLATE("Load images"),
+		new BMessage(kMsgApply));
+	fUserAgentSuffix = new BTextControl(B_TRANSLATE("User-agent suffix"), "",
+		new BMessage(kMsgApply));
+	fBlockedDomains = new BTextControl(
+		B_TRANSLATE("Blocked domains (comma list)"), "",
+		new BMessage(kMsgApply));
 	fPrivateBrowsing = new BCheckBox(
-		"Private browsing (no cookies or history kept)", new BMessage(kMsgApply));
-	fZoomDefault = new BTextControl("Default zoom (1.00 = 100%)", "", new BMessage(kMsgApply));
+		B_TRANSLATE("Private browsing (no cookies or history kept)"),
+		new BMessage(kMsgApply));
+	fZoomDefault = new BTextControl(
+		B_TRANSLATE("Default zoom (1.00 = 100%)"), "",
+		new BMessage(kMsgApply));
 	BPopUpMenu* autoplay = new BPopUpMenu("autoplay");
-	const char* kAutoplay[] = { "Allow", "Allow without sound", "Never" };
+	const char* kAutoplay[] = { B_TRANSLATE("Allow"),
+		B_TRANSLATE("Allow without sound"), B_TRANSLATE("Never") };
 	for (const char* name : kAutoplay)
 		autoplay->AddItem(new BMenuItem(name, new BMessage(kMsgApply)));
-	fAutoplay = new BMenuField("Media autoplay", autoplay);
+	fAutoplay = new BMenuField(B_TRANSLATE("Media autoplay"), autoplay);
 	BStringView* autoplayNote = new BStringView("autoplay note",
-		"Autoplay changes apply to new windows only.");
+		B_TRANSLATE("Autoplay changes apply to new windows only."));
 	autoplayNote->SetFont(be_plain_font);
 	autoplayNote->SetHighUIColor(B_PANEL_TEXT_COLOR, B_DARKEN_1_TINT);
-	fRestoreSession = new BCheckBox("Restore the last page on start", new BMessage(kMsgApply));
-	fClearDataButton = new BButton("Clear browsing data",
+	fRestoreSession = new BCheckBox(
+		B_TRANSLATE("Restore the last page on start"),
+		new BMessage(kMsgApply));
+	fClearDataButton = new BButton(B_TRANSLATE("Clear browsing data"),
 		new BMessage(kMsgClearData));
 
-	BButton* closeButton = new BButton("Close",
+	BButton* closeButton = new BButton(B_TRANSLATE("Close"),
 		new BMessage(B_QUIT_REQUESTED));
 
 	_LoadFromSettings();
@@ -343,14 +364,15 @@ SettingsWindow::MessageReceived(BMessage* message)
 
 		case kMsgClearData:
 		{
-			BAlert* confirm = new BAlert("Clear browsing data",
-				"Delete cookies, cache, local storage and history\n"
+			BAlert* confirm = new BAlert(B_TRANSLATE("Clear browsing data"),
+				B_TRANSLATE("Delete cookies, cache, local storage and history\n"
 				"for the shared profile? Open pages keep working;\n"
-				"sites will ask to log in again.", "Cancel", "Clear");
+				"sites will ask to log in again."), B_TRANSLATE("Cancel"),
+				B_TRANSLATE("Clear"));
 			if (confirm->Go() == 1) {
 				BWebView::ClearDefaultProfileData();
-				BAlert* done = new BAlert("Clear browsing data",
-					"Browsing data cleared.", "OK");
+				BAlert* done = new BAlert(B_TRANSLATE("Clear browsing data"),
+					B_TRANSLATE("Browsing data cleared."), B_TRANSLATE("OK"));
 				done->Go(NULL);
 			}
 			break;

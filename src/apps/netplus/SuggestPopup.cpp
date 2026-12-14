@@ -8,6 +8,7 @@
 #include "NetPlusMessages.h"
 #include "UrlInput.h"
 
+#include <Catalog.h>
 #include <Font.h>
 #include <InterfaceDefs.h>
 #include <LayoutBuilder.h>
@@ -23,11 +24,15 @@
 #include <math.h>
 
 
+#undef B_TRANSLATION_CONTEXT
+#define B_TRANSLATION_CONTEXT "SuggestPopup"
+
+
 static const float kRowInset = 6.0f;
 static const float kBorder = 1.0f;
 static const float kMinWidth = 200.0f;
 static const float kLabelPad = 4.0f;
-static const char* kEngineCaption = "Search with:";
+static const char* kEngineCaption = B_TRANSLATE_MARK("Search with:");
 
 
 // Per-channel linear mix between two colours.
@@ -169,7 +174,7 @@ SuggestPopupView::_EngineRect(int32_t index) const
 	// Label boxes left to right, after the caption.
 	float top = kBorder + fMatches.size() * _RowHeight();
 	float x = kBorder + kRowInset;
-	x += font.StringWidth(kEngineCaption) + kRowInset;
+	x += font.StringWidth(B_TRANSLATE_NOCOLLECT(kEngineCaption)) + kRowInset;
 
 	for (int32 i = 0; i <= index; i++) {
 		float width = font.StringWidth(SearchEngineAt(i).name)
@@ -315,7 +320,7 @@ SuggestPopupView::_DrawSearchRow(BRect bounds, rgb_color line)
 	rgb_color caption = _Blend(ui_color(B_MENU_BACKGROUND_COLOR), item,
 		0.65f);
 	SetHighColor(caption);
-	DrawString(kEngineCaption, BPoint(kBorder + kRowInset, y));
+	DrawString(B_TRANSLATE_NOCOLLECT(kEngineCaption), BPoint(kBorder + kRowInset, y));
 
 	// One label per engine; the current one is bold, the one under
 	// the pointer sits on the selected background.
@@ -388,9 +393,9 @@ SuggestPopupView::Draw(BRect updateRect)
 		url = _Blend(background, title, 0.65f);
 
 		if (match.kind == kSuggestSearch) {
-			std::string label = "Search for \"";
-			label += match.text;
-			label += "\"";
+			BString searchLabel(B_TRANSLATE("Search for \"%text%\""));
+			searchLabel.ReplaceFirst("%text%", match.text.c_str());
+			std::string label = searchLabel.String();
 			// One line, centered in the row.
 			BPoint where(rowRect.left + kRowInset,
 				y + (lineHeight + kRowInset) / 2 + metrics.ascent);
@@ -399,8 +404,9 @@ SuggestPopupView::Draw(BRect updateRect)
 		} else {
 			std::string titleText = match.title;
 			if (match.kind == kSuggestWindow) {
-				titleText = "Switch to window: ";
-				titleText += match.title;
+				BString switchLabel(B_TRANSLATE("Switch to window: %title%"));
+				switchLabel.ReplaceFirst("%title%", match.title.c_str());
+				titleText = switchLabel.String();
 			}
 			SetHighColor(title);
 			DrawString(titleText.c_str(),

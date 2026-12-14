@@ -441,6 +441,10 @@ BEntry::SetTo(const entry_ref* ref, bool traverse)
 	// open the directory and let set() do the rest
 	int dirFD = _kern_open_dir_entry_ref(ref->vdevice(), ref->vdirectory(), NULL);
 
+	// A directory we may search but not read still resolves entries.
+	if (dirFD == B_PERMISSION_DENIED && ref->is_virtual())
+		dirFD = BPrivate::VRefCache::OpenPath((vref_id)ref->vdirectory());
+
 	if (dirFD < 0)
 		return (fCStatus = dirFD);
 	return (fCStatus = _SetTo(dirFD, ref->name, traverse));

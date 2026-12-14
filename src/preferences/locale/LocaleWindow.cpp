@@ -201,6 +201,8 @@ LocaleWindow::LocaleWindow()
 		.AddGroup(B_VERTICAL)
 			.Add(new BStringView("", B_TRANSLATE("Preferred languages")))
 			.Add(scrollViewEnabled)
+			.Add(new BStringView("", B_TRANSLATE("Other applications and new "
+				"shells use this at next login.")))
 			.End()
 		.SetInsets(B_USE_WINDOW_SPACING, B_USE_WINDOW_SPACING,
 			B_USE_WINDOW_SPACING, B_USE_DEFAULT_SPACING);
@@ -535,7 +537,6 @@ LocaleWindow::_PreferredLanguagesChanged()
 	MutableLocaleRoster::Default()->SetPreferredLanguages(&preferredLanguages);
 
 	_EnableDisableLanguages();
-	_SyncToLinuxLocale();
 }
 
 
@@ -650,7 +651,6 @@ LocaleWindow::_Defaults()
 	preferredLanguages.AddString("language", "en");
 	MutableLocaleRoster::Default()->SetPreferredLanguages(&preferredLanguages);
 	_SetPreferredLanguages(preferredLanguages);
-	_SyncToLinuxLocale();
 
 	BFormattingConventions conventions("en_US");
 	MutableLocaleRoster::Default()->SetDefaultFormattingConventions(
@@ -669,92 +669,3 @@ LocaleWindow::_Defaults()
  }
 
 
-// Maps an ICU language ID (zh_Hant_HK, pt_BR, de) to a glibc locale name.
-static BString
-linux_locale_for_language(const char* id)
-{
-	BString language;
-	BString script;
-	BString country;
-	int32 part = 0;
-	for (const char* p = id; ; p++) {
-		const char* end = strchr(p, '_');
-		BString token(p, end != NULL ? end - p : strlen(p));
-		if (part == 0)
-			language = token;
-		else if (token.Length() == 4)
-			script = token;
-		else if (token.Length() == 2 && country.IsEmpty())
-			country = token;
-		part++;
-		if (end == NULL)
-			break;
-		p = end;
-	}
-
-	if (country.IsEmpty()) {
-		if (language == "zh")
-			country = script == "Hant" ? "TW" : "CN";
-		else {
-			const char* c = NULL;
-			char c0 = tolower(language.ByteAt(0));
-			char c1 = tolower(language.ByteAt(1));
-			int key = (c0 << 8) | c1;
-			switch (key) {
-				case 'be': c = "BY"; break;
-				case 'cs': c = "CZ"; break;
-				case 'da': c = "DK"; break;
-				case 'el': c = "GR"; break;
-				case 'en': c = "GB"; break;
-				case 'hi': c = "IN"; break;
-				case 'ja': c = "JP"; break;
-				case 'ko': c = "KR"; break;
-				case 'nb': c = "NO"; break;
-				case 'pa': c = "PK"; break;
-				case 'sv': c = "SE"; break;
-				case 'uk': c = "UA"; break;
-				case 'de': case 'es': case 'fi': case 'fr': case 'hr':
-				case 'hu': case 'it': case 'lt': case 'nl': case 'pl':
-				case 'pt': case 'ro': case 'ru': case 'sk':
-					country = language;
-					country.ToUpper();
-					break;
-			}
-			if (c != NULL)
-				country = c;
-		}
-	} else if (language == "zh" && country == "MO") {
-		country = "HK";	// glibc has no zh_MO
-	}
-
-	BString result(language);
-	if (!country.IsEmpty())
-		result << "_" << country;
-	result << ".UTF-8";
-	return result;
-}
-
-
-void
-LocaleWindow::_SyncToLinuxLocale()
-{
-	BMessage preferredLanguages;
-	BLocaleRoster::Default()->GetPreferredLanguages(&preferredLanguages);
-
-	BString langCode;
-	if (preferredLanguages.FindString("language", 0, &langCode) != B_OK)
-		return;
-
-	BString linuxLocale = linux_locale_for_language(langCode.String());
-
-	BString content;
-	content.SetToFormat("LANG=%s\n", linuxLocale.String());
-
-	FILE* fp = fopen("/etc/default/locale", "w");
-	if (fp != NULL) {
-		fputs(content.String(), fp);
-		fclose(fp);
-	}
-
-	setenv("LANG", linuxLocale.String(), 1);
-}

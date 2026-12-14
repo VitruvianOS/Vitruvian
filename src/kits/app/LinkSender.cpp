@@ -246,6 +246,9 @@ LinkSender::Attach(const void *passedData, size_t passedSize)
 
 		data = &senderArea;
 
+		// fill the area first: it is no longer ours once it is transferred
+		memcpy(address, passedData, passedSize);
+
 		area_id areaID = senderArea;
 		senderArea = _kern_transfer_area(senderArea, &address,
 			B_ANY_ADDRESS, fTargetTeam);
@@ -254,8 +257,6 @@ LinkSender::Attach(const void *passedData, size_t passedSize)
 			delete_area(areaID);
 			return fCurrentStatus = senderArea;
 		}
-
-		memcpy(address, passedData, passedSize);
 	}
 
 	memcpy(fBuffer + fCurrentEnd, data, size);

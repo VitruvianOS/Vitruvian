@@ -839,8 +839,18 @@ _kern_transfer_area(area_id id, void** _address, uint32 addressSpec,
 	if (tr.ret != B_OK)
 		return tr.ret;
 
+	// The area now belongs to the target. Release what is left of it here, or
+	// every transfer leaves a mapping and a file descriptor behind.
+	if (BKernelPrivate::AreaPool::Get().Remove(id, local)) {
+		if (local.address && local.address != MAP_FAILED)
+			munmap(local.address, local.size);
+		if (local.memfd >= 0)
+			close(local.memfd);
+	}
+
+	// Its address in the target is not known here.
 	if (_address)
-		*_address = local.address;
+		*_address = NULL;
 
 	return tr.new_area;
 }

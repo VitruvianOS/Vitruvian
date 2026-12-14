@@ -225,7 +225,7 @@ control_character_for(int32 rawChar)
 
 static char*
 _BuildXtermPCFunctionKeySequence(char* dest, int destN, int32 modifiers, const char* prefix,
-	char first, char last)
+	const char* number, char last)
 {
 	// This helper function builds a sequence used specifically by Xterm-conforming terminals
 	// for encoding key modifiers (ctrl, alt, shift) used with arrow keys, Home/End, Ins/Del,
@@ -237,7 +237,7 @@ _BuildXtermPCFunctionKeySequence(char* dest, int destN, int32 modifiers, const c
 
 	if (!(ctrl || alt || shift)) {
 		if (last == '~')
-			snprintf(dest, destN, "%s%c%c", prefix, first, last);
+			snprintf(dest, destN, "%s%s%c", prefix, number, last);
 		else
 			snprintf(dest, destN, "%s%c", prefix, last);
 
@@ -248,7 +248,7 @@ _BuildXtermPCFunctionKeySequence(char* dest, int destN, int32 modifiers, const c
 	uint xtermModifiers = (ctrl + alt + shift) == 0 ? 0 : (ctrl << 2 | alt << 1 | shift) + 1;
 
 	// When a modifier is set, prefix is always CSI.
-	snprintf(dest, destN, "\033[%c;%u%c", first, xtermModifiers, last);
+	snprintf(dest, destN, "\033[%s;%u%c", number, xtermModifiers, last);
 	return dest;
 }
 
@@ -377,14 +377,14 @@ TermView::DefaultState::KeyDown(const char* bytes, int32 numBytes)
 		case B_LEFT_ARROW:
 			if (rawChar == B_LEFT_ARROW) {
 				toWrite = _BuildXtermPCFunctionKeySequence(outputBuffer, sizeof(outputBuffer),
-					wordMods, prefix, '1', 'D');
+					wordMods, prefix, "1", 'D');
 			}
 			break;
 
 		case B_RIGHT_ARROW:
 			if (rawChar == B_RIGHT_ARROW) {
 				toWrite = _BuildXtermPCFunctionKeySequence(outputBuffer, sizeof(outputBuffer),
-					wordMods, prefix, '1', 'C');
+					wordMods, prefix, "1", 'C');
 			}
 			break;
 
@@ -396,7 +396,7 @@ TermView::DefaultState::KeyDown(const char* bytes, int32 numBytes)
 
 			if (rawChar == B_UP_ARROW) {
 				toWrite = _BuildXtermPCFunctionKeySequence(outputBuffer, sizeof(outputBuffer),
-					keyMods, prefix, '1', 'A');
+					keyMods, prefix, "1", 'A');
 			}
 			break;
 
@@ -408,7 +408,7 @@ TermView::DefaultState::KeyDown(const char* bytes, int32 numBytes)
 
 			if (rawChar == B_DOWN_ARROW) {
 				toWrite = _BuildXtermPCFunctionKeySequence(outputBuffer, sizeof(outputBuffer),
-					keyMods, prefix, '1', 'B');
+					keyMods, prefix, "1", 'B');
 			}
 			break;
 
@@ -420,14 +420,14 @@ TermView::DefaultState::KeyDown(const char* bytes, int32 numBytes)
 		case B_HOME:
 			if (rawChar == B_HOME) {
 				toWrite = _BuildXtermPCFunctionKeySequence(outputBuffer, sizeof(outputBuffer),
-					keyMods, prefix, '1', 'H');
+					keyMods, prefix, "1", 'H');
 			}
 			break;
 
 		case B_END:
 			if (rawChar == B_END) {
 				toWrite = _BuildXtermPCFunctionKeySequence(outputBuffer, sizeof(outputBuffer),
-					keyMods, prefix, '1', 'F');
+					keyMods, prefix, "1", 'F');
 			}
 			break;
 
@@ -452,7 +452,12 @@ TermView::DefaultState::KeyDown(const char* bytes, int32 numBytes)
 		case B_FUNCTION_KEY:
 			for (int32 i = 0; i < 12; i++) {
 				if (key == function_keycode_table[i]) {
-					toWrite = function_key_char_table[i];
+					const function_key_sequence& sequence
+						= function_key_sequence_table[i];
+					toWrite = _BuildXtermPCFunctionKeySequence(outputBuffer,
+						sizeof(outputBuffer), keyMods,
+						sequence.final == '~' ? "\033[" : "\033O",
+						sequence.number, sequence.final);
 					break;
 				}
 			}

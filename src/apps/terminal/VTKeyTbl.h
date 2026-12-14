@@ -7,7 +7,13 @@
 
 
 extern int function_keycode_table[];
-extern char* function_key_char_table[];
+// Xterm sequence parts: F1-F4 end in P-S, F5-F12 are CSI <number> ~.
+typedef struct {
+	const char* number;
+	char final;
+} function_key_sequence;
+
+extern const function_key_sequence function_key_sequence_table[];
 
 
 #endif	// VT_KEY_TABLE_H

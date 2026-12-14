@@ -606,7 +606,7 @@ TestWindow::TestWindow()
 int
 main()
 {
-	BApplication app("application/x-vnd.Vitruvian-ArrowShapeTest");
+	BApplication app("application/x-vnd.vos-ArrowShapeTest");
 
 	TestWindow* window = new TestWindow();
 	window->Show();

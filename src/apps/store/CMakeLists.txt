@@ -41,4 +41,4 @@ install(FILES
 )
 
 # Last: early-returns when data/catalogs/apps/store is absent.
-DoCatalogs("x-vnd.Vitruvian-Store" apps/store)
+DoCatalogs("x-vnd.vos-Store" apps/store)

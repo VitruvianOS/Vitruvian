@@ -29,7 +29,7 @@
 
 
 const char* kSecurityReplicantName = "Security";
-const char* kSecuritySignature = "application/x-vnd.Vitruvian-Security";
+const char* kSecuritySignature = "application/x-vnd.vos-Security";
 
 static const bigtime_t kPollInterval = 30000000;
 

@@ -521,7 +521,7 @@ MainWindow::MessageReceived(BMessage* message)
 			// External links open in Net+.
 			int32 argc = 1;
 			const char* argv[] = { url };
-			be_roster->Launch("application/x-vnd.Vitruvian-NetPlus",
+			be_roster->Launch("application/x-vnd.vos-NetPlus",
 				argc, argv);
 			break;
 		}

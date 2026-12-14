@@ -379,7 +379,7 @@ StoreWindow::MessageReceived(BMessage* message)
 				int32 argc = 1;
 				const char* argv[] = { url };
 				be_roster->Launch(
-					"application/x-vnd.Vitruvian-NetPlus", argc,
+					"application/x-vnd.vos-NetPlus", argc,
 					argv);
 			}
 			break;

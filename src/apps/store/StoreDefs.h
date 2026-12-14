@@ -6,7 +6,7 @@
 #define _STORE_DEFS_H
 
 
-#define kStoreSignature "application/x-vnd.Vitruvian-Store"
+#define kStoreSignature "application/x-vnd.vos-Store"
 
 
 // Page -> C++ via the "store" script message handler. The payload is a

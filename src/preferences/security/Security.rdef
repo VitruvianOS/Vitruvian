@@ -1,7 +1,7 @@
-resource app_signature "application/x-vnd.Vitruvian-Security";
+resource app_signature "application/x-vnd.vos-Security";
 
 resource app_name_catalog_entry
-	"x-vnd.Vitruvian-Security:System name:Security";
+	"x-vnd.vos-Security:System name:Security";
 
 resource app_flags B_SINGLE_LAUNCH;
 

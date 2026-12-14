@@ -1,7 +1,7 @@
-resource app_signature "application/x-vnd.Vitruvian-Store";
+resource app_signature "application/x-vnd.vos-Store";
 
 resource app_name_catalog_entry
-	"x-vnd.Vitruvian-Store:System name:Store";
+	"x-vnd.vos-Store:System name:Store";
 
 resource app_version {
 	major  = 0,

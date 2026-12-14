@@ -5719,6 +5719,7 @@ bool
 BPoseView::FSNotification(const BMessage* message)
 {
 	node_ref itemNode;
+	bool hasItemNode = false;
 	dev_t device;
 	Model* targetModel = TargetModel();
 	TrackerSettings settings;
@@ -5802,7 +5803,8 @@ BPoseView::FSNotification(const BMessage* message)
 			break;
 
 		case B_ENTRY_REMOVED:
-			message->FindNodeRef("virtual:node", &itemNode);
+			hasItemNode = message->FindNodeRef("virtual:node", &itemNode)
+				== B_OK;
 
 			// our window itself may be deleted
 			// we must check to see if this comes as a query
@@ -5846,7 +5848,9 @@ BPoseView::FSNotification(const BMessage* message)
 
 				entry_ref dirRef;
 				const char* name;
-				if (pose == NULL
+				// With a node to match, a pose with the same name may be
+				// another file.
+				if (pose == NULL && !hasItemNode
 					&& message->FindString("name", &name) == B_OK
 					&& name != NULL && name[0] != '\0'
 					&& message->FindRef("virtual:directory", &dirRef)

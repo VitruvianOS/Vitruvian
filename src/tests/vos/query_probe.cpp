@@ -93,15 +93,14 @@ static void probe_predicates()
 		CHECK(err == B_OK || err == B_NOT_SUPPORTED, label);
 	}
 
-	/* Phase-2 operators must be rejected (B_BAD_VALUE / B_NOT_SUPPORTED). */
+	/* Comparison operators are accepted. */
 	{
 		BQuery query;
 		query.SetVolume(&volume);
-		status_t err = query.SetPredicate("(name!=\"x\")");
+		status_t err = query.SetPredicate("((name!=\"x\")&&(size>=0))");
 		if (err == B_OK)
 			err = query.Fetch();
-		CHECK(err == B_BAD_VALUE || err == B_NOT_SUPPORTED,
-			"phase-2 != rejected");
+		CHECK(err == B_OK, "comparison operators accepted");
 	}
 }
 
@@ -125,11 +124,8 @@ static void probe_fetch_chain()
 
 	int refs = 0;
 	BEntry entry;
-	while (query.GetNextEntry(&entry) == B_OK) {
+	while (query.GetNextEntry(&entry) == B_OK)
 		refs++;
-		if (refs > 1000)
-			break;
-	}
 	printf("INFO  fetch-chain: %d entries\n", refs);
 	CHECK(query.GetNextEntry(&entry) == B_ENTRY_NOT_FOUND,
 		"fetch-chain eof");
@@ -523,8 +519,8 @@ static void probe_vref_refs()
 
 	// The BDirectory-produced ref is the identity baseline.
 	BDirectory deepDir(deep);
-	entry_ref dirRef;
-	CHECK(deepDir.GetRef(&dirRef) == B_OK, "vref-refs baseline dir ref");
+	node_ref dirNode;
+	CHECK(deepDir.GetNodeRef(&dirNode) == B_OK, "vref-refs baseline dir ref");
 
 	BQuery query;
 	query.SetVolume(&volume);
@@ -544,8 +540,7 @@ static void probe_vref_refs()
 	CHECK(err == B_OK, "vref-refs GetNextRef");
 	if (err == B_OK) {
 		CHECK(queryRef.is_virtual(), "vref-refs ref is virtual");
-		CHECK(queryRef == entry_ref(dirRef.vdevice(), dirRef.vdirectory(),
-			"hit.txt"),
+		CHECK(queryRef == entry_ref(dirNode.device(), dirNode.node(), "hit.txt"),
 			"vref-refs equals BDirectory-produced ref");
 
 		BEntry hitEntry(&queryRef);
@@ -572,11 +567,11 @@ static void probe_vref_refs()
 
 		// Compare against a fresh BDirectory ref under the new name.
 		BDirectory movedParent(moved);
-		entry_ref parentRef;
-		if (movedParent.GetRef(&parentRef) == B_OK)
+		node_ref parentNode;
+		if (movedParent.GetNodeRef(&parentNode) == B_OK)
 			CHECK(queryRef
-				== entry_ref(parentRef.vdevice(),
-					parentRef.vdirectory(), "hit.txt"),
+				== entry_ref(parentNode.device(), parentNode.node(),
+					"hit.txt"),
 				"vref-refs still equal after rename");
 	}
 

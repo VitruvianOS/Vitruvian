@@ -1,7 +1,6 @@
 <p align="center">
   <img src="https://v-os.dev/img/vos-mark.svg" width="120" alt="V\OS">
 </p>
-<img src="https://numerio.goatcounter.com/count?p=/vitruvian-readme" alt="" width="0" height="0">
 
 **Vitruvian** (VitruvianOS, or just **V\OS**) is an operating system that brings the simplicity of a modern BeOS inspired system and the power of Linux to modern hardware.
 
@@ -22,7 +21,7 @@ We ship custom kernel modules and, on amd64, a PREEMPT_RT kernel to keep latency
 
 Images boot from ext4, and the live ISO uses SquashFS. XFS and Btrfs also work.
 
-Release images are built for amd64 and arm64, and the arm64 ones include the Raspberry Pi 4 and 5. There's a riscv64 port in the nightly builds. See the [boards site](https://boards.v-os.dev/) for the full list.
+Release images are built for amd64 and arm64, and the arm64 ones include the Raspberry Pi 4 and 5. riscv64 images are built weekly. See the [boards site](https://boards.v-os.dev/) for the full list, and the [0.7.0 release notes](https://v-os.dev/news/vitruvian-0.7.0/) for what is new.
 
 ### Nexus
 

@@ -231,6 +231,20 @@ struct ModesetGuard {
 }
 
 
+// NVIDIA's driver stops updating a screen ("Flip event timeout") shortly after a
+// window is put on an overlay plane, and the machine hangs: use none there.
+static bool
+overlay_planes_usable(int fd)
+{
+	drmVersionPtr version = drmGetVersion(fd);
+	const bool nvidia = version != NULL && version->name != NULL
+		&& strcmp(version->name, "nvidia-drm") == 0;
+	if (version != NULL)
+		drmFreeVersion(version);
+	return !nvidia;
+}
+
+
 // New dumb and render buffers come back uninitialized, often holding the
 // previous rotation; fill opaque black (cursor blending assumes alpha 255).
 static void
@@ -7042,7 +7056,8 @@ DrmHWInterface::_DiscoverProperties()
 			} else if (typeValue == DRM_PLANE_TYPE_CURSOR && !fCursorPlaneId) {
 				fCursorPlaneId = planes->planes[i];
 				_DiscoverPlaneProps(fFd, planes->planes[i], fCursorPlaneProps);
-			} else if (typeValue == DRM_PLANE_TYPE_OVERLAY) {
+			} else if (typeValue == DRM_PLANE_TYPE_OVERLAY
+					&& overlay_planes_usable(fFd)) {
 				_DiscoverPlaneProps(fFd, planes->planes[i], info.props);
 				_ReadInFormats(fFd, planes->planes[i], &info.modifiers);
 				info.formats.assign(plane->formats,
@@ -8493,6 +8508,12 @@ DrmHWInterface::_DiscoverOutputPlanes(Output* output)
 	}
 	if (crtcIdx < 0)
 		return;
+
+	if (!overlay_planes_usable(output->fd)) {
+		fprintf(stderr, "DRM: connector %u: overlay planes not used on nvidia-drm\n",
+			(unsigned)output->connector);
+		return;
+	}
 
 	std::vector<OverlayPlaneInfo> found;
 	drmModePlaneResPtr planes = drmModeGetPlaneResources(output->fd);

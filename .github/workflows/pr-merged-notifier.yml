@@ -1,7 +1,9 @@
 name: Notify Chat on PR and release
 
 on:
-  pull_request:
+  # pull_request_target: fork PRs get the secrets and need no manual approval.
+  # Safe because no job checks out or runs PR code, only event metadata is read.
+  pull_request_target:
     types: [opened, closed]
   release:
     types: [published]
@@ -12,7 +14,7 @@ permissions:
 
 jobs:
   notify-telegram:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request_target'
     runs-on: ubuntu-latest
     steps:
       - name: Build Telegram message

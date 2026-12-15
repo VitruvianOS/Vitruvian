@@ -370,12 +370,13 @@ BQuery::GetNextRef(entry_ref* ref)
 			}
 		}
 		if (error == B_OK) {
-			*ref = entry_ref(fQueryFd, entry->d_name);
-			#ifndef __VOS__
-			ref->device = entry->d_pdev;
-			ref->directory = entry->d_pino;
-			error = ref->set_name(entry->d_name);
-			#endif
+			// The kernel mints one vref per result for the
+			// parent directory and hands its id over in d_ino;
+			// the ref resolves exactly like a BDirectory ref.
+			*ref = entry_ref(get_vref_dev(), (ino_t)entry->d_ino,
+				entry->d_name);
+			if (ref->init_check() != B_OK)
+				error = B_ERROR;
 		}
 	}
 	return error;

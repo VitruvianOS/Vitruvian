@@ -40,6 +40,7 @@ All rights reserved.
 #include <stdio.h>
 #include <string.h>
 #include <errno.h>
+#include <fs_index.h>
 #include <SupportDefs.h>
 
 #include <AppFileInfo.h>
@@ -688,7 +689,15 @@ TQueryWalker::TQueryWalker(const char* predicate)
 	fVosAcceptAny = false;
 	fVosAllowedSigs = new BObjectList<BString, true>(20);
 	fVosDirIndex = 0;
-	if (predicate != NULL && strstr(predicate, "BEOS:APP_SIG") != NULL) {
+	// Without a signature index the query walks the whole boot volume;
+	// scanning the app dirs is cheaper.
+	BVolume bootVolume;
+	index_info indexInfo;
+	if (predicate != NULL && strstr(predicate, "BEOS:APP_SIG") != NULL
+		&& BVolumeRoster().GetBootVolume(&bootVolume) == B_OK
+		&& (!bootVolume.KnowsQuery()
+			|| fs_stat_index(bootVolume.Device(), "BEOS:APP_SIG",
+				&indexInfo) != 0)) {
 		fVosAppScan = true;
 		parse_app_sig_predicate(predicate, fVosAllowedSigs, &fVosAcceptAny);
 		fVosCurrentDir.SetTo(kVosAppScanDirs[0]);

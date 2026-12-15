@@ -1703,7 +1703,9 @@ PathHandler::_AddNode(const node_ref& nodeRef, bool isDirectory, bool notify,
 	ObjectDeleter<Node> nodeDeleter(node);
 
 	// start watching (don't do that for the base node, since we watch it
-	// already via fBaseAncestor)
+	// already via fBaseAncestor). A permission failure (EACCES/EPERM,
+	// for example a subdirectory the opener cannot watch) returns the
+	// error to the caller, which skips this node and keeps siblings.
 	if (nodeRef != fBaseAncestor->NodeRef()) {
 		uint32 flags = (fFlags & WATCH_NODE_FLAG_MASK) | B_WATCH_DIRECTORY;
 		status_t error = sWatchingInterface->WatchNode(&nodeRef, flags, this);

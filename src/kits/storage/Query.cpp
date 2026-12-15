@@ -375,8 +375,10 @@ BQuery::GetNextRef(entry_ref* ref)
 			// the ref resolves exactly like a BDirectory ref.
 			*ref = entry_ref(get_vref_dev(), (ino_t)entry->d_ino,
 				entry->d_name);
-			if (ref->init_check() != B_OK)
-				error = B_ERROR;
+			// Keep the real cause: an unresolvable parent (for
+			// example a directory the opener can no longer reach)
+			// arrives as B_NOT_ALLOWED from the vref layer.
+			error = ref->init_check();
 		}
 	}
 	return error;
@@ -385,6 +387,18 @@ BQuery::GetNextRef(entry_ref* ref)
 
 // Fill out up to count entries into the array of dirent structs pointed
 // to by buffer.
+//
+// Ref model (V\OS): d_ino carries the kernel vref id of the result's
+// PARENT DIRECTORY, not the node's inode. The kernel reuses one vref
+// per distinct (dev, ino) directory per query handle, drops its own
+// ref at query close, and grants the opener's team a keyed slot for
+// each; VRefCache holds one anchor slot per id with a soft refcount,
+// so refs kept after this BQuery dies stay resolvable while the
+// process holds them, and vref id generations stop a stale id from
+// naming a recycled slot. Callers that treat d_ino as a node identity
+// (sorting, duplicate detection) sort by parent; use GetNextRef for
+// node identity. A parent the opener cannot open any more resolves to
+// B_NOT_ALLOWED; skip the entry.
 int32
 BQuery::GetNextDirents(struct dirent* buffer, size_t length, int32 count)
 {

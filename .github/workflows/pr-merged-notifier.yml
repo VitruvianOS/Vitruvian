@@ -4,6 +4,7 @@ on:
   # pull_request_target: fork PRs get the secrets and need no manual approval.
   # Safe because no job checks out or runs PR code, only event metadata is read.
   pull_request_target:
+    branches: [master]
     types: [opened, closed]
   release:
     types: [published]

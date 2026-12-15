@@ -1525,7 +1525,9 @@ BPoseView::AddPosesTask(void* castToParams)
 
 	node_ref cachedDirNode;
 	BEntry parentEntry(&ref);
+	// A query window's ref is the query file, not the results' parent.
 	bool dirNodeValid = parentEntry.InitCheck() == B_OK
+		&& parentEntry.IsDirectory()
 		&& parentEntry.GetNodeRef(&cachedDirNode) == B_OK;
 
 	try {

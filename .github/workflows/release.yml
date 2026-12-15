@@ -10,8 +10,9 @@
 name: Attach release images from Factory
 
 on:
-  release:
-    types: [published]
+  # No release trigger: release images are built and attached outside this
+  # repository, so publishing a release must not add Factory images to it.
+  # Kept as a manual fallback only.
   # A release event runs the workflow from the tagged commit, so a fix
   # here only reaches an existing release through this.
   workflow_dispatch:

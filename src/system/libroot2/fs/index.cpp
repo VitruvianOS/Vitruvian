@@ -9,9 +9,12 @@
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <stddef.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/ioctl.h>
+#include <sys/syscall.h>
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <unistd.h>
@@ -142,6 +145,15 @@ fs_stat_index(dev_t device, const char *name, struct index_info *indexInfo)
 }
 
 
+struct index_dir {
+	int				fd;
+	size_t			pos;
+	size_t			len;
+	struct dirent	entry;
+	char			buf[4096];
+};
+
+
 extern "C" DIR *
 fs_open_index_dir(dev_t device)
 {
@@ -164,11 +176,14 @@ fs_open_index_dir(dev_t device)
 	if (dirFd < 0)
 		return NULL;
 
-	DIR *dir = fdopendir(dirFd);
-	if (dir == NULL)
+	index_dir* dir = (index_dir*)calloc(1, sizeof(index_dir));
+	if (dir == NULL) {
 		close(dirFd);
-
-	return dir;
+		errno = ENOMEM;
+		return NULL;
+	}
+	dir->fd = dirFd;
+	return (DIR*)dir;
 }
 
 
@@ -177,7 +192,10 @@ fs_close_index_dir(DIR *dir)
 {
 	if (dir == NULL)
 		return B_BAD_VALUE;
-	return closedir(dir);
+	index_dir* d = (index_dir*)dir;
+	int ret = close(d->fd);
+	free(d);
+	return ret;
 }
 
 
@@ -186,13 +204,38 @@ fs_read_index_dir(DIR *dir)
 {
 	if (dir == NULL)
 		return NULL;
-	return readdir(dir);
+	index_dir* d = (index_dir*)dir;
+	for (;;) {
+		if (d->pos >= d->len) {
+			long n = syscall(SYS_getdents64, d->fd, d->buf, sizeof(d->buf));
+			if (n <= 0)
+				return NULL;
+			d->len = (size_t)n;
+			d->pos = 0;
+		}
+		struct dirent* src = (struct dirent*)(d->buf + d->pos);
+		d->pos += src->d_reclen;
+		if (strcmp(src->d_name, ".") == 0 || strcmp(src->d_name, "..") == 0)
+			continue;
+		size_t nameLen = strnlen(src->d_name, sizeof(d->entry.d_name) - 1);
+		d->entry.d_ino = src->d_ino;
+		d->entry.d_off = src->d_off;
+		d->entry.d_reclen = sizeof(d->entry);
+		d->entry.d_type = src->d_type;
+		memcpy(d->entry.d_name, src->d_name, nameLen);
+		d->entry.d_name[nameLen] = '\0';
+		return &d->entry;
+	}
 }
 
 
 extern "C" void
 fs_rewind_index_dir(DIR *dir)
 {
-	if (dir != NULL)
-		rewinddir(dir);
+	if (dir == NULL)
+		return;
+	index_dir* d = (index_dir*)dir;
+	lseek(d->fd, 0, SEEK_SET);
+	d->pos = 0;
+	d->len = 0;
 }

@@ -45,8 +45,10 @@ open_volume_root_for_dev(dev_t dev)
 		errno = ENODEV;
 		return -1;
 	}
+	// A real directory fd: the nexus index ioctls use fget, which
+	// refuses O_PATH descriptors.
 	int volFd = open(e.mount_point.String(),
-		O_PATH | O_DIRECTORY | O_CLOEXEC);
+		O_RDONLY | O_DIRECTORY | O_CLOEXEC);
 	if (volFd < 0)
 		errno = ENODEV;
 	return volFd;

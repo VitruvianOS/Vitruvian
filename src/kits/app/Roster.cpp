@@ -402,53 +402,6 @@ query_for_app(const char* signature, entry_ref* appRef)
 			break;
 	}
 
-#ifdef __VOS__
-	// Vitruvian fast path: the kernel-side query is currently a depth-5
-	// recursive scan (correct but too slow for interactive app launch).
-	// Hardcoded-paths fallback as the fast common case. Drop once BQuery
-	// is the only path.
-	if (error != B_OK && signature != NULL) {
-		const char* searchPaths[] = {
-			"/system/apps",
-			"/system/preferences",
-			"/system/demos",
-			"/system/servers",
-			"/system",
-			"/system/lib",
-			"/system/bin",
-			NULL
-		};
-
-		for (int i = 0; searchPaths[i] != NULL; i++) {
-			BDirectory dir(searchPaths[i]);
-			if (dir.InitCheck() != B_OK)
-				continue;
-
-			entry_ref ref;
-			BEntry entry;
-			while (dir.GetNextEntry(&entry) == B_OK) {
-				if (entry.GetRef(&ref) != B_OK)
-					continue;
-
-				BFile file(&ref, B_READ_ONLY);
-				BAppFileInfo appFileInfo(&file);
-				if (appFileInfo.InitCheck() != B_OK)
-					continue;
-
-				char fileSig[B_MIME_TYPE_LENGTH];
-				if (appFileInfo.GetSignature(fileSig) != B_OK)
-					continue;
-
-				if (strcasecmp(fileSig, signature) == 0
-					&& can_app_be_used(&ref) == B_OK) {
-					*appRef = ref;
-					return B_OK;
-				}
-			}
-		}
-	}
-#endif
-
 	return error;
 }
 
@@ -2592,14 +2545,6 @@ BRoster::_TranslateType(const char* mimeType, BMimeType* appMeta,
 			if (type.GetPreferredApp(primarySignature) != B_OK) {
 				// The type is installed, but has no preferred app.
 				primarySignature[0] = '\0';
-#ifdef __VOS__
-				// No BQuery fallback; for application/* types the sig IS
-				// the app, so seed primarySignature and let GetAppHint resolve.
-				if (strncmp(mimeType, "application/", 12) == 0) {
-					strlcpy(primarySignature, mimeType,
-						sizeof(primarySignature));
-				}
-#endif
 			} else if (!strcmp(primarySignature, secondarySignature)) {
 				// Both types have the same preferred app, there is
 				// no point in testing it twice.

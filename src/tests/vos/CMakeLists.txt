@@ -64,3 +64,14 @@ UsePrivateHeaders(test_printcups print interface support)
 
 #UsePrivateHeaders(test_node_monitor kernel)
 #UsePrivateHeaders(test_node_monitor2 kernel)
+
+# Nexus query probe harness (predicate shapes, fetch chain, cold-scan
+# timing, non-query volumes, live updates, index round-trip, ordered
+# index path, vref round-trip). VM-guarded: needs the nexus modules
+# and a query-capable volume.
+Application(query_probe
+	SOURCES query_probe.cpp
+	LIBS be shared)
+UsePrivateHeaders(query_probe shared)
+target_include_directories(query_probe PRIVATE
+	${CMAKE_SOURCE_DIR}/src/system/kernel/nexus)

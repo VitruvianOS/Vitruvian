@@ -2189,13 +2189,36 @@ x_client_pending()
 		x_start_server();
 		return;
 	}
-	x_alert_missing_server();
 	int flags = fcntl(sXSocket, F_GETFL);
 	fcntl(sXSocket, F_SETFL, flags | O_NONBLOCK);
+	bool alert = false;
 	int fd;
-	while ((fd = accept4(sXSocket, NULL, NULL, SOCK_CLOEXEC)) >= 0)
+	while ((fd = accept4(sXSocket, NULL, NULL, SOCK_CLOEXEC)) >= 0) {
+		char comm[64] = "?";
+		struct ucred cred = {};
+		socklen_t len = sizeof(cred);
+		if (getsockopt(fd, SOL_SOCKET, SO_PEERCRED, &cred, &len) == 0) {
+			char path[32];
+			snprintf(path, sizeof(path), "/proc/%d/comm", (int)cred.pid);
+			FILE* f = fopen(path, "r");
+			if (f != NULL) {
+				if (fgets(comm, sizeof(comm), f) != NULL)
+					comm[strcspn(comm, "\n")] = '\0';
+				fclose(f);
+			}
+		}
+		// The GStreamer plugin scanner constructs every frei0r effect while
+		// it rebuilds the registry, and some of them probe the display.
+		bool probe = strcmp(comm, "gst-plugin-scan") == 0;
+		printf("janus_session: refused X client %s pid=%d%s\n", comm,
+			(int)cred.pid, probe ? " (probe)" : "");
+		if (!probe)
+			alert = true;
 		close(fd);
+	}
 	fcntl(sXSocket, F_SETFL, flags);
+	if (alert)
+		x_alert_missing_server();
 }
 
 

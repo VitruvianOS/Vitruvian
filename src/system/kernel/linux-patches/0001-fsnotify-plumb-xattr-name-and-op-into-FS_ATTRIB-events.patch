@@ -1,0 +1,258 @@
+From: VOS Kernel Team <b.vitruvio@gmail.com>
+Subject: [PATCH] fsnotify: plumb xattr name and op into FS_ATTRIB events
+
+Sketch: re-splice against the kernel tree it is built for and
+compile there. Context lines were taken from upstream
+master (2026-10); 6.12 (the dkms matrix floor) has the same
+send_to_group / fsnotify_ops structure.
+
+Today fsnotify fires FS_ATTRIB for setxattr()/removexattr() with no
+memory of which xattr changed. Consumers that need the name (e.g. the
+VOS nexus node-monitor/live-query fan-out) therefore cannot serve
+foreign writers precisely: the name only exists on the in-band ioctl
+path (nexus_nm_notify_xattr).
+
+This patch adds an opt-in payload enrichment:
+
+  * new data type FSNOTIFY_EVENT_XATTR carrying
+	struct fsnotify_xattr_event { inode, name, op };
+  * new mark flag FSNOTIFY_MARK_FLAG_WANT_XATTR; a group receives the
+    enriched shape ONLY when one of its own marks carries the flag;
+    every other group is downgraded, inside send_to_group(), to the
+    byte-identical pre-patch (data=inode, FSNOTIFY_EVENT_INODE) shape;
+  * the name pointer is borrowed for the duration of the dispatch call
+    (same lifetime contract as the file_name qstr); no allocation, no
+    copy, no new latency on any other fsnotify op;
+  * the flag test rides the existing per-group marks_mask walk in
+    send_to_group(), so the non-subscriber cost is one bit OR and one
+    predictable branch per group per event.
+
+No in-tree listener changes are required: inotify/fanotify groups do
+not set the flag, so they never observe the new data type. A userspace
+ABI follow-up (IN_XATTR / FAN_XATTR mask bits, name in the userspace
+record) is intentionally out of scope for this backend-only patch.
+
+fsnotify_xattr() gains name+op parameters; the only emit points are
+the vfs_{set,remove}xattr() success paths in fs/xattr.c; the same
+sites that emit FS_ATTRIB today, so event cardinality is unchanged
+(one FS_ATTRIB per xattr op, as since 2.6.12).
+
+---
+ include/linux/fsnotify.h        |  8 ++++-
+ include/linux/fsnotify_backend.h | 32 ++++++++++++++++++++++++++++++-
+ fs/notify/fsnotify.c            | 15 ++++++++++++--
+ fs/xattr.c                      |  6 ++++-
+ 4 files changed, 55 insertions(+), 6 deletions(-)
+
+diff --git a/include/linux/fsnotify_backend.h b/include/linux/fsnotify_backend.h
+index f9e2c6cd0f70..111111111111 100644
+--- a/include/linux/fsnotify_backend.h
++++ b/include/linux/fsnotify_backend.h
+@@ along the master layout fetched 2026-10 @@
+ /*
+  * fsnotify event data types; add one more consumer-visible payload
+  * shape for xattr operations. Only groups that opt in via
+  * FSNOTIFY_MARK_FLAG_WANT_XATTR ever see this type; everyone else is
+  * downgraded back to FSNOTIFY_EVENT_INODE by send_to_group().
+  */
++#define FSNOTIFY_EVENT_XATTR	4
++
++/* xattr op carried in the enriched payload */
++enum fsnotify_xattr_op {
++	FSNOTIFY_XATTR_SET = 1,
++	FSNOTIFY_XATTR_REMOVE = 2,
++};
++
++/*
++ * Enriched payload for FS_ATTRIB events emitted by fsnotify_xattr().
++ * @inode:	the inode whose xattr changed
++ * @name:	borrowed xattr name, valid only for the dispatch call
++ *		(same lifetime contract as fsnotify's file_name qstr)
++ * @op:	FSNOTIFY_XATTR_SET or _REMOVE
++ */
++struct fsnotify_xattr_event {
++	struct inode	*inode;
++	const char	*name;
++	u32		op;
++};
+
+ /*
+  * Each group much define these ops.  The fsnotify infrastructure will
+  * call these operations for each relevant fs event.
+  */
+ struct fsnotify_ops {
+ 	int (*handle_event)(struct fsnotify_group *group, u32 mask,
+ 			    const void *data, int data_type, struct inode *dir,
+ 			    const struct qstr *file_name, u32 cookie,
+ 			    struct fsnotify_iter_info *iter_info);
+@@ -fsnotify_mark_flags (next free bit; layout from master) @@
+-#define FSNOTIFY_MARK_FLAG_INODE	0x00000001 /* mark is on an inode */
+-#define FSNOTIFY_MARK_FLAG_VFSMOUNT	0x00000002 /* mark is on a mount */
+-#define FSNOTIFY_MARK_FLAG_SB		0x00000004 /* mark is on a sb */
+-#define FSNOTIFY_MARK_FLAG_IGNORED_SURV_MODIFY 0x00000008
+-#define FSNOTIFY_MARK_FLAG_HAS_LAST_EVENT 0x00000010
+-#define FSNOTIFY_MARK_FLAG_EXCL_UNLINK	0x00000020
+-#define FSNOTIFY_MARK_FLAG_ONESHOT	0x00000040
+-#define FSNOTIFY_MARK_FLAG_ATTACHED	0x00000080
++#define FSNOTIFY_MARK_FLAG_INODE	0x00000001 /* mark is on an inode */
++#define FSNOTIFY_MARK_FLAG_VFSMOUNT	0x00000002 /* mark is on a mount */
++#define FSNOTIFY_MARK_FLAG_SB		0x00000004 /* mark is on a sb */
++#define FSNOTIFY_MARK_FLAG_IGNORED_SURV_MODIFY 0x00000008
++#define FSNOTIFY_MARK_FLAG_HAS_LAST_EVENT 0x00000010
++#define FSNOTIFY_MARK_FLAG_EXCL_UNLINK	0x00000020
++#define FSNOTIFY_MARK_FLAG_ONESHOT	0x00000040
++#define FSNOTIFY_MARK_FLAG_ATTACHED	0x00000080
++#define FSNOTIFY_MARK_FLAG_WANT_XATTR	0x00000100 /* group wants the
++						     * FSNOTIFY_EVENT_XATTR
++						     * payload shape */
+ /*
+  * This is an arbitrary number used to reference the fsnotify group
+  * without taking a reference to it in the fast path.
+  */
+
+@@ accessors: teach fsnotify_data_inode/path/sb about the new type @@
+ static inline struct inode *fsnotify_data_inode(const void *data, int data_type)
+ {
+ 	switch (data_type) {
+ 	case FSNOTIFY_EVENT_INODE:
+ 		return (struct inode *)data;
+ 	case FSNOTIFY_EVENT_PATH:
+ 		return ((const struct path *)data)->dentry->d_inode;
+ 	case FSNOTIFY_EVENT_DENTRY:
+ 		return d_inode((struct dentry *)data);
++	case FSNOTIFY_EVENT_XATTR:
++		return ((const struct fsnotify_xattr_event *)data)->inode;
+ 	default:
+ 		return NULL;
+ 	}
+ }
+ /* fsnotify_data_path(): XATTR payload has no path; fall through to NULL,
+  * sb lookup goes through the inode as for FSNOTIFY_EVENT_INODE. */
+
+diff --git a/include/linux/fsnotify.h b/include/linux/fsnotify.h
+index 000000000000..222222222222 100644
+--- a/include/linux/fsnotify.h
++++ b/include/linux/fsnotify.h
+@@ context from master (torvalds/linux include/linux/fsnotify.h) @@
+ /*
+  * fsnotify_xattr - extended attributes were changed
++ * @dentry: dentry whose xattr changed
++ * @name:   xattr name (borrowed; consumed synchronously by the
++ *          dispatch, never stored by fsnotify itself)
++ * @op:     FSNOTIFY_XATTR_SET or FSNOTIFY_XATTR_REMOVE
+  */
+-static inline void fsnotify_xattr(struct dentry *dentry)
++static inline void fsnotify_xattr(struct dentry *dentry, const char *name,
++				  u32 op)
+ {
+-	struct inode *inode = dentry->d_inode;
++	struct inode *inode = d_inode(dentry);
++	/* stack object: zero allocation on the xattr hot path */
++	struct fsnotify_xattr_event xinfo = {
++		.inode = inode, .name = name, .op = op,
++	};
+ 	__u32 mask = FS_ATTRIB;
+
+ 	if (S_ISDIR(inode->i_mode))
+ 		mask |= FS_ISDIR;
+
+ 	fsnotify_parent(NULL, dentry, mask);
+-	fsnotify(inode, mask, inode, FSNOTIFY_EVENT_INODE, NULL, 0);
++	fsnotify(inode, mask, &xinfo, FSNOTIFY_EVENT_XATTR, NULL, 0);
+ }
+
+diff --git a/fs/notify/fsnotify.c b/fs/notify/fsnotify.c
+index 333333333333..444444444444 100644
+--- a/fs/notify/fsnotify.c
++++ b/fs/notify/fsnotify.c
+@@ context from master send_to_group() @@
+ static int send_to_group(__u32 mask, const void *data, int data_type,
+ 			 struct inode *dir, const struct qstr *file_name,
+ 			 u32 cookie, struct fsnotify_iter_info *iter_info)
+ {
+ 	struct fsnotify_group *group = NULL;
+ 	__u32 test_mask = (mask & ALL_FSNOTIFY_EVENTS);
+ 	__u32 marks_mask = 0;
+ 	__u32 marks_ignore_mask = 0;
+ 	bool is_dir = mask & FS_ISDIR;
++	bool want_xattr = false;
+ 	struct fsnotify_mark *mark;
+ 	int type;
+
+ 	if (!iter_info->report_mask)
+ 		return 0;
+
+ 	/* clear ignored on inode modification */
+ 	if (mask & FS_MODIFY) {
+ 		fsnotify_foreach_iter_mark_type(iter_info, mark, type) {
+ 			if (!(mark->flags &
+ 			      FSNOTIFY_MARK_FLAG_IGNORED_SURV_MODIFY))
+ 				mark->ignore_mask = 0;
+ 		}
+ 	}
+
+ 	/* Are any of the group marks interested in this event? */
+ 	fsnotify_foreach_iter_mark_type(iter_info, mark, type) {
+ 		group = mark->group;
+ 		marks_mask |= mark->mask;
++		want_xattr |= !!(mark->flags & FSNOTIFY_MARK_FLAG_WANT_XATTR);
+ 		marks_ignore_mask |=
+ 			fsnotify_effective_ignore_mask(mark, is_dir, type);
+ 	}
+
+ 	if (!(test_mask & marks_mask & ~marks_ignore_mask))
+ 		return 0;
+
++	/*
++	 * Opt-in payload enrichment: only THIS group's marks decided to
++	 * want the xattr name. Groups that did not opt in receive the
++	 * byte-identical pre-patch shape (backwards comparator holds even
++	 * when a co-resident group on the same inode opted in).
++	 */
++	if (data_type == FSNOTIFY_EVENT_XATTR && !want_xattr) {
++		data = ((const struct fsnotify_xattr_event *)data)->inode;
++		data_type = FSNOTIFY_EVENT_INODE;
++	}
++
+ 	if (group->ops->handle_event) {
+ 		return group->ops->handle_event(group, mask, data, data_type, dir,
+ 						file_name, cookie, iter_info);
+ 	}
+
+ 	return fsnotify_handle_event(group, mask, data, data_type, dir,
+ 				     file_name, cookie, iter_info);
+ }
+
+diff --git a/fs/xattr.c b/fs/xattr.c
+index 555555555555..666666666666 100644
+--- a/fs/xattr.c
++++ b/fs/xattr.c
+@@ vfs_setxattr() success path; the exact surrounding lines must be
++ re-spliced against the tree it is built for (hook
++ moved between internal helpers across versions; see the fsdevel
++ thread "fsnotify_xattr() hooks inside internal setxattr,removexattr
++ calls") @@
+ 	error = __vfs_setxattr_locked(idmap, dentry, name, value, size, flags,
+ 				      &fsid);
+ 	if (error) {
+ 		inode_unlock(inode);
+ 		return error;
+ 	}
+ 	...
+ 	inode_unlock(inode);
+-	fsnotify_xattr(dentry);
++	fsnotify_xattr(dentry, name, FSNOTIFY_XATTR_SET);
+ 	security_inode_post_setxattr(idmap, dentry, name, value, size, flags);
+ 	return 0;
+ }
+
+@@ vfs_removexattr() success path @@
+-	fsnotify_xattr(dentry);
++	fsnotify_xattr(dentry, name, FSNOTIFY_XATTR_REMOVE);
+
+@@ remaining out-of-tree callers of the old one-argument
++ fsnotify_xattr(): update mechanically to
++ fsnotify_xattr(dentry, NULL, FSNOTIFY_XATTR_SET); the NULL name
++ degrades exactly to today's behaviour (subscriber groups would treat
++ it as "unnamed xattr change"); grep hits to be listed by the
++ kernel builder. @@

@@ -8,12 +8,19 @@ on:
     branches-ignore: [master]
     # Text-only pushes don't need a build.
     paths-ignore: ['**.md', 'LICENSE*']
+  # Every PR is built when opened or updated, fork PRs included (they
+  # produce no push here). A same-repo branch fires both events; they share
+  # one concurrency group below, so only one build survives.
+  # Plain pull_request: PR code runs with a read-only token and no secrets.
+  pull_request:
+    branches: [master]
+    paths-ignore: ['**.md', 'LICENSE*']
 
 # A newer push supersedes this run; there is no value in finishing a
 # build of code that is no longer the head. Keyed per ref so branches
 # do not cancel each other.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 
 jobs:

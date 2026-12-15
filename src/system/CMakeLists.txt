@@ -13,6 +13,9 @@ if(DEFINED ENV{VOS_PKG_REV} AND NOT "$ENV{VOS_PKG_REV}" STREQUAL "")
 else()
 	set(VOS_REVISION "dev")
 endif()
+# libbe owns the support kit; keep root's private copy out of its exports.
+target_link_options(root PRIVATE "LINKER:--exclude-libs,libbe_bootstrap.a")
+
 target_compile_definitions(root PRIVATE VOS_REVISION="${VOS_REVISION}")
 message(STATUS "VOS revision:                    ${VOS_REVISION}")
 

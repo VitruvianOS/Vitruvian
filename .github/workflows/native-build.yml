@@ -1,11 +1,9 @@
 name: Native amd64 build test
 
-# master runs this as the first step of the Factory amd64 build.
+# Disabled: no push trigger. Run it by hand when needed; the Factory
+# amd64 build no longer runs a native step either.
 on:
-  push:
-    branches-ignore: [master]
-    # Text-only pushes don't need a build.
-    paths-ignore: ['**.md', 'LICENSE*']
+  workflow_dispatch:
 
 # A newer push supersedes this run; there is no value in finishing a
 # build of code that is no longer the head. Keyed per ref so branches

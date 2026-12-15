@@ -37,6 +37,16 @@ map_query_errno(int err)
 			return B_BAD_VALUE;
 		case EOPNOTSUPP:
 			return B_NOT_SUPPORTED;
+		case ENODEV:
+			return B_ENTRY_NOT_FOUND;
+		case ENOSPC:
+			// The kernel's result cap: the query itself is
+			// fine, the answer would not fit.
+			return B_ERROR;
+		case EROFS:
+			return B_READ_ONLY_DEVICE;
+		case EINTR:
+			return B_INTERRUPTED;
 		default:
 			return -err;
 	}
@@ -51,8 +61,12 @@ open_volume_root_for_dev(dev_t dev)
 		errno = ENODEV;
 		return -1;
 	}
+	// A real directory fd: the kernel query ioctl uses fget, which
+	// refuses O_PATH descriptors. The ioctl re-checks st_dev against
+	// the requested device, so a mount over this path cannot aim the
+	// query at the wrong volume.
 	int volFd = open(e.mount_point.String(),
-		O_PATH | O_DIRECTORY | O_CLOEXEC);
+		O_RDONLY | O_DIRECTORY | O_CLOEXEC);
 	if (volFd < 0)
 		errno = ENODEV;
 	return volFd;
@@ -82,6 +96,7 @@ _kern_open_query(dev_t device, const char* query, size_t queryLength,
 	req.flags          = flags;
 	req.port           = port;
 	req.token          = token;
+	req.device         = (uint64_t)device;
 
 	int ret = ioctl(nmfd, NEXUS_QUERY_OPEN, &req);
 	close(volFd);

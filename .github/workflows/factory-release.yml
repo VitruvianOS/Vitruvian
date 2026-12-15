@@ -140,7 +140,9 @@ jobs:
   # disabled and does not gate (see the comment on the amd64 job).
   publish:
     needs: [allocate, amd64-stable, arm64-stable]
-    if: ${{ !cancelled() && needs.amd64-stable.result == 'success' && needs.arm64-stable.result == 'success' }}
+    # Uploading to Factory is off: master pushes build and keep the images
+    # as run artifacts only. A manual run can still publish a rev.
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && needs.amd64-stable.result == 'success' && needs.arm64-stable.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - name: Collect the built images
@@ -237,5 +239,5 @@ jobs:
             [ -n "$at" ] && echo "::error title=$arch failed::stopped at: $at"
             [ "$boards" = failure ] && echo "::warning title=$arch board images failed::see the $arch job"
           done <<< "$ROWS"
-          [ "$PUBLISH" = success ] || echo "::error title=rev not published::publish: $PUBLISH"
+          [ "$PUBLISH" = success ] || [ "$PUBLISH" = skipped ] || echo "::error title=rev not published::publish: $PUBLISH"
           true

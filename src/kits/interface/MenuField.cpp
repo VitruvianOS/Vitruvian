@@ -162,6 +162,9 @@ struct BMenuField::LayoutData {
 };
 
 
+static const uint32 kMsgMenuTrackingEnded = '_MFe';
+
+
 // #pragma mark - MouseDownFilter
 
 namespace {
@@ -527,6 +530,14 @@ BMenuField::MakeFocus(bool focused)
 void
 BMenuField::MessageReceived(BMessage* message)
 {
+	if (message->what == kMsgMenuTrackingEnded) {
+		// MouseUp() does not come when the popup menu got the mouse up,
+		// and the filter would go on swallowing the window's clicks
+		if (!fMenuBar->fTracking && fMouseDownFilter->Looper() != NULL)
+			fMouseDownFilter->Looper()->RemoveCommonFilter(fMouseDownFilter);
+		return;
+	}
+
 	BView::MessageReceived(message);
 }
 
@@ -559,6 +570,10 @@ BMenuField::MouseUp(BPoint where)
 void
 BMenuField::DetachedFromWindow()
 {
+	// the filter is deleted with us, so it must not stay on the window
+	if (fMouseDownFilter->Looper() != NULL)
+		fMouseDownFilter->Looper()->RemoveCommonFilter(fMouseDownFilter);
+
 	BView::DetachedFromWindow();
 }
 
@@ -1163,6 +1178,10 @@ BMenuField::_MenuTask()
 
 	if (LockLooperWithTimeout(kMenuTaskLockTimeout) == B_OK) {
 		Invalidate();
+		// posted rather than done here, so that a click which closed the
+		// menu and is already queued still meets the filter
+		BMessage ended(kMsgMenuTrackingEnded);
+		Looper()->PostMessage(&ended, this);
 		UnlockLooper();
 	}
 

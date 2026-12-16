@@ -15,6 +15,14 @@
 #include <VRefCache.h>
 
 
+// nexus_io() already returns a negative status.
+static inline status_t
+vref_status(long ret)
+{
+	return ret == -ESTALE ? B_ENTRY_NOT_FOUND : (status_t)ret;
+}
+
+
 vref_id
 create_vref(int fd, vref_key* outKey)
 {
@@ -30,7 +38,7 @@ create_vref(int fd, vref_key* outKey)
 	struct nexus_vref_create req = { fd, 0, 0 };
 	long ret = nexus_io(nexus, NEXUS_VREF_CREATE, &req);
 	if (ret < 0)
-		return vos_status_from_errno((int)ret);
+		return vref_status(ret);
 
 	*outKey = req.key;
 	return req.id;
@@ -50,7 +58,7 @@ acquire_vref(vref_id id, vref_key* outKey)
 	struct nexus_vref_op req = { id, 0 };
 	long ret = nexus_io(nexus, NEXUS_VREF_ACQUIRE, &req);
 	if (ret < 0)
-		return vos_status_from_errno((int)ret);
+		return vref_status(ret);
 
 	*outKey = req.key;
 	return B_OK;
@@ -72,7 +80,7 @@ open_vref(vref_id id, vref_key key)
 	struct nexus_vref_open req = { id, key, 0, -1 };
 	long ret = nexus_io(nexus, NEXUS_VREF_OPEN, &req);
 	if (ret < 0)
-		return vos_status_from_errno((int)ret);
+		return vref_status(ret);
 	return req.fd_out;
 }
 
@@ -109,7 +117,7 @@ release_vref(vref_id id, vref_key key)
 
 	struct nexus_vref_op req = { id, key };
 	long ret = nexus_io(nexus, NEXUS_VREF_RELEASE, &req);
-	return vos_status_from_errno((int)ret);
+	return vref_status(ret);
 }
 
 

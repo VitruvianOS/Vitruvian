@@ -53,8 +53,8 @@ BVolumeRoster::GetNextVolume(BVolume *volume)
 	dev_t device;
 	if (error == B_OK) {
 		device = next_dev(&fCookie);
-		if (device < 0)
-			error = device;
+		if (device == B_INVALID_DEV)
+			error = B_BAD_VALUE;
 	}
 	// init volume
 	if (error == B_OK)
@@ -81,8 +81,8 @@ BVolumeRoster::GetBootVolume(BVolume *volume)
 	dev_t device;
 	if (error == B_OK) {
 		device = dev_for_path(kBootVolumePath);
-		if (device < 0)
-			error = device;
+		if (device == B_INVALID_DEV)
+			error = B_BAD_VALUE;
 	}
 	// init volume
 	if (error == B_OK)

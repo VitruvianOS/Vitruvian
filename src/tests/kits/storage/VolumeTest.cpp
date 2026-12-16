@@ -444,7 +444,7 @@ GetAllDevices(set<dev_t> &devices)
 //printf("GetAllDevices()\n");
 	int32 cookie = 0;
 	dev_t device;
-	while ((device = next_dev(&cookie)) >= 0)
+	while ((device = next_dev(&cookie)) != B_INVALID_DEV)
 {
 //printf("  device: %ld\n", device);
 //BVolume dVolume(device);

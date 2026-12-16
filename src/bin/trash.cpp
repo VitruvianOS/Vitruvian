@@ -130,7 +130,7 @@ status_t foreach_in_trash(status_t (*iterator)(const char *))
 	char trash_dir[B_PATH_NAME_LENGTH];
 	for (;;) {
 		dev = next_dev(&cookie);
-		if (dev < B_OK)
+		if (dev == B_INVALID_DEV)
 			break;
 		//for each in trash_dir
 		err = find_directory(B_TRASH_DIRECTORY, dev, false, trash_dir, B_PATH_NAME_LENGTH);

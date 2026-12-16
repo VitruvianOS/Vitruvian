@@ -185,7 +185,7 @@ main(int argc, char **argv)
 			}
 		} else {
 			device = dev_for_path(argv[i]);
-			if (device < 0) {
+			if (device == B_INVALID_DEV) {
 				fprintf(stderr, "%s: can't get information about volume: %s\n",
 					argv[0], argv[i]);
 				return -1;

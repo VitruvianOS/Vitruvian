@@ -314,7 +314,7 @@ BQuery::Fetch()
 
 	_EvaluateStack();
 
-	if (!fPredicate || fDevice < 0)
+	if (!fPredicate || (int64)fDevice < 0)
 		return B_NO_INIT;
 
 	BString parsedPredicate;

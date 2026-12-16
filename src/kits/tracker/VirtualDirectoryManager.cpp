@@ -816,7 +816,7 @@ VirtualDirectoryManager::_ReadSubDirectoryDefinitionFileInfo(
 	const char* name = rootParameter.GetParameterValue("name");
 	dev_t device = rootParameter.GetInt32ParameterValue("device", -1, -1);
 	ino_t directory = rootParameter.GetInt64ParameterValue("directory");
-	if (name == NULL || name[0] == '\0' || device < 0)
+	if (name == NULL || name[0] == '\0' || device == B_INVALID_DEV)
 		return B_BAD_DATA;
 
 	_rootDefinitionFileEntryRef = entry_ref(device, directory, name);

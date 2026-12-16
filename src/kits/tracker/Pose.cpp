@@ -54,7 +54,8 @@ int32
 CalcFreeSpace(BVolume* volume)
 {
 	off_t capacity = volume->Capacity();
-	if (capacity == 0)
+	// Errors are small negatives here; below 100 bytes the divisor is 0.
+	if (capacity < 100)
 		return 100;
 
 	int32 percent

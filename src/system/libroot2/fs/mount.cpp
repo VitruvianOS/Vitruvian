@@ -18,6 +18,7 @@
 #include <signal.h>
 #include <string.h>
 #include <stdlib.h>
+#include <sys/ioctl.h>
 #include <sys/mount.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
@@ -26,6 +27,8 @@
 #include <AutoDeleter.h>
 
 #include "fs/utils.h"
+#include "Team.h"
+#include "../../kernel/nexus/nexus/nexus.h"
 #include "KernelDebug.h"
 
 
@@ -406,6 +409,13 @@ fs_unmount_volume(const char* path, uint32 flags)
 		umountFlags |= MNT_FORCE;
 
 	int ret = umount2(path, umountFlags);
+	if (ret < 0 && errno == EBUSY) {
+		// Node refs on the volume pin it; unmounting invalidates them.
+		int nmfd = BKernelPrivate::Team::GetNodeMonitorDescriptor();
+		struct nexus_vref_revoke req = { (uint64_t)(uintptr_t)path };
+		if (nmfd >= 0 && ioctl(nmfd, NEXUS_VREF_REVOKE_MOUNT, &req) > 0)
+			ret = umount2(path, umountFlags);
+	}
 	if (ret < 0) {
 		int err = errno;
 

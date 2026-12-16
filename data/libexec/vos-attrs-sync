@@ -17,6 +17,9 @@ LISTS=/usr/share/vos/attrs
 STATE=/var/lib/vos/attrs
 PENDING=$STATE/pending
 
+# mimeset needs the user's registrar; as root it changes nothing.
+ELF_TYPE=0x534d494d$(printf 'application/x-vnd.Be-elfexecutable' | od -An -tx1 | tr -d ' \n')00
+
 mkdir -p "$STATE"
 
 if [ ! -e /dev/nexus ]; then
@@ -51,7 +54,8 @@ for list in "$LISTS"/*.list; do
 			failed=1
 			continue
 		fi
-		mimeset -F "$file" || failed=1
+		listattr "$file" 2>/dev/null | grep -q 'BEOS:APP_SIG' &&
+			setfattr -n user.beos.BEOS:TYPE -v "$ELF_TYPE" "$file" || true
 	done < "$list"
 	[ "$failed" = 0 ] && cp "$list" "$done_copy"
 done

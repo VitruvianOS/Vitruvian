@@ -158,10 +158,13 @@ function( LinkRdefs target )
 	# attrs-staging placeholder for apps_attrs (build/profiles/base.cmake);
 	# must run BEFORE the no-rsrcs early return below.
 	if(_staging)
+		string(HEX "application/x-vnd.Be-elfexecutable" _elf_type_hex)
 		add_custom_command(TARGET ${target} POST_BUILD
 			COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_BINARY_DIR}/apps_attrs_staging"
 			COMMAND ${CMAKE_COMMAND} -E rm -f           "${CMAKE_BINARY_DIR}/apps_attrs_staging/${target}"
 			COMMAND ${CMAKE_COMMAND} -E touch           "${CMAKE_BINARY_DIR}/apps_attrs_staging/${target}"
+			COMMAND setfattr -n user.beos.BEOS:TYPE -v "0x534d494d${_elf_type_hex}00"
+				"${CMAKE_BINARY_DIR}/apps_attrs_staging/${target}"
 		)
 	endif()
 

@@ -1,0 +1,54 @@
+#!/bin/sh
+# Stamp SYS:NAME catalog names on this user's own folders: post_install
+# scripts never run on this system, so first_login does it once per user.
+
+# $1 : signature, $2 : context, $3 : path, $4 : name (default: basename)
+stamp()
+{
+	[ -e "$3" ] || return 0
+	catattr SYS:NAME "$3" >/dev/null 2>&1 && return 0
+	addattr -t string SYS:NAME "$1:$2:${4:-$(basename "$3")}" "$3" \
+		>/dev/null 2>&1 || true
+}
+
+tracker()
+{
+	stamp "x-vnd.vos-libtracker" "$1" "$2" "$3"
+}
+
+deskbar()
+{
+	stamp "x-vnd.Be-TSKB" "$1" "$2"
+}
+
+mail()
+{
+	stamp "x-vnd.Be-MAIL" "$1" "$2"
+}
+
+settings="$(finddir B_USER_SETTINGS_DIRECTORY 2>/dev/null)"
+desktop="$(finddir B_DESKTOP_DIRECTORY 2>/dev/null)"
+trash="$(finddir B_TRASH_DIRECTORY 2>/dev/null)"
+deskbarDir="$(finddir B_USER_DESKBAR_DIRECTORY 2>/dev/null)"
+user="$(finddir B_USER_DIRECTORY 2>/dev/null)"
+
+
+tracker "B_DESKTOP_DIRECTORY" "$desktop"
+# The trash lives in the XDG files folder; its name is still Trash.
+tracker "B_TRASH_DIRECTORY" "$trash" Trash
+tracker "B_USER_SETTINGS_DIRECTORY/Tracker/Tracker New Templates" \
+	"$settings/Tracker/Tracker New Templates"
+
+
+deskbar "B_USER_DESKBAR_DIRECTORY/Applications" "$deskbarDir/Applications"
+deskbar "B_USER_DESKBAR_DIRECTORY/Demos" "$deskbarDir/Demos"
+deskbar "B_USER_DESKBAR_DIRECTORY/Desktop applets" "$deskbarDir/Desktop applets"
+deskbar "B_USER_DESKBAR_DIRECTORY/Preferences" "$deskbarDir/Preferences"
+
+
+mail "B_USER_DIRECTORY/mail" "$user/mail"
+mail "B_USER_DIRECTORY/mail/draft" "$user/mail/draft"
+mail "B_USER_DIRECTORY/mail/in" "$user/mail/in"
+mail "B_USER_DIRECTORY/mail/out" "$user/mail/out"
+mail "B_USER_DIRECTORY/mail/queries" "$user/mail/queries"
+mail "B_USER_DIRECTORY/mail/sent" "$user/mail/sent"

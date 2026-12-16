@@ -128,7 +128,7 @@ exec_bin() {
 set_signature() {
 	# addattr -c writes the value as a string: the flags are written raw.
 	printf '\010\000\000\000' > "$STATE/appflags" || return 1
-	addattr -t string BEOS:APP_SIG "$2" "$1" \
+	addattr -t mime BEOS:APP_SIG "$2" "$1" \
 		&& addattr -f "$STATE/appflags" -c APPF BEOS:APP_FLAGS "$1"
 }
 

@@ -19,6 +19,7 @@
 #include <sys/stat.h>
 #include <string.h>
 #include <sys/ioctl.h>
+#include <sys/syscall.h>
 #include <unistd.h>
 
 #include <AutoDeleterPosix.h>
@@ -318,6 +319,15 @@ fs_rename_attr(int fromFile, const char *fromName,
 }
 
 
+struct attr_dir {
+	int				fd;
+	size_t			pos;
+	size_t			len;
+	struct dirent	entry;
+	char			buf[4096];
+};
+
+
 extern "C" DIR *
 fs_open_attr_dir(const char *path)
 {
@@ -332,13 +342,14 @@ fs_open_attr_dir(const char *path)
 	if (attrFd < 0)
 		return NULL;
 
-	FileDescriptorCloser attrFdCloser(attrFd);
-	DirCloser dir(fdopendir(attrFd));
-	if (!dir.IsSet())
+	attr_dir* dir = (attr_dir*)calloc(1, sizeof(attr_dir));
+	if (dir == NULL) {
+		close(attrFd);
+		errno = ENOMEM;
 		return NULL;
-
-	attrFdCloser.Detach();
-	return dir.Detach();
+	}
+	dir->fd = attrFd;
+	return (DIR*)dir;
 }
 
 
@@ -349,13 +360,14 @@ fs_fopen_attr_dir(int fd)
 	if (attrFd < 0)
 		return NULL;
 
-	FileDescriptorCloser attrFdCloser(attrFd);
-	DirCloser dir(fdopendir(attrFd));
-	if (!dir.IsSet())
+	attr_dir* dir = (attr_dir*)calloc(1, sizeof(attr_dir));
+	if (dir == NULL) {
+		close(attrFd);
+		errno = ENOMEM;
 		return NULL;
-
-	attrFdCloser.Detach();
-	return dir.Detach();
+	}
+	dir->fd = attrFd;
+	return (DIR*)dir;
 }
 
 
@@ -364,8 +376,39 @@ fs_read_attr_dir(DIR *dir)
 {
 	if (dir == NULL)
 		return NULL;
+	attr_dir* d = (attr_dir*)dir;
+	for (;;) {
+		if (d->pos >= d->len) {
+			long n = syscall(SYS_getdents64, d->fd, d->buf, sizeof(d->buf));
+			if (n <= 0)
+				return NULL;
+			d->len = (size_t)n;
+			d->pos = 0;
+		}
+		struct dirent* src = (struct dirent*)(d->buf + d->pos);
+		d->pos += src->d_reclen;
+		if (strcmp(src->d_name, ".") == 0 || strcmp(src->d_name, "..") == 0)
+			continue;
+		size_t nameLen = strnlen(src->d_name, sizeof(d->entry.d_name) - 1);
+		d->entry.d_ino = src->d_ino;
+		d->entry.d_off = src->d_off;
+		d->entry.d_reclen = sizeof(d->entry);
+		d->entry.d_type = src->d_type;
+		memcpy(d->entry.d_name, src->d_name, nameLen);
+		d->entry.d_name[nameLen] = '\0';
+		return &d->entry;
+	}
+}
 
-	return readdir(dir);
+
+extern "C" void
+fs_rewind_attr_dir(DIR *dir)
+{
+	if (dir == NULL)
+		return;
+	attr_dir* d = (attr_dir*)dir;
+	lseek(d->fd, 0, SEEK_SET);
+	d->pos = d->len = 0;
 }
 
 
@@ -374,8 +417,10 @@ fs_close_attr_dir(DIR *dir)
 {
 	if (dir == NULL)
 		return B_BAD_VALUE;
-
-	return closedir(dir);
+	attr_dir* d = (attr_dir*)dir;
+	int ret = close(d->fd);
+	free(d);
+	return ret;
 }
 
 

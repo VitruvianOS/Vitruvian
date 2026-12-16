@@ -264,7 +264,7 @@ static void probe_index_roundtrip()
 
 	dev_t dev = volume.Device();
 	status_t err = fs_create_index(dev, "PROBE:qidx", B_STRING_TYPE, 0);
-	if (err != B_OK && err != B_FILE_EXISTS) {
+	if (err != B_OK && errno != EEXIST) {
 		printf("SKIP  index-rt: create failed (%d)\n", (int)err);
 		return;
 	}
@@ -302,7 +302,7 @@ static void probe_index_path()
 
 	dev_t dev = volume.Device();
 	status_t err = fs_create_index(dev, "PROBE:idxA", B_STRING_TYPE, 0);
-	if (err != B_OK && err != B_FILE_EXISTS) {
+	if (err != B_OK && errno != EEXIST) {
 		printf("SKIP  index-path: create failed (%d)\n", (int)err);
 		return;
 	}

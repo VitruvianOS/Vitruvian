@@ -44,6 +44,11 @@ static void
 copy_indexes(dev_t from, dev_t to, bool verbose)
 {
 	DIR *indexes = fs_open_index_dir(from);
+	if (indexes == NULL) {
+		fprintf(stderr, "%s: Could not read the indexes: %s\n",
+			kProgramName, strerror(errno));
+		return;
+	}
 	
 	if (verbose)
 		puts("Copying indexes:");
@@ -62,7 +67,7 @@ copy_indexes(dev_t from, dev_t to, bool verbose)
 		}
 
 		if (fs_create_index(to, dirent->d_name, info.type, 0) != 0) {
-			if (errno == B_BAD_VALUE || errno == B_FILE_EXISTS) {
+			if (errno == EINVAL || errno == EEXIST) {
 				// B_BAD_VALUE is what BeOS returns here...
 				continue;
 			}

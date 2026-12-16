@@ -293,7 +293,7 @@ copyIndicesFromVolume(const char *path, BEntry &to)
 		}
 
 		if (fs_create_index(targetDevice, index->d_name, indexInfo.type, 0)
-				== -1 && errno != B_FILE_EXISTS && errno != B_BAD_VALUE) {
+				== -1 && errno != EEXIST && errno != EINVAL) {
 			fprintf(stderr, "Could not create index '%s' (type = %" B_PRIu32
 				"): %s\n", index->d_name, indexInfo.type, strerror(errno));
 		} else

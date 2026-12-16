@@ -25,21 +25,6 @@
 #include "../../kernel/nexus/nexus/nexus.h"
 
 
-static status_t
-map_index_errno(int err)
-{
-	switch (err) {
-		case ENOSYS:
-			return B_NOT_SUPPORTED;
-		case EPERM:
-		case EACCES:
-			return B_PERMISSION_DENIED;
-		default:
-			return -err;
-	}
-}
-
-
 static int
 open_volume_root_for_dev(dev_t dev)
 {
@@ -62,12 +47,16 @@ extern "C" status_t
 fs_create_index(dev_t device, const char *name, uint32 type, uint32 flags)
 {
 	int nmfd = BKernelPrivate::Team::GetNodeMonitorDescriptor();
-	if (nmfd < 0)
-		return B_NO_INIT;
+	if (nmfd < 0) {
+		errno = ENXIO;
+		return -1;
+	}
 
 	int volFd = open_volume_root_for_dev(device);
-	if (volFd < 0)
-		return B_ENTRY_NOT_FOUND;
+	if (volFd < 0) {
+		errno = ENOENT;
+		return -1;
+	}
 
 	struct nexus_index_create req;
 	memset(&req, 0, sizeof(req));
@@ -80,7 +69,7 @@ fs_create_index(dev_t device, const char *name, uint32 type, uint32 flags)
 	close(volFd);
 
 	if (ret < 0)
-		return map_index_errno(errno);
+		return -1;
 	return B_OK;
 }
 
@@ -89,12 +78,16 @@ extern "C" status_t
 fs_remove_index(dev_t device, const char *name)
 {
 	int nmfd = BKernelPrivate::Team::GetNodeMonitorDescriptor();
-	if (nmfd < 0)
-		return B_NO_INIT;
+	if (nmfd < 0) {
+		errno = ENXIO;
+		return -1;
+	}
 
 	int volFd = open_volume_root_for_dev(device);
-	if (volFd < 0)
-		return B_ENTRY_NOT_FOUND;
+	if (volFd < 0) {
+		errno = ENOENT;
+		return -1;
+	}
 
 	struct nexus_index_remove req;
 	memset(&req, 0, sizeof(req));
@@ -105,7 +98,7 @@ fs_remove_index(dev_t device, const char *name)
 	close(volFd);
 
 	if (ret < 0)
-		return map_index_errno(errno);
+		return -1;
 	return B_OK;
 }
 
@@ -114,12 +107,16 @@ extern "C" int
 fs_stat_index(dev_t device, const char *name, struct index_info *indexInfo)
 {
 	int nmfd = BKernelPrivate::Team::GetNodeMonitorDescriptor();
-	if (nmfd < 0)
-		return B_NO_INIT;
+	if (nmfd < 0) {
+		errno = ENXIO;
+		return -1;
+	}
 
 	int volFd = open_volume_root_for_dev(device);
-	if (volFd < 0)
-		return B_ENTRY_NOT_FOUND;
+	if (volFd < 0) {
+		errno = ENOENT;
+		return -1;
+	}
 
 	struct nexus_index_stat req;
 	memset(&req, 0, sizeof(req));
@@ -130,7 +127,7 @@ fs_stat_index(dev_t device, const char *name, struct index_info *indexInfo)
 	close(volFd);
 
 	if (ret < 0)
-		return map_index_errno(errno);
+		return -1;
 
 	if (indexInfo != NULL) {
 		indexInfo->type              = req.type;

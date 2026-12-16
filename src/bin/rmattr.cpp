@@ -85,6 +85,7 @@ remove_attribute(int fd, const char* attribute, bool isPattern)
 			error = true;
 	}
 
+	globfree(&glob);
 	return error ? -1 : 0;
 }
 

@@ -328,9 +328,10 @@ math(EXPR _ntpl_last "${_ntpl} - 1")
 foreach(_i RANGE ${_ntpl_last})
     list(GET _TPL_NAMES      ${_i} _name)
     list(GET _TPL_MIME_TYPES ${_i} _mime)
+    string(HEX "${_mime}" _mime_hex)
     list(APPEND _TPL_CMDS
         COMMAND ${CMAKE_COMMAND} -E copy "${_TPL_SRC}/${_name}" "${_TPL_STAGE}/${_name}"
-        COMMAND setfattr -n user.beos.BEOS:TYPE -v "SMIM${_mime}" "${_TPL_STAGE}/${_name}"
+        COMMAND setfattr -n user.beos.BEOS:TYPE -v "0x534d494d${_mime_hex}00" "${_TPL_STAGE}/${_name}"
     )
 endforeach()
 list(APPEND _TPL_CMDS

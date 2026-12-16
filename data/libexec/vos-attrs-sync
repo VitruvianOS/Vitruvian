@@ -2,13 +2,13 @@
 # Copyright 2026, Dario Casalinuovo. All rights reserved.
 #
 # Turns the resources embedded in packaged files into file attributes
-# (application signature, icon, version, supported types) and registers
-# them with mimeset. Packages list those files in
+# (application signature, icon, version, supported types) with resattr,
+# and stamps BEOS:TYPE on executables. Packages list those files in
 # /usr/share/vos/attrs/<package>.list (written by dh_vosattrs); dpkg runs
 # this through the vos trigger on that directory.
 #
-# resattr and mimeset need nexus. Without it (image builds, chroots) the
-# run is only queued, and vos-attrs-sync.service finishes it at boot.
+# resattr needs nexus. Without it (image builds, chroots) the run is
+# only queued, and vos-attrs-sync.service finishes it at boot.
 #
 #   vos-attrs-sync          process lists that changed since the last run
 #   vos-attrs-sync --all    process every list

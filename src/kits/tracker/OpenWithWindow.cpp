@@ -1711,7 +1711,7 @@ SearchForSignatureEntryList::CanOpenWithFilter(const Model* appModel,
 	BFile* file = dynamic_cast<BFile*>(appModel->Node());
 	ASSERT(file != NULL);
 
-	char signature[B_MIME_TYPE_LENGTH];
+	char signature[B_MIME_TYPE_LENGTH] = "";
 	if (GetAppSignatureFromAttr(file, signature) == B_OK
 		&& strcasecmp(signature, kTrackerSignature) == 0) {
 		// special case the Tracker - make sure only the running copy is

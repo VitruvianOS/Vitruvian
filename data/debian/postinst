@@ -164,7 +164,7 @@ if [ -f /usr/share/vos/apps_attrs.tar ]; then
         [ -f "$_dst" ] || continue
         getfattr -d -m user.beos -e hex "$_src" 2>/dev/null \
             | sed "s|${_src#/}|${_dst#/}|g" \
-            | setfattr --restore - 2>/dev/null || true
+            | (cd / && setfattr --restore -) || echo "vos: attribute restore failed for $_dst" >&2
     done
     rm -rf "$_tmp"
 fi

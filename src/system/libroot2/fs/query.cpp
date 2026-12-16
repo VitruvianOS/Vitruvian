@@ -7,10 +7,12 @@
 #include <fs_query.h>
 #include <fs_info.h>
 #include <TypeConstants.h>
+#include <OS.h>
 
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/ioctl.h>
 #include <sys/stat.h>
@@ -105,4 +107,83 @@ _kern_open_query(dev_t device, const char* query, size_t queryLength,
 		return map_query_errno(errno);
 
 	return ret;
+}
+
+
+struct query_dir {
+	int				fd;
+	char			buf[sizeof(struct dirent) + B_FILE_NAME_LENGTH];
+};
+
+
+extern "C" DIR*
+fs_open_live_query(dev_t device, const char* query, uint32 flags,
+	port_id port, int32 token)
+{
+	if (query == NULL) {
+		errno = EINVAL;
+		return NULL;
+	}
+	int fd = _kern_open_query(device, query, strlen(query), flags, port,
+		token);
+	if (fd < 0) {
+		errno = fd == B_BAD_VALUE ? EINVAL : (fd == B_NO_MEMORY ? ENOMEM
+			: ENOENT);
+		return NULL;
+	}
+	query_dir* dir = (query_dir*)calloc(1, sizeof(query_dir));
+	if (dir == NULL) {
+		close(fd);
+		errno = ENOMEM;
+		return NULL;
+	}
+	dir->fd = fd;
+	return (DIR*)dir;
+}
+
+
+extern "C" DIR*
+fs_open_query(dev_t device, const char* query, uint32 flags)
+{
+	return fs_open_live_query(device, query, flags & ~B_LIVE_QUERY, -1, -1);
+}
+
+
+extern "C" int
+fs_close_query(DIR* d)
+{
+	if (d == NULL)
+		return B_BAD_VALUE;
+	query_dir* dir = (query_dir*)d;
+	int ret = close(dir->fd);
+	free(dir);
+	return ret;
+}
+
+
+extern "C" struct dirent*
+fs_read_query(DIR* d)
+{
+	if (d == NULL)
+		return NULL;
+	query_dir* dir = (query_dir*)d;
+	struct dirent* entry = (struct dirent*)dir->buf;
+	for (;;) {
+		if (_kern_read_dir(dir->fd, entry, sizeof(dir->buf), 1) != 1)
+			return NULL;
+		if (strcmp(entry->d_name, ".") != 0
+			&& strcmp(entry->d_name, "..") != 0)
+			return entry;
+	}
+}
+
+
+extern "C" status_t
+get_path_for_dirent(struct dirent* dent, char* buffer, size_t length)
+{
+	if (dent == NULL || buffer == NULL)
+		return B_BAD_VALUE;
+	// d_ino carries the vref id of the result's parent directory.
+	return _kern_entry_ref_to_path(get_vref_dev(), dent->d_ino, dent->d_name,
+		buffer, length);
 }

@@ -565,7 +565,7 @@ BQuery::_ParseDates(BString& parsedPredicate)
 		else if (!quotes && pos[0] == '%') {
 			const char* end = strchr(pos + 1, '%');
 			if (end == NULL)
-				continue;
+				break;
 
 			parsedPredicate.Append(start, pos - start);
 			start = end + 1;

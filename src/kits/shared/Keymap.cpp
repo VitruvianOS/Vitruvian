@@ -115,17 +115,31 @@ BKeymap::SetToCurrent()
 {
 #ifdef __VOS__
 	key_map* keys = NULL;
+	char* chars = NULL;
 	ssize_t charsSize;
 
 	delete[] fChars;
-	_get_key_map(&keys, &fChars, &charsSize);
-	if (!keys)
+	fChars = NULL;
+	fCharsSize = 0;
+	_get_key_map(&keys, &chars, &charsSize);
+	if (!keys) {
+		free(chars);
 		return B_ERROR;
+	}
+
+	fChars = new(std::nothrow) char[charsSize];
+	if (fChars == NULL) {
+		free(keys);
+		free(chars);
+		return B_NO_MEMORY;
+	}
+
+	memcpy(fChars, chars, charsSize);
+	free(chars);
+	fCharsSize = (uint32)charsSize;
 
 	memcpy(&fKeys, keys, sizeof(fKeys));
 	free(keys);
-
-	fCharsSize = (uint32)charsSize;
 
 	return B_OK;
 #else	// ! __BEOS__

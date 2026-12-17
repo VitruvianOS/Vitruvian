@@ -133,9 +133,13 @@ perform_query(BVolume &volume, const char *predicate, const char *filterpath)
 		if (sLocalizedAppNames && predicate != NULL) {
 			entry_ref ref;
 
-			if (entry.GetRef(&ref) != B_OK || BLocaleRoster::Default()
-				->GetLocalizedFileName(string, ref) != B_OK)
+			if (entry.GetRef(&ref) != B_OK)
 				continue;
+
+			// no catalog entry: match on the file name itself
+			if (BLocaleRoster::Default()->GetLocalizedFileName(string, ref)
+					!= B_OK)
+				string = ref.name;
 
 			if (string.IFindFirst(predicate) < 0)
 				continue;

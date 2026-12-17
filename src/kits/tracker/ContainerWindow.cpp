@@ -973,8 +973,12 @@ BContainerWindow::SwitchDirectory(const entry_ref* ref)
 	RebuildAddOnMenus(fMenuBar);
 
 	TrackerSettings settings;
-	if (settings.ShowNavigator() || settings.ShowFullPathInTitleBar())
+	// (also when the parents of the folder left behind are watched: the
+	// watches have to follow, or they hold that folder's volume)
+	if (settings.ShowNavigator() || settings.ShowFullPathInTitleBar()
+		|| IsPathWatchingEnabled()) {
 		SetPathWatchingEnabled(true);
+	}
 
 	SetSingleWindowBrowseShortcuts(settings.SingleWindowBrowse());
 
@@ -1508,6 +1512,14 @@ BContainerWindow::MessageReceived(BMessage* message)
 			UpdateBackgroundImage();
 			break;
 
+		case kReleaseVolume:
+		{
+			int64 device;
+			if (message->FindInt64("device", &device) == B_OK)
+				ReleaseVolume((dev_t)device);
+			break;
+		}
+
 		case kSwitchDirectory:
 		{
 			entry_ref ref;
@@ -1935,6 +1947,22 @@ BContainerWindow::MenusBeginning()
 
 
 void
+BContainerWindow::ReleaseVolume(dev_t device)
+{
+	// the navigation menus hold what they have listed until the next menu
+	MenusEnded();
+
+	if (dynamic_cast<BDeskWindow*>(this) != NULL || PoseView()->IsFilePanel())
+		return;
+
+	if (TargetModel() != NULL && TargetModel()->NodeRef()->device() == device) {
+		PoseView()->DisableSaveLocation();
+		Close();
+	}
+}
+
+
+void
 BContainerWindow::MenusEnded()
 {
 	// when we're done we want to clear nav menus for next time
@@ -2001,6 +2029,18 @@ BContainerWindow::SetupNavigationMenu(BMenu* parent, const entry_ref* ref)
 			new BNavMenu(model.Name(), B_REFS_RECEIVED, be_app, this));
 	} catch (...) {
 		return;
+	}
+
+	// The item stays until the next menu is built: for a volume that can be
+	// unmounted it must not hold the volume.
+	if (model.IsVolume()) {
+		BPath mountPath(&entry);
+		if (mountPath.InitCheck() == B_OK
+			&& (strncmp(mountPath.Path(), "/media/", 7) == 0
+				|| strncmp(mountPath.Path(), "/mnt/", 5) == 0)) {
+			fNavigationItem->TargetModel()->Unpin();
+			model.Unpin();
+		}
 	}
 
 	// setup a navigation menu item which will dynamically load items
@@ -4170,7 +4210,9 @@ BContainerWindow::SetPathWatchingEnabled(bool enable)
 				watch_node(&ref, B_WATCH_NAME, this);
 			} while (err == B_OK);
 
-			fIsWatchingPath = err == B_OK;
+			// also when the walk up ended with an error (there is nothing
+			// above the root): the parents it got to are watched
+			fIsWatchingPath = true;
 		} else
 			fIsWatchingPath = false;
 	}

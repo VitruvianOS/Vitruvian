@@ -47,10 +47,10 @@ using namespace std;
 
 /*! \brief Creates a new recent_entry object.
 */
-recent_entry::recent_entry(const entry_ref *ref, const char *appSig,
+recent_entry::recent_entry(const char *path, const char *appSig,
 		uint32 index)
 	:
-	ref(ref ? *ref : entry_ref()),
+	path(path),
 	sig(appSig),
 	index(index)
 {
@@ -112,28 +112,36 @@ RecentEntries::Add(const entry_ref *ref, const char *appSig)
 	if (ref == NULL || appSig == NULL)
 		return B_BAD_VALUE;
 
+	BPath path(ref);
+	if (path.InitCheck() != B_OK)
+		return path.InitCheck();
+
 	// Look for a previous instance of this entry
 	std::list<recent_entry*>::iterator item;
 	for (item = fEntryList.begin(); item != fEntryList.end(); item++) {
-		if ((*item)->ref == *ref && !strcasecmp((*item)->sig.c_str(), appSig)) {
+		if ((*item)->path == path.Path()
+			&& !strcasecmp((*item)->sig.c_str(), appSig)) {
+			delete *item;
 			fEntryList.erase(item);
 			break;
 		}
 	}
 
 	// Add this entry to the front of the list
-	recent_entry *entry = new (nothrow) recent_entry(ref, appSig, 0);
+	recent_entry *entry = new (nothrow) recent_entry(path.Path(), appSig, 0);
 	if (entry == NULL)
 		return B_NO_MEMORY;
 
 	try {
 		fEntryList.push_front(entry);
 	} catch (...) {
+		delete entry;
 		return B_NO_MEMORY;
 	}
 
 	int32 remove = fEntryList.size() - kMaxRecentEntries;
 	while (remove > 0) {
+		delete fEntryList.back();
 		fEntryList.pop_back();
 		remove--;
 	}
@@ -186,10 +194,17 @@ RecentEntries::Get(int32 maxCount, const char *fileTypes[],
 		if (appSig != NULL && strcasecmp((*item)->sig.c_str(), appSig))
 			continue;
 
+		// An entry that is not there now, on a volume that is not mounted
+		// for instance, stays in the list but is not returned
+		BEntry entry((*item)->path.c_str());
+		entry_ref ref;
+		if (!entry.Exists() || entry.GetRef(&ref) != B_OK)
+			continue;
+
 		// Filter by file type
 		if (fileTypesCount > 0) {
 			char type[B_MIME_TYPE_LENGTH];
-			if (GetTypeForRef(&(*item)->ref, type) == B_OK) {
+			if (GetTypeForRef(&ref, type) == B_OK) {
 				bool match = false;
 				for (int i = 0; i < fileTypesCount; i++) {
 					if (!strcasecmp(type, fileTypes[i])) {
@@ -206,7 +221,7 @@ RecentEntries::Get(int32 maxCount, const char *fileTypes[],
 		bool duplicate = false;
 		for (std::list<recent_entry*>::iterator dupItem = duplicateList.begin();
 				dupItem != duplicateList.end(); dupItem++) {
-			if ((*dupItem)->ref == (*item)->ref) {
+			if ((*dupItem)->path == (*item)->path) {
 				duplicate = true;
 				break;
 			}
@@ -222,7 +237,7 @@ RecentEntries::Get(int32 maxCount, const char *fileTypes[],
 			error = B_NO_MEMORY;
 		}
 		if (error == B_OK)
-			error = result->AddRef("refs", &(*item)->ref);
+			error = result->AddRef("refs", &ref);
 		if (error == B_OK)
 			count++;
 	}
@@ -253,10 +268,9 @@ RecentEntries::Print()
 	std::list<recent_entry*>::iterator item;
 	int counter = 1;
 	for (item = fEntryList.begin(); item != fEntryList.end(); item++) {
-		printf("%d: device == '%" B_PRIdDEV "', dir == '%" B_PRIdINO "', "
-			"name == '%s', app == '%s', index == %" B_PRId32 "\n", counter++,
-			(*item)->ref.vdevice(), (*item)->ref.vdirectory(), (*item)->ref.name,
-			(*item)->sig.c_str(), (*item)->index);
+		printf("%d: path == '%s', app == '%s', index == %" B_PRId32 "\n",
+			counter++, (*item)->path.c_str(), (*item)->sig.c_str(),
+			(*item)->index);
 	}
 	return B_OK;
 }
@@ -280,7 +294,7 @@ RecentEntries::Save(FILE* file, const char *description, const char *tag)
 		proves to be slower that R5, we may want to consider using
 		the data structure pervasively.
 	*/
-	std::map<entry_ref, std::list<recent_entry*> > map;
+	std::map<std::string, std::list<recent_entry*> > map;
 	uint32 count = fEntryList.size();
 
 	try {
@@ -289,7 +303,7 @@ RecentEntries::Save(FILE* file, const char *description, const char *tag)
 			recent_entry *entry = *item;
 			if (entry) {
 				entry->index = count;
-				map[entry->ref].push_back(entry);
+				map[entry->path].push_back(entry);
 			} else {
 				D(PRINT("WARNING: RecentEntries::Save(): The entry %ld entries "
 					"from the front of fEntryList was found to be NULL\n",
@@ -300,16 +314,14 @@ RecentEntries::Save(FILE* file, const char *description, const char *tag)
 		return B_NO_MEMORY;
 	}
 
-	for (std::map<entry_ref, std::list<recent_entry*> >::iterator mapItem = map.begin();
+	for (std::map<std::string, std::list<recent_entry*> >::iterator mapItem = map.begin();
 			mapItem != map.end(); mapItem++) {
 		// We're going to need to properly escape the path name we
 		// get, which will at absolute worst double the length of
 		// the string.
-		BPath path;
 		char escapedPath[B_PATH_NAME_LENGTH*2];
-		status_t outputError = path.SetTo(&mapItem->first);
-		if (!outputError) {
-			BPrivate::Storage::escape_path(path.Path(), escapedPath);
+		if (mapItem->first.length() < B_PATH_NAME_LENGTH) {
+			BPrivate::Storage::escape_path(mapItem->first.c_str(), escapedPath);
 			fprintf(file, "%s %s", tag, escapedPath);
 			std::list<recent_entry*> &list = mapItem->second;
 			int32 i __attribute__((unused)) = 0;
@@ -321,19 +333,14 @@ RecentEntries::Save(FILE* file, const char *description, const char *tag)
 				} else {
 					D(PRINT("WARNING: RecentEntries::Save(): The entry %"
 						B_PRId32 " entries from the front of the compiled "
-						"recent_entry* list for the entry ref (%" B_PRId32 ", %"
-						B_PRId64 ", '%s') was found to be NULL\n", i,
-						mapItem->first.vdevice(), mapItem->first.vdirectory(),
-						mapItem->first.name));
+						"recent_entry* list for '%s' was found to be NULL\n",
+						i, mapItem->first.c_str()));
 				}
 			}
 			fprintf(file, "\n");
 		} else {
-			D(PRINT("WARNING: RecentEntries::Save(): entry_ref_to_path() "
-				"failed on the entry_ref (%" B_PRId32", %" B_PRId64 ", '%s') "
-				"with error 0x%" B_PRIx32 "\n",
-				mapItem->first.vdevice(), mapItem->first.vdirectory(),
-				mapItem->first.name, outputError));
+			D(PRINT("WARNING: RecentEntries::Save(): path too long: '%s'\n",
+				mapItem->first.c_str()));
 		}
 	}
 

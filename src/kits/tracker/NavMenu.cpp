@@ -328,6 +328,14 @@ BNavMenu::BNavMenu(const char* title, uint32 message,
 
 BNavMenu::~BNavMenu()
 {
+	// a menu can be deleted before it has finished building
+	delete fContainer;
+	if (fItemList != NULL) {
+		for (int32 i = fItemList->CountItems() - 1; i >= 0; i--)
+			delete fItemList->ItemAt(i);
+		delete fItemList;
+	}
+
 	delete fTypesList;
 }
 
@@ -392,7 +400,8 @@ BNavMenu::ClearMenuBuildingState()
 	// item list is non-owning, need to delete the items because
 	// they didn't get added to the menu
 	if (fItemList != NULL) {
-		RemoveItems(0, fItemList->CountItems(), true);
+		for (int32 i = fItemList->CountItems() - 1; i >= 0; i--)
+			delete fItemList->ItemAt(i);
 
 		delete fItemList;
 		fItemList = NULL;

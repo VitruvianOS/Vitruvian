@@ -144,7 +144,7 @@ Model::Model(const Model& other)
 	if (fStatus == B_OK) {
 		ASSERT(fNode);
 		_ReadStat(fNode);
-		fNode->GetNodeRef(&fNodeRef);
+		_ReadNodeRef();
 	}
 	if (!other.IsNodeOpen())
 		CloseNode();
@@ -293,7 +293,7 @@ Model::SetTo(const BEntry* entry, bool open, bool writable)
 
 	fStatus = OpenNode(writable);
 	if (fStatus == B_OK && fNode != NULL)
-		fNode->GetNodeRef(&fNodeRef);
+		_ReadNodeRef();
 	if (!open)
 		CloseNode();
 
@@ -327,7 +327,7 @@ Model::SetTo(const entry_ref* newRef, bool traverse, bool open, bool writable)
 
 	fStatus = OpenNode(writable);
 	if (fStatus == B_OK && fNode != NULL)
-		fNode->GetNodeRef(&fNodeRef);
+		_ReadNodeRef();
 	if (!open)
 		CloseNode();
 
@@ -376,7 +376,7 @@ Model::SetTo(const node_ref* dirNode, const node_ref* nodeRef,
 
 	fStatus = OpenNode(writable);
 	if (fStatus == B_OK && fNode != NULL)
-		fNode->GetNodeRef(&fNodeRef);
+		_ReadNodeRef();
 
 	if (!open)
 		CloseNode();
@@ -599,7 +599,21 @@ Model::OpenNodeCommon(bool writable)
 		return fStatus;
 	}
 
-	fNode->GetNodeRef(&fNodeRef);
+	if (fBaseType == kVolumeNode && fNodeRef.device() != B_INVALID_DEV) {
+		// A volume is opened by name, in the directory it is mounted in.
+		// Once it is unmounted that name can still be there, as the empty
+		// mount point directory: taking that over would leave an icon that
+		// no unmount notice matches.
+		node_ref opened;
+		if (fNode->GetNodeRef(&opened) == B_OK
+			&& opened.device() != fNodeRef.device()) {
+			delete fNode;
+			fNode = NULL;
+			return fStatus = B_ENTRY_NOT_FOUND;
+		}
+	}
+
+	_ReadNodeRef();
 
 	fWritable = writable;
 
@@ -626,6 +640,24 @@ Model::OpenNodeCommon(bool writable)
 		CacheLocalizedName();
 
 	return fStatus;
+}
+
+
+void
+Model::_ReadNodeRef()
+{
+	fNode->GetNodeRef(&fNodeRef);
+	if (fUnpinned)
+		fNodeRef = node_ref(fNodeRef.device(), fNodeRef.node());
+}
+
+
+void
+Model::Unpin()
+{
+	CloseNode();
+	fUnpinned = true;
+	fNodeRef = node_ref(fNodeRef.device(), fNodeRef.node());
 }
 
 

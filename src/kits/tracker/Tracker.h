@@ -215,6 +215,12 @@ private:
 
 	void _UnmountVolume(BMessage* message);
 	void _HandleUnmountVolumeReply(const BMessage* message);
+	void _RemoveVolumePoses(dev_t device);
+	void _SendUnmountRequestLater(const BMessage& request);
+
+	// an unmount that waits for windows on the volume to finish closing
+	BMessage fUnmountRetryRequest;
+	int32 fUnmountRetries = 0;
 
 	BInfoWindow* FindInfoWindow(const node_ref*) const;
 

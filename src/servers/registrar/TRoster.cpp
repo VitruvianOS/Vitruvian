@@ -2064,13 +2064,11 @@ TRoster::_LoadRosterSettings(const char* path)
 						char path[B_PATH_NAME_LENGTH];
 						char app[B_PATH_NAME_LENGTH];
 						char rank[B_PATH_NAME_LENGTH];
-						entry_ref ref;
 						ulong index = 0;
 
-						// Convert the given path to an entry ref
+						// The path is kept as it is: it may be on a volume
+						// that is not mounted now
 						streamError = stream.GetString(path);
-						if (!streamError)
-							streamError = get_ref_for_path(path, &ref);
 
 						// Add a new entry to the list for each application
 						// signature and rank we find
@@ -2088,14 +2086,14 @@ TRoster::_LoadRosterSettings(const char* path)
 							}
 							recent_entry* entry = NULL;
 							if (!streamError) {
-								entry = new(nothrow) recent_entry(&ref, app,
+								entry = new(nothrow) recent_entry(path, app,
 									index);
 								streamError = entry ? B_OK : B_NO_MEMORY;
 							}
 							if (!streamError) {
-								D(printf("pushing entry, leaf == '%s', app == "
+								D(printf("pushing entry, path == '%s', app == "
 									"'%s', index == %" B_PRId32 "\n",
-									entry->ref.name, entry->sig.c_str(),
+									entry->path.c_str(), entry->sig.c_str(),
 									entry->index));
 
 								list->push_back(entry);

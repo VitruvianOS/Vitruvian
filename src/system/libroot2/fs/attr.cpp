@@ -181,6 +181,9 @@ fs_write_attr(int fd, const char *attribute, uint32 type,
 	if (ret < 0) {
 		if (errno == ENODATA)
 			return B_ENTRY_NOT_FOUND;
+		// the 4-byte type word shares the xattr size limit with the data
+		if (errno == E2BIG)
+			return B_FILE_TOO_LARGE;
 		return vos_status_from_errno(errno);
 	}
 

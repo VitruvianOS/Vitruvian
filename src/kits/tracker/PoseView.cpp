@@ -1905,8 +1905,24 @@ BPoseView::CreateVolumePose(BVolume* volume)
 		dirNode = itemNode;
 	}
 
+	// The Desktop icon of a volume that can be unmounted must not hold the
+	// volume, neither with a reference nor with a node monitor.
+	bool unpinned = false;
+	if (IsDesktopView() && !TargetModel()->IsRoot()) {
+		BPath mountPath(&volumeEntry);
+		if (mountPath.InitCheck() == B_OK
+			&& (strncmp(mountPath.Path(), "/media/", 7) == 0
+				|| strncmp(mountPath.Path(), "/mnt/", 5) == 0)) {
+			unpinned = true;
+			itemNode = node_ref(itemNode.device(), itemNode.node());
+			root.Unset();
+		}
+	}
+
+	fCreatingUnpinnedPose = unpinned;
 	BPose* pose = EntryCreated(&dirNode, &itemNode, ref.name, 0);
-	if (pose != NULL && !TargetModel()->IsRoot()) {
+	fCreatingUnpinnedPose = false;
+	if (pose != NULL && !unpinned && !TargetModel()->IsRoot()) {
 		// When placing a volume pose onto the Desktop where unlike in the
 		// Root window it will not be watched by the folder.
 		pose->TargetModel()->WatchVolumeAndMountPoint(B_WATCH_NAME
@@ -5924,7 +5940,8 @@ BPoseView::FSNotification(const BMessage* message)
 		case B_DEVICE_UNMOUNTED:
 			if (message->FindUInt64("device", &device) == B_OK) {
 				ASSERT(targetModel != NULL);
-				if (targetModel->NodeRef()->vdevice() == device) {
+				// the real device: vdevice() is the same for every volume
+				if (!IsDesktopView() && targetModel->NodeRef()->device() == device) {
 					if (IsFilePanel()) {
 						// reset location to home directory
 						BMessage message(kSwitchToHome);
@@ -6014,10 +6031,13 @@ BPoseView::EntryCreated(const node_ref* dirNode, const node_ref* itemNode,
 	if (fPoseList->FindPose(itemNode) || FindZombie(itemNode))
 		return NULL;
 
-	BPoseView::WatchNewNode(itemNode);
+	if (!fCreatingUnpinnedPose)
+		BPoseView::WatchNewNode(itemNode);
 		// have to node monitor ahead of time because Model will
 		// cache up the file type and preferred app
 	Model* model = new Model(dirNode, itemNode, name, true);
+	if (fCreatingUnpinnedPose && model->InitCheck() == B_OK)
+		model->Unpin();
 
 	if (model->InitCheck() != B_OK) {
 		// if we have trouble setting up model then we stuff it into

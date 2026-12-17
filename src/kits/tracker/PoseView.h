@@ -536,6 +536,7 @@ protected:
 	virtual void DeleteSymLinkPoseTarget(const node_ref* itemNode, BPose* pose, int32 index);
 		// the pose itself wasn't deleted but it's target node was - the
 		// pose must be a symlink
+	bool fCreatingUnpinnedPose = false;
 	static void PoseHandleDeviceUnmounted(BPose* pose, Model* model, int32 index,
 		BPoseView* poseView, dev_t device);
 	static void RemoveNonBootDesktopModels(BPose*, Model* model, int32, BPoseView*, dev_t);

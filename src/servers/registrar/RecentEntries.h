@@ -40,9 +40,11 @@
 class BMessage;
 class TRoster;
 
+// The path, not an entry_ref: an entry_ref keeps the volume it is on from
+// being unmounted, for as long as the entry is in the list.
 struct recent_entry {
-	recent_entry(const entry_ref *ref, const char *appSig, uint32 index);
-	entry_ref ref;
+	recent_entry(const char *path, const char *appSig, uint32 index);
+	std::string path;
 	std::string sig;
 	uint32 index;
 private:

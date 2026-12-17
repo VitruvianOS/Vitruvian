@@ -1644,7 +1644,8 @@ NodeCacheEntry::NodeCacheEntry(bool permanent)
 NodeCacheEntry::NodeCacheEntry(const node_ref* node, bool permanent)
 	:
 	fNext(NULL),
-	fRef(*node),
+	// only a key: a reference would hold the node's volume
+	fRef(node->device(), node->node()),
 	fPermanent(permanent)
 {
 	// Snapshot physical identity: hash table requires stable keys.

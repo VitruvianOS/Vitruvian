@@ -35,6 +35,8 @@ All rights reserved.
 
 #include "Utilities.h"
 
+#include "NavMenu.h"
+
 #include <ctype.h>
 #include <fs_attr.h>
 #include <fs_info.h>
@@ -1450,6 +1452,12 @@ DeleteSubmenu(BMenuItem* submenuItem)
 	BMenu* submenu = submenuItem->Submenu();
 	if (submenu == NULL)
 		return;
+
+	// a menu that was closed while it was still building has items (and an
+	// open directory) that are not in the menu yet
+	BNavMenu* navMenu = dynamic_cast<BNavMenu*>(submenu);
+	if (navMenu != NULL)
+		navMenu->ForceRebuild();
 
 	// delete all submenu items
 	submenu->RemoveItems(0, submenu->CountItems(), true);

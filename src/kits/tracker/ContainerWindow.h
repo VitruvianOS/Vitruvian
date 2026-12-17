@@ -121,6 +121,8 @@ public:
 	virtual uint32 ShowDropContextMenu(BPoint, BPoseView* source = NULL);
 	virtual void MenusBeginning();
 	virtual void MenusEnded();
+	// lets go of what the window holds of a volume that is to be unmounted
+	void ReleaseVolume(dev_t device);
 	virtual void MessageReceived(BMessage*);
 	virtual void FrameResized(float, float);
 	virtual void FrameMoved(BPoint);

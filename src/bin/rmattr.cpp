@@ -29,7 +29,7 @@ int gCurrentFile;
 void
 usage()
 {
-	printf("usage: %s [-P] [-p] attr filename1 [filename2...]\n"
+	fprintf(stderr, "usage: %s [-P] [-p] attr filename1 [filename2...]\n"
 		"\t'attr' is the name of an attribute of the file\n"
 		"\t-P : Don't resolve links\n"
 		"\tIf '-p' is specified, 'attr' is regarded as a pattern.\n", kProgramName);
@@ -95,6 +95,7 @@ main(int argc, const char **argv)
 {
 	bool isPattern = false;
 	bool resolveLinks = true;
+	bool failed = false;
 
 	/* get all options */
 
@@ -118,16 +119,18 @@ main(int argc, const char **argv)
 		if (fd < 0) {
 			fprintf(stderr, "%s: can\'t open file %s to remove attribute: %s\n", 
 				kProgramName, argv[i], strerror(errno));
-			return 1;
+			failed = true;
+			continue;
 		}
 
 		if (remove_attribute(fd, argv[0], isPattern) != B_OK) {
 			fprintf(stderr, "%s: error removing attribute %s from %s: %s\n", 
 				kProgramName, argv[0], argv[i], strerror(errno));
+			failed = true;
 		}
 
 		close(fd);
 	}
 
-	return 0;
+	return failed ? 1 : 0;
 }

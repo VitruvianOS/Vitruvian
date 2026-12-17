@@ -32,6 +32,7 @@ char *gAttrPattern;
 bool gIsPattern = false;
 bool gFromVolume = false;	// copy indices from another volume
 BList gAttrList;				// list of indices of that volume
+bool gFailed = false;
 
 
 class Attribute {
@@ -186,6 +187,7 @@ handleFile(BEntry *entry, BNode *node)
 	if (status != B_OK) {
 		fprintf(stderr, "%s: could not open \"%s\": %s\n", kProgramName, name,
 			strerror(status));
+		gFailed = true;
 		return;
 	}
 
@@ -306,7 +308,7 @@ copyIndicesFromVolume(const char *path, BEntry &to)
 void
 printUsage(char *cmd)
 {
-	printf("usage: %s [-rvf] attr <list of filenames and/or directories>\n"
+	fprintf(stderr, "usage: %s [-rvf] attr <list of filenames and/or directories>\n"
 		"  -r\tenter directories recursively\n"
 		"  -v\tverbose output\n"
 		"  -f\tcreate/update all indices from the source volume,\n\t\"attr\" is "
@@ -358,5 +360,5 @@ main(int argc, char **argv)
 			fprintf(stderr, "%s: could not find \"%s\".\n", kProgramName, *argv);
 	}
 
-	return 0;
+	return gFailed ? 1 : 0;
 }

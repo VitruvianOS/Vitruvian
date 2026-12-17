@@ -83,7 +83,7 @@ check_mime_type(const char *type)
 {
 	// check type
 	if (type) {
-		if (!BMimeType::IsValid(type)) {
+		if (!BMimeType::IsValid(type) || strchr(type, '/') == NULL) {
 			fprintf(stderr, "\"%s\" is no valid MIME type.\n", type);
 
 			exit(1);

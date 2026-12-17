@@ -235,12 +235,14 @@ main(int argc, char *argv[])
 	}
 
 	if (argc < 2 || !strcmp(argv[1], "--help") || !strcmp(argv[1], "-h")) {
-		printf("usage: %s [-l|--long] 'filename' ['filename' ...]\n"
+		FILE *stream = argc < 2 ? stderr : stdout;
+		fprintf(stream, "usage: %s [-l|--long] 'filename' ['filename' ...]\n"
 			"  -l, --long  Shows the attribute contents as well.\n", program);
-		return argc == 2 ? 0 : 1;
+		return argc < 2 ? 1 : 0;
 	}
 
 	off_t total = 0;
+	bool failed = false;
 
 	for (int i = 1; i < argc; ++i) {
 		BNode node(argv[i]);
@@ -249,7 +251,8 @@ main(int argc, char *argv[])
 		if (status < B_OK) {
 			fprintf(stderr, "%s: initialization failed for \"%s\": %s\n",
 				program, argv[i], strerror(status));
-			return 0;
+			failed = true;
+			continue;
 		}
 
 		printf("File: %s\n", argv[i]);
@@ -295,5 +298,5 @@ main(int argc, char *argv[])
 	}
 
 	printf("\n%" B_PRId64 " bytes total in attributes.\n", total);
-	return 0;
+	return failed ? 1 : 0;
 }

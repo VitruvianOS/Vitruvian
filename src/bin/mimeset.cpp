@@ -38,7 +38,8 @@ static Database* sDatabase = NULL;
 static void
 usage(int status)
 {
-	printf("Usage: %s <options> <path> ...\n"
+	FILE *stream = status != 0 ? stderr : stdout;
+	fprintf(stream, "Usage: %s <options> <path> ...\n"
 		"Recursively updates the MIME related attributes (e.g. file type) for\n"
 		"the given files. Alternatively or additionally encountered\n"
 		"applications are entered into the MIME database. When \"@\" is\n"

@@ -69,6 +69,11 @@ main(int argc, char** argv)
 	}
 	const char* sig = argv[remove ? 2 : 1];
 
+	if (strchr(sig, '/') == NULL) {
+		fprintf(stderr, "setapptype: invalid signature \"%s\"\n", sig);
+		return 1;
+	}
+
 	BPath dbPath;
 	if (find_directory(B_SYSTEM_DATA_DIRECTORY, &dbPath) != B_OK)
 		return 1;

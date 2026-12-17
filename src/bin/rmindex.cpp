@@ -52,7 +52,8 @@ static struct option const longopts[] = {
 void
 usage(int status)
 {
-	fprintf (stderr, 
+	FILE *stream = status != 0 ? stderr : stdout;
+	fprintf (stream, 
 		"Usage: %s [OPTION]... INDEX_NAME\n"
 		"\n"
 		"Removes the index named INDEX_NAME from a disk volume.  Once this has been\n"
@@ -186,6 +187,7 @@ main(int argc, char **argv)
 			case 'd':
 				path = optarg;
 			  	break;
+			case 'h':
 			case GETOPT_HELP_CHAR:
 				usage(0);
 				break;

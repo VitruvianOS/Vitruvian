@@ -61,11 +61,9 @@ moveAttribute(const char* fromFile, const char* fromAttr, const char* toFile,
 
 	attr_info fromInfo;
 	if (fs_stat_attr(fromFileFD, fromAttr, &fromInfo) != 0) {
-		// TODO: optionally fail
-		if ((flags & FLAG_VERBOSE) != 0)
-			fprintf(stderr, "Warning: file \"%s\" does not have attribute "
-				"\"%s\"\n", fromFile, fromAttr);
-		return B_OK;
+		fprintf(stderr, "Warning: file \"%s\" does not have attribute "
+			"\"%s\"\n", fromFile, fromAttr);
+		return B_ENTRY_NOT_FOUND;
 	}
 
 	attr_info toInfo;
@@ -124,6 +122,7 @@ moveAttributes(const char* fromFile, const char* toFile,
 	const char* attrPattern, uint32 flags)
 {
 	// TODO: implement me (with pattern support)
+	fprintf(stderr, "%s: -x is not implemented\n", kProgramName);
 	return EXIT_FAILURE;
 }
 

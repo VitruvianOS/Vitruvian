@@ -16,9 +16,9 @@
 
 
 void
-usage()
+usage(FILE *stream)
 {
-	printf("usage: version [OPTION] FILENAME [FILENAME2, ...]\n"
+	fprintf(stream, "usage: version [OPTION] FILENAME [FILENAME2, ...]\n"
 		"Returns the version of a file.\n\n"
 		"        -h, --help              this usage message\n"
 		"        -l, --long              print long version information of FILENAME\n"
@@ -34,19 +34,19 @@ get_version(const char *filename, version_kind kind, bool longFlag, bool numeric
 {
 	BFile file(filename, O_RDONLY);
 	if (file.InitCheck() != B_OK) {
-		printf("Couldn't get file info!\n");
+		fprintf(stderr, "%s: Couldn't get file info!\n", filename);
 		return B_FILE_ERROR;
 	}
 
 	BAppFileInfo info(&file);
 	if (info.InitCheck() != B_OK) {
-		printf("Couldn't get file info!\n");
+		fprintf(stderr, "%s: Couldn't get file info!\n", filename);
 		return B_FILE_ERROR;
 	}
 
 	version_info version;
 	if (info.GetVersionInfo(&version, kind) != B_OK) {
-		printf("Version unknown!\n");
+		fprintf(stderr, "%s: Version unknown!\n", filename);
 		return B_ERROR;
 	}
 
@@ -129,8 +129,8 @@ main(int argc, char *argv[])
 	int i;
 
 	if (argc < 2) {
-		usage();
-		return 0;
+		usage(stderr);
+		return 1;
 	}
 	
 	for (i = 1; i < argc; ++i) {
@@ -145,7 +145,7 @@ main(int argc, char *argv[])
 				if (*ptr == 'h') {
 					lessEqual = str_less_equal(ptr, "help");
 					if (lessEqual) {
-						usage();
+						usage(stdout);
 						return 0;
 					}
 				} else if (*ptr == 'l') {
@@ -168,12 +168,15 @@ main(int argc, char *argv[])
 					}
 				}
 
-				if (!lessEqual)
-					printf("%s unrecognized option `%s'\n", argv[0], argv[i]);
+				if (!lessEqual) {
+					fprintf(stderr, "%s unrecognized option `%s'\n",
+						argv[0], argv[i]);
+					return 1;
+				}
 			} else {
 				while (*ptr != '\0') {
 					if (*ptr == 'h') {
-						usage();
+						usage(stdout);
 						return 0;
 					} else if (*ptr == 's')
 						kind = B_SYSTEM_VERSION_KIND;
@@ -182,12 +185,14 @@ main(int argc, char *argv[])
 					else if (*ptr == 'n')
 						numericalFlag = true;
 					else {
-						printf("%s: invalid option -- %c\n", argv[0], *ptr);
+						fprintf(stderr, "%s: invalid option -- %c\n",
+							argv[0], *ptr);
 						return 1;
 					}
 
 					if (argc < 3) {
-						printf("%s: missing FILENAME(S) \n", argv[0]);
+						fprintf(stderr, "%s: missing FILENAME(S) \n",
+							argv[0]);
 						return 1;
 					}
 
@@ -197,11 +202,12 @@ main(int argc, char *argv[])
 		}
 	}
 
+	bool failed = false;
 	for (i = 1; i < argc; ++i) {
 		if (argv[i][0] != '-'
 			&& get_version(argv[i], kind, longFlag, numericalFlag) != B_OK)
-			return 1;
+			failed = true;
 	}
 
-	return 0;
+	return failed ? 1 : 0;
 }

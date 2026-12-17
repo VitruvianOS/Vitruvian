@@ -82,7 +82,7 @@ class TranslateApp : public BApplication {
 		virtual void ArgvReceived(int32 argc, char **argv);
 
 	private:
-		void PrintUsage(void);
+		void PrintUsage(FILE *stream);
 		void ListTranslators(uint32 type);
 
 		uint32 GetTypeCodeForOutputMime(const char *mime);
@@ -504,9 +504,15 @@ TranslateApp::~TranslateApp()
 void
 TranslateApp::ArgvReceived(int32 argc, char **argv)
 {
-	if (argc < 2
-		|| !strcmp(argv[1], "--help"))
-		return;
+	if (argc < 2) {
+		PrintUsage(stderr);
+		exit(1);
+	}
+
+	if (!strcmp(argv[1], "-h") || !strcmp(argv[1], "--help")) {
+		PrintUsage(stdout);
+		exit(0);
+	}
 
 	if (!strcmp(argv[1], "--list")) {
 		fGotArguments = true;
@@ -557,17 +563,19 @@ TranslateApp::ArgvReceived(int32 argc, char **argv)
 void
 TranslateApp::ReadyToRun(void)
 {
-	if (fGotArguments == false)
-		PrintUsage();
+	if (fGotArguments == false) {
+		PrintUsage(stderr);
+		exit(1);
+	}
 
 	PostMessage(B_QUIT_REQUESTED);
 }
 
 
 void
-TranslateApp::PrintUsage(void)
+TranslateApp::PrintUsage(FILE *stream)
 {
-	printf("usage: %s { --list [type] | input output format }\n"
+	fprintf(stream, "usage: %s { --list [type] | input output format }\n"
 		"\t\"format\" can expressed as 4-byte type code (ie. 'TEXT') or as MIME type.\n",
 		gProgramName);
 }

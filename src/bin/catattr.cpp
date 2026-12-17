@@ -345,6 +345,7 @@ main(int argc, char *argv[])
 		return usage(program, EXIT_FAILURE);
 
 	int succeeded = 0;
+	bool failed = false;
 	const char* attrName = argv[optind++];
 
 	while (optind < argc) {
@@ -354,9 +355,10 @@ main(int argc, char *argv[])
 		if (status != B_OK) {
 			fprintf(stderr, "%s: \"%s\", attribute \"%s\": %s\n",
 				program, fileName, attrName, strerror(status));
+			failed = true;
 		} else
 			succeeded++;
 	}
 
-	return succeeded != 0 ? EXIT_SUCCESS : EXIT_FAILURE;
+	return failed || succeeded == 0 ? EXIT_FAILURE : EXIT_SUCCESS;
 }

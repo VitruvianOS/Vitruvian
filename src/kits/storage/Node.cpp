@@ -601,6 +601,12 @@ BNode::GetNodeRef(node_ref* ref) const
 	if (ref == NULL)
 		return B_BAD_VALUE;
 
+	// The open fd pins the node.
+	if (fNodeRef != node_ref()) {
+		*ref = fNodeRef;
+		return B_OK;
+	}
+
 	struct stat st;
 	status_t error = _kern_read_stat(fFd, NULL, false, &st,
 		sizeof(struct stat));

@@ -292,8 +292,6 @@ Model::SetTo(const BEntry* entry, bool open, bool writable)
 		return fStatus;
 
 	fStatus = OpenNode(writable);
-	if (fStatus == B_OK && fNode != NULL)
-		_ReadNodeRef();
 	if (!open)
 		CloseNode();
 
@@ -326,8 +324,6 @@ Model::SetTo(const entry_ref* newRef, bool traverse, bool open, bool writable)
 		return fStatus;
 
 	fStatus = OpenNode(writable);
-	if (fStatus == B_OK && fNode != NULL)
-		_ReadNodeRef();
 	if (!open)
 		CloseNode();
 
@@ -375,8 +371,6 @@ Model::SetTo(const node_ref* dirNode, const node_ref* nodeRef,
 		return fStatus;
 
 	fStatus = OpenNode(writable);
-	if (fStatus == B_OK && fNode != NULL)
-		_ReadNodeRef();
 
 	if (!open)
 		CloseNode();

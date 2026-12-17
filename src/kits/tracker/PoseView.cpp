@@ -1638,9 +1638,6 @@ BPoseView::AddPosesTask(void* castToParams)
 
 				posesResult = new AddPosesResult;
 				posesResult->fCount = 0;
-
-				snooze(500);
-					// be nice
 			}
 
 			if (count <= 0)

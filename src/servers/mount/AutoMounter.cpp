@@ -911,9 +911,15 @@ AutoMounter::_UnmountAndEjectVolume(BPartition* partition, BPath& mountPoint,
 			device->Eject();
 	}
 
-	// remove the directory if it's a directory in rootfs
-	if (dev_for_path(mountPoint.Path()) == dev_for_path("/"))
+	// remove the directory if it's a directory in rootfs. BPartition::Mount()
+	// leaves a marker directory in the mount points it creates, which has
+	// to go first; only BPartition::Unmount() removes it by itself.
+	if (dev_for_path(mountPoint.Path()) == dev_for_path("/")) {
+		BPath markerPath(mountPoint.Path(), "_HaikuAutoCreated");
+		if (markerPath.InitCheck() == B_OK)
+			rmdir(markerPath.Path());
 		rmdir(mountPoint.Path());
+	}
 
 	return B_OK;
 }

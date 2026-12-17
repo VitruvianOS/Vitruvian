@@ -1873,9 +1873,6 @@ TTracker::_UnmountVolume(BMessage* message)
 {
 	// mount_server is headless (no app_server connection), so it replies
 	// instead of asking; the alert runs here in the desktop session.
-	// The mount menu asks by partition. The device is needed too: for the
-	// windows below, and in the reply, as the partition no longer leads to it
-	// once it is unmounted.
 	BMessage request(*message);
 	int64 rawId;
 	if (!request.HasInt64("device_id")
@@ -1891,14 +1888,11 @@ TTracker::_UnmountVolume(BMessage* message)
 		}
 	}
 
-	// A volume is busy while anything of it is open or watched. Have the
-	// windows let go of it first, and give them a moment to do so.
 	int64 rawDevice;
 	BVolume boot;
 	BVolumeRoster().GetBootVolume(&boot);
 	int32 asked = 0;
 	bool closing = false;
-	fUnmountRetries = 0;
 	if (request.FindInt64("device_id", &rawDevice) == B_OK
 		&& (dev_t)rawDevice != boot.Device()) {
 		BMessage release(kReleaseVolume);
@@ -1911,8 +1905,6 @@ TTracker::_UnmountVolume(BMessage* message)
 			if (window == NULL)
 				continue;
 
-			// a window that doesn't give up its lock is taken for one that
-			// shows the volume
 			if (dynamic_cast<BDeskWindow*>(window) == NULL) {
 				if (window->LockWithTimeout(100000) == B_OK) {
 					if (window->TargetModel() != NULL
@@ -1930,11 +1922,8 @@ TTracker::_UnmountVolume(BMessage* message)
 		}
 	}
 
-	// closing a window on a large folder takes a while
-	if (closing && !request.HasBool("force")) {
-		fUnmountRetryRequest = request;
-		fUnmountRetries = 8;
-	}
+	if (closing && !request.HasBool("force"))
+		fUnmountRetries[(dev_t)rawDevice] = std::make_pair(request, (int32)8);
 
 	if (asked > 0)
 		_SendUnmountRequestLater(request);
@@ -1979,21 +1968,21 @@ TTracker::_HandleUnmountVolumeReply(const BMessage* message)
 {
 	int32 error = B_OK;
 	message->FindInt32("error", &error);
-	if (error == B_BUSY && fUnmountRetries > 0) {
-		int64 device, wanted;
-		if (message->FindInt64("device_id", &device) == B_OK
-			&& fUnmountRetryRequest.FindInt64("device_id", &wanted) == B_OK
-			&& device == wanted) {
-			fUnmountRetries--;
-			_SendUnmountRequestLater(fUnmountRetryRequest);
-			return;
-		}
+	int64 device = -1;
+	message->FindInt64("device_id", &device);
+	std::map<dev_t, std::pair<BMessage, int32> >::iterator retry
+		= fUnmountRetries.find((dev_t)device);
+	if (error == B_BUSY && retry != fUnmountRetries.end()
+		&& retry->second.second > 0) {
+		retry->second.second--;
+		_SendUnmountRequestLater(retry->second.first);
+		return;
 	}
-	fUnmountRetries = 0;
+	if (retry != fUnmountRetries.end())
+		fUnmountRetries.erase(retry);
 
 	if (error == B_OK) {
 		// Don't count on the mount watcher alone to take the icon down.
-		int64 device;
 		if (message->FindInt64("device_id", &device) == B_OK)
 			_RemoveVolumePoses((dev_t)device);
 		return;

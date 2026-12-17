@@ -2781,12 +2781,13 @@ CalcItemsAndSize(CopyLoopControl* loopControl,
 
 
 // XDG Trash spec routing for the home volume.
-// Real trash lives at $XDG_DATA_HOME/Trash/{files,info}, defaulting to
-// ~/config/data when that is unset. No filesystem trickery on Desktop —
-// the Trash icon is a synthetic pose injected by BPoseView::CreateTrashPose,
-// and Trash window content is aggregated from every volume via
-// BPoseView::AddTrashPoses (per the XDG spec, each volume has its own
-// trash; the UI unifies them).
+// Real trash lives at <user data>/Trash/{files,info}, the user data
+// directory coming from find_directory (which honors the XDG data-home
+// variable and otherwise defaults to ~/config/data). No filesystem
+// trickery on Desktop — the Trash icon is a synthetic pose injected by
+// BPoseView::CreateTrashPose, and Trash window content is aggregated
+// from every volume via BPoseView::AddTrashPoses (per the XDG spec,
+// each volume has its own trash; the UI unifies them).
 //
 // Other volumes (external mounts): <mount>/.Trash-<uid>/files/.
 
@@ -2849,12 +2850,7 @@ _get_home_trash_dir(BDirectory* trashDir)
 		return B_ENTRY_NOT_FOUND;
 
 	BPath dataHome;
-	const char* xdgDataHome = getenv("XDG_DATA_HOME");
-	if (xdgDataHome != NULL && xdgDataHome[0] == '/')
-		dataHome.SetTo(xdgDataHome);
-	else
-		dataHome.SetTo(home, "config/data");
-	if (dataHome.InitCheck() != B_OK)
+	if (find_directory(B_USER_DATA_DIRECTORY, &dataHome) != B_OK)
 		return B_ENTRY_NOT_FOUND;
 
 	BPath trash(dataHome.Path(), "Trash");

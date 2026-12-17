@@ -804,6 +804,10 @@ MimeType::_SetTo(const char* mimetype)
 	if (mimetype == NULL)
 		return; // iterate all types - nothing to load ATM
 
+	// mimetype may point at our own Type() buffer, which SetTo() releases
+	BString type(mimetype);
+	mimetype = type.String();
+
 	if (BMimeType::SetTo(mimetype) != B_OK)
 		throw Error("failed to set mimetype to '%s'", mimetype);
 
@@ -880,8 +884,11 @@ MimeType::_UserArgValue(const char* name)
 
 
 void
-MimeType::_Dump(const char* mimetype)
+MimeType::_Dump(const char* mimetypeArg)
 {
+	BString mimetypeCopy(mimetypeArg);
+	const char* mimetype = mimetypeCopy.String();
+
 	// _Dump can be called as part of all types iteration - so set to required
 	if (Type() == NULL || strcasecmp(Type(), mimetype) != 0)
 		_SetTo(mimetype);

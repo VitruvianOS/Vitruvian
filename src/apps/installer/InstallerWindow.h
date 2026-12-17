@@ -108,6 +108,10 @@ private:
 			// Partition plan built by the target-setup dialog; applied
 			// by the helper only after the final confirmation.
 			BString				fPlanText;
+			// Devnode of an existing install to upgrade in place; empty
+			// for a fresh install. Set together with fPlanText, which
+			// only carries the (operation-free) plan the dialog shows.
+			BString				fUpgradeTarget;
 			BString				fBootloaderChoice;
 			bool				fBootloaderExplicit;
 			// "part:<devnode>", "plan", "file" or "none".

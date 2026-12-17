@@ -5,3 +5,6 @@
  */
 
 #include "InstallerDefs.h"
+
+
+const char* kInstallHelper = "/usr/libexec/vos-install-helper";

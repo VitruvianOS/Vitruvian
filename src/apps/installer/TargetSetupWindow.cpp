@@ -5,8 +5,15 @@
 
 #include "TargetSetupWindow.h"
 
+#include <errno.h>
+#include <fcntl.h>
+#include <poll.h>
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+#include <sys/wait.h>
 
 #include <Alert.h>
 #include <Button.h>
@@ -116,7 +123,8 @@ TargetSetupWindow::TargetSetupWindow(const BMessenger& notify)
 	BWindow(BRect(0, 0, 480, 520), B_TRANSLATE("Set up target"),
 		B_TITLED_WINDOW, B_AUTO_UPDATE_SIZE_LIMITS | B_NOT_RESIZABLE
 			| B_NOT_ZOOMABLE),
-	fNotify(notify)
+	fNotify(notify),
+	fUpgradeItem(NULL)
 {
 	fDiskMenu = new BPopUpMenu("disks");
 	fDiskField = new BMenuField("diskField", B_TRANSLATE("Disk:"),
@@ -212,7 +220,21 @@ TargetSetupWindow::TargetSetupWindow(const BMessenger& notify)
 
 	_ScanDisks();
 	_ScanExistingPartitions();
+	_ProbeUpgradeTargets();
 	_UpdateControls();
+
+	// UI state, so a run log can show what the menu ends up offering.
+	BString modes;
+	for (int32 i = 0; i < fModeMenu->CountItems(); i++) {
+		BMenuItem* item = fModeMenu->ItemAt(i);
+		if (item == NULL)
+			continue;
+		modes << (i > 0 ? ", " : "") << item->Label();
+		if (item->IsMarked())
+			modes << " [selected]";
+	}
+	fprintf(stderr, "[installer] target-setup action menu: %s\n",
+		modes.String());
 
 	CenterOnScreen();
 }
@@ -290,11 +312,187 @@ TargetSetupWindow::_ScanExistingPartitions()
 }
 
 
+// One privileged, read-only pass over the candidate partitions. The helper
+// mounts each device ro, looks for the install markers and prints one line
+// per device; both output and wall time are capped so a stuck polkit agent
+// cannot freeze this window's constructor.
+static int32
+run_probe(const char* args, BString& output)
+{
+	if (args == NULL || args[0] == '\0')
+		return -1;
+
+	int32 outPipe[2];
+	if (pipe2(outPipe, O_CLOEXEC) < 0)
+		return -1;
+
+	pid_t pid = fork();
+	if (pid < 0) {
+		close(outPipe[0]);
+		close(outPipe[1]);
+		return -1;
+	}
+	if (pid == 0) {
+		dup2(outPipe[1], STDOUT_FILENO);
+		dup2(outPipe[1], STDERR_FILENO);
+		close(outPipe[0]);
+		close(outPipe[1]);
+
+		// pkexec <helper> probe-install <devnode>...
+		const int kMaxArgs = 24;
+		char* argv[kMaxArgs];
+		int argc = 0;
+		argv[argc++] = const_cast<char*>("pkexec");
+		argv[argc++] = const_cast<char*>(kInstallHelper);
+		argv[argc++] = const_cast<char*>("probe-install");
+		char* copy = strdup(args);
+		if (copy != NULL) {
+			for (char* token = strtok(copy, " "); token != NULL
+					&& argc < kMaxArgs - 1; token = strtok(NULL, " ")) {
+				argv[argc++] = token;
+			}
+		}
+		argv[argc] = NULL;
+		execv("/usr/bin/pkexec", argv);
+		_exit(127);
+	}
+	close(outPipe[1]);
+
+	fcntl(outPipe[0], F_SETFL, O_NONBLOCK);
+	bigtime_t deadline = system_time() + 10 * 1000000LL;
+	bool closed = false;
+	while (!closed) {
+		struct pollfd descriptor;
+		descriptor.fd = outPipe[0];
+		descriptor.events = POLLIN;
+		descriptor.revents = 0;
+		int32 waitMs = (int32)((deadline - system_time()) / 1000);
+		if (waitMs <= 0)
+			break;
+		if (waitMs > 200)
+			waitMs = 200;
+		if (poll(&descriptor, 1, waitMs) < 0) {
+			if (errno == EINTR)
+				continue;
+			break;
+		}
+		if ((descriptor.revents & (POLLIN | POLLHUP)) == 0)
+			continue;
+		char buffer[1024];
+		ssize_t n = read(outPipe[0], buffer, sizeof(buffer));
+		if (n > 0) {
+			output.Append(buffer, n);
+			if (output.Length() > 8192)
+				output.Remove(0, output.Length() - 8192);
+		} else if (n == 0) {
+			closed = true;
+		} else if (errno != EAGAIN && errno != EINTR) {
+			closed = true;
+		}
+	}
+	close(outPipe[0]);
+
+	// Never leave a helper (or a mount it took) behind.
+	if (!closed)
+		kill(pid, SIGKILL);
+	int32 status = 0;
+	while (waitpid(pid, &status, 0) < 0 && errno == EINTR)
+		;
+	if (!closed || !WIFEXITED(status))
+		return -1;
+	return WEXITSTATUS(status);
+}
+
+
+void
+TargetSetupWindow::_ProbeUpgradeTargets()
+{
+	// The candidates the partition menu already holds; one probe run
+	// covers all of them, so the window opens after a single pkexec.
+	BString args;
+	for (int32 i = 0; i < fExistingMenu->CountItems(); i++) {
+		BMenuItem* item = fExistingMenu->ItemAt(i);
+		if (item == NULL || item->Message() == NULL)
+			continue;
+		const char* devnode = NULL;
+		if (item->Message()->FindString("devnode", &devnode) != B_OK)
+			continue;
+		args << " " << devnode;
+	}
+	if (args.Length() == 0)
+		return;
+
+	BString output;
+	int32 status = run_probe(args.String(), output);
+	if (status != 0) {
+		fprintf(stderr, "[installer] target-setup: install probe failed "
+			"(helper exit %d); no upgrade offered\n", status);
+		return;
+	}
+
+	// One "<devnode> <yes|no> <marker> <name...>" line per candidate.
+	int32 candidates = 0;
+	int32 offset = 0;
+	while (offset < output.Length()) {
+		int32 end = output.FindFirst('\n', offset);
+		if (end < 0)
+			end = output.Length();
+		BString line;
+		output.CopyInto(line, offset, end - offset);
+		offset = end + 1;
+		line.Trim();
+		if (line.IsEmpty())
+			continue;
+
+		char devnode[128];
+		char result[16];
+		char marker[256];
+		if (sscanf(line.String(), "%127s %15s %255s", devnode, result,
+				marker) != 3) {
+			continue;
+		}
+		candidates++;
+		if (strcmp(result, "yes") != 0) {
+			fprintf(stderr, "[installer] target-setup: %s holds no "
+				"install (%s)\n", devnode, marker);
+			continue;
+		}
+
+		// Tag the menu entry: only a probed install may be upgraded.
+		for (int32 i = 0; i < fExistingMenu->CountItems(); i++) {
+			BMenuItem* item = fExistingMenu->ItemAt(i);
+			if (item == NULL || item->Message() == NULL)
+				continue;
+			const char* itemNode = NULL;
+			if (item->Message()->FindString("devnode", &itemNode) != B_OK
+				|| strcmp(itemNode, devnode) != 0) {
+				continue;
+			}
+			item->Message()->AddBool("upgrade", true);
+		}
+		fprintf(stderr, "[installer] target-setup: upgrade candidate %s "
+			"(marker %s)\n", devnode, marker);
+	}
+
+	if (candidates == 0) {
+		fprintf(stderr, "[installer] target-setup: install probe "
+			"returned nothing; no upgrade offered\n");
+		return;
+	}
+
+	// Offered next to erase, and only when there is something to upgrade.
+	fUpgradeItem = new BMenuItem(B_TRANSLATE("Upgrade, keep data"),
+		new BMessage(kMsgModeChanged));
+	fModeMenu->AddItem(fUpgradeItem, 1);
+}
+
+
 void
 TargetSetupWindow::_UpdateControls()
 {
 	BMenuItem* marked = fModeMenu->FindMarked();
 	bool eraseMode = marked == NULL || fModeMenu->IndexOf(marked) == 0;
+	bool upgradeMode = marked != NULL && marked == fUpgradeItem;
 	fDiskField->SetEnabled(eraseMode);
 	fTableField->SetEnabled(eraseMode);
 	fEspSizeField->SetEnabled(eraseMode);
@@ -305,10 +503,31 @@ TargetSetupWindow::_UpdateControls()
 		&& fSwapMenu->IndexOf(swap) != 2);
 
 	BMenuItem* table = fTableMenu->FindMarked();
-	bool gpt = table == NULL || fTableMenu->IndexOf(table) == 0;
+	bool gpt = table == NULL || fModeMenu->IndexOf(table) == 0;
 	fBiosBootCheck->SetEnabled(eraseMode && gpt);
 	if (!gpt)
 		fBiosBootCheck->SetValue(B_CONTROL_OFF);
+
+	// Only a partition that probed as an install may be upgraded; the
+	// others stay selectable for "format an existing partition".
+	for (int32 i = 0; i < fExistingMenu->CountItems(); i++) {
+		BMenuItem* item = fExistingMenu->ItemAt(i);
+		if (item == NULL)
+			continue;
+		bool install = item->Message() != NULL
+			&& item->Message()->FindBool("upgrade") == B_OK;
+		item->SetEnabled(!upgradeMode || install);
+	}
+	BMenuItem* existing = fExistingMenu->FindMarked();
+	if (upgradeMode && existing != NULL && !existing->IsEnabled()) {
+		for (int32 i = 0; i < fExistingMenu->CountItems(); i++) {
+			BMenuItem* item = fExistingMenu->ItemAt(i);
+			if (item != NULL && item->IsEnabled()) {
+				item->SetMarked(true);
+				break;
+			}
+		}
+	}
 }
 
 
@@ -317,13 +536,34 @@ TargetSetupWindow::_BuildPlan(BString& planOut, BString& errorOut)
 {
 	BMenuItem* mode = fModeMenu->FindMarked();
 	bool eraseMode = mode == NULL || fModeMenu->IndexOf(mode) == 0;
+	bool upgradeMode = mode != NULL && mode == fUpgradeItem;
 
 	BMenuItem* fsItem = fFilesystemMenu->FindMarked();
 	BString filesystem = fsItem != NULL ? fsItem->Label() : "ext4";
 
 	BPrivate::PartitionPlanBuilder builder;
 
-	if (!eraseMode) {
+	if (upgradeMode) {
+		// The plan carries no operations at all: the partition table and
+		// the filesystem stay exactly as they are, and the devnode the
+		// upgrade runs against travels in the message instead.
+		BMenuItem* existing = fExistingMenu->FindMarked();
+		const char* devnode = NULL;
+		if (existing == NULL || existing->Message() == NULL
+			|| existing->Message()->FindString("devnode", &devnode)
+				!= B_OK) {
+			errorOut = B_TRANSLATE("No existing partition chosen.");
+			return false;
+		}
+		if (existing->Message()->FindBool("upgrade") != B_OK) {
+			errorOut = B_TRANSLATE("The chosen partition holds no V\\OS "
+				"install to upgrade.");
+			return false;
+		}
+		const char* disk = NULL;
+		existing->Message()->FindString("disk", &disk);
+		builder.SetDisk(disk != NULL ? disk : fExistingDiskPath.String());
+	} else if (!eraseMode) {
 		BMenuItem* existing = fExistingMenu->FindMarked();
 		const char* devnode = NULL;
 		if (existing == NULL || existing->Message() == NULL
@@ -443,8 +683,20 @@ TargetSetupWindow::_Apply()
 
 	BMessage message(MSG_PLAN_READY);
 	message.AddString("plan", plan);
+	BMenuItem* mode = fModeMenu->FindMarked();
 	BMenuItem* swapItem = fSwapMenu->FindMarked();
-	if (fModeMenu->IndexOf(fModeMenu->FindMarked()) == 0 && swapItem != NULL) {
+	if (mode != NULL && mode == fUpgradeItem) {
+		// The devnode the upgrade runs against; the plan carries none.
+		BMenuItem* existing = fExistingMenu->FindMarked();
+		const char* devnode = NULL;
+		if (existing != NULL && existing->Message() != NULL
+			&& existing->Message()->FindString("devnode", &devnode)
+				== B_OK) {
+			message.AddString("upgrade", devnode);
+		}
+		// Swap stays the target's own; never ask the helper for a new one.
+		message.AddString("swap", "none");
+	} else if (fModeMenu->IndexOf(mode) == 0 && swapItem != NULL) {
 		int32 swapKind = fSwapMenu->IndexOf(swapItem);
 		message.AddString("swap", swapKind == 0 ? "partition"
 			: swapKind == 1 ? "file" : "none");

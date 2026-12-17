@@ -40,8 +40,6 @@
 #define B_TRANSLATION_CONTEXT "InstallProgress"
 
 
-static const char* kInstallHelper = "/usr/libexec/vos-install-helper";
-
 static const bigtime_t kCancelKillDeadlineUsec = 5 * 1000000LL;
 static const long      kWaitpidPollNsec        = 50 * 1000000L;
 static const int       kCancelPollMs           = 200;
@@ -55,6 +53,7 @@ InstallSpec::InstallSpec()
 	allowClobberEfi(false),
 	nvram(false),
 	keepSsh(false),
+	upgrade(false),
 	swapSizeMiB(0)
 {
 }
@@ -482,9 +481,17 @@ WorkerThread::_PerformInstall(partition_id targetPartitionID,
 {
 	BString devicePath;
 
+	if (spec.upgrade) {
+		// The upgrade target already exists: the target-setup window
+		// probed it and put its devnode in the spec. No plan is applied,
+		// so the plan placeholder id says nothing about it.
+		if (spec.targetPath.IsEmpty())
+			return _InstallationError(B_BAD_VALUE);
+		devicePath = spec.targetPath;
+	}
 	// A planned target does not exist yet; the helper resolves it from
 	// the plan's role=root volume once the plan has been applied.
-	if (targetPartitionID != (partition_id)kPlannedPartitionId) {
+	else if (targetPartitionID != (partition_id)kPlannedPartitionId) {
 		BDiskDevice device;
 		BPartition* partition;
 		status_t err = fDDRoster.GetPartitionWithID(targetPartitionID, &device,
@@ -500,13 +507,15 @@ WorkerThread::_PerformInstall(partition_id targetPartitionID,
 		return _InstallationError(B_BAD_VALUE);
 	}
 
-	_SetStatusMessage(B_TRANSLATE("Installing..."));
+	_SetStatusMessage(spec.upgrade ? B_TRANSLATE("Upgrading...")
+		: B_TRANSLATE("Installing..."));
 	BString detail;
 	status_t err = _RunFullInstall(devicePath.String(), spec, &detail);
 	if (err != B_OK)
 		return _InstallationError(err, detail);
 
-	_SetStatusMessage(B_TRANSLATE("Installation complete."));
+	_SetStatusMessage(spec.upgrade ? B_TRANSLATE("Upgrade complete.")
+		: B_TRANSLATE("Installation complete."));
 	BMessage finished(MSG_INSTALL_FINISHED);
 	fOwner.SendMessage(&finished);
 	return B_OK;
@@ -540,7 +549,9 @@ WorkerThread::_RunFullInstall(const char* devicePath, const InstallSpec& spec,
 	}
 
 	char planPath[64] = "";
-	if (!spec.planText.IsEmpty()) {
+	// An upgrade keeps the partition layout the target already has, so it
+	// carries a devnode, not a plan: nothing is formatted here.
+	if (!spec.upgrade && !spec.planText.IsEmpty()) {
 		snprintf(planPath, sizeof(planPath), "/tmp/vos-install-plan-XXXXXX");
 		int fd = mkstemp(planPath);
 		if (fd < 0)
@@ -563,6 +574,8 @@ WorkerThread::_RunFullInstall(const char* devicePath, const InstallSpec& spec,
 	argv[argc++] = "pkexec";
 	argv[argc++] = kInstallHelper;
 	argv[argc++] = "--full-install";
+	if (spec.upgrade)
+		argv[argc++] = "--upgrade";
 	if (devicePath != NULL && devicePath[0] != '\0')
 		argv[argc++] = devicePath;
 	if (planPath[0] != '\0') {
@@ -587,7 +600,8 @@ WorkerThread::_RunFullInstall(const char* devicePath, const InstallSpec& spec,
 		argv[argc++] = "--nvram";
 	if (spec.keepSsh)
 		argv[argc++] = "--keep-ssh";
-	if (!spec.swapMode.IsEmpty()) {
+	// An upgrade never asks for swap: the target boots with what it has.
+	if (!spec.upgrade && !spec.swapMode.IsEmpty()) {
 		if (spec.swapMode == "partition") {
 			swapArg << "partition:"
 				<< (spec.swapDevice.IsEmpty() ? "plan"

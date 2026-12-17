@@ -695,6 +695,8 @@ InstallerWindow::MessageReceived(BMessage* message)
 			const char* plan = NULL;
 			if (message->FindString("plan", &plan) == B_OK) {
 				fPlanText = plan;
+				fUpgradeTarget.Truncate(0);
+				message->FindString("upgrade", &fUpgradeTarget);
 				fPlanSwapHint.Truncate(0);
 				message->FindString("swap", &fPlanSwapHint);
 				fPlanSwapHintMiB = 0;
@@ -804,6 +806,9 @@ InstallerWindow::MessageReceived(BMessage* message)
 
 			InstallSpec spec;
 			spec.planText = fPlanText;
+			// An upgrade is a devnode plus a flag: no plan is applied.
+			spec.upgrade = !fUpgradeTarget.IsEmpty();
+			spec.targetPath = fUpgradeTarget;
 			_ReadBootloaderChoice();
 			_ReadSwapChoice();
 			if (!inPlace) {
@@ -914,7 +919,10 @@ InstallerWindow::MessageReceived(BMessage* message)
 				(PartitionMenuItem*)fDestMenu->FindMarked();
 			bool inPlace = target != NULL
 				&& target->ID() == (partition_id)kInPlacePartitionId;
-			BString text = B_TRANSLATE("Installation completed successfully.");
+			BString text = fUpgradeTarget.IsEmpty()
+				? B_TRANSLATE("Installation completed successfully.")
+				: B_TRANSLATE("Upgrade completed successfully. Your "
+					"files and accounts were kept.");
 			text << "\n\n";
 			if (inPlace) {
 				text << B_TRANSLATE("You can now restart into the installed "
@@ -1037,11 +1045,18 @@ InstallerWindow::_ScanPartitions()
 	fWorkerThread->ScanDisksPartitions(fDestMenu, fBootloaderMenu);
 
 	if (!fPlanText.IsEmpty()) {
+		BString plannedLabel(B_TRANSLATE("New V\\OS partition (created "
+			"at install time)"));
+		BString plannedShort(B_TRANSLATE("New V\\OS partition"));
+		if (!fUpgradeTarget.IsEmpty()) {
+			// Nothing is created: the entry names the install upgraded.
+			plannedLabel.SetToFormat(B_TRANSLATE("Upgrade %s in place "
+				"(keep data)"), fUpgradeTarget.String());
+			plannedShort.SetToFormat(B_TRANSLATE("Upgrade %s"),
+				fUpgradeTarget.String());
+		}
 		PartitionMenuItem* planned = new PartitionMenuItem(
-			"planned",
-			B_TRANSLATE("New V\\OS partition (created at install "
-				"time)"),
-			B_TRANSLATE("New V\\OS partition"),
+			"planned", plannedLabel.String(), plannedShort.String(),
 			new BMessage(TARGET_PARTITION), kPlannedPartitionId);
 		planned->SetIsValidTarget(true);
 		fDestMenu->AddItem(planned, 0);
@@ -1461,6 +1476,7 @@ void
 InstallerWindow::_ClearPlan()
 {
 	fPlanText.Truncate(0);
+	fUpgradeTarget.Truncate(0);
 	fPlanSwapHint.Truncate(0);
 	fPlanSwapHintMiB = 0;
 	_ScanPartitions();
@@ -1714,7 +1730,8 @@ InstallerWindow::_RebuildBootloaderMenu()
 	}
 	fSwapChoice = wantedSwap;
 	fPlanSwapMiB = (planned && disk.planSwap) ? disk.planSwapMiB : 0;
-	fSwapField->SetEnabled(!inPlace);
+	// An upgrade keeps the target's swap; there is nothing to choose.
+	fSwapField->SetEnabled(!inPlace && fUpgradeTarget.IsEmpty());
 	_UpdateSwapControls();
 	_UpdateControls();
 }
@@ -1756,6 +1773,7 @@ InstallerWindow::_UpdateSwapControls()
 	if (shown != NULL && strcmp(fSwapSizeField->Text(), shown) != 0)
 		fSwapSizeField->SetText(shown);
 	fSwapSizeField->SetEnabled(editable && !inPlace
+		&& fUpgradeTarget.IsEmpty()
 		&& fInstallStatus == kReadyForInstall);
 
 	BString note;
@@ -1842,6 +1860,40 @@ InstallerWindow::_ComposeSummary(const char* targetLabel, bool inPlace)
 		summary = B_TRANSLATE("Set up this system with the account "
 			"details above? The live persona will be removed and the "
 			"machine will reboot into normal login.");
+		return summary;
+	}
+
+	if (!fUpgradeTarget.IsEmpty()) {
+		summary = fill_in(B_TRANSLATE("Upgrade {target} in place. "
+			"Nothing is written until you confirm. Afterwards, in "
+			"order:"), { { "{target}", targetLabel } });
+		summary << "\n\n";
+		summary << "- " << B_TRANSLATE("Keep the partition layout: no "
+			"partition is created, formatted or deleted.") << "\n";
+		summary << "- " << B_TRANSLATE("Replace the system files with "
+			"the running system's.") << "\n";
+		summary << "- " << B_TRANSLATE("Keep /home, the existing "
+			"accounts, hostname and fstab.") << "\n";
+		summary << "- " << B_TRANSLATE("No swap is added.") << "\n";
+		if (fBootloaderChoice.StartsWith("esp:")) {
+			summary << "- " << B_TRANSLATE("Install the UEFI boot "
+				"loader to the chosen ESP. Files go under "
+				"\\EFI\\Vitruvian; existing boot entries are kept.")
+				<< "\n";
+		} else if (fBootloaderChoice.StartsWith("both:")) {
+			summary << "- " << B_TRANSLATE("Install the UEFI boot "
+				"loader to the chosen ESP and the BIOS boot loader "
+				"(GRUB) to the master boot record of the target "
+				"disk.") << "\n";
+		} else if (fBootloaderChoice == "bios:disk") {
+			summary << "- " << B_TRANSLATE("Install the BIOS boot "
+				"loader (GRUB) to the master boot record of the "
+				"target disk.") << "\n";
+		} else {
+			summary << "- " << B_TRANSLATE("No boot loader. The "
+				"system keeps the one it has.") << "\n";
+		}
+		summary << "\n" << B_TRANSLATE("This cannot be undone. Continue?");
 		return summary;
 	}
 

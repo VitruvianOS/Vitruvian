@@ -28,6 +28,9 @@ static const uint32 MSG_SETUP_DONE = 'iSDN';
 // Sentinel target ids: real partition ids are >= 0, the in-place item -2.
 static const int32 kPlannedPartitionId = -3;
 
+// The one privileged helper every disk write goes through.
+extern const char* kInstallHelper;
+
 
 // MemTotal in MiB; a swap file this size is what hibernation needs.
 static inline int64

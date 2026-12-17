@@ -513,7 +513,7 @@ create_iso() {
     _iso_dev_pkgs="$(get_dev_packages "$_arch")"
     log_step "Installing debs into chroot..."
     sudo chroot "$_chroot_dir" /usr/bin/env $CHROOT_PROXY DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8 /bin/bash -c "set -e
-apt-get install -y --download-only --no-install-recommends dkms build-essential linux-headers-$_imagekernelversion $_iso_pkgs $_iso_debs" \
+apt-get install -y --download-only --no-install-recommends --allow-downgrades dkms build-essential linux-headers-$_imagekernelversion $_iso_pkgs $_iso_debs" \
         || die "iso package download failed"
     chroot_isolated "$_chroot_dir" /usr/bin/env $CHROOT_PROXY DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8 /bin/bash -c "set -e
 # Not vos: libxcb1 depends on it, removing it cascades through X, GL and PipeWire.

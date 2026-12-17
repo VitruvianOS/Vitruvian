@@ -108,11 +108,14 @@ BMimeType::SetTo(const char* mimeType)
 	} else if (!BMimeType::IsValid(mimeType)) {
 		fCStatus = B_BAD_VALUE;
 	} else {
-		Unset();
+		// mimeType may point at fType itself (SetTo(Type())), so copy
+		// before releasing the old buffer.
 		size_t size = strlen(mimeType) + 1;
-		fType = new(std::nothrow) char[size];
-		if (fType) {
-			strlcpy(fType, mimeType, size);
+		char* copy = new(std::nothrow) char[size];
+		Unset();
+		if (copy != NULL) {
+			strlcpy(copy, mimeType, size);
+			fType = copy;
 			fCStatus = B_OK;
 		} else {
 			fCStatus = B_NO_MEMORY;

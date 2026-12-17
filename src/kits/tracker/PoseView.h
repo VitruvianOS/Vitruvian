@@ -547,6 +547,9 @@ protected:
 	void PlacePose(BPose*, BRect&);
 		// find a new place for a pose, starting at fHintLocation
 		// and place it
+	void EnsureFreeSlot(BPose*, BRect&);
+		// move a pose sitting on an occupied or invalid spot
+		// to the next free slot
 	bool IsValidLocation(const BPose* pose);
 	bool IsValidLocation(const BRect& rect);
 	status_t GetDeskbarFrame(BRect* frame);

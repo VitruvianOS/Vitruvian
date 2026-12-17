@@ -2209,6 +2209,8 @@ BPoseView::CreatePoses(Model** models, PoseInfo* poseInfoArray, int32 count,
 
 			SnapPoseToGrid(pose, viewBounds);
 				// restored locations have to end up on a free grid slot
+			EnsureFreeSlot(pose, viewBounds);
+				// ... and on a free slot even when snapping is turned off
 		}
 
 		BRect poseBounds;
@@ -2263,6 +2265,9 @@ BPoseView::CreatePoses(Model** models, PoseInfo* poseInfoArray, int32 count,
 					AddToVSList(pose);
 					poseBounds = pose->CalcRect(this);
 					viewBounds.InsetBy(-20, -20);
+					EnsureFreeSlot(pose, viewBounds);
+						// the clamped spot may already be taken
+					poseBounds = pose->CalcRect(this);
 				}
 
 				if (forceDraw && viewBounds.Intersects(poseBounds))
@@ -3965,6 +3970,7 @@ BPoseView::PlacePose(BPose* pose, BRect &viewBounds)
 	rect.InsetBy(-3, 0);
 
 	bool checkValidLocation = IsDesktopView();
+	int32 restartCount = 0;
 
 	// find an empty slot to put pose into
 	while (SlotOccupied(rect, viewBounds)
@@ -3978,7 +3984,12 @@ BPoseView::PlacePose(BPose* pose, BRect &viewBounds)
 				fOffset);
 			pose->SetLocation(fHintLocation, this);
 			rect = pose->CalcRect(this);
-			break;
+			rect.InsetBy(-3, 0);
+			// the top left corner can be occupied as well: restart the
+			// scan from there once so that the fallback spot itself still
+			// gets an occupancy check instead of stacking the pose
+			if (++restartCount > 1)
+				break;
 		}
 	}
 
@@ -3988,6 +3999,36 @@ BPoseView::PlacePose(BPose* pose, BRect &viewBounds)
 
 	pose->SetLocation(rect.LeftTop() + deltaFromBounds, this);
 	pose->SetSaveLocation();
+}
+
+
+void
+BPoseView::EnsureFreeSlot(BPose* pose, BRect& viewBounds)
+{
+	// Restored locations and the visibility clamp can put a pose on top of
+	// another one.  Every desktop placement path has to end up on a slot
+	// that is both free and valid, so re-run the regular placement from
+	// wherever the pose ended up.
+	if (pose == NULL || !IsDesktopView() || ViewMode() == kListMode)
+		return;
+
+	BRect rect(pose->CalcRect(this));
+	rect.InsetBy(-3, 0);
+	if (!SlotOccupied(rect, viewBounds) && IsValidLocation(rect))
+		return;
+
+	BRect oldBounds(pose->CalcRect(this));
+	RemoveFromVSList(pose);
+		// the pose must not bump into itself while looking for a slot
+	fHintLocation = pose->Location(this);
+		// search from where the pose was put, not from the top left
+	PlacePose(pose, viewBounds);
+
+	BRect newBounds(pose->CalcRect(this));
+	AddToVSList(pose);
+	AddToExtent(newBounds);
+	Invalidate(oldBounds);
+	Invalidate(newBounds);
 }
 
 

@@ -43,18 +43,22 @@ status_t
 moveAttribute(const char* fromFile, const char* fromAttr, const char* toFile,
 	const char* toAttr, uint32 flags)
 {
-	int fromFileFD = open(fromFile, O_RDONLY);
+	int openFlags = O_RDONLY;
+	if ((flags & FLAG_DO_NOT_FOLLOW_LINKS) != 0)
+		openFlags |= O_NOFOLLOW;
+
+	int fromFileFD = open(fromFile, openFlags);
 	if (fromFileFD < 0)
-		return -errno;
+		return errno == ELOOP ? B_NOT_SUPPORTED : -errno;
 
 	FileDescriptorCloser fromFileFDCloser(fromFileFD);
 	FileDescriptorCloser toFileFDCloser;
 
 	int toFileFD = fromFileFD;
 	if (strcmp(fromFile, toFile) != 0) {
-		toFileFD = open(toFile, O_RDONLY);
+		toFileFD = open(toFile, openFlags);
 		if (toFileFD < 0)
-			return -errno;
+			return errno == ELOOP ? B_NOT_SUPPORTED : -errno;
 
 		toFileFDCloser.SetTo(toFileFD);
 	}

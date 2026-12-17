@@ -9,6 +9,7 @@
 #include <NodeMonitor.h>
 
 #include <mntent.h>
+#include <sys/eventfd.h>
 #include <sys/poll.h>
 #include <sys/stat.h>
 #include <libudev.h>
@@ -62,6 +63,16 @@ static std::mutex gWatchLock;
 static std::atomic<bool> gWatchThreadRunning{false};
 static std::atomic<bool> gWatcherExitRequested{false};
 static std::thread gWatchThread;
+static int gWakeFd = -1;
+
+
+static void
+wake_watcher()
+{
+	gWatcherExitRequested = true;
+	if (gWakeFd >= 0)
+		eventfd_write(gWakeFd, 1);
+}
 
 
 static struct udev_monitor*
@@ -222,7 +233,7 @@ udev_thread_func()
 	std::set<dev_t> mountSnapshot = snapshot_mounts();
 
 	while (!gWatcherExitRequested) {
-		struct pollfd pfds[2];
+		struct pollfd pfds[3];
 		int nfds = 0;
 
 		if (ufd >= 0) {
@@ -244,7 +255,14 @@ udev_thread_func()
 			continue;
 		}
 
-		int ret = poll(pfds, nfds, 500);
+		if (gWakeFd >= 0) {
+			pfds[nfds].fd = gWakeFd;
+			pfds[nfds].events = POLLIN;
+			pfds[nfds].revents = 0;
+			nfds++;
+		}
+
+		int ret = poll(pfds, nfds, gWakeFd >= 0 ? -1 : 500);
 		if (ret < 0) {
 			if (errno == EINTR)
 				continue;
@@ -328,8 +346,14 @@ start_thread()
 		std::lock_guard<std::mutex> guard(gWatchLock);
 		if (gWatchThreadRunning)
 			return;
+		if (gWakeFd < 0)
+			gWakeFd = eventfd(0, EFD_CLOEXEC | EFD_NONBLOCK);
 		if (!gMountWatchers.empty() || !gVolumeWatchers.empty() || !gDiskWatchers.empty()) {
 			gWatcherExitRequested = false;
+			if (gWakeFd >= 0) {
+				eventfd_t drain;
+				eventfd_read(gWakeFd, &drain);
+			}
 			gWatchThread = std::thread(udev_thread_func);
 			gWatchThreadRunning = true;
 		}
@@ -347,7 +371,7 @@ stop_thread()
 			return;
 
 		if (gMountWatchers.empty() && gVolumeWatchers.empty() && gDiskWatchers.empty()) {
-			gWatcherExitRequested = true;
+			wake_watcher();
 			if (gWatchThread.joinable())
 				threadToJoin = std::move(gWatchThread);
 
@@ -446,7 +470,7 @@ __attribute__((destructor))
 static void
 disk_monitor_cleanup()
 {
-	gWatcherExitRequested = true;
+	wake_watcher();
 	if (gWatchThread.joinable())
 		gWatchThread.join();
 }

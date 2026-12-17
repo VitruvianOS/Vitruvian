@@ -61,12 +61,20 @@ static int sFailures = 0;
 	} \
 } while (0)
 
+static status_t
+probe_volume(BVolume* volume)
+{
+	struct stat st;
+	if (stat(".", &st) == 0)
+		return volume->SetTo(st.st_dev);
+	return BVolumeRoster().GetBootVolume(volume);
+}
+
 /* Predicate shapes: ==, glob, &&, ||, ! */
 static void probe_predicates()
 {
-	BVolumeRoster roster;
 	BVolume volume;
-	if (roster.GetNextVolume(&volume) != B_OK) {
+	if (probe_volume(&volume) != B_OK) {
 		printf("SKIP  predicates: no volume\n");
 		return;
 	}
@@ -107,9 +115,8 @@ static void probe_predicates()
 /* BQuery::Fetch + GetNextEntry / GetNextRef chain */
 static void probe_fetch_chain()
 {
-	BVolumeRoster roster;
 	BVolume volume;
-	if (roster.GetNextVolume(&volume) != B_OK) {
+	if (probe_volume(&volume) != B_OK) {
 		printf("SKIP  fetch-chain: no volume\n");
 		return;
 	}
@@ -137,9 +144,8 @@ static void probe_cold_scan()
 	struct timeval t0, t1;
 	gettimeofday(&t0, NULL);
 
-	BVolumeRoster roster;
 	BVolume volume;
-	if (roster.GetNextVolume(&volume) != B_OK) {
+	if (probe_volume(&volume) != B_OK) {
 		printf("SKIP  cold-scan: no volume\n");
 		return;
 	}
@@ -223,9 +229,8 @@ static void probe_live_storm(int n)
 		return;
 	}
 
-	BVolumeRoster roster;
 	BVolume volume;
-	if (roster.GetNextVolume(&volume) != B_OK) {
+	if (probe_volume(&volume) != B_OK) {
 		printf("SKIP  live-storm: no volume\n");
 		return;
 	}
@@ -255,9 +260,8 @@ static void probe_live_storm(int n)
 /* Index create/stat round-trip (content size signal) */
 static void probe_index_roundtrip()
 {
-	BVolumeRoster roster;
 	BVolume volume;
-	if (roster.GetNextVolume(&volume) != B_OK) {
+	if (probe_volume(&volume) != B_OK) {
 		printf("SKIP  index-rt: no volume\n");
 		return;
 	}
@@ -293,9 +297,8 @@ static void probe_index_roundtrip()
  */
 static void probe_index_path()
 {
-	BVolumeRoster roster;
 	BVolume volume;
-	if (roster.GetNextVolume(&volume) != B_OK) {
+	if (probe_volume(&volume) != B_OK) {
 		printf("SKIP  index-path: no volume\n");
 		return;
 	}
@@ -486,9 +489,8 @@ out_close:
  * parent directory is renamed. */
 static void probe_vref_refs()
 {
-	BVolumeRoster roster;
 	BVolume volume;
-	if (roster.GetNextVolume(&volume) != B_OK) {
+	if (probe_volume(&volume) != B_OK) {
 		printf("SKIP  vref-refs: no volume\n");
 		return;
 	}
@@ -637,9 +639,8 @@ private:
 
 static void probe_live_vrefs()
 {
-	BVolumeRoster roster;
 	BVolume volume;
-	if (roster.GetNextVolume(&volume) != B_OK) {
+	if (probe_volume(&volume) != B_OK) {
 		printf("SKIP  live-vrefs: no volume\n");
 		return;
 	}

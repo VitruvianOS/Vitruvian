@@ -8,6 +8,7 @@
 #include "logging.h"
 #include "WebEngine.h"
 
+#include <FindDirectory.h>
 #include <cstdlib>
 #include <ctime>
 #include <filesystem>
@@ -28,10 +29,12 @@ SessionAdapter::SessionAdapter(const std::string& profileDir, bool ephemeral)
 		log_info("SessionAdapter: ephemeral session");
 	} else {
 		if (fProfileDir.empty()) {
-			const char* home = getenv("HOME");
-			fProfileDir = home
-				? std::string(home) + "/.local/share/netplus/default"
-				: "/tmp/netplus-default";
+			char dataPath[B_PATH_NAME_LENGTH];
+			if (find_directory(B_USER_DATA_DIRECTORY, -1, false,
+				dataPath, sizeof(dataPath)) == B_OK)
+				fProfileDir = std::string(dataPath) + "/netplus/default";
+			else
+				fProfileDir = "/tmp/netplus-default";
 		}
 
 		_EnsureProfileDir();

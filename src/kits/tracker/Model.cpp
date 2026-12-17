@@ -152,7 +152,7 @@ Model::Model(const Model& other)
 
 
 Model::Model(const node_ref* dirNode, const node_ref* node, const char* name,
-	bool open, bool writable)
+	bool open, bool writable, int dirFd)
 	:
 	fPreferredAppName(NULL),
 	fWritable(false),
@@ -160,7 +160,7 @@ Model::Model(const node_ref* dirNode, const node_ref* node, const char* name,
 	fHasLocalizedName(false),
 	fLocalizedNameIsCached(false)
 {
-	SetTo(dirNode, node, name, open, writable);
+	SetTo(dirNode, node, name, open, writable, dirFd);
 }
 
 
@@ -333,7 +333,7 @@ Model::SetTo(const entry_ref* newRef, bool traverse, bool open, bool writable)
 
 status_t
 Model::SetTo(const node_ref* dirNode, const node_ref* nodeRef,
-	const char* name, bool open, bool writable)
+	const char* name, bool open, bool writable, int dirFd)
 {
 	delete fNode;
 	fNode = NULL;
@@ -346,21 +346,24 @@ Model::SetTo(const node_ref* dirNode, const node_ref* nodeRef,
 
 	// Open the parent dir fd directly to fstatat the entry — avoids opening
 	// and vref-creating the child just to get its stat.
-	if (dirNode->is_virtual()) {
-		int dirFd = BPrivate::VRefCache::OpenPath(dirNode->id());
-		if (dirFd < 0) {
-			fStatus = (status_t)dirFd;
+	// A caller listing the dir passes its fd so it is opened once.
+	if (dirFd >= 0 || dirNode->is_virtual()) {
+		int fd = dirFd >= 0 ? dirFd
+			: BPrivate::VRefCache::OpenPath(dirNode->id());
+		if (fd < 0) {
+			fStatus = (status_t)fd;
 			return fStatus;
 		}
 		struct statx stx;
-		if (statx(dirFd, name, AT_SYMLINK_NOFOLLOW | AT_STATX_SYNC_AS_STAT,
+		if (statx(fd, name, AT_SYMLINK_NOFOLLOW | AT_STATX_SYNC_AS_STAT,
 				STATX_BASIC_STATS | STATX_BTIME, &stx) < 0) {
 			fStatus = (status_t)-errno;
 		} else {
 			_SetStat(stx);
 			fStatus = B_OK;
 		}
-		close(dirFd);
+		if (fd != dirFd)
+			close(fd);
 	} else {
 		BEntry tmpNode(&fEntryRef);
 		fStatus = tmpNode.InitCheck();

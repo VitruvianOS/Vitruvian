@@ -52,6 +52,7 @@ All rights reserved.
 #include <stdlib.h>
 #include <strings.h>
 #include <sys/vfs.h>
+#include <unistd.h>
 
 #include <compat/sys/stat.h>
 
@@ -79,6 +80,7 @@ All rights reserved.
 #include <TextView.h>
 #include <Volume.h>
 #include <VolumeRoster.h>
+#include <VRefCache.h>
 #include <Window.h>
 
 #include <PathMonitor.h>
@@ -1529,6 +1531,12 @@ BPoseView::AddPosesTask(void* castToParams)
 	bool dirNodeValid = parentEntry.InitCheck() == B_OK
 		&& parentEntry.IsDirectory()
 		&& parentEntry.GetNodeRef(&cachedDirNode) == B_OK;
+	int dirFd = dirNodeValid && cachedDirNode.is_virtual()
+		? BPrivate::VRefCache::OpenPath(cachedDirNode.id()) : -1;
+	struct DirFdCloser {
+		int fd;
+		~DirFdCloser() { if (fd >= 0) close(fd); }
+	} dirFdCloser = { dirFd };
 
 	try {
 		for (;;) {
@@ -1561,7 +1569,8 @@ BPoseView::AddPosesTask(void* castToParams)
 					// have to node monitor ahead of time because Model will
 					// cache up the file type and preferred app
 					// OK to call when poseView is not locked
-				model = new Model(&dirNode, &itemNode, reff.name, false);
+				model = new Model(&dirNode, &itemNode, reff.name, false, false,
+					dirNodeValid ? dirFd : -1);
 				result = model->InitCheck();
 				modelChunkIndex++;
 				posesResult->fModels[modelChunkIndex] = model;

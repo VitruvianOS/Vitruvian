@@ -85,7 +85,7 @@ public:
 	Model(const entry_ref*, bool traverse = false, bool open = false,
 		bool writable = false);
 	Model(const node_ref* dirNode, const node_ref* node, const char* name,
-		bool open = false, bool writable = false);
+		bool open = false, bool writable = false, int dirFd = -1);
 	~Model();
 
 	Model& operator=(const Model&);
@@ -97,7 +97,8 @@ public:
 	status_t SetTo(const entry_ref*, bool traverse = false,
 		bool open = false, bool writable = false);
 	status_t SetTo(const node_ref* dirNode, const node_ref* node,
-		const char* name, bool open = false, bool writable = false);
+		const char* name, bool open = false, bool writable = false,
+		int dirFd = -1);
 
 	int CompareFolderNamesFirst(const Model* compare) const;
 

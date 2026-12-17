@@ -2760,7 +2760,16 @@ if [ "${1:-}" = "--full-install" ]; then
         _VOS_UPGRADE_EXCLUDES="--exclude=/home
             --exclude=/etc/passwd --exclude=/etc/group
             --exclude=/etc/shadow --exclude=/etc/gshadow
-            --exclude=/etc/subuid --exclude=/etc/subgid"
+            --exclude=/etc/subuid --exclude=/etc/subgid
+            --exclude=/etc/default/grub
+            --exclude=/etc/initramfs-tools/conf.d/resume
+            --exclude=/etc/vos/resume-cmdline
+            --exclude=/etc/timezone --exclude=/etc/localtime
+            --exclude=/etc/default/keyboard --exclude=/etc/default/locale
+            --exclude=/etc/locale.gen --exclude=/etc/sudoers.d
+            --exclude=/etc/cups/printers.conf --exclude=/etc/cups/ppd
+            --exclude=/etc/NetworkManager/system-connections
+            --exclude=/var/lib/bluetooth"
         log "upgrade: replacing system files, keeping /home and local /etc"
         rsync -aAX --outbuf=N --info=progress2 --no-inc-recursive \
             --exclude-from="$EXCLUDES" $_VOS_UPGRADE_EXCLUDES \

@@ -236,6 +236,9 @@ LinuxVolume::GetNextVolume(int32* cookie)
 			continue;
 		if (e.is_bind)
 			continue;
+		// The live image's own layers; the overlay at / already merges them.
+		if (e.mount_point.StartsWith("/run/live/"))
+			continue;
 		*cookie = idx;
 		return e.dev;
 	}

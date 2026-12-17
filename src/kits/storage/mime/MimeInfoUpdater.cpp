@@ -21,6 +21,7 @@
 #include <fs_attr.h>
 #include <MimeType.h>
 #include <String.h>
+#include <Volume.h>
 
 #include <AutoLocker.h>
 #include <mime/Database.h>
@@ -87,6 +88,17 @@ MimeInfoUpdater::~MimeInfoUpdater()
 }
 
 
+// Storing a guessed type is pointless when the node cannot take attributes:
+// the write fails outright on a read-only volume, and an overlay may copy the
+// whole file up just to tag it.
+static bool
+can_store_type(const entry_ref& entry)
+{
+	BVolume volume(entry.device());
+	return volume.InitCheck() == B_OK && !volume.IsReadOnly();
+}
+
+
 status_t
 MimeInfoUpdater::Do(const entry_ref& entry, bool* _entryIsDir)
 {
@@ -97,7 +109,7 @@ MimeInfoUpdater::Do(const entry_ref& entry, bool* _entryIsDir)
 	status_t err = node.SetTo(&entry);
 	if (!err && _entryIsDir)
 		*_entryIsDir = node.IsDirectory();
-	if (!err) {
+	if (!err && can_store_type(entry)) {
 		// If not forced, only update if the entry has no file type attribute
 		attr_info info;
 		if (fForce == B_UPDATE_MIME_INFO_FORCE_UPDATE_ALL

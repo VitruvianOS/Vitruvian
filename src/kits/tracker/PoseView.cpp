@@ -1913,14 +1913,11 @@ BPoseView::CreateVolumePose(BVolume* volume)
 		dirNode = itemNode;
 	}
 
-	// The Desktop icon of a volume that can be unmounted must not hold the
-	// volume, neither with a reference nor with a node monitor.
 	bool unpinned = false;
 	if (IsDesktopView() && !TargetModel()->IsRoot()) {
-		BPath mountPath(&volumeEntry);
-		if (mountPath.InitCheck() == B_OK
-			&& (strncmp(mountPath.Path(), "/media/", 7) == 0
-				|| strncmp(mountPath.Path(), "/mnt/", 5) == 0)) {
+		BVolume boot;
+		BVolumeRoster().GetBootVolume(&boot);
+		if (volume->Device() != boot.Device()) {
 			unpinned = true;
 			itemNode = node_ref(itemNode.device(), itemNode.node());
 			root.Unset();

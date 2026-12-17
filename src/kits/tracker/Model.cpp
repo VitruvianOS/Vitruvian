@@ -597,10 +597,7 @@ Model::OpenNodeCommon(bool writable)
 	}
 
 	if (fBaseType == kVolumeNode && fNodeRef.device() != B_INVALID_DEV) {
-		// A volume is opened by name, in the directory it is mounted in.
-		// Once it is unmounted that name can still be there, as the empty
-		// mount point directory: taking that over would leave an icon that
-		// no unmount notice matches.
+		// the empty mount point directory is not the volume
 		node_ref opened;
 		if (fNode->GetNodeRef(&opened) == B_OK
 			&& opened.device() != fNodeRef.device()) {

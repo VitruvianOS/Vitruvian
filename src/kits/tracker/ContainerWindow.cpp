@@ -1949,7 +1949,6 @@ BContainerWindow::MenusBeginning()
 void
 BContainerWindow::ReleaseVolume(dev_t device)
 {
-	// the navigation menus hold what they have listed until the next menu
 	MenusEnded();
 
 	if (dynamic_cast<BDeskWindow*>(this) != NULL || PoseView()->IsFilePanel())
@@ -2031,13 +2030,10 @@ BContainerWindow::SetupNavigationMenu(BMenu* parent, const entry_ref* ref)
 		return;
 	}
 
-	// The item stays until the next menu is built: for a volume that can be
-	// unmounted it must not hold the volume.
 	if (model.IsVolume()) {
-		BPath mountPath(&entry);
-		if (mountPath.InitCheck() == B_OK
-			&& (strncmp(mountPath.Path(), "/media/", 7) == 0
-				|| strncmp(mountPath.Path(), "/mnt/", 5) == 0)) {
+		BVolume boot;
+		BVolumeRoster().GetBootVolume(&boot);
+		if (model.NodeRef()->device() != boot.Device()) {
 			fNavigationItem->TargetModel()->Unpin();
 			model.Unpin();
 		}

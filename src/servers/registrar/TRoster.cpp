@@ -2066,8 +2066,6 @@ TRoster::_LoadRosterSettings(const char* path)
 						char rank[B_PATH_NAME_LENGTH];
 						ulong index = 0;
 
-						// The path is kept as it is: it may be on a volume
-						// that is not mounted now
 						streamError = stream.GetString(path);
 
 						// Add a new entry to the list for each application

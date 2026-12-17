@@ -8,6 +8,7 @@ set(SYSTEM_PREFERENCES_TARGETS
 	DataTranslations
 	Deskbar_prefs
 	FileTypes
+	Filesystem
 	Hardware
 	Input
 	Joysticks
@@ -39,6 +40,7 @@ set(SYSTEM_PREFERENCES
 	DataTranslations
 	Deskbar
 	FileTypes
+	Filesystem
 	Hardware
 	Input
 	Joysticks

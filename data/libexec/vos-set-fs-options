@@ -1,0 +1,155 @@
+#!/bin/sh
+# Copyright 2026, Dario Casalinuovo. All rights reserved.
+# Distributed under the terms of the MIT License.
+#
+# vos-set-fs-options: record mount options for a volume in /etc/fstab, so the
+# next mount of that volume uses them. Gated by pkexec (polkit action
+# org.vitruvian.filesystem.set-options).
+#
+# Usage: vos-set-fs-options --mount-point PATH --options OPT[,OPT...]
+#
+# The mount point has to be mounted right now; the device and the file system
+# type come from the kernel's mount table, never from the caller. An existing
+# fstab line for that mount point gets its options field replaced, otherwise a
+# line is added. Which options a file system accepts is decided by the
+# preferences app (FsCapabilityTable), not here: this script checks the
+# syntax and the mount point, and polkit decides who may run it.
+set -eu
+
+FSTAB=/etc/fstab
+tmp=""
+
+cleanup() {
+    if [ -n "$tmp" ]; then
+        rm -f "$tmp"
+    fi
+}
+trap cleanup EXIT
+
+if [ "$(id -u)" -ne 0 ]; then
+    echo "must run as root" >&2
+    exit 1
+fi
+
+MOUNT_POINT=""
+OPTIONS=""
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --mount-point)
+            [ $# -ge 2 ] || { echo "--mount-point needs a value" >&2; exit 2; }
+            MOUNT_POINT="$2"
+            shift 2
+            ;;
+        --options)
+            [ $# -ge 2 ] || { echo "--options needs a value" >&2; exit 2; }
+            OPTIONS="$2"
+            shift 2
+            ;;
+        *)
+            echo "unknown argument: $1" >&2
+            exit 2
+            ;;
+    esac
+done
+
+[ -n "$MOUNT_POINT" ] || { echo "nothing to set: no mount point" >&2; exit 2; }
+[ -n "$OPTIONS" ] || { echo "nothing to set: no options" >&2; exit 2; }
+
+# A relative path would name something outside the volume, and anything
+# outside this character set could forge the fstab line.
+case "$MOUNT_POINT" in
+    /*) ;;
+    *) echo "mount point must be absolute: $MOUNT_POINT" >&2; exit 2 ;;
+esac
+case "$MOUNT_POINT$OPTIONS" in
+    *[!A-Za-z0-9,=._:/+-]*)
+        echo "illegal character in mount point or options" >&2
+        exit 2
+        ;;
+esac
+[ "${#MOUNT_POINT}" -le 4096 ] || { echo "mount point too long" >&2; exit 2; }
+[ "${#OPTIONS}" -le 4096 ] || { echo "options too long" >&2; exit 2; }
+
+# Rewriting the root file system options from a preflet is never right.
+if [ "$MOUNT_POINT" = "/" ]; then
+    echo "refusing to rewrite the root file system options" >&2
+    exit 2
+fi
+
+# The mount must exist; device and type come from mountinfo:
+# ... <mount point> <options> ... - <fstype> <source> <superopts>
+SOURCE="$(awk -v mp="$MOUNT_POINT" '
+    $5 == mp {
+        for (i = 1; i <= NF; i++) {
+            if ($i == "-") {
+                print $(i + 2)
+                exit
+            }
+        }
+    }
+' /proc/self/mountinfo)"
+FSTYPE="$(awk -v mp="$MOUNT_POINT" '
+    $5 == mp {
+        for (i = 1; i <= NF; i++) {
+            if ($i == "-") {
+                print $(i + 1)
+                exit
+            }
+        }
+    }
+' /proc/self/mountinfo)"
+
+[ -n "$SOURCE" ] && [ -n "$FSTYPE" ] || {
+    echo "not a mounted file system: $MOUNT_POINT" >&2
+    exit 2
+}
+
+[ -f "$FSTAB" ] || { echo "no $FSTAB" >&2; exit 1; }
+
+tmp="$(mktemp "${FSTAB}.vos.XXXXXX")"
+
+# A line keeps nofail across rewrites, so a volume that is absent at boot
+# does not stop it.
+if awk -v mp="$MOUNT_POINT" -v opts="$OPTIONS" '
+    BEGIN { rebuilt = 0 }
+    /^[ \t]*#/ || /^[ \t]*$/ { print; next }
+    {
+        if ($2 == mp) {
+            keep = ("," $4 ",") ~ /,nofail,/ && ("," opts ",") !~ /,nofail,/
+            $4 = keep ? opts ",nofail" : opts
+            rebuilt = 1
+        }
+        print
+    }
+    END { exit rebuilt ? 0 : 1 }
+' "$FSTAB" > "$tmp"; then
+    :
+else
+    # No line for this mount point yet: add one with what mountinfo says,
+    # by UUID (device names change) and nofail (the volume may be absent).
+    SPEC="$SOURCE"
+    UUID="$(blkid -s UUID -o value "$SOURCE" 2>/dev/null || true)"
+    case "$UUID" in
+        "" | *[!A-Za-z0-9-]*) ;;
+        *) SPEC="UUID=$UUID" ;;
+    esac
+    printf '%s %s %s %s,nofail 0 2 # added by the Filesystem preferences\n' \
+        "$SPEC" "$MOUNT_POINT" "$FSTYPE" "$OPTIONS" >> "$tmp"
+fi
+
+# The result has to carry the options we were asked for.
+grep -F -q " $MOUNT_POINT " "$tmp" || {
+    echo "internal error: $MOUNT_POINT missing from the new $FSTAB" >&2
+    exit 1
+}
+grep -F -q "$OPTIONS" "$tmp" || {
+    echo "internal error: options missing from the new $FSTAB" >&2
+    exit 1
+}
+
+chmod 0644 "$tmp"
+mv -f "$tmp" "$FSTAB"
+tmp=""
+
+echo "$MOUNT_POINT: $OPTIONS"

@@ -100,6 +100,10 @@ install(PROGRAMS data/libexec/vos-set-power-actions
   DESTINATION /usr/libexec/)
 install(FILES data/polkit-1/actions/org.vitruvian.power.policy
   DESTINATION /usr/share/polkit-1/actions/ COMPONENT data)
+install(PROGRAMS data/libexec/vos-set-fs-options
+  DESTINATION /usr/libexec/)
+install(FILES data/polkit-1/actions/org.vitruvian.filesystem.policy
+  DESTINATION /usr/share/polkit-1/actions/ COMPONENT data)
 install(FILES data/polkit-1/actions/org.vitruvian.admin.policy
   DESTINATION /usr/share/polkit-1/actions/ COMPONENT data)
 install(PROGRAMS data/libexec/vos-firewall-helper

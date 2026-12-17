@@ -231,8 +231,7 @@ struct ModesetGuard {
 }
 
 
-// NVIDIA's driver stops updating a screen ("Flip event timeout") shortly after a
-// window is put on an overlay plane, and the machine hangs: use none there.
+// nvidia-drm stops flipping once an overlay plane is used, and the machine hangs
 static bool
 overlay_planes_usable(int fd)
 {
@@ -7028,6 +7027,7 @@ DrmHWInterface::_DiscoverProperties()
 
 	int crtcIdx = _CrtcIndex(dev->crtc);
 	std::vector<OverlayPlaneInfo> overlayPlanes;
+	const bool overlaysUsable = overlay_planes_usable(fFd);
 	drmModePlaneResPtr planes = drmModeGetPlaneResources(fFd);
 	if (planes) {
 		for (uint32_t i = 0; i < planes->count_planes; i++) {
@@ -7057,7 +7057,7 @@ DrmHWInterface::_DiscoverProperties()
 				fCursorPlaneId = planes->planes[i];
 				_DiscoverPlaneProps(fFd, planes->planes[i], fCursorPlaneProps);
 			} else if (typeValue == DRM_PLANE_TYPE_OVERLAY
-					&& overlay_planes_usable(fFd)) {
+					&& overlaysUsable) {
 				_DiscoverPlaneProps(fFd, planes->planes[i], info.props);
 				_ReadInFormats(fFd, planes->planes[i], &info.modifiers);
 				info.formats.assign(plane->formats,
@@ -10142,6 +10142,13 @@ DrmHWInterface::GetDisplayPolicy(DisplayPolicy& policy)
 	policy.swapChains = false;
 	policy.swapChainsReason = "built without gbm";
 #endif
+	policy.overlayPlanes = fFd >= 0 && overlay_planes_usable(fFd);
+	if (fFd < 0)
+		policy.overlayPlanesReason = "no drm device";
+	else if (!policy.overlayPlanes)
+		policy.overlayPlanesReason = "nvidia-drm hangs with overlay planes";
+	else
+		policy.overlayPlanesReason = "driver allows overlay planes";
 	policy.singleOutput = false;
 	policy.singleOutputReason = "every connected output is driven";
 }

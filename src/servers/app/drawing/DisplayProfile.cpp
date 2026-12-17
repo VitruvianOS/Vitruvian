@@ -141,6 +141,9 @@ DisplayProfile::Format(BString& text, const char* reason, bool verbose) const
 		policy.singleOutput ? "first only" : "all connected",
 		policy.singleOutputReason);
 
+	append(text, "  policy: overlay planes %s (%s)\n", policy.overlayPlanes
+		? "on" : "off", policy.overlayPlanesReason);
+
 	append(text, "  publish: %s, %s, %s; %u rects %u batches %u timeouts, "
 		"%u pending\n", publish.deferred ? "deferred" : "immediate",
 		publish.batchedCommit ? "batched commit" : "legacy flip",

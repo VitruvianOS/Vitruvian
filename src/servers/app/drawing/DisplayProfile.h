@@ -133,7 +133,9 @@ struct DisplayPolicy {
 		swapChains(false),
 		swapChainsReason(""),
 		singleOutput(false),
-		singleOutputReason("")
+		singleOutputReason(""),
+		overlayPlanes(true),
+		overlayPlanesReason("")
 	{
 	}
 
@@ -141,6 +143,8 @@ struct DisplayPolicy {
 	const char*	swapChainsReason;
 	bool		singleOutput;
 	const char*	singleOutputReason;
+	bool		overlayPlanes;
+	const char*	overlayPlanesReason;
 };
 
 struct DisplayProfile {

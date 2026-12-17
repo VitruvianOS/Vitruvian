@@ -35,6 +35,7 @@
 #include <DiskDeviceList.h>
 #include <DiskDeviceTypes.h>
 #include <DiskSystem.h>
+#include <Entry.h>
 #include <FindDirectory.h>
 #include <fs_info.h>
 #include <fs_volume.h>
@@ -58,6 +59,7 @@
 #define B_TRANSLATION_CONTEXT "AutoMounter"
 
 
+static const char* kAutoCreatedMarker = "_HaikuAutoCreated";
 static const char* kMountServerSettings = "mount_server";
 static const char* kMountFlagsKeyExtension = " mount flags";
 
@@ -911,14 +913,14 @@ AutoMounter::_UnmountAndEjectVolume(BPartition* partition, BPath& mountPoint,
 			device->Eject();
 	}
 
-	// remove the directory if it's a directory in rootfs. BPartition::Mount()
-	// leaves a marker directory in the mount points it creates, which has
-	// to go first; only BPartition::Unmount() removes it by itself.
+	// only remove mount points that BPartition::Mount() created
 	if (dev_for_path(mountPoint.Path()) == dev_for_path("/")) {
-		BPath markerPath(mountPoint.Path(), "_HaikuAutoCreated");
-		if (markerPath.InitCheck() == B_OK)
+		BPath markerPath(mountPoint.Path(), kAutoCreatedMarker);
+		if (markerPath.InitCheck() == B_OK
+			&& BEntry(markerPath.Path()).Exists()) {
 			rmdir(markerPath.Path());
-		rmdir(mountPoint.Path());
+			rmdir(mountPoint.Path());
+		}
 	}
 
 	return B_OK;

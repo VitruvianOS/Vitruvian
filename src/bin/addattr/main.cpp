@@ -167,7 +167,7 @@ main(int argc, char* argv[])
 	bool resolveLinks = true;
 
 	int c;
-	while ((c = getopt_long(argc, argv, "hf:t:c:P", kLongOptions, NULL)) != -1) {
+	while ((c = getopt_long(argc, argv, "+hf:t:c:P", kLongOptions, NULL)) != -1) {
 		switch (c) {
 			case 0:
 				break;

@@ -2533,7 +2533,7 @@ FSDeleteFolder(BEntry* dirEntry, CopyLoopControl* loopControl,
 		if (status == kTrashCanceled)
 			return kTrashCanceled;
 
-		if (status != B_OK) {
+		if (status != B_OK && status != B_ENTRY_NOT_FOUND) {
 			loopControl->FileError(B_TRANSLATE_NOCOLLECT(
 					kFileDeleteErrorString), ref.name, status, false);
 		}

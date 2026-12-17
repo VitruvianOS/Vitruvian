@@ -709,10 +709,21 @@ _do_config() {
 
     log "config: target=$TARGET (source=$_target_source fstype=$_target_fstype)"
 
-    : > "$TARGET/etc/machine-id"
-    rm -f "$TARGET/var/lib/dbus/machine-id"
-    systemd-machine-id-setup --root="$TARGET" \
-        || log "warn: systemd-machine-id-setup failed"
+    # An upgrade keeps the machine's identity; a fresh install gets a new
+    # one (the live root's id is excluded from the copy either way).
+    if [ "${_VOS_UPGRADE:-0}" -eq 1 ]; then
+        if [ -s "$TARGET/etc/machine-id" ]; then
+            log "upgrade: keeping the target's machine-id"
+        else
+            systemd-machine-id-setup --root="$TARGET" \
+                || log "warn: systemd-machine-id-setup failed"
+        fi
+    else
+        : > "$TARGET/etc/machine-id"
+        rm -f "$TARGET/var/lib/dbus/machine-id"
+        systemd-machine-id-setup --root="$TARGET" \
+            || log "warn: systemd-machine-id-setup failed"
+    fi
 
     # Create host keys
     mkdir -p "$TARGET/etc/ssh"
@@ -747,15 +758,25 @@ _do_config() {
     _SWAP_RESUME_OFFSET=""
     _SWAP_PART_UUID=""
     # _VOS_CFG_SWAP (partition|file|none) comes from --full-install; unset sizes the swapfile to RAM.
+    # An upgrade never adds swap: the target keeps the layout it boots with.
+    if [ "${_VOS_UPGRADE:-0}" -eq 1 ]; then
+        log "swap: upgrade keeps the target's own swap"
+    else
     case "${_VOS_CFG_SWAP:-}" in
         none) log "swap: none requested" ;;
         partition) _setup_swap_partition "${_VOS_CFG_SWAP_DEV:-}" ;;
         file) _setup_swapfile "$TARGET" "$_target_fstype" "${_VOS_CFG_SWAP_SIZE:-}" ;;
         *) _setup_swapfile "$TARGET" "$_target_fstype" ;;
     esac
+    fi
 
     mkdir -p "$TARGET/etc/vos"
     printf '%s\n' "$_target_fstype" > "$TARGET/etc/vos/root-fstype"
+    if [ "${_VOS_UPGRADE:-0}" -eq 1 ] && [ -f "$TARGET/etc/fstab" ]; then
+        # The target's fstab already names its own root, ESP and swap and
+        # carries whatever the user added; rewriting it would drop that.
+        log "upgrade: keeping the target's /etc/fstab"
+    else
     cat > "$TARGET/etc/fstab" <<EOF
 # /etc/fstab - written by vos-install-helper
 UUID=$_target_uuid  /  $_target_fstype  $_root_opts  0  $_fsck_pass
@@ -769,15 +790,19 @@ EOF
             printf '/swapfile  none  swap  sw  0  0\n' >> "$TARGET/etc/fstab"
         fi
     fi
+    fi
 
     # update-grub on the target must yield rw root, but the live rootfs often has no
     # /etc/default/grub, so copy the packaged one from /usr/share/vos/grub/.
     mkdir -p "$TARGET/etc/default"
-    if [ ! -f "$TARGET/usr/share/vos/grub/grub" ]; then
+    if [ "${_VOS_UPGRADE:-0}" -eq 1 ] && [ -f "$TARGET/etc/default/grub" ]; then
+        log "upgrade: keeping the target's /etc/default/grub"
+    elif [ ! -f "$TARGET/usr/share/vos/grub/grub" ]; then
         log "missing packaged /usr/share/vos/grub/grub on target; cannot write /etc/default/grub"
         return 1
+    else
+        cp "$TARGET/usr/share/vos/grub/grub" "$TARGET/etc/default/grub"
     fi
-    cp "$TARGET/usr/share/vos/grub/grub" "$TARGET/etc/default/grub"
 
     # The installer passes the ESP the user chose; fall back to scanning
     # the target's own disk for one.
@@ -797,8 +822,11 @@ EOF
     [ "$_esp_part" = "none" ] && _esp_part=""
     if [ -n "$_esp_part" ]; then
         _esp_uuid="$(blkid -s UUID -o value "$_esp_part" || true)"
-        [ -n "$_esp_uuid" ] && printf 'UUID=%s  /boot/efi  vfat  umask=0077,shortname=mixed,nofail  0  2\n' \
-            "$_esp_uuid" >> "$TARGET/etc/fstab"
+        # An upgrade's fstab already has the line; never append a second.
+        if [ -n "$_esp_uuid" ] && ! grep -q '/boot/efi' "$TARGET/etc/fstab" 2>/dev/null; then
+            printf 'UUID=%s  /boot/efi  vfat  umask=0077,shortname=mixed,nofail  0  2\n' \
+                "$_esp_uuid" >> "$TARGET/etc/fstab"
+        fi
     fi
 
     for _fs in dev proc sys; do
@@ -821,7 +849,11 @@ EOF
     chroot "$TARGET" systemctl unmask systemd-remount-fs.service 2>/dev/null \
         || log "warn: could not unmask systemd-remount-fs on target"
     mkdir -p "$TARGET/etc/initramfs-tools/conf.d"
-    if [ "$_SWAP_CREATED" -eq 1 ] && [ -n "$_SWAP_PART_UUID" ]; then
+    if [ "${_VOS_UPGRADE:-0}" -eq 1 ]; then
+        # The target's own resume/hibernate setup stays as it is; the
+        # update-initramfs below rebuilds the initrd around it.
+        log "upgrade: keeping the target's resume configuration"
+    elif [ "$_SWAP_CREATED" -eq 1 ] && [ -n "$_SWAP_PART_UUID" ]; then
         # Swap partition: resume straight from its UUID, no offset.
         printf 'RESUME=UUID=%s\n' "$_SWAP_PART_UUID" > "$TARGET/etc/initramfs-tools/conf.d/resume"
         mkdir -p "$TARGET/etc/vos"
@@ -849,7 +881,7 @@ EOF
     chroot "$TARGET" update-initramfs -u -k all || _ui_rc=$?
     [ "$_ui_rc" -eq 0 ] || log "warn: update-initramfs failed (status $_ui_rc)"
     _tidy_initrds "$TARGET"
-    if [ "$_SWAP_CREATED" -ne 1 ]; then
+    if [ "${_VOS_UPGRADE:-0}" -ne 1 ] && [ "$_SWAP_CREATED" -ne 1 ]; then
         rm -f "$TARGET/etc/initramfs-tools/conf.d/resume"
     fi
 
@@ -863,7 +895,11 @@ EOF
 
     _unmount_binds "$TARGET"
 
-    rm -f "$TARGET/var/lib/vos/first-boot-done"
+    # An upgrade must not re-arm the first-boot prompt: the account and
+    # the sentinel are already there on the system being upgraded.
+    if [ "${_VOS_UPGRADE:-0}" -ne 1 ]; then
+        rm -f "$TARGET/var/lib/vos/first-boot-done"
+    fi
 
     log "config complete (bootloader is a separate step)"
     return 0
@@ -2371,6 +2407,77 @@ if [ "${1:-}" = "bootloader" ]; then
     exit $?
 fi
 
+# ============================== probe ======================================
+# probe-install <devnode>... — read-only look for an existing V\OS root on
+# each device; the Installer's target-setup window uses it to offer "Upgrade,
+# keep data". Prints one line per device:
+#     <devnode> <yes|no> <marker> <os-release PRETTY_NAME>
+# Always exits 0: a device that cannot be probed is "no upgrade here", which
+# the UI shows as an absent menu entry, not as an error.
+if [ "${1:-}" = "probe-install" ]; then
+    shift
+    if [ $# -eq 0 ]; then
+        echo "usage: vos-install-helper probe-install <devnode>..." >&2
+        exit 2
+    fi
+    mkdir -p /run/vos
+    _pi_dir="$(mktemp -d /run/vos/probe.XXXXXX)"
+    _pi_cleanup() {
+        umount "$_pi_dir" 2>/dev/null || true
+        rmdir "$_pi_dir" 2>/dev/null || true
+    }
+    trap '_pi_cleanup' EXIT INT TERM
+    for _pi_dev in "$@"; do
+        _pi_res=no
+        _pi_marker=-
+        _pi_name=-
+        # An already-mounted device is probed in place; nothing to unmount.
+        _pi_probe="$(findmnt -n -o TARGET -S "$_pi_dev" 2>/dev/null \
+            | head -n1)"
+        if [ -z "$_pi_probe" ] && [ -b "$_pi_dev" ] \
+                && mount -o ro,nosuid,nodev "$_pi_dev" "$_pi_dir" \
+                    2>/dev/null; then
+            _pi_probe="$_pi_dir"
+        fi
+        if [ -n "$_pi_probe" ] && [ -d "$_pi_probe" ]; then
+            # root-fstype is written by every install's config step; the
+            # first-boot sentinel and os-release cover older installs.
+            if [ -f "$_pi_probe/etc/vos/root-fstype" ]; then
+                _pi_res=yes
+                _pi_marker=/etc/vos/root-fstype
+            elif [ -f "$_pi_probe/var/lib/vos/first-boot-done" ]; then
+                _pi_res=yes
+                _pi_marker=/var/lib/vos/first-boot-done
+            elif [ -f "$_pi_probe/etc/os-release" ] && grep -q '^ID=vitruvian$' \
+                    "$_pi_probe/etc/os-release" 2>/dev/null; then
+                _pi_res=yes
+                _pi_marker=/etc/os-release
+            elif awk '
+                    /^Package: vos$/ { p = 1; next }
+                    /^$/ { p = 0 }
+                    p && /^Status: install ok installed$/ { f = 1 }
+                    END { exit !f }
+                ' "$_pi_probe/var/lib/dpkg/status" 2>/dev/null; then
+                # A root written from a disk image before images carried
+                # root-fstype; the upgrade records it.
+                _pi_res=yes
+                _pi_marker=/var/lib/dpkg/status
+            fi
+            if [ -r "$_pi_probe/etc/os-release" ]; then
+                _pi_name="$(sed -n 's/^PRETTY_NAME=//p' \
+                    "$_pi_probe/etc/os-release" | head -n1 | tr -d '"')"
+                [ -n "$_pi_name" ] || _pi_name=-
+            fi
+            if [ "$_pi_probe" = "$_pi_dir" ]; then
+                umount "$_pi_dir" 2>/dev/null \
+                    || umount -l "$_pi_dir" 2>/dev/null || true
+            fi
+        fi
+        printf '%s %s %s %s\n' "$_pi_dev" "$_pi_res" "$_pi_marker" "$_pi_name"
+    done
+    exit 0
+fi
+
 # True only for a real writable disk root; overlay/squashfs/ro live media never qualify.
 _root_is_persistent_rw() {
     _rp_fs="$(findmnt -no FSTYPE / 2>/dev/null | head -n1)"
@@ -2395,8 +2502,11 @@ _purge_live_debris() {
     $_pl_in groupdel vos-live 2>/dev/null || true
     rm -f "$_pl_t"/etc/systemd/system/*.wants/userbootscript@vos-live.service
     # Debug images set root:live; never ship it as the installed password.
-    [ "$_pl_root_set" = "1" ] || $_pl_in passwd -l root >/dev/null 2>&1 \
-        || log "warn: could not lock root"
+    # An upgrade keeps the target's own root password state untouched.
+    if [ "${_VOS_UPGRADE:-0}" -ne 1 ]; then
+        [ "$_pl_root_set" = "1" ] || $_pl_in passwd -l root >/dev/null 2>&1 \
+            || log "warn: could not lock root"
+    fi
 
     _pl_bad=""
     for _f in passwd group shadow gshadow subuid subgid; do
@@ -2439,6 +2549,7 @@ if [ "${1:-}" = "--full-install" ]; then
     FI_ESP=""; FI_BIOS=""; FI_EFI_MODE="vitruvian"
     FI_ALLOW_CLOBBER=0; FI_NVRAM=0
     FI_SWAP=""; FI_SWAP_SIZE=""
+    FI_UPGRADE=0
     while [ $# -gt 0 ]; do
         case "$1" in
             --plan)
@@ -2470,6 +2581,7 @@ if [ "${1:-}" = "--full-install" ]; then
                 esac
                 FI_SWAP_SIZE="$2"; shift 2 ;;
             --allow-clobber-efi) FI_ALLOW_CLOBBER=1; shift ;;
+            --upgrade) FI_UPGRADE=1; shift ;;
             --*) log "unknown --full-install option: $1"; exit 2 ;;
             *)
                 if [ -n "$DEV" ]; then
@@ -2479,10 +2591,31 @@ if [ "${1:-}" = "--full-install" ]; then
         esac
     done
 
+    # Upgrade: replace the system files of an install that is already on
+    # the target. The partition layout, /home and the target's own local
+    # /etc (hostname, accounts, fstab) are kept as they are.
+    if [ "$FI_UPGRADE" -eq 1 ]; then
+        if [ -n "$FI_PLAN" ]; then
+            log "--upgrade takes no plan: the existing layout is kept"
+            exit 2
+        fi
+        if [ -z "$DEV" ] || [ ! -b "$DEV" ]; then
+            log "--upgrade needs the existing root device"
+            exit 1
+        fi
+        # Swap is the target's own business on an upgrade.
+        if [ -n "$FI_SWAP" ] && [ "$FI_SWAP" != "none" ]; then
+            log "upgrade: keeping the target's swap ($FI_SWAP ignored)"
+        fi
+        FI_SWAP="none"
+        _VOS_UPGRADE=1
+    fi
+
     # A plan can create the target, so DEV may legitimately arrive from
     # the plan's role=root volume instead of the command line.
     if [ -z "$DEV" ] && [ -z "$FI_PLAN" ]; then
         echo "usage: vos-install-helper --full-install [/dev/DEVICE] [--plan <file>]" >&2
+        echo "       [--upgrade] (existing root device, no plan, keeps /home and local /etc)" >&2
         echo "       [--esp <devnode>|none] [--bios disk|<devnode>|none] [--removable]" >&2
         echo "       [--nvram] [--allow-clobber-efi] [--allow-reformat-esp] [--keep-ssh]" >&2
         echo "       [--swap partition:<devnode>|partition:plan|file|none] [--swap-size <MiB>]" >&2
@@ -2583,10 +2716,21 @@ if [ "${1:-}" = "--full-install" ]; then
     _stage 4 copy
 
     # btrfs gets @/@home while the fresh fs is mounted; the copy then
-    # lands inside @ so /home can be the @home subvolume at boot.
+    # lands inside @ so /home can be the @home subvolume at boot. An
+    # upgrade keeps the layout it finds: @home is mounted where the boot
+    # mounts it so user data is visible but never a copy target.
     _FI_BTRFS_SUBVOLS=0
     if [ "$(findmnt -no FSTYPE "$TARGET" 2>/dev/null)" = "btrfs" ]; then
-        _btrfs_setup_subvols "$TARGET" && _FI_BTRFS_SUBVOLS=1
+        if [ "${_VOS_UPGRADE:-0}" -eq 1 ]; then
+            if _btrfs_subvols_active "$TARGET" \
+                    && btrfs subvolume show "$TARGET/@home" >/dev/null 2>&1; then
+                mkdir -p "$TARGET/home"
+                mount -o subvol=@home "$DEV" "$TARGET/home" 2>/dev/null \
+                    || log "warn: upgrade: cannot mount @home; its data stays in its subvolume"
+            fi
+        else
+            _btrfs_setup_subvols "$TARGET" && _FI_BTRFS_SUBVOLS=1
+        fi
     fi
     _COPY_DEST="$TARGET"
     [ "$_FI_BTRFS_SUBVOLS" -eq 1 ] && _COPY_DEST="$TARGET/@"
@@ -2608,7 +2752,20 @@ if [ "${1:-}" = "--full-install" ]; then
         log "warn: could not compute free space (src=$_src_kib free=$_free_kib); skipping check"
     fi
 
-    if [ "$_FI_BTRFS_SUBVOLS" -eq 1 ]; then
+    if [ "${_VOS_UPGRADE:-0}" -eq 1 ]; then
+        # System files only. rsync never deletes, so every target file the
+        # live root does not carry (its own /etc/vos state, first-boot
+        # sentinel, janus default-user override) survives on its own;
+        # these excludes are what holds back user data and the accounts.
+        _VOS_UPGRADE_EXCLUDES="--exclude=/home
+            --exclude=/etc/passwd --exclude=/etc/group
+            --exclude=/etc/shadow --exclude=/etc/gshadow
+            --exclude=/etc/subuid --exclude=/etc/subgid"
+        log "upgrade: replacing system files, keeping /home and local /etc"
+        rsync -aAX --outbuf=N --info=progress2 --no-inc-recursive \
+            --exclude-from="$EXCLUDES" $_VOS_UPGRADE_EXCLUDES \
+            / "$_COPY_DEST/"
+    elif [ "$_FI_BTRFS_SUBVOLS" -eq 1 ]; then
         # Live /home belongs to the live persona; @home stays pristine.
         rsync -aAX --outbuf=N --info=progress2 --no-inc-recursive --exclude-from="$EXCLUDES" \
             --exclude=/home / "$_COPY_DEST/"
@@ -2636,11 +2793,15 @@ if [ "${1:-}" = "--full-install" ]; then
     _do_config "$_COPY_DEST" "$DEV"
     _stage 93 account
 
-    if ! _do_commit_setup "$_COPY_DEST"; then
+    if [ "${_VOS_UPGRADE:-0}" -eq 1 ]; then
+        # The accounts, hostname and sudo grant are the target's own; the
+        # live session's copies were excluded from the rsync above.
+        log "upgrade: keeping the target's accounts and hostname"
+    elif ! _do_commit_setup "$_COPY_DEST"; then
         log "full-install: account setup failed"
         exit 3
     fi
-    if ! _purge_live_debris "$_COPY_DEST" "$_VOS_ROOT_SET"; then
+    if ! _purge_live_debris "$_COPY_DEST" "${_VOS_ROOT_SET:-0}"; then
         log "full-install: target still carries live session state"
         exit 3
     fi

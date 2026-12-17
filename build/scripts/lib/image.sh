@@ -591,24 +591,24 @@ set default="0"
 set timeout=3
 set hidden_timeout=0
 menuentry "Vitruvian Live" {
-    linux /vmlinuz boot=live noeject quiet splash loglevel=3 systemd.show_status=false rd.udev.log_priority=3 console=tty0 console=ttyS0,115200 earlyprintk=ttyS0,115200 oops=panic panic_on_warn=1 panic=0
+    linux /vmlinuz boot=live overlay.xino_auto=Y noeject quiet splash loglevel=3 systemd.show_status=false rd.udev.log_priority=3 console=tty0 console=ttyS0,115200 earlyprintk=ttyS0,115200 oops=panic panic_on_warn=1 panic=0
     initrd /initrd
 }
 menuentry "Vitruvian Live (Safe Mode)" {
     insmod all_video
     set gfxpayload=1024x768x32,1024x768,800x600,auto
-    linux /vmlinuz boot=live noeject nomodeset acpi=off noapic nosmp console=tty0 console=ttyS0,115200 earlyprintk=ttyS0,115200 ignore_loglevel systemd.show_status=true vitruvian.safemode vitruvian.disable_user_addons
+    linux /vmlinuz boot=live overlay.xino_auto=Y noeject nomodeset acpi=off noapic nosmp console=tty0 console=ttyS0,115200 earlyprintk=ttyS0,115200 ignore_loglevel systemd.show_status=true vitruvian.safemode vitruvian.disable_user_addons
     initrd /initrd
 }
 menuentry "Vitruvian Live (Recovery)" {
-    linux /vmlinuz boot=live noeject console=tty0 console=ttyS0,115200 earlyprintk=ttyS0,115200 ignore_loglevel vitruvian.recovery systemd.unit=rescue.target
+    linux /vmlinuz boot=live overlay.xino_auto=Y noeject console=tty0 console=ttyS0,115200 earlyprintk=ttyS0,115200 ignore_loglevel vitruvian.recovery systemd.unit=rescue.target
     initrd /initrd
 }
 EOF
 
     cat <<EOF >>"$_basedir/image_tree/scratch/grub.cfg"
 menuentry "Vitruvian Live (SSH Debug)" {
-    linux /vmlinuz boot=live noeject console=tty0 console=ttyS0,115200 earlyprintk=ttyS0,115200 ignore_loglevel systemd.show_status=true vitruvian.sshdebug
+    linux /vmlinuz boot=live overlay.xino_auto=Y noeject console=tty0 console=ttyS0,115200 earlyprintk=ttyS0,115200 ignore_loglevel systemd.show_status=true vitruvian.sshdebug
     initrd /initrd
 }
 EOF

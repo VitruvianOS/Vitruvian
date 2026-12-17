@@ -2695,6 +2695,10 @@ BPoseView::MessageReceived(BMessage* message)
 
 		case kEmptyTrash:
 			FSEmptyTrash();
+			// Complete the reply contract: a scripting sender (hey) must
+			// be able to tell delivery (B_REPLY) from a dropped message,
+			// which gets B_NO_REPLY when the waiting message is cleared.
+			message->SendReply(B_REPLY);
 			break;
 
 		case kGetInfo:

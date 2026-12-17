@@ -13,6 +13,8 @@
 #include <fs_attr.h>
 
 #include <ctype.h>
+#include <limits.h>
+#include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
 #include <time.h>
@@ -245,7 +247,9 @@ main(int argc, char *argv[])
 	bool failed = false;
 
 	for (int i = 1; i < argc; ++i) {
-		BNode node(argv[i]);
+		// links carry no attributes of their own, list the target's
+		char resolved[PATH_MAX];
+		BNode node(realpath(argv[i], resolved) != NULL ? resolved : argv[i]);
 
 		status_t status = node.InitCheck();
 		if (status < B_OK) {

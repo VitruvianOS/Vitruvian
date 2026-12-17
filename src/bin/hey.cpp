@@ -677,8 +677,19 @@ add_specifier(BMessage *to_message, char *argv[], int32 *argx, int32 argc)
 	}
 
 	if (strcasecmp(property, "to") == 0) {
-		return B_ERROR;
-			// no more specifiers
+		// "to <value>" follows specifiers only for verbs that carry data.
+		// For every other verb a leading "to" introduces the target
+		// specifiers ("hey App <verb> to View 0 of Window 0"); once
+		// specifiers exist, a following "to" stays the value marker.
+		if (to_message->what == B_SET_PROPERTY
+			|| to_message->what == B_REFS_RECEIVED
+			|| to_message->HasMessage("specifiers"))
+			return B_ERROR; // no more specifiers
+
+		property = argv[*argx];
+		if (property == NULL)
+			return B_ERROR;
+		(*argx)++;
 	}
 
 	if (strcasecmp(property, "with") == 0) {

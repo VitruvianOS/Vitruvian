@@ -517,12 +517,13 @@ SnifferRules::MaxBytesNeeded()
 {
 	ssize_t err = fHaveDoneFullBuild ? B_OK : BuildRuleList();
 	if (!err) {
-		err = fMaxBytesNeeded;
-
+		// The add-ons' minimal buffer size must be in the returned value, not
+		// only in the member: with no rules installed it is the only bound.
 		if (fMimeSniffer != NULL) {
 			fMaxBytesNeeded = max_c(fMaxBytesNeeded,
 				(ssize_t)fMimeSniffer->MinimalBufferSize());
 		}
+		err = fMaxBytesNeeded;
 	}
 	return err;
 }

@@ -214,6 +214,7 @@ install(FILES data/etc/udev/rules.d/60-vitruvian-i2c.rules DESTINATION /etc/udev
 # Boot scripts
 ImageIncludeFile("data/system/boot/SetupEnvironment" "/system/boot")
 ImageIncludeFile("data/system/boot/PostInstallScript" "/system/boot")
+ImageIncludeFile("data/system/boot/RegisterAppTypes" "/system/boot")
 ImageIncludeDir("data/system/boot/first_login" "/system/boot/")
 
 # System settings

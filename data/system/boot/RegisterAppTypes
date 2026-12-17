@@ -1,0 +1,9 @@
+#!/bin/sh
+# Copyright 2026, Dario Casalinuovo. All rights reserved.
+# Register the installed applications in this user's MIME database, so file
+# types resolve to the apps that open them.
+
+for dir in /system/apps /system/preferences /system/demos; do
+	[ -d "$dir" ] && mimeset -apps -f "$dir" >/dev/null 2>&1
+done
+exit 0

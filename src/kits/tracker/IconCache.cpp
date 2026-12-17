@@ -840,7 +840,8 @@ IconCache::GetNodeIcon(ModelNodeLazyOpener* modelOpener,
 			BBitmap* bitmap = lazyBitmap->Adopt();
 			PRINT_ADD_ITEM(("File %s; Line %d # adding entry for model %s\n",
 				__FILE__, __LINE__, model->Name()));
-			entry = fNodeCache.AddItem(model->NodeRef(), permanent);
+			if (entry == NULL)
+				entry = fNodeCache.AddItem(model->NodeRef(), permanent);
 			ASSERT(entry != NULL);
 			entry->SetIcon(bitmap, kNormalIcon, size);
 			if (mode != kNormalIcon) {

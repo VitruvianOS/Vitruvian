@@ -413,7 +413,7 @@ fs_unmount_volume(const char* path, uint32 flags)
 		// Node refs on the volume pin it; unmounting invalidates them.
 		int nmfd = BKernelPrivate::Team::GetNodeMonitorDescriptor();
 		struct nexus_vref_revoke req = { (uint64_t)(uintptr_t)path };
-		if (nmfd >= 0 && ioctl(nmfd, NEXUS_VREF_REVOKE_MOUNT, &req) > 0)
+		if (nmfd >= 0 && ioctl(nmfd, NEXUS_VREF_REVOKE_MOUNT, &req) >= 0)
 			ret = umount2(path, umountFlags);
 	}
 	if (ret < 0) {

@@ -25,7 +25,8 @@ class BasicEntryFilter {
 public:
 	BasicEntryFilter()
 		: fPattern(NULL),
-		  fIsFileName(false)
+		  fIsFileName(false),
+		  fNextFilter(NULL)
 	{
 	}
 
@@ -117,7 +118,7 @@ public:
 
 	bool Filter(const char* path) const
 	{
-		if (fExcludeFilters == NULL && fIncludeFilters)
+		if (fExcludeFilters == NULL && fIncludeFilters == NULL)
 			return true;
 
 		// get leaf name

@@ -446,8 +446,14 @@ copy_entry(const char *sourcePath, const char *destPath,
 		destNode->SetModificationTime(sourceStat.st_mtime);
 
 	} else {
-		// open destination node
-		error = _destNode.SetTo(destPath);
+		// open destination node; attributes go to a symlink's target
+		char resolvedDest[PATH_MAX];
+		const char *openPath = destPath;
+		if (S_ISLNK(destStat.st_mode)
+			&& realpath(destPath, resolvedDest) != NULL) {
+			openPath = resolvedDest;
+		}
+		error = _destNode.SetTo(openPath);
 		if (error != B_OK) {
 			fprintf(stderr, "Error: Failed to open \"%s\": %s\n",
 				destPath, strerror(error));
@@ -466,7 +472,7 @@ copy_entry(const char *sourcePath, const char *destPath,
 
 	// recurse
 	if (parameters.recursive && S_ISDIR(sourceStat.st_mode)) {
-		char buffer[offsetof(struct dirent, d_name) + B_FILE_NAME_LENGTH];
+		char buffer[sizeof(dirent) + B_FILE_NAME_LENGTH];
 		dirent *entry = (dirent*)buffer;
 		while (sourceDir.GetNextDirents(entry, sizeof(buffer), 1) == 1) {
 			if (strcmp(entry->d_name, ".") == 0

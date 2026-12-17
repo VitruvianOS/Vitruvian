@@ -2782,7 +2782,7 @@ CalcItemsAndSize(CopyLoopControl* loopControl,
 
 // XDG Trash spec routing for the home volume.
 // Real trash lives at $XDG_DATA_HOME/Trash/{files,info}, defaulting to
-// ~/.local/share when that is unset. No filesystem trickery on Desktop —
+// ~/config/data when that is unset. No filesystem trickery on Desktop —
 // the Trash icon is a synthetic pose injected by BPoseView::CreateTrashPose,
 // and Trash window content is aggregated from every volume via
 // BPoseView::AddTrashPoses (per the XDG spec, each volume has its own
@@ -2807,29 +2807,65 @@ _open_trash_dir(BDirectory* trashDir, const char* filesDir, const char* infoDir)
 }
 
 
+static void
+_link_spec_default_trash(const char* home, const char* trash)
+{
+	static bool sDone = false;
+	if (sDone)
+		return;
+	sDone = true;
+
+	BPath link(home, ".local/share/Trash");
+	if (link.InitCheck() != B_OK || strcmp(link.Path(), trash) == 0)
+		return;
+
+	struct stat st;
+	if (lstat(link.Path(), &st) == 0) {
+		if (!S_ISDIR(st.st_mode))
+			return;
+		BPath files(link.Path(), "files");
+		BPath info(link.Path(), "info");
+		rmdir(files.Path());
+		rmdir(info.Path());
+		if (rmdir(link.Path()) != 0)
+			return;
+	} else {
+		BPath parent;
+		if (link.GetParent(&parent) != B_OK
+			|| create_directory(parent.Path(), 0755) != B_OK) {
+			return;
+		}
+	}
+
+	symlink(trash, link.Path());
+}
+
+
 static status_t
 _get_home_trash_dir(BDirectory* trashDir)
 {
-	// The spec puts the home trash under $XDG_DATA_HOME, which janus points
-	// at $HOME/config/data. Fall back to the spec default when it is unset,
-	// so Tracker, trash(1) and gio all agree.
+	const char* home = getenv("HOME");
+	if (home == NULL || home[0] != '/')
+		return B_ENTRY_NOT_FOUND;
+
 	BPath dataHome;
 	const char* xdgDataHome = getenv("XDG_DATA_HOME");
 	if (xdgDataHome != NULL && xdgDataHome[0] == '/')
 		dataHome.SetTo(xdgDataHome);
-	else {
-		const char* home = getenv("HOME");
-		if (home == NULL || home[0] != '/')
-			return B_ENTRY_NOT_FOUND;
-		dataHome.SetTo(home, ".local/share");
-	}
+	else
+		dataHome.SetTo(home, "config/data");
 	if (dataHome.InitCheck() != B_OK)
 		return B_ENTRY_NOT_FOUND;
 
-	BPath filesDir(dataHome.Path(), "Trash/files");
-	BPath infoDir(dataHome.Path(), "Trash/info");
+	BPath trash(dataHome.Path(), "Trash");
+	BPath filesDir(trash.Path(), "files");
+	BPath infoDir(trash.Path(), "info");
 
-	return _open_trash_dir(trashDir, filesDir.Path(), infoDir.Path());
+	status_t status = _open_trash_dir(trashDir, filesDir.Path(), infoDir.Path());
+	if (status == B_OK)
+		_link_spec_default_trash(home, trash.Path());
+
+	return status;
 }
 
 

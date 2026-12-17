@@ -517,7 +517,7 @@ __find_directory(directory_which which, dev_t device, bool createIt,
 			if (length >= pathLength)
 				return -E2BIG;
 			pathBuffer.SetTo(buffer, pathLength, length);
-			pathBuffer.Append("/.local/share");
+			pathBuffer.Append("/config/data");
 		}
 		templatePath += 2;
 	} else if (!strncmp(templatePath, "$h", 2)) {

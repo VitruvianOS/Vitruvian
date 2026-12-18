@@ -94,8 +94,12 @@ MimeInfoUpdater::~MimeInfoUpdater()
 static bool
 can_store_type(const entry_ref& entry)
 {
+#ifdef HOST_LIBBE
+	return true;
+#else
 	BVolume volume(entry.device());
 	return volume.InitCheck() == B_OK && !volume.IsReadOnly();
+#endif
 }
 
 

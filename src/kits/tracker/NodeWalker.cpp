@@ -838,7 +838,13 @@ TQueryWalker::NextVolume()
 		result = fVolRoster.GetNextVolume(&fVol);
 		if (result != B_OK)
 			break;
-	} while (!fVol.KnowsQuery());
+		if (!fVol.KnowsQuery())
+			continue;
+		index_info indexInfo;
+		if (fPredicate == NULL || strstr(fPredicate, "BEOS:APP_SIG") == NULL
+			|| fs_stat_index(fVol.Device(), "BEOS:APP_SIG", &indexInfo) == 0)
+			break;
+	} while (true);
 
 	if (result == B_OK) {
 		result = fQuery.Clear();

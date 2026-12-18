@@ -726,7 +726,7 @@ _kern_read_dir(int fd, struct dirent* buffer, size_t bufferSize, uint32 maxCount
 
 		size_t name_len = reclen - LINUX_DIRENT64_HEADER;
 		size_t dst_size = sizeof(buffer[i].d_name);
-		size_t to_copy = name_len;
+		size_t to_copy = strnlen(base + LINUX_DIRENT64_HEADER, name_len);
 		if (to_copy >= dst_size)
 			return B_BUFFER_OVERFLOW;
 		memcpy(buffer[i].d_name, base + LINUX_DIRENT64_HEADER, to_copy);

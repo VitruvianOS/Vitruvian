@@ -812,6 +812,8 @@ IconCache::GetNodeIcon(ModelNodeLazyOpener* modelOpener,
 	(*resultingOpenCache)->Lock();
 
 	entry = fNodeCache.FindItem(model->NodeRef());
+	if (entry != NULL)
+		source = kNode;
 	if (entry == NULL || !entry->HaveIconBitmap(NORMAL_ICON_ONLY, size)) {
 		modelOpener->OpenNode();
 

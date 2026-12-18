@@ -217,6 +217,14 @@ VirtualScreen::AddScreen(Screen* screen, const ScreenConfigurations& configurati
 		first->frame = first->screen->Frame();
 	}
 
+	// The first screen may have been moved just above, after its frame was
+	// recorded: a stale frame there made Desktop::_DetermineScreenFor() put
+	// windows on the wrong screen until the next screen change.
+	if (fScreenList.CountItems() > 0) {
+		screen_item* first = fScreenList.ItemAt(0);
+		first->frame = first->screen->Frame();
+	}
+
 	currentConfigurations.Set(screen->ID(), hasInfo ? &info : NULL, screen->Frame(), mode);
 
 	// All drawing goes through the first screen's interface, which

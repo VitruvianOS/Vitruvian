@@ -222,7 +222,7 @@ create_desktop_connection(ServerLink* link, const char* name, int32 capacity)
 
 	uid_t desktop_uid = getuid();
 	const char* sudo_uid = getenv("SUDO_UID");
-	if (sudo_uid != NULL && *sudo_uid != '\0')
+	if (desktop_uid == 0 && sudo_uid != NULL && *sudo_uid != '\0')
 		desktop_uid = (uid_t)strtoul(sudo_uid, NULL, 10);
 
 	BMessage request(AS_GET_DESKTOP);

@@ -121,7 +121,8 @@ perform_query(BVolume &volume, const char *predicate, const char *filterpath)
 
 	BEntry entry;
 	BPath path;
-	while (query.GetNextEntry(&entry) == B_OK) {
+	status_t next;
+	while ((next = query.GetNextEntry(&entry)) == B_OK) {
 		if (sFilesOnly && !entry.IsFile())
 			continue;
 
@@ -151,6 +152,11 @@ perform_query(BVolume &volume, const char *predicate, const char *filterpath)
 			string.CharacterEscape(" ()?*&\"'[]^\\~|;!<>*$\t", '\\');
 
 		printf("%s\n", string.String());
+	}
+
+	if (next != B_ENTRY_NOT_FOUND) {
+		fprintf(stderr, "%s: reading results failed: %s\n", kProgramName, strerror(next));
+		return 1;
 	}
 
 	return 0;

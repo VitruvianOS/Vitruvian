@@ -688,7 +688,7 @@ _kern_read_dir(int fd, struct dirent* buffer, size_t bufferSize, uint32 maxCount
 	if (maxCount > maxEntriesInBuffer)
 		maxCount = maxEntriesInBuffer;
 
-	size_t bufSize = maxCount * (LINUX_DIRENT64_HEADER + NAME_MAX);
+	size_t bufSize = maxCount * ((LINUX_DIRENT64_HEADER + NAME_MAX + 1 + 7) & ~(size_t)7);
 
 	MemoryDeleter direntBuffer(malloc(bufSize));
 	if (direntBuffer.Get() == NULL)
@@ -699,9 +699,9 @@ _kern_read_dir(int fd, struct dirent* buffer, size_t bufferSize, uint32 maxCount
 	// was dead code (overwritten in the loop) and broke on some fd types.
 	off_t seekOffset = 0;
 
-	ssize_t ret = syscall(SYS_getdents64, fd, direntBuffer.Get(), bufSize);
+	ssize_t ret = _kern_read_dents(fd, direntBuffer.Get(), bufSize);
 	if (ret < 0)
-		return -errno;
+		return ret;
 
 	int i = 0;
 	size_t pos = 0;

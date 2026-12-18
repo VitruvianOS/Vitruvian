@@ -123,6 +123,8 @@ struct DrmHWInterface::Output {
 	const void*			spriteCursor;
 	bool				spriteFailed;
 	bool				spriteShown;
+	// Whether the card's driver is NVIDIA's (-1: not asked yet).
+	int					nvidiaDriver = -1;
 
 	~Output()
 	{
@@ -1547,7 +1549,20 @@ DrmHWInterface::_SyncOutputSprites()
 		Output* output = fOutputs[i];
 
 		// Every output the pointer reaches into shows its part of it.
-		bool want = show && output->target != NULL
+		// NVIDIA's driver makes the legacy cursor call (drmModeMoveCursor)
+		// wait for a page flip in flight on the output, up to several
+		// frames. It is made for every pointer move, in the thread that
+		// also moves windows, so dragging a window that is drawn often
+		// (Firefox) by its frame stuttered on a second output. Such an
+		// output blends the pointer in software, as one without a sprite.
+		if (output->nvidiaDriver < 0) {
+			drmVersionPtr version = drmGetVersion(output->fd);
+			output->nvidiaDriver = version != NULL && version->name != NULL
+				&& strcmp(version->name, "nvidia-drm") == 0 ? 1 : 0;
+			if (version != NULL)
+				drmFreeVersion(version);
+		}
+		bool want = show && output->nvidiaDriver == 0 && output->target != NULL
 			&& output->orientation == PANEL_ORIENTATION_NORMAL
 			&& output->reflection == B_PANEL_REFLECTION_NONE
 			&& output->Frame().Intersects(_SpriteFrame(where));

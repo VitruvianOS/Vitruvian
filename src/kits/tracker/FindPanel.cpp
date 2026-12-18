@@ -77,6 +77,7 @@ All rights reserved.
 #include <View.h>
 #include <Volume.h>
 #include <VolumeRoster.h>
+#include <fs_index.h>
 
 #include "Attributes.h"
 #include "AutoLock.h"
@@ -402,7 +403,9 @@ FindWindow::PopulateTemplatesMenu()
 	BVolumeRoster roster;
 	BVolume volume;
 	while (roster.GetNextVolume(&volume) == B_OK) {
-		if (volume.IsPersistent() && volume.KnowsQuery() && volume.KnowsAttr()) {
+		index_info indexInfo;
+		if (volume.IsPersistent() && volume.KnowsQuery() && volume.KnowsAttr()
+			&& fs_stat_index(volume.Device(), "_trk/recentQuery", &indexInfo) == 0) {
 			BQuery query;
 			query.SetVolume(&volume);
 			query.SetPredicate("_trk/recentQuery == 1");
@@ -2622,7 +2625,9 @@ FindPanel::AddRecentQueries(BMenu* menu, bool addSaveAsItem, const BMessenger* t
 	BVolume volume;
 	roster.Rewind();
 	while (roster.GetNextVolume(&volume) == B_OK) {
-		if (volume.IsPersistent() && volume.KnowsQuery() && volume.KnowsAttr()) {
+		index_info indexInfo;
+		if (volume.IsPersistent() && volume.KnowsQuery() && volume.KnowsAttr()
+			&& fs_stat_index(volume.Device(), "_trk/recentQuery", &indexInfo) == 0) {
 			BQuery query;
 			query.SetVolume(&volume);
 			query.SetPredicate("_trk/recentQuery == 1");

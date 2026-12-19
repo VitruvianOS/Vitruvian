@@ -172,8 +172,9 @@ LoadPrintCups()
 	}
 
 	void* symbol = NULL;
+	void* jobSetupSymbol = NULL;
 	if (_PrintCupsSymbol("printcups_page_setup", &symbol) != B_OK
-		|| _PrintCupsSymbol("printcups_job_setup", &symbol) != B_OK) {
+		|| _PrintCupsSymbol("printcups_job_setup", &jobSetupSymbol) != B_OK) {
 		unload_add_on(gPrintCupsImage);
 		gPrintCupsImage = -1;
 		return B_ERROR;
@@ -181,9 +182,8 @@ LoadPrintCups()
 
 	gPrintCupsApi.PageSetup = reinterpret_cast<status_t (*)(BMessage*, bool*)>(
 		symbol);
-	if (_PrintCupsSymbol("printcups_job_setup", &symbol) == B_OK)
-		gPrintCupsApi.JobSetup =
-			reinterpret_cast<status_t (*)(BMessage*, bool*)>(symbol);
+	gPrintCupsApi.JobSetup = reinterpret_cast<status_t (*)(BMessage*, bool*)>(
+		jobSetupSymbol);
 	if (_PrintCupsSymbol("printcups_default_settings", &symbol) == B_OK)
 		gPrintCupsApi.DefaultSettings =
 			reinterpret_cast<status_t (*)(BMessage*)>(symbol);

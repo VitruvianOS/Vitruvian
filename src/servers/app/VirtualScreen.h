@@ -13,6 +13,8 @@
 #include "ScreenManager.h"
 
 #include <Message.h>
+#include <Point.h>
+#include <map>
 #include <Region.h>
 
 
@@ -74,6 +76,11 @@ private:
 		BRect	frame;
 		// TODO: do we want to have a different color per screen as well?
 	};
+
+			// Where each screen was before SetConfiguration() redid the
+			// layout; a workspace without a stored layout keeps these.
+			typedef std::map<Screen*, BPoint> OriginMap;
+			OriginMap			fPreviousOrigins;
 
 			BRect				fFrame;
 			BObjectList<screen_item, true> fScreenList;

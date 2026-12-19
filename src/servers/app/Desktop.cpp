@@ -5332,8 +5332,10 @@ Desktop::_SetCurrentWorkspaceConfiguration()
 		fWorkspaces[fCurrentWorkspace].CurrentScreenConfiguration(),
 		&changedScreens);
 
-	for (int32 i = 0; changedScreens != 0; i++, changedScreens /= 2) {
-		if ((changedScreens & (1 << i)) != 0)
+	// Test each screen's bit; shifting the mask while testing bit i meant
+	// only the first screen was ever handled.
+	for (int32 i = 0; i < fVirtualScreen.CountScreens() && i < 32; i++) {
+		if ((changedScreens & (1U << i)) != 0)
 			_ScreenChanged(fVirtualScreen.ScreenAt(i));
 	}
 }

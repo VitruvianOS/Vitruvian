@@ -59,6 +59,16 @@ VirtualScreen::SetConfiguration(Desktop& desktop, const ScreenConfigurations& co
 	ScreenModeMap previousModes;
 	bool previousModesFailed = false;
 
+	// Remember where the screens were, for workspaces with no stored layout
+	typedef std::map<Screen*, BRect> ScreenFrameMap;
+	ScreenFrameMap previousFrames;
+	fPreviousOrigins.clear();
+	for (int32 i = 0; i < fScreenList.CountItems(); i++) {
+		Screen* screen = fScreenList.ItemAt(i)->screen;
+		previousFrames[screen] = screen->Frame();
+		fPreviousOrigins[screen] = screen->Frame().LeftTop();
+	}
+
 	if (_changedScreens != NULL) {
 		*_changedScreens = 0;
 
@@ -84,6 +94,7 @@ VirtualScreen::SetConfiguration(Desktop& desktop, const ScreenConfigurations& co
 		desktop.TargetScreen(), false, list);
 	if (status != B_OK) {
 		// TODO: we would try again here with force == true
+		fPreviousOrigins.clear();
 		return status;
 	}
 
@@ -104,6 +115,20 @@ VirtualScreen::SetConfiguration(Desktop& desktop, const ScreenConfigurations& co
 		}
 	}
 
+	// Same mode but another place (a later screen can move an earlier one):
+	// the layout must be redone for it too.
+	if (_changedScreens != NULL) {
+		for (int32 i = 0; i < list.CountItems(); i++) {
+			Screen* screen = list.ItemAt(i);
+			ScreenFrameMap::const_iterator foundFrame
+				= previousFrames.find(screen);
+			if (foundFrame != previousFrames.end()
+				&& foundFrame->second != screen->Frame())
+				*_changedScreens |= 1 << i;
+		}
+	}
+
+	fPreviousOrigins.clear();
 	UpdateFrame();
 	return B_OK;
 }
@@ -171,8 +196,17 @@ VirtualScreen::AddScreen(Screen* screen, const ScreenConfigurations& configurati
 						firstStored->frame.LeftTop());
 				}
 			}
-		} else
-			screen->HWInterface()->SetOrigin(BPoint(fFrame.right + 1, 0));
+		} else {
+			// Nothing stored for this screen (a workspace not set up yet):
+			// keep it where it was, and only put a new screen right of the
+			// others. Placing it right of everything moved it off the
+			// desktop and swapped the screens.
+			OriginMap::const_iterator previous = fPreviousOrigins.find(screen);
+			if (previous != fPreviousOrigins.end())
+				screen->HWInterface()->SetOrigin(previous->second);
+			else
+				screen->HWInterface()->SetOrigin(BPoint(fFrame.right + 1, 0));
+		}
 	}
 
 	// The first screen may have been moved just above, after its frame was

@@ -732,6 +732,19 @@ _kern_read_dir(int fd, struct dirent* buffer, size_t bufferSize, uint32 maxCount
 		memcpy(buffer[i].d_name, base + LINUX_DIRENT64_HEADER, to_copy);
 		buffer[i].d_name[to_copy] = '\0';
 
+		// The attribute directory (an anonymous nexus fd, not a real
+		// directory) hands out a slash in an attribute name as 0x01, because
+		// the kernel refuses a slash in a directory entry.
+		if (memchr(buffer[i].d_name, 0x01, to_copy) != NULL) {
+			struct stat st;
+			if (fstat(fd, &st) == 0 && !S_ISDIR(st.st_mode)) {
+				for (char* c = buffer[i].d_name; *c != '\0'; c++) {
+					if (*c == 0x01)
+						*c = '/';
+				}
+			}
+		}
+
 		pos += reclen;
 		seekOffset = d_off;
 		i++;

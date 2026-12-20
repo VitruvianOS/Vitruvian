@@ -1639,6 +1639,63 @@ _validate_one_op() {
                        log "[$_id]: target_ref resolves to neither a plan id nor a devnode: $_tref"
                        _validate_rc=2; _PARTLIB_ABORT=1; return ;} ;;
             esac
+            _logdev="$(_partlib_rec_get xfs_logdev)"
+            _logsize="$(_partlib_rec_get xfs_logsize)"
+            if [ -n "$_logdev" ] || [ -n "$_logsize" ]; then
+                if [ "$_fs" != "xfs" ]; then
+                    log "[$_id]: xfs_logdev/xfs_logsize only apply to xfs"
+                    _validate_rc=2; _PARTLIB_ABORT=1; return
+                fi
+                if [ -z "$_logdev" ]; then
+                    log "[$_id]: xfs_logsize given without xfs_logdev"
+                    _validate_rc=2; _PARTLIB_ABORT=1; return
+                fi
+                if ! _partition_check_devnode "$_logdev"; then
+                    log "[$_id]: xfs_logdev must be a /dev path: $_logdev"
+                    _validate_rc=2; _PARTLIB_ABORT=1; return
+                fi
+                case "$_logdev" in
+                    *,*)
+                        # -l takes one comma-separated option list; a comma
+                        # here would inject extra mkfs.xfs options.
+                        log "[$_id]: xfs_logdev must not contain a comma: $_logdev"
+                        _validate_rc=2; _PARTLIB_ABORT=1; return ;;
+                esac
+                # mkfs.xfs refuses a log under 64 MiB with only a usage text.
+                if [ -n "$_logsize" ]; then
+                    _ls_n="${_logsize%[kKmMgGtT]}"
+                    case "$_ls_n" in
+                        ''|*[!0-9]*) _ls_b="" ;;
+                        *) case "$_logsize" in
+                               *[kK]) _ls_b=$((_ls_n * 1024)) ;;
+                               *[mM]) _ls_b=$((_ls_n * 1048576)) ;;
+                               *[gG]) _ls_b=$((_ls_n * 1073741824)) ;;
+                               *[tT]) _ls_b=$((_ls_n * 1099511627776)) ;;
+                               *) _ls_b=$_ls_n ;;
+                           esac ;;
+                    esac
+                    if [ -z "$_ls_b" ] || [ "$_ls_b" -lt 67108864 ]; then
+                        log "[$_id]: xfs_logsize must be at least 64m: $_logsize"
+                        _validate_rc=2; _PARTLIB_ABORT=1; return
+                    fi
+                fi
+                if [ "$_logdev" = "$_tref" ]; then
+                    log "[$_id]: xfs_logdev must differ from the filesystem device"
+                    _validate_rc=2; _PARTLIB_ABORT=1; return
+                fi
+                if [ -n "$_logsize" ]; then
+                    _logsize_num="${_logsize%[bBsSkKmMgGtT]}"
+                    case "$_logsize_num" in
+                        ''|*[!0-9]*)
+                            log "[$_id]: xfs_logsize must look like 2g: $_logsize"
+                            _validate_rc=2; _PARTLIB_ABORT=1; return ;;
+                    esac
+                fi
+                if _pm_hit="$(_partition_first_mount "$_logdev")"; then
+                    log "[$_id]: xfs_logdev: $_pm_hit; unmount it first"
+                    _validate_rc=2; _PARTLIB_ABORT=1; return
+                fi
+            fi
             if [ "$_role" = "esp" ] && _partition_check_devnode "$_tref" \
                     && [ "$_validate_esp_warned" -eq 0 ]; then
                 log "  WARNING [$_id]: format targets an existing device with role=esp;"
@@ -2114,6 +2171,15 @@ _apply_one_op() {
             _label="$(_partlib_rec_get label)"
             _ext4_extra="$(_partlib_rec_get_all ext4_feature_exclude)"
             _btrfs_opts="$(_partlib_btrfs_opts)"
+            _logdev="$(_partlib_rec_get xfs_logdev)"
+            _logsize="$(_partlib_rec_get xfs_logsize)"
+            _xfs_log=""
+            if [ -n "$_logdev" ]; then
+                _xfs_log="logdev=$_logdev"
+                if [ -n "$_logsize" ]; then
+                    _xfs_log="$_xfs_log,size=$_logsize"
+                fi
+            fi
             _devnode="$(_partition_resolve_target "$_tref")"
 
             _is_preexisting=1
@@ -2123,7 +2189,7 @@ _apply_one_op() {
                     && [ "$_allow_esp" -eq 0 ]; then
                 _status="failed"
                 _detail="refused: reformatting an existing ESP requires --allow-reformat-esp"
-            elif _uuid="$(_partlib_format "$_devnode" "$_fs" "$_label" "$_ext4_extra" "$_btrfs_opts")"; then
+            elif _uuid="$(_partlib_format "$_devnode" "$_fs" "$_label" "$_ext4_extra" "$_btrfs_opts" "$_xfs_log")"; then
                 _detail="$_devnode"
                 {
                     printf '[volume]\n'

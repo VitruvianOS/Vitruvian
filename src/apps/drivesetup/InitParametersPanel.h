@@ -39,6 +39,12 @@ private:
 			BTextControl*		fNameTextControl;
 			BCheckBox*			fCompressCheckBox;
 			BMenuField*			fRaidMenuField;
+			BTextControl*		fLogDeviceTextControl;
+			BTextControl*		fLogSizeTextControl;
+			bool				fExternalLog;
+
+			static	void			AppendOption(BString& parameters,
+									const char* key, const char* text);
 };
 
 

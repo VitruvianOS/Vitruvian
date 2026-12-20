@@ -56,7 +56,10 @@ InitParametersPanel::InitParametersPanel(BWindow* window,
 	AbstractParametersPanel(window),
 	fNameTextControl(NULL),
 	fCompressCheckBox(NULL),
-	fRaidMenuField(NULL)
+	fRaidMenuField(NULL),
+	fLogDeviceTextControl(NULL),
+	fLogSizeTextControl(NULL),
+	fExternalLog(false)
 {
 	// The raw name: ContentName() invents one for unnamed volumes.
 	const char* contentName = partition != NULL ? partition->RawContentName()
@@ -65,6 +68,17 @@ InitParametersPanel::InitParametersPanel(BWindow* window,
 		contentName != NULL ? contentName : "", NULL);
 
 	_CreateBtrfsControls(diskSystem);
+
+	// Only XFS can put the journal on another device; both fields empty
+	// keeps the internal log, which is the mkfs.xfs default.
+	fExternalLog = diskSystem.ICompare("xfs") == 0
+		|| diskSystem.ICompare("XFS File System") == 0;
+	if (fExternalLog) {
+		fLogDeviceTextControl = new BTextControl("Log Device Control",
+			B_TRANSLATE("External log device:"), "", NULL);
+		fLogSizeTextControl = new BTextControl("Log Size Control",
+			B_TRANSLATE("Log size:"), "", NULL);
+	}
 
 	Init(B_INITIALIZE_PARAMETER_EDITOR, diskSystem, partition);
 
@@ -126,7 +140,34 @@ InitParametersPanel::ParametersReceived(BString& parameters, BMessage& storage)
 			parameters << " raid \"" << profile << "\"";
 	}
 
+	if (fLogDeviceTextControl != NULL) {
+		BString logDevice(fLogDeviceTextControl->Text());
+		logDevice.Trim();
+		// Without a log device the internal log stays; the size alone
+		// would be a mkfs.xfs error, so it goes only with the device.
+		if (!logDevice.IsEmpty()) {
+			AppendOption(parameters, "xfs_logdev", logDevice.String());
+			AppendOption(parameters, "xfs_logsize",
+				fLogSizeTextControl->Text());
+		}
+	}
+
 	return B_OK;
+}
+
+
+void
+InitParametersPanel::AppendOption(BString& parameters, const char* key,
+	const char* text)
+{
+	BString value(text);
+	value.Trim();
+	if (value.IsEmpty())
+		return;
+
+	value.ReplaceAll("\\", "\\\\");
+	value.ReplaceAll("\"", "\\\"");
+	parameters << " " << key << " \"" << value << "\"";
 }
 
 
@@ -140,6 +181,11 @@ InitParametersPanel::AddControls(BLayoutBuilder::Group<>& builder,
 		builder.Add(fCompressCheckBox);
 	if (fRaidMenuField != NULL)
 		builder.Add(fRaidMenuField);
+	if (fExternalLog) {
+		builder
+			.Add(fLogDeviceTextControl)
+			.Add(fLogSizeTextControl);
+	}
 
 	AbstractParametersPanel::AddControls(builder, editorView);
 }

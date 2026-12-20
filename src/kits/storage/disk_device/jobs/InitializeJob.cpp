@@ -7,6 +7,7 @@
 
 #include "InitializeJob.h"
 
+#include <string.h>
 #include <strings.h>
 
 #include <driver_settings.h>
@@ -81,10 +82,12 @@ InitializeJob::SetPlanMetadata(bool isDevice, const char* role,
 }
 
 
-// Pulls the mkfs.btrfs feature keys out of the driver settings string the
-// format panel wrote; the plan carries them as btrfs_compress/btrfs_raid.
+// The format record takes its options as key/value pairs, and the
+// driver-settings string the panel builds is the only channel that carries
+// them this far. "name" already travelled as the format label; the btrfs
+// feature keys are renamed to the plan keys the helper reads.
 static void
-append_btrfs_options(const char* parameters, BMessage& options)
+add_parameter_options(const char* parameters, BMessage& options)
 {
 	if (parameters == NULL || parameters[0] == '\0')
 		return;
@@ -93,13 +96,26 @@ append_btrfs_options(const char* parameters, BMessage& options)
 	if (handle == NULL)
 		return;
 
-	const char* value = get_driver_parameter(handle, "compress", NULL, NULL);
-	if (value != NULL && value[0] != '\0')
-		options.AddString("btrfs_compress", value);
-
-	value = get_driver_parameter(handle, "raid", NULL, NULL);
-	if (value != NULL && value[0] != '\0')
-		options.AddString("btrfs_raid", value);
+	const driver_settings* settings = get_driver_settings(handle);
+	if (settings != NULL) {
+		for (int i = 0; i < settings->parameter_count; i++) {
+			const driver_parameter* parameter
+				= &settings->parameters[i];
+			if (parameter == NULL || parameter->name == NULL
+				|| strcmp(parameter->name, "name") == 0) {
+				continue;
+			}
+			const char* key = parameter->name;
+			if (strcmp(key, "compress") == 0)
+				key = "btrfs_compress";
+			else if (strcmp(key, "raid") == 0)
+				key = "btrfs_raid";
+			for (int j = 0; j < parameter->value_count; j++) {
+				if (parameter->values[j] != NULL)
+					options.AddString(key, parameter->values[j]);
+			}
+		}
+	}
 
 	unload_driver_settings(handle);
 }
@@ -143,9 +159,8 @@ InitializeJob::AddToPlan(PartitionPlanBuilder& plan, const BString& opID,
 	else if (strcasecmp(fDiskSystem, "linux-swap") == 0)
 		filesystem = "swap";
 
-	BMessage options = fOptions;
-	if (strcasecmp(fDiskSystem, "btrfs") == 0)
-		append_btrfs_options(fParameters, options);
+	BMessage options(fOptions);
+	add_parameter_options(fParameters, options);
 
 	plan.AddFormat(opID.String(), targetRef.String(), filesystem, fName,
 		fRole.String(), &options);

@@ -1409,6 +1409,7 @@ _partlib_btrfs_set_compression() {
 }
 
 # $5 is the space-separated btrfs option list from _partlib_btrfs_opts();
+# $6 is the mkfs.xfs log string (logdev=...[,size=...]) the helper builds;
 # the ext4 argument stays in $4 for every filesystem.
 _partlib_format() {
     _devnode="$1"
@@ -1417,6 +1418,7 @@ _partlib_format() {
     _ext4_extra="$4"
     _btrfs_opts="${5:-}"
     _btrfs_compress=""
+    _xfs_log="${6:-}"
 
     case "$_fs" in
         ext4)
@@ -1481,12 +1483,17 @@ _partlib_format() {
             # mkfs.xfs fail outright, so clamp instead of losing the fs.
             _label="$(printf '%.12s' "$_label")"
             # GRUB 2.12 misreads files on reflink/nrext64 filesystems.
-            if [ -n "$_label" ]; then
-                _partlib_mkfs mkfs.xfs -f -m reflink=0 -i nrext64=0 \
-                    -L "$_label" "$_devnode"
-            else
-                _partlib_mkfs mkfs.xfs -f -m reflink=0 -i nrext64=0 "$_devnode"
+            # The argv is built with set, so a label with spaces stays one
+            # argument. No -l keeps the internal log, the mkfs.xfs default.
+            set -- mkfs.xfs -f -m reflink=0 -i nrext64=0
+            if [ -n "$_xfs_log" ]; then
+                set -- "$@" -l "$_xfs_log"
             fi
+            if [ -n "$_label" ]; then
+                set -- "$@" -L "$_label"
+            fi
+            set -- "$@" "$_devnode"
+            _partlib_mkfs "$@"
             ;;
         swap)
             if [ -n "$_label" ]; then

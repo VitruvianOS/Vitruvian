@@ -1612,6 +1612,18 @@ _validate_one_op() {
                 *) log "[$_id]: unsupported filesystem: $_fs"
                    _validate_rc=2; _PARTLIB_ABORT=1; return ;;
             esac
+            if [ "$_fs" = "btrfs" ]; then
+                case "$(_partlib_rec_get btrfs_compress)" in
+                    ''|zlib|lzo|zstd) ;;
+                    *) log "[$_id]: unsupported btrfs_compress"
+                       _validate_rc=2; _PARTLIB_ABORT=1; return ;;
+                esac
+                case "$(_partlib_rec_get btrfs_raid)" in
+                    ''|single|dup) ;;
+                    *) log "[$_id]: unsupported btrfs_raid"
+                       _validate_rc=2; _PARTLIB_ABORT=1; return ;;
+                esac
+            fi
             case "$_role" in
                 esp|boot|root|home|swap|none) ;;
                 *) log "[$_id]: invalid role: $_role"
@@ -2101,6 +2113,7 @@ _apply_one_op() {
             [ -n "$_role" ] || _role="none"
             _label="$(_partlib_rec_get label)"
             _ext4_extra="$(_partlib_rec_get_all ext4_feature_exclude)"
+            _btrfs_opts="$(_partlib_btrfs_opts)"
             _devnode="$(_partition_resolve_target "$_tref")"
 
             _is_preexisting=1
@@ -2110,7 +2123,7 @@ _apply_one_op() {
                     && [ "$_allow_esp" -eq 0 ]; then
                 _status="failed"
                 _detail="refused: reformatting an existing ESP requires --allow-reformat-esp"
-            elif _uuid="$(_partlib_format "$_devnode" "$_fs" "$_label" "$_ext4_extra")"; then
+            elif _uuid="$(_partlib_format "$_devnode" "$_fs" "$_label" "$_ext4_extra" "$_btrfs_opts")"; then
                 _detail="$_devnode"
                 {
                     printf '[volume]\n'

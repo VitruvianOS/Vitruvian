@@ -1352,11 +1352,71 @@ _partlib_mkfs() {
     return 0
 }
 
+# Builds the mkfs.btrfs feature options (compress=..., raid=...) that the
+# plan carries as btrfs_compress/btrfs_raid; empty when the plan has none.
+_partlib_btrfs_opts() {
+    _bo=""
+    _bo_c="$(_partlib_rec_get btrfs_compress)"
+    _bo_r="$(_partlib_rec_get btrfs_raid)"
+    if [ -n "$_bo_c" ]; then
+        _bo="compress=$_bo_c"
+    fi
+    if [ -n "$_bo_r" ]; then
+        if [ -n "$_bo" ]; then
+            _bo="$_bo raid=$_bo_r"
+        else
+            _bo="raid=$_bo_r"
+        fi
+    fi
+    printf '%s\n' "$_bo"
+    return 0
+}
+
+# mkfs.btrfs has no flag for the default compression: it is a property of
+# the root subvolume, so the fresh filesystem has to be mounted once.
+# Same temporary-mount dance as _partlib_btrfs_resize_mounted(), with the
+# type pinned and nodev,nosuid forced on this throwaway mount.
+_partlib_btrfs_set_compression() {
+    _bsc_dev="$1"
+    _bsc_algo="$2"
+
+    mkdir -p /run/vos-partition-helper 2>/dev/null || true
+    _bsc_mnt="$(mktemp -d /run/vos-partition-helper/mnt-XXXXXX 2>/dev/null)"
+    if [ -z "$_bsc_mnt" ]; then
+        log "format: could not create a temporary mountpoint for compression"
+        return 1
+    fi
+
+    if ! mount -t btrfs -o nodev,nosuid "$_bsc_dev" "$_bsc_mnt" 2>/dev/null; then
+        log "format: could not mount $_bsc_dev to set default compression"
+        rmdir "$_bsc_mnt" 2>/dev/null || true
+        return 1
+    fi
+    _partlib_mount_track "$_bsc_mnt"
+
+    _bsc_err="$(btrfs property set -t inode "$_bsc_mnt" compression "$_bsc_algo" 2>&1)"
+    _bsc_rc=$?
+
+    _partlib_safe_umount "$_bsc_mnt"
+    _partlib_mount_untrack "$_bsc_mnt"
+    rmdir "$_bsc_mnt" 2>/dev/null || true
+
+    if [ "$_bsc_rc" -ne 0 ]; then
+        log "format: could not set default compression ($_bsc_algo): $_bsc_err"
+        return 1
+    fi
+    return 0
+}
+
+# $5 is the space-separated btrfs option list from _partlib_btrfs_opts();
+# the ext4 argument stays in $4 for every filesystem.
 _partlib_format() {
     _devnode="$1"
     _fs="$2"
     _label="$3"
     _ext4_extra="$4"
+    _btrfs_opts="${5:-}"
+    _btrfs_compress=""
 
     case "$_fs" in
         ext4)
@@ -1377,11 +1437,44 @@ _partlib_format() {
             fi
             ;;
         btrfs)
+            # Feature options arrive in $5 as "k=v k=v". The argv is built
+            # with set, so a label containing spaces stays one argument.
+            set -- mkfs.btrfs -f -q
             if [ -n "$_label" ]; then
-                _partlib_mkfs mkfs.btrfs -f -q -L "$_label" "$_devnode"
-            else
-                _partlib_mkfs mkfs.btrfs -f -q "$_devnode"
+                set -- "$@" -L "$_label"
             fi
+            for _btrfs_opt in $_btrfs_opts; do
+                case "$_btrfs_opt" in
+                    compress=*)
+                        _btrfs_val="${_btrfs_opt#compress=}"
+                        case "$_btrfs_val" in
+                            zlib|lzo|zstd) ;;
+                            *)
+                                log "format: unsupported btrfs compress: $_btrfs_val"
+                                return 1 ;;
+                        esac
+                        # No mkfs flag for it: applied after mkfs below.
+                        _btrfs_compress="$_btrfs_val"
+                        ;;
+                    raid=*)
+                        _btrfs_val="${_btrfs_opt#raid=}"
+                        case "$_btrfs_val" in
+                            single|dup) ;;
+                            *)
+                                log "format: unsupported btrfs raid profile: $_btrfs_val"
+                                return 1 ;;
+                        esac
+                        set -- "$@" -d "$_btrfs_val" -m "$_btrfs_val"
+                        ;;
+                    '')
+                        ;;
+                    *)
+                        log "format: unknown btrfs option: $_btrfs_opt"
+                        return 1 ;;
+                esac
+            done
+            set -- "$@" "$_devnode"
+            _partlib_mkfs "$@"
             ;;
         xfs)
             # XFS labels are capped at 12 bytes; a longer one makes
@@ -1410,6 +1503,11 @@ _partlib_format() {
     if [ $? -ne 0 ]; then
         log "format: mkfs failed for $_devnode (fs=$_fs)"
         return 1
+    fi
+
+    if [ -n "$_btrfs_compress" ]; then
+        _partlib_btrfs_set_compression "$_devnode" "$_btrfs_compress" \
+            || return 1
     fi
 
     _uuid="$(blkid -p -s UUID -o value "$_devnode" 2>/dev/null)"

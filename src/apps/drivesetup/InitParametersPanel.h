@@ -13,6 +13,10 @@
 #include "AbstractParametersPanel.h"
 
 
+class BCheckBox;
+class BMenuField;
+
+
 class InitParametersPanel : public AbstractParametersPanel {
 public:
 								InitParametersPanel(BWindow* window,
@@ -30,7 +34,11 @@ protected:
 									BView* editorView);
 
 private:
+			void				_CreateBtrfsControls(const BString& diskSystem);
+
 			BTextControl*		fNameTextControl;
+			BCheckBox*			fCompressCheckBox;
+			BMenuField*			fRaidMenuField;
 };
 
 

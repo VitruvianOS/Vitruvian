@@ -15,8 +15,12 @@
 #include <stdio.h>
 
 #include <Button.h>
+#include <CheckBox.h>
 #include <Catalog.h>
+#include <MenuField.h>
+#include <MenuItem.h>
 #include <Partition.h>
+#include <PopUpMenu.h>
 #include <TextControl.h>
 
 
@@ -24,17 +28,43 @@
 #define B_TRANSLATION_CONTEXT "InitializeParametersPanel"
 
 
+enum {
+	MSG_RAID_PROFILE		= 'brpf'
+};
+
+
+// Canonical disk system name, not the pretty one ("Btrfs File System").
+static const char* const kBtrfsDiskSystem = "btrfs";
+
+
+// A profile item with no message marks the mkfs.btrfs default.
+static BMenuItem*
+profile_item(const char* label, const char* profile)
+{
+	BMessage* message = NULL;
+	if (profile[0] != '\0') {
+		message = new BMessage(MSG_RAID_PROFILE);
+		message->AddString("profile", profile);
+	}
+	return new BMenuItem(label, message);
+}
+
+
 InitParametersPanel::InitParametersPanel(BWindow* window,
 	const BString& diskSystem, BPartition* partition)
 	:
 	AbstractParametersPanel(window),
-	fNameTextControl(NULL)
+	fNameTextControl(NULL),
+	fCompressCheckBox(NULL),
+	fRaidMenuField(NULL)
 {
 	// The raw name: ContentName() invents one for unnamed volumes.
 	const char* contentName = partition != NULL ? partition->RawContentName()
 		: NULL;
 	fNameTextControl = new BTextControl("Name Control", B_TRANSLATE("Name:"),
 		contentName != NULL ? contentName : "", NULL);
+
+	_CreateBtrfsControls(diskSystem);
 
 	Init(B_INITIALIZE_PARAMETER_EDITOR, diskSystem, partition);
 
@@ -81,6 +111,21 @@ InitParametersPanel::ParametersReceived(BString& parameters, BMessage& storage)
 	parameters = "name \"";
 	parameters << name << "\"";
 
+	if (fCompressCheckBox != NULL
+		&& fCompressCheckBox->Value() == B_CONTROL_ON) {
+		parameters << " compress \"zstd\"";
+	}
+
+	if (fRaidMenuField != NULL) {
+		BMenuItem* item = fRaidMenuField->Menu()->FindMarked();
+		BString profile;
+		if (item != NULL && item->Message() != NULL)
+			item->Message()->FindString("profile", &profile);
+		// The default profile carries no key: mkfs.btrfs picks it.
+		if (!profile.IsEmpty())
+			parameters << " raid \"" << profile << "\"";
+	}
+
 	return B_OK;
 }
 
@@ -91,5 +136,34 @@ InitParametersPanel::AddControls(BLayoutBuilder::Group<>& builder,
 {
 	builder.Add(fNameTextControl);
 
+	if (fCompressCheckBox != NULL)
+		builder.Add(fCompressCheckBox);
+	if (fRaidMenuField != NULL)
+		builder.Add(fRaidMenuField);
+
 	AbstractParametersPanel::AddControls(builder, editorView);
+}
+
+
+void
+InitParametersPanel::_CreateBtrfsControls(const BString& diskSystem)
+{
+	// Only mkfs.btrfs takes feature options; every other disk system keeps
+	// the plain name-only dialog.
+	if (diskSystem != kBtrfsDiskSystem)
+		return;
+
+	fCompressCheckBox = new BCheckBox("compress",
+		B_TRANSLATE("Compress with zstd"), NULL);
+
+	// This dialog formats a single partition, so the multi-device
+	// profiles (RAID0/1/10) are not offered.
+	BPopUpMenu* profileMenu = new BPopUpMenu("RAID profile");
+	profileMenu->AddItem(profile_item(B_TRANSLATE("Default"), ""));
+	profileMenu->AddItem(profile_item(B_TRANSLATE("Single"), "single"));
+	profileMenu->AddItem(profile_item(B_TRANSLATE("DUP"), "dup"));
+	profileMenu->ItemAt(0)->SetMarked(true);
+
+	fRaidMenuField = new BMenuField(B_TRANSLATE("RAID profile:"),
+		profileMenu);
 }

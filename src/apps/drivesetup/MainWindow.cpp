@@ -1875,8 +1875,10 @@ MainWindow::_Initialize(BDiskDevice* disk, partition_id selectedPartition,
 
 	BString name;
 	BString parameters;
-	InitParametersPanel* panel = new InitParametersPanel(this, diskSystemName,
-		partition);
+	// The panel keys the btrfs feature controls off the canonical name;
+	// diskSystemName is the pretty one ("Btrfs File System").
+	InitParametersPanel* panel = new InitParametersPanel(this,
+		diskSystem.Name(), partition);
 	if (panel->Go(name, parameters) != B_OK)
 		return;
 

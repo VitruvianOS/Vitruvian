@@ -9,6 +9,8 @@
 
 #include <strings.h>
 
+#include <driver_settings.h>
+
 #include <ddm_userland_interface_defs.h>
 #include <syscalls.h>
 
@@ -79,6 +81,30 @@ InitializeJob::SetPlanMetadata(bool isDevice, const char* role,
 }
 
 
+// Pulls the mkfs.btrfs feature keys out of the driver settings string the
+// format panel wrote; the plan carries them as btrfs_compress/btrfs_raid.
+static void
+append_btrfs_options(const char* parameters, BMessage& options)
+{
+	if (parameters == NULL || parameters[0] == '\0')
+		return;
+
+	void* handle = parse_driver_settings_string(parameters);
+	if (handle == NULL)
+		return;
+
+	const char* value = get_driver_parameter(handle, "compress", NULL, NULL);
+	if (value != NULL && value[0] != '\0')
+		options.AddString("btrfs_compress", value);
+
+	value = get_driver_parameter(handle, "raid", NULL, NULL);
+	if (value != NULL && value[0] != '\0')
+		options.AddString("btrfs_raid", value);
+
+	unload_driver_settings(handle);
+}
+
+
 // AddToPlan
 status_t
 InitializeJob::AddToPlan(PartitionPlanBuilder& plan, const BString& opID,
@@ -117,7 +143,11 @@ InitializeJob::AddToPlan(PartitionPlanBuilder& plan, const BString& opID,
 	else if (strcasecmp(fDiskSystem, "linux-swap") == 0)
 		filesystem = "swap";
 
+	BMessage options = fOptions;
+	if (strcasecmp(fDiskSystem, "btrfs") == 0)
+		append_btrfs_options(fParameters, options);
+
 	plan.AddFormat(opID.String(), targetRef.String(), filesystem, fName,
-		fRole.String(), &fOptions);
+		fRole.String(), &options);
 	return B_OK;
 }

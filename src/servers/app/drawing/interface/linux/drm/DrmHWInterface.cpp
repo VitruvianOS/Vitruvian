@@ -4933,6 +4933,20 @@ DrmHWInterface::WaitForRetrace(bigtime_t timeout)
 status_t
 DrmHWInterface::SetDPMSMode(uint32 state)
 {
+	// While an output sleeps its flips never complete (nvidia-drm times out
+	// after seconds, burning CPU inside the ioctl). A real time thread that
+	// does that exceeds RLIMIT_RTTIME and the kernel SIGKILLs the whole
+	// app_server, which leaves Deskbar and hDesktop without a window server.
+	// Run the event thread as an ordinary urgent thread while the screens are
+	// not fully on.
+	if (fEventThread >= 0) {
+		if (set_thread_priority(fEventThread, state == B_DPMS_ON
+				? B_REAL_TIME_DISPLAY_PRIORITY : B_URGENT_DISPLAY_PRIORITY) < 0
+			&& state == B_DPMS_ON) {
+			set_thread_priority(fEventThread, B_URGENT_DISPLAY_PRIORITY);
+		}
+	}
+
 	// The node can be freed by a concurrent udev rescan.
 	ModesetGuard modesetGuard(&fModesetMutex);
 	struct modeset_dev* dev = fDev;

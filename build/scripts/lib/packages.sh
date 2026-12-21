@@ -69,7 +69,7 @@ get_base_packages() {
         amd64)
             printf '%s' \
                 "apt-utils dialog $(get_kernel_package amd64) systemd-sysv systemd-timesyncd" \
-                " polkitd pkexec sudo dbus-user-session seatd zstd" \
+                " polkitd pkexec sudo dbus-user-session zstd" \
                 " network-manager modemmanager libmm-glib0 libre1 $(get_libvpx_runtime) mobile-broadband-provider-info bluez bluez-obexd net-tools wireless-tools wireless-regdb wpasupplicant rfkill curl openssh-client" \
                 " network-manager-openvpn network-manager-l2tp network-manager-openconnect" \
                 " nftables iptables" \
@@ -94,7 +94,7 @@ get_base_packages() {
         arm64)
             printf '%s' \
                 "apt-utils dialog $(get_kernel_package arm64) systemd-sysv systemd-timesyncd" \
-                " polkitd pkexec sudo dbus-user-session seatd zstd" \
+                " polkitd pkexec sudo dbus-user-session zstd" \
                 " network-manager modemmanager libmm-glib0 libre1 $(get_libvpx_runtime) mobile-broadband-provider-info eg25-manager bluez bluez-obexd net-tools wireless-tools wireless-regdb wpasupplicant rfkill curl openssh-client" \
                 " network-manager-openvpn network-manager-l2tp network-manager-openconnect" \
                 " nftables iptables" \
@@ -116,7 +116,7 @@ get_base_packages() {
         arm32)
             printf '%s' \
                 "apt-utils dialog $(get_kernel_package arm32) systemd-sysv systemd-timesyncd" \
-                " polkitd pkexec sudo dbus-user-session seatd zstd" \
+                " polkitd pkexec sudo dbus-user-session zstd" \
                 " network-manager modemmanager libmm-glib0 libre1 $(get_libvpx_runtime) mobile-broadband-provider-info bluez bluez-obexd net-tools wireless-tools wireless-regdb wpasupplicant rfkill curl openssh-client" \
                 " nftables iptables" \
                 " nfs-common cifs-utils avahi-daemon" \
@@ -136,7 +136,7 @@ get_base_packages() {
         riscv64)
             printf '%s' \
                 "apt-utils dialog $(get_kernel_package riscv64) systemd-sysv systemd-timesyncd" \
-                " polkitd pkexec sudo dbus-user-session seatd zstd" \
+                " polkitd pkexec sudo dbus-user-session zstd" \
                 " network-manager modemmanager libmm-glib0 libre1 $(get_libvpx_runtime) mobile-broadband-provider-info bluez bluez-obexd net-tools wireless-tools wireless-regdb wpasupplicant rfkill curl openssh-client" \
                 " nftables iptables" \
                 " nfs-common cifs-utils avahi-daemon" \

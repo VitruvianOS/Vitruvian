@@ -10,6 +10,7 @@ Wants=systemd-modules-load.service dbus.socket systemd-logind.service
 Type=notify
 WatchdogSec=30s
 Environment=VOS_DEFAULT_USER=vos-live
+Environment=LIBSEAT_BACKEND=logind
 ExecStartPre=-/bin/mkdir -p /run/vos
 ExecStart=/system/servers/janus
 Restart=on-failure

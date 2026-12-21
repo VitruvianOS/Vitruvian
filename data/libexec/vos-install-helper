@@ -1054,13 +1054,22 @@ _install_grub_efi() {
         *) log "unsupported arch for EFI GRUB: $(uname -m)"; return 1 ;;
     esac
 
+    # Ownership of the shared fallback path. The marker is written on
+    # every install, so it only counts when it records that this install
+    # actually took the fallback: one that left another OS's loader
+    # alone must never read as ours.
+    _efi_fb_ours=0
+    if grep -q '^fallback=1$' "$_esp/EFI/Vitruvian/installed-by-vos" \
+            2>/dev/null; then
+        _efi_fb_ours=1
+    fi
+
     if [ "$_efi_mode" = "removable" ]; then
         _efi_out="$_esp/EFI/BOOT/$_boot_efi"
         # The fallback path is shared: refuse to replace whatever is
         # already there unless the user said so explicitly.
-        # Ours if a previous install left its marker; replacing it is safe.
         if [ -f "$_efi_out" ] && [ "$_allow_clobber" -ne 1 ] \
-                && [ ! -f "$_esp/EFI/Vitruvian/installed-by-vos" ]; then
+                && [ "$_efi_fb_ours" -ne 1 ]; then
             log "refusing to replace existing $_efi_out (possibly another OS's fallback loader); pass --allow-clobber-efi to overwrite"
             return 1
         fi
@@ -1090,19 +1099,29 @@ _install_grub_efi() {
         log "grub-mkstandalone ($_efi_fmt) failed: $_mkout"; return 1
     fi
     rm -f "$_tmpcfg"
-    _efi_was_ours=0
-    [ -f "$_esp/EFI/Vitruvian/installed-by-vos" ] && _efi_was_ours=1
     mkdir -p "$_esp/EFI/Vitruvian"
-    : > "$_esp/EFI/Vitruvian/installed-by-vos"
+    _efi_took_fb=0
     if [ "$_efi_mode" = "vitruvian" ]; then
         # Without an NVRAM entry firmware only looks at the fallback path;
         # take it when free or ours, never over another OS's loader.
-        if [ ! -f "$_esp/EFI/BOOT/$_boot_efi" ] || [ "$_efi_was_ours" -eq 1 ]; then
+        if [ ! -f "$_esp/EFI/BOOT/$_boot_efi" ] || [ "$_efi_fb_ours" -eq 1 ]; then
             mkdir -p "$_esp/EFI/BOOT"
-            cp "$_efi_out" "$_esp/EFI/BOOT/$_boot_efi" \
-                && log "EFI fallback loader installed: $_esp/EFI/BOOT/$_boot_efi" \
-                || log "warn: could not install the EFI fallback loader"
+            if cp "$_efi_out" "$_esp/EFI/BOOT/$_boot_efi"; then
+                _efi_took_fb=1
+                log "EFI fallback loader installed: $_esp/EFI/BOOT/$_boot_efi"
+            else
+                log "warn: could not install the EFI fallback loader"
+            fi
         fi
+    else
+        # Removable mode writes the fallback path itself.
+        _efi_took_fb=1
+    fi
+    if [ "$_efi_took_fb" -eq 1 ]; then
+        printf 'installed-by-vos\nfallback=1\n' \
+            > "$_esp/EFI/Vitruvian/installed-by-vos"
+    else
+        printf 'installed-by-vos\n' > "$_esp/EFI/Vitruvian/installed-by-vos"
     fi
     log "EFI bootloader installed ($_efi_mode): $_efi_out"
     return 0

@@ -76,7 +76,7 @@ if [ "$ACTION" = "purge" ]; then
         rmdir "$home/.vitruvian" 2>/dev/null || true
         # Desktop symlinks
         for link in "$home/Desktop/home" "$home/Desktop/Home" \
-            "$home/Desktop/System"; do
+            "$home/Desktop/system" "$home/Desktop/System"; do
             [ -L "$link" ] && rm -f "$link" || true
         done
         rmdir "$home/Desktop" 2>/dev/null || true

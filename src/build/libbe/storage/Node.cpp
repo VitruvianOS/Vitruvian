@@ -253,7 +253,7 @@ BNode::WriteAttr(const char* attr, type_code type, off_t offset,
 
 	ssize_t result = fs_write_attr(fFd, attr, type, offset, buffer, length);
 
-	return result < 0 ? errno : result;
+	return result < 0 ? -errno : result;
 }
 
 
@@ -269,7 +269,7 @@ BNode::ReadAttr(const char* attr, type_code type, off_t offset,
 
 	ssize_t result = fs_read_attr(fFd, attr, type, offset, buffer, length);
 
-	return result == -1 ? errno : result;
+	return result < 0 ? -errno : result;
 }
 
 

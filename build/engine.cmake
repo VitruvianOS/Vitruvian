@@ -179,14 +179,14 @@ function( LinkRdefs target )
 
 	foreach(_rsrc IN LISTS _rsrc_files)
 		add_custom_command(TARGET ${target} POST_BUILD
-			COMMAND "${_rsattr}" -O -o "${_bin}" "${_rsrc}"
+			COMMAND "${_rsattr}" -m -O -o "${_bin}" "${_rsrc}"
 		)
 	endforeach()
 
 	if(_staging)
 		foreach(_rsrc IN LISTS _rsrc_files)
 			add_custom_command(TARGET ${target} POST_BUILD
-				COMMAND "${_rsattr}" -O -o "${CMAKE_BINARY_DIR}/apps_attrs_staging/${target}" "${_rsrc}"
+				COMMAND "${_rsattr}" -m -O -o "${CMAKE_BINARY_DIR}/apps_attrs_staging/${target}" "${_rsrc}"
 			)
 		endforeach()
 	endif()

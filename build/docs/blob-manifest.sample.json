@@ -1,0 +1,18 @@
+{
+  "schema": "vos.blob-manifest/1",
+  "sample": true,
+  "image": "vos-amlogic.raw",
+  "board": "amlogic",
+  "arch": "arm64",
+  "generated_by": "bake build --image-type=amlogic",
+  "blobs": [
+    {
+      "name": "u-boot.bin",
+      "source_kind": "assemble",
+      "source": "fip.sh assembled at image build time from https://github.com/hardkernel/u-boot.git tag travis/odroidn2-189 commit 430749ab5e16218e0bb450cb71c523bc6e875295 (boards.sh: fip_assemble=1)",
+      "licence_status": "unverified",
+      "licence_note": "assembled, not yet checked blob-by-blob (u-boot tree plus SoC firmware payloads) — checked = wave-2 work, never assume free",
+      "offset_sectors": 1
+    }
+  ]
+}

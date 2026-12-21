@@ -1,5 +1,8 @@
 #!/bin/sh
 
+# bake.sh sets LIB_DIR before it sources this file.
+. "${LIB_DIR:-$(dirname "$0")/lib}/blob-manifest.sh"
+
 # Chroot script for the opt-in NVIDIA lane: $1 is its package list (empty
 # prints nothing), $2 the kernel version, literal or a chroot variable.
 # Debian's dkms.conf refuses PREEMPT_RT and --force does not bypass it.
@@ -467,6 +470,9 @@ SFDISKEOF
         log_warn "OVMF_VARS_4M.fd not found. Install package 'ovmf'."
     fi
 
+    blob_manifest_emit "$_basedir/output" "$_raw" "raw" "$_arch" \
+        "bake build --image-type=raw"
+
     log_info "RAW image created: $_raw"
 }
 
@@ -736,6 +742,9 @@ EOF
             -graft-points \
                 "$_basedir/image_tree/image"
     fi
+
+    blob_manifest_emit "$_basedir/output" "$_basedir/output/vos-uefi.iso" \
+        "iso" "$_arch" "bake build --image-type=iso"
 
     log_info "ISO created: $_basedir/output/vos-uefi.iso"
     log_info "Build type: $BUILD_TYPE"
@@ -1252,8 +1261,172 @@ FSTAB
     _loop_image_cleanup
     trap - EXIT INT TERM
 
+    blob_manifest_emit "$_basedir/output" "$_raw" "$_board" "$_board_arch" \
+        "bake build --image-type=$_board"
+
     log_info "$(board_config "$_board" label) image created: $_raw"
     log_info "Write to SD card: dd if=$_raw of=/dev/sdX bs=4M status=progress"
+}
+
+# Provenance of the directory the boot blobs are read from: sets
+# _blob_kind and _blob_src for blob_manifest_record.
+_blob_source() {
+    if [ "$1" = "$_basedir/firmware/$_board" ]; then
+        _blob_kind="hand-placed"
+        _blob_src="firmware/$_board/"
+    else
+        _blob_kind="debian"
+        _blob_src="staged from the image rootfs"
+        [ -n "$_variants" ] && _blob_src="$_blob_src /usr/lib/u-boot/$_variants"
+        _bm_extra="$(board_config "$_board" extra_pkgs 2>/dev/null)"
+        [ -n "$_bm_extra" ] && _blob_src="$_blob_src (Debian ${VOS_BASE_SUITE:-testing}: $_bm_extra)"
+    fi
+    return 0
+}
+
+# Flash the board's boot blobs and file the blob manifest for the image:
+# this is where blobs are injected, so this is what the manifest records —
+# one blob-manifest.json per image that injects (name, source_kind, source,
+# licence_status), written beside the image in output/ with its sha256
+# sidecar.
+# Reads the create_uboot_board state: _basedir, _board, _raw, _loop,
+# _part_fmt, _part_start_mib, _spl_off, _uboot_off, _uboot_stage,
+# _uboot_fat, _fat_chain_ok, _board_arch. Returns 1 when a board that
+# declares a bootloader got none — the caller cleans the loop down.
+flash_bootloader() {
+    log_step "Flashing U-Boot/SPL..."
+
+    # A hand-placed firmware/<board>/ still wins: some SoCs need vendor blobs
+    # Debian does not ship (e.g. amlogic's FIP-signed image). Otherwise use
+    # what was staged from the rootfs above.
+    _uboot_dir="$_basedir/firmware/$_board"
+     if [ ! -d "$_uboot_dir" ]; then
+         if [ -n "$_uboot_stage" ]; then
+             _uboot_dir="$_uboot_stage"
+         else
+             # No staged blobs either: give the pinned-upstream assembler a
+             # destination (licheerv/D1 ships no u-boot in Debian).
+             mkdir -p "$_uboot_dir"
+         fi
+     fi
+     # Contract provenance, from the directory the blobs are read from;
+     # fip_assemble below overrides it with the pinned upstream.
+     _blob_source "$_uboot_dir"
+     # Some SoCs need a FIP-signed blob Debian cannot provide; assemble it
+     # from the pinned upstream when it is missing.
+     if [ -n "$(board_config "$_board" spl_blob 2>/dev/null)" ] && \
+        [ ! -f "$_uboot_dir/$(board_config "$_board" spl_blob)" ]; then
+         # Dispatch to the assembler for this board's SoC family.
+         [ "$(board_config "$_board" fip_assemble 2>/dev/null)" = "1" ] || {
+             [ -n "$_uboot_dir" ] || _uboot_dir="(unset)"
+             die "no U-Boot blobs for $_board: firmware/$_board absent and rootfs staging empty (boards.sh extra_pkgs: $(board_config "$_board" extra_pkgs 2>/dev/null); Debian pkg installed?)"
+         }
+         # image.sh is sourced by bake.sh, so $0 is not the source tree; the helper is 1-2 levels up.
+         _fip_helper=""
+         for _fip_dir in "$_basedir" "$_basedir/.." "$_basedir/../.."; do
+             if [ -f "$_fip_dir/build/scripts/lib/fip.sh" ]; then
+                 _fip_helper="$_fip_dir/build/scripts/lib/fip.sh"
+                 break
+             fi
+         done
+         [ -n "$_fip_helper" ] || _fip_helper="$(dirname "$0")/fip.sh"
+         [ -f "$_fip_helper" ] || die "FIP helper not found (tried $_basedir, $_basedir/.., $_basedir/../.., dirname \"\$0\")"
+         # shellcheck disable=SC1090
+         . "$_fip_helper"
+        [ -n "$_uboot_dir" ] || die "FIP assembly for $_board: no destination dir (firmware/$_board and rootfs staging both empty)"
+        case "$_board" in
+            amlogic)
+                log_step "Assembling Amlogic FIP blob..."
+                if ! fip_amlogic_assemble "$_uboot_dir" "${VOS_FIP_CACHE:-$HOME/.cache/vos-fip}"; then
+                    log_error "FIP assembly failed (pinned hardkernel/u-boot $FIP_UBOOT_SHA)."
+                    log_error "Requires gcc-aarch64-linux-gnu and gcc-arm-none-eabi."
+                    die "Cannot assemble FIP blob for $_board (pinned $FIP_UBOOT_SHA)"
+                fi
+                _blob_kind="assemble"
+                _blob_src="fip.sh assembled at image build time from $FIP_UBOOT_REPO tag $FIP_UBOOT_TAG commit $FIP_UBOOT_SHA (boards.sh: fip_assemble=1)"
+                ;;
+            licheerv)
+                log_step "Assembling Allwinner D1 (LicheeRV) FIP blob..."
+                if ! fip_licheerv_assemble "$_uboot_dir" "${VOS_FIP_CACHE:-$HOME/.cache/vos-fip}"; then
+                    log_error "FIP assembly failed (pinned smaeul/u-boot $FIP_LICHEERV_UBOOT_SHA)."
+                    log_error "Requires gcc-riscv64-linux-gnu and device-tree-compiler."
+                    die "Cannot assemble FIP blob for $_board (pinned $FIP_LICHEERV_UBOOT_SHA)"
+                fi
+                _blob_kind="assemble"
+                _blob_src="fip.sh assembled at image build time from $FIP_LICHEERV_UBOOT_REPO branch $FIP_LICHEERV_UBOOT_BRANCH commit $FIP_LICHEERV_UBOOT_SHA (boards.sh: fip_assemble=1)"
+                ;;
+            *)
+                die "FIP assembly not implemented for board: $_board"
+                ;;
+        esac
+    fi
+
+    # Per-SoC blob choice, not guessable: a first-match order picks the bare
+    # u-boot.bin on sunxi, which no BootROM can load. Boards name their blobs
+    # via boards.sh's spl_blob/uboot_blob fields.
+    _spl_blob="$(board_config "$_board" spl_blob)"
+    _uboot_blob="$(board_config "$_board" uboot_blob)"
+    _part_start_sectors=$(( ${_part_start_mib:-4} * 2048 ))
+    _flashed=0
+
+    # Refuse blobs reaching the first partition or, on GPT, LBA 0-33: a
+    # sector-1 write passes the partition check and still kills the table.
+    _flash_blob() {
+        _bf="$1"; _boff="$2"; _what="$3"
+        [ -n "$_bf" ] || return 0
+        if [ ! -f "$_uboot_dir/$_bf" ]; then
+            log_warn "  $_what blob '$_bf' not present in $_uboot_dir"
+            return 1
+        fi
+        if [ "$_part_fmt" = "gpt" ] && [ "$_boff" -lt 34 ]; then
+            log_error "  $_what '$_bf' at sector $_boff lands in the GPT"
+            log_error "  metadata area (LBA 0-33); refusing."
+            return 1
+        fi
+        _bsz=$(stat -c %s "$_uboot_dir/$_bf")
+        _bend=$(( _boff + (_bsz + 511) / 512 ))
+        if [ "$_bend" -gt "$_part_start_sectors" ]; then
+            log_error "  $_what '$_bf' ($_bsz bytes at sector $_boff) would overrun"
+            log_error "  the partition start at sector $_part_start_sectors; refusing."
+            return 1
+        fi
+        sudo dd if="$_uboot_dir/$_bf" of="$_loop" bs=512 seek="$_boff" conv=notrunc status=none
+        log_info "  $_what written at sector $_boff ($_bsz bytes, from $_bf)"
+        blob_manifest_record "$_bf" "$_blob_kind" "$_blob_src" "unverified" "$_boff"
+        _flashed=$(( _flashed + 1 ))
+        return 0
+    }
+
+    if [ -n "$_uboot_dir" ] && [ -d "$_uboot_dir" ]; then
+        if [ "$_uboot_fat" = 1 ]; then
+            # FS-mode boards: the chain was copied to the FAT partition.
+            if [ "$_fat_chain_ok" = 1 ]; then
+                log_info "  U-Boot chain placed as FAT boot files (AM62x FS mode)"
+                _flashed=$(( _flashed + 1 ))
+            else
+                log_warn "  no tiboot3.bin available for FAT boot placement"
+            fi
+        else
+            _flash_blob "$_spl_blob"   "$_spl_off"   "SPL"    || true
+            _flash_blob "$_uboot_blob" "$_uboot_off" "U-Boot" || true
+            if [ -f "$_uboot_dir/trust.bin" ]; then
+                _flash_blob "trust.bin" $(( _uboot_off + 2048 )) "trust.bin" || true
+            fi
+        fi
+    else
+        log_warn "No U-Boot blobs available for $_board."
+    fi
+
+    # An unbootable image that exits 0 is worse than a failed build: it gets
+    # published. Boards that declare a bootloader must actually get one.
+    if [ "$(board_config "$_board" bootloader)" = "u-boot" ] && [ "$_flashed" -eq 0 ]; then
+        log_error "No bootloader was written for '$_board'; this image cannot boot."
+        log_error "Place the required blobs in $_basedir/firmware/$_board/ and rebuild."
+        return 1
+    fi
+
+    blob_manifest_emit "$_basedir/output" "$_raw" "$_board" "$_board_arch" \
+        "bake build --image-type=$_board"
 }
 
 create_uboot_board() {
@@ -1278,6 +1451,7 @@ create_uboot_board() {
     _pass=""
 
     mkdir -p "$_basedir/output"
+    blob_manifest_reset
 
     # Need a blob source (package, fip_assemble or firmware/<board>/); fail
     # now rather than after hours of image build.
@@ -1625,10 +1799,15 @@ FSTAB
             _fat_src="$_basedir/firmware/$_board"
         fi
         if [ -n "$_fat_src" ] && [ -d "$_fat_src" ]; then
+            # Contract provenance for these files: hand-placed
+            # firmware/<board>/, else the chain staged out of the rootfs.
+            _blob_source "$_fat_src"
             for _bf in tiboot3.bin tispl.bin u-boot.img; do
                 if [ -f "$_fat_src/$_bf" ]; then
                     sudo cp "$_fat_src/$_bf" "$_mnt/boot/$_bf"
                     log_info "  FAT boot file $_bf copied to boot partition"
+                    blob_manifest_record "$_bf" "$_blob_kind" "$_blob_src" \
+                        "unverified" ""
                 else
                     log_warn "  FAT boot file $_bf not in $_fat_src"
                 fi
@@ -1653,125 +1832,7 @@ FSTAB
     sudo umount -l "$_mnt/boot" 2>/dev/null || true
     sudo umount -l "$_mnt"      2>/dev/null || true
 
-    log_step "Flashing U-Boot/SPL..."
-    # A hand-placed firmware/<board>/ still wins: some SoCs need vendor blobs
-    # Debian does not ship (e.g. amlogic's FIP-signed image). Otherwise use
-    # what was staged from the rootfs above.
-    _uboot_dir="$_basedir/firmware/$_board"
-     if [ ! -d "$_uboot_dir" ]; then
-         if [ -n "$_uboot_stage" ]; then
-             _uboot_dir="$_uboot_stage"
-         else
-             # No staged blobs either: give the pinned-upstream assembler a
-             # destination (licheerv/D1 ships no u-boot in Debian).
-             mkdir -p "$_uboot_dir"
-         fi
-     fi
-     # Some SoCs need a FIP-signed blob Debian cannot provide; assemble it
-     # from the pinned upstream when it is missing.
-     if [ -n "$(board_config "$_board" spl_blob 2>/dev/null)" ] && \
-        [ ! -f "$_uboot_dir/$(board_config "$_board" spl_blob)" ]; then
-         # Dispatch to the assembler for this board's SoC family.
-         [ "$(board_config "$_board" fip_assemble 2>/dev/null)" = "1" ] || {
-             [ -n "$_uboot_dir" ] || _uboot_dir="(unset)"
-             die "no U-Boot blobs for $_board: firmware/$_board absent and rootfs staging empty (boards.sh extra_pkgs: $(board_config "$_board" extra_pkgs 2>/dev/null); Debian pkg installed?)"
-         }
-         # image.sh is sourced by bake.sh, so $0 is not the source tree; the helper is 1-2 levels up.
-         _fip_helper=""
-         for _fip_dir in "$_basedir" "$_basedir/.." "$_basedir/../.."; do
-             if [ -f "$_fip_dir/build/scripts/lib/fip.sh" ]; then
-                 _fip_helper="$_fip_dir/build/scripts/lib/fip.sh"
-                 break
-             fi
-         done
-         [ -n "$_fip_helper" ] || _fip_helper="$(dirname "$0")/fip.sh"
-         [ -f "$_fip_helper" ] || die "FIP helper not found (tried $_basedir, $_basedir/.., $_basedir/../.., dirname \"\$0\")"
-         # shellcheck disable=SC1090
-         . "$_fip_helper"
-        [ -n "$_uboot_dir" ] || die "FIP assembly for $_board: no destination dir (firmware/$_board and rootfs staging both empty)"
-        case "$_board" in
-            amlogic)
-                log_step "Assembling Amlogic FIP blob..."
-                if ! fip_amlogic_assemble "$_uboot_dir" "${VOS_FIP_CACHE:-$HOME/.cache/vos-fip}"; then
-                    log_error "FIP assembly failed (pinned hardkernel/u-boot $FIP_UBOOT_SHA)."
-                    log_error "Requires gcc-aarch64-linux-gnu and gcc-arm-none-eabi."
-                    die "Cannot assemble FIP blob for $_board (pinned $FIP_UBOOT_SHA)"
-                fi
-                ;;
-            licheerv)
-                log_step "Assembling Allwinner D1 (LicheeRV) FIP blob..."
-                if ! fip_licheerv_assemble "$_uboot_dir" "${VOS_FIP_CACHE:-$HOME/.cache/vos-fip}"; then
-                    log_error "FIP assembly failed (pinned smaeul/u-boot $FIP_LICHEERV_UBOOT_SHA)."
-                    log_error "Requires gcc-riscv64-linux-gnu and device-tree-compiler."
-                    die "Cannot assemble FIP blob for $_board (pinned $FIP_LICHEERV_UBOOT_SHA)"
-                fi
-                ;;
-            *)
-                die "FIP assembly not implemented for board: $_board"
-                ;;
-        esac
-    fi
-
-    # Per-SoC blob choice, not guessable: a first-match order picks the bare
-    # u-boot.bin on sunxi, which no BootROM can load. Boards name their blobs
-    # via boards.sh's spl_blob/uboot_blob fields.
-    _spl_blob="$(board_config "$_board" spl_blob)"
-    _uboot_blob="$(board_config "$_board" uboot_blob)"
-    _part_start_sectors=$(( ${_part_start_mib:-4} * 2048 ))
-    _flashed=0
-
-    # Refuse blobs reaching the first partition or, on GPT, LBA 0-33: a
-    # sector-1 write passes the partition check and still kills the table.
-    _flash_blob() {
-        _bf="$1"; _boff="$2"; _what="$3"
-        [ -n "$_bf" ] || return 0
-        if [ ! -f "$_uboot_dir/$_bf" ]; then
-            log_warn "  $_what blob '$_bf' not present in $_uboot_dir"
-            return 1
-        fi
-        if [ "$_part_fmt" = "gpt" ] && [ "$_boff" -lt 34 ]; then
-            log_error "  $_what '$_bf' at sector $_boff lands in the GPT"
-            log_error "  metadata area (LBA 0-33); refusing."
-            return 1
-        fi
-        _bsz=$(stat -c %s "$_uboot_dir/$_bf")
-        _bend=$(( _boff + (_bsz + 511) / 512 ))
-        if [ "$_bend" -gt "$_part_start_sectors" ]; then
-            log_error "  $_what '$_bf' ($_bsz bytes at sector $_boff) would overrun"
-            log_error "  the partition start at sector $_part_start_sectors; refusing."
-            return 1
-        fi
-        sudo dd if="$_uboot_dir/$_bf" of="$_loop" bs=512 seek="$_boff" conv=notrunc status=none
-        log_info "  $_what written at sector $_boff ($_bsz bytes, from $_bf)"
-        _flashed=$(( _flashed + 1 ))
-        return 0
-    }
-
-    if [ -n "$_uboot_dir" ] && [ -d "$_uboot_dir" ]; then
-        if [ "$_uboot_fat" = 1 ]; then
-            # FS-mode boards: the chain was copied to the FAT partition.
-            if [ "$_fat_chain_ok" = 1 ]; then
-                log_info "  U-Boot chain placed as FAT boot files (AM62x FS mode)"
-                _flashed=$(( _flashed + 1 ))
-            else
-                log_warn "  no tiboot3.bin available for FAT boot placement"
-            fi
-        else
-            _flash_blob "$_spl_blob"   "$_spl_off"   "SPL"    || true
-            _flash_blob "$_uboot_blob" "$_uboot_off" "U-Boot" || true
-            if [ -f "$_uboot_dir/trust.bin" ]; then
-                _flash_blob "trust.bin" $(( _uboot_off + 2048 )) "trust.bin" || true
-            fi
-        fi
-    else
-        log_warn "No U-Boot blobs available for $_board."
-    fi
-
-    # An unbootable image that exits 0 is worse than a failed build: it gets
-    # published. Boards that declare a bootloader must actually get one.
-    if [ "$(board_config "$_board" bootloader)" = "u-boot" ] && [ "$_flashed" -eq 0 ]; then
-        log_error "No bootloader was written for '$_board'; this image cannot boot."
-        log_error "Place the required blobs in $_basedir/firmware/$_board/ and rebuild."
+    if ! flash_bootloader; then
         [ -n "$_uboot_stage" ] && sudo rm -rf "$_uboot_stage"
         _loop_image_cleanup
         trap - EXIT INT TERM

@@ -349,6 +349,10 @@ static int              sDrmFd       = -1;
 static int              sDrmDeviceId = -1;
 static struct drm_extra_card sDrmExtras[DRM_MAX_EXTRA_CARDS];
 static int              sDrmExtraCount = 0;
+// Set once the GPU wait and the seat are done: until then a needs_drm
+// server would be relaunched with JANUS_FBDEV=1 on a machine that has a
+// card, which is not a session anybody can use.
+static volatile bool    sDrmReady      = false;
 static volatile bool    sSessionActive = false;
 static volatile bool    sRunning       = true;
 static volatile bool    sShuttingDown  = false;
@@ -713,6 +717,45 @@ apply_session_env(const char* name)
 
 // Fork+exec with privilege drop; this process never runs anything as root.
 // replyPort < 0 marks a supervised relaunch: nobody waits on a reply.
+
+// Written here and not only by janus_launch, so a supervised relaunch
+// after a crash leaves /run/vos/<name>.pid pointing at the live server.
+static void
+write_server_pid(const char* name, pid_t pid)
+{
+	mkdir("/run/vos", 0755);
+	char path[128];
+	snprintf(path, sizeof(path), "/run/vos/%s.pid", name);
+	FILE* f = fopen(path, "w");
+	if (f == NULL)
+		return;
+	fprintf(f, "%d\n", (int)pid);
+	fclose(f);
+}
+
+
+// The one live instance of name in this login, or 0. systemd's janus_launch
+// and a supervised relaunch must adopt it instead of forking a duplicate.
+static pid_t
+live_server_pid(const char* name)
+{
+	pid_t found = 0;
+
+	sAppsLock.Lock();
+	for (int i = 0; i < sAppCount; i++) {
+		if (sApps[i].pid > 0 && strcmp(sApps[i].name, name) == 0) {
+			found = sApps[i].pid;
+			break;
+		}
+	}
+	sAppsLock.Unlock();
+
+	if (found > 0 && kill(found, 0) != 0 && errno == ESRCH)
+		found = 0;
+	return found;
+}
+
+
 static void
 launch_fanout_server(const KnownServer* ks, port_id replyPort, int32 replyToken,
 	bool restarted)
@@ -851,6 +894,8 @@ launch_fanout_server(const KnownServer* ks, port_id replyPort, int32 replyToken,
 		return;
 	}
 
+	write_server_pid(name, pid);
+
 	pthread_mutex_lock(&sPendingLock);
 	for (int i = 0; i < JANUS_MAX_PENDING; i++) {
 		if (!sPending[i].active) {
@@ -910,6 +955,24 @@ handle_launch_job(BPrivate::KMessage& kmsg, uid_t sender_uid)
 	if (ks == NULL) {
 		fprintf(stderr, "janus_session: unknown server: %s\n", name);
 		BPrivate::KMessage reply(B_NAME_NOT_FOUND);
+		kmsg.SendReply(&reply);
+		return;
+	}
+
+	// The fan-out, systemd's janus_launch and a supervised relaunch all
+	// arrive here: adopt the instance that is already up, never add one.
+	pid_t existing = live_server_pid(name);
+	if (existing > 0) {
+		BPrivate::KMessage reply(B_OK);
+		reply.AddInt32("pid", (int32)existing);
+		kmsg.SendReply(&reply);
+		return;
+	}
+
+	// Too early for a display server: the seat and the card are still
+	// coming up. B_BUSY makes janus_launch come back for it.
+	if (ks->needs_drm && !sDrmReady) {
+		BPrivate::KMessage reply(B_BUSY);
 		kmsg.SendReply(&reply);
 		return;
 	}
@@ -2848,6 +2911,8 @@ main(int argc, char** argv)
 		fprintf(stderr, "janus_session: running without seat session\n");
 	else
 		open_drm_device();
+
+	sDrmReady = true;
 
 	spawn_fanout();
 	if (!sGreeterMode)

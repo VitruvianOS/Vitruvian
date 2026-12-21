@@ -1,6 +1,6 @@
 [Unit]
-Description=Vitruvian registrar (app roster)
 ConditionPathExists=!/var/lib/vos/greeter-enabled
+Description=Vitruvian registrar (app roster)
 After=janus.service
 Requires=janus.service
 

@@ -402,8 +402,24 @@ handle_launch_job(BPrivate::KMessage& kmsg, uid_t sender_uid)
 		}
 	}
 	if (ks == NULL) {
-		fprintf(stderr, "janus: unknown server: %s\n", name);
-		BPrivate::KMessage reply(B_NAME_NOT_FOUND);
+		// Everything else belongs to the login: hand the job to that
+		// session's janus_session so systemctl and the fan-out share one
+		// instance instead of janus forking a second root copy.
+		sSessionLock.Lock();
+		char control[64];
+		strlcpy(control, sSession.controlPort, sizeof(control));
+		sSessionLock.Unlock();
+
+		port_id sessionPort = control[0] != '\0' ? find_port(control) : -1;
+		if (sessionPort >= 0) {
+			BPrivate::KMessage fwd(BPrivate::B_LAUNCH_JOB);
+			fwd.AddString("name", name);
+			if (fwd.SendTo(sessionPort, -1, kmsg.ReplyPort(),
+					kmsg.ReplyToken()) >= B_OK)
+				return;
+		}
+		// No session yet: tell the caller to come back rather than fail.
+		BPrivate::KMessage reply(B_BUSY);
 		kmsg.SendReply(&reply);
 		return;
 	}

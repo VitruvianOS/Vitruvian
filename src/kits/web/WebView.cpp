@@ -2546,6 +2546,21 @@ void
 BPrivate::SetWebViewProfile(BWebView*, web_profile) {}
 void
 BPrivate::SetWebViewNavigationFilter(BWebView*, web_navigation_filter) {}
+// NetPlus calls these regardless of the backend; the stub has no bridge
+// to record against, so keep the calls linkable and answer like a view
+// with no document: empty initial URL, default TLS state, no-op clear.
+void
+BPrivate::SetWebViewInitialURL(BWebView*, const char*) {}
+void
+BPrivate::SetWebViewPermissionHandler(BWebView*, web_permission_handler) {}
+void
+BPrivate::GetWebViewTLSInfo(BWebView*, WebTLSInfo* info)
+{
+	if (info != NULL)
+		*info = WebTLSInfo();
+}
+void
+BPrivate::ClearWebViewWebsiteData(BWebView*, const char*) {}
 void
 BWebView::SetDefaultProfileDir(const char*) {}
 void

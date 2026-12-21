@@ -68,24 +68,33 @@ struct KnownServer {
 	const char* signature;
 	bool        needs_drm;
 	bool        essential;
+	// NULL takes the default burst limit below.
+	const RestartPolicy* restart;
 };
+
+// 5 restarts inside 30 s, then give up for this login; each wait doubles
+// from a second up to the cap.
+static const RestartPolicy kDefaultRestartPolicy = { 5, 30 * 1000000LL, 8 * 1000000LL };
+// The window server is the whole session: shorter cap so a black screen
+// comes back inside the same half minute.
+static const RestartPolicy kDisplayRestartPolicy = { 5, 30 * 1000000LL, 4 * 1000000LL };
 
 static const KnownServer kFanOutServers[] = {
 	// A relaunched registrar keeps no roster: live apps never re-register
 	// with it, so only future launches show up until they restart.
-	{ "registrar",           B_REGISTRAR_SIGNATURE,                     false, true  },
-	{ "app_server",          "application/x-vnd.vos-app_server",      true,  true  },
+	{ "registrar",           B_REGISTRAR_SIGNATURE,                     false, true,  NULL },
+	{ "app_server",          "application/x-vnd.vos-app_server",      true,  true,  &kDisplayRestartPolicy },
 	// Relaunching input_server mid-session strands the pointer: it cannot
 	// re-attach the cursor channel it inherited from app_server at login.
-	{ "input_server",        "application/x-vnd.Be-input_server",       false, false },
-	{ "notification_server", "application/x-vnd.vos-notification_server", false, true },
-	{ "keystore_server",     "application/x-vnd.vos-keystore_server", false, false },
-	{ "vos-polkit-agent",    "application/x-vnd.vos-polkit-agent", false, false },
-	{ "Deskbar",             "application/x-vnd.Be-TSKB",               false, true  },
-	{ "Tracker",             "application/x-vnd.Be-TRAK",               false, false },
-	{ "vitruvian-login",     "application/x-vnd.vos-login",       false, false },
-	{ "FirstBootPrompt",     "application/x-vnd.vos-FirstBootPrompt", false, false },
-	{ NULL, NULL, false, false }
+	{ "input_server",        "application/x-vnd.Be-input_server",       false, false, NULL },
+	{ "notification_server", "application/x-vnd.vos-notification_server", false, true, NULL },
+	{ "keystore_server",     "application/x-vnd.vos-keystore_server", false, false, NULL },
+	{ "vos-polkit-agent",    "application/x-vnd.vos-polkit-agent", false, false, NULL },
+	{ "Deskbar",             "application/x-vnd.Be-TSKB",               false, true,  NULL },
+	{ "Tracker",             "application/x-vnd.Be-TRAK",               false, false, NULL },
+	{ "vitruvian-login",     "application/x-vnd.vos-login",       false, false, NULL },
+	{ "FirstBootPrompt",     "application/x-vnd.vos-FirstBootPrompt", false, false, NULL },
+	{ NULL, NULL, false, false, NULL }
 };
 
 #define JANUS_FANOUT_COUNT \
@@ -2466,12 +2475,8 @@ process_seat_request()
 
 
 // Supervised restarts: an essential fan-out server is relaunched on
-// death, kRestartBudget times per name per kRestartWindowUsec, then
-// given up on.
-static const bigtime_t kRestartDelayUsec  = 1 * 1000000LL;
-static const bigtime_t kRestartWindowUsec = 60 * 1000000LL;
-static const int       kRestartBudget     = 3;
-
+// death under its RestartPolicy — a burst limit with backoff — and then
+// given up on for this login.
 static bigtime_t sRestartDue[JANUS_FANOUT_COUNT];
 static int       sRestartAttempts[JANUS_FANOUT_COUNT];
 static bigtime_t sRestartWindow[JANUS_FANOUT_COUNT];
@@ -2590,15 +2595,20 @@ schedule_restart(const char* name)
 			return;
 
 		bigtime_t now = system_time();
-		if (sRestartWindow[i] == 0
-				|| now - sRestartWindow[i] > kRestartWindowUsec) {
+		const RestartPolicy* policy = kFanOutServers[i].restart != NULL
+			? kFanOutServers[i].restart : &kDefaultRestartPolicy;
+
+		if (restart_window_expired(now, sRestartWindow[i],
+				policy->windowUsec)) {
 			sRestartWindow[i]  = now;
 			sRestartAttempts[i] = 0;
 		}
-		if (sRestartAttempts[i] >= kRestartBudget) {
+		if (!restart_within_budget(sRestartAttempts[i], policy)) {
+			// The one line this is allowed: a server that cannot hold
+			// still stops here, and the rest of the login goes on.
 			fprintf(stderr, "janus_session: %s died %d times within "
-				"%" B_PRId64 " s; giving up\n", name, kRestartBudget,
-				kRestartWindowUsec / 1000000);
+				"%" B_PRId64 " s; not restarting\n", name,
+				policy->budget, policy->windowUsec / 1000000);
 			// A login without its window server is not a session: end
 			// it deliberately instead of limping headless.
 			if (strcmp(name, "app_server") == 0)
@@ -2607,10 +2617,11 @@ schedule_restart(const char* name)
 		}
 
 		sRestartAttempts[i]++;
-		sRestartDue[i] = now + kRestartDelayUsec;
+		bigtime_t delay = restart_delay_usec(sRestartAttempts[i],
+			policy->maxDelayUsec);
+		sRestartDue[i] = now + delay;
 		printf("janus_session: %s died; restart %d/%d in %" B_PRId64 " s\n",
-			name, sRestartAttempts[i], kRestartBudget,
-			kRestartDelayUsec / 1000000);
+			name, sRestartAttempts[i], policy->budget, delay / 1000000);
 		return;
 	}
 }

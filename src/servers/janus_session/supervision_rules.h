@@ -9,8 +9,19 @@
 #ifndef _JANUS_SESSION_SUPERVISION_RULES_H
 #define _JANUS_SESSION_SUPERVISION_RULES_H
 
+#include <stdint.h>
 #include <string.h>
 #include <sys/wait.h>
+
+
+// Burst limit for one server: at most `budget` restarts inside
+// `windowUsec`, then no more for this login; the wait before each
+// restart doubles up to `maxDelayUsec`.
+struct RestartPolicy {
+	int       budget;
+	int64_t   windowUsec;
+	int64_t   maxDelayUsec;
+};
 
 
 // comm is capped at 15 chars; a longer fan-out name still matches its
@@ -53,6 +64,37 @@ exit_warrants_restart(int status)
 {
 	return WIFSIGNALED(status)
 		|| (WIFEXITED(status) && WEXITSTATUS(status) != 0);
+}
+
+
+// A zero windowStart means the window has not been opened yet.
+static bool
+restart_window_expired(int64_t now, int64_t windowStart, int64_t windowUsec)
+{
+	return windowStart == 0 || now - windowStart > windowUsec;
+}
+
+
+// attempt is the 1-based count of restarts the window has granted, so the
+// first wait is a second and each one after doubles: a server that dies
+// at once settles into the cap instead of spinning at a fixed interval.
+static int64_t
+restart_delay_usec(int attempt, int64_t maxDelayUsec)
+{
+	int64_t delay = 1000000;
+	for (int i = 1; i < attempt; i++) {
+		if (delay >= maxDelayUsec)
+			break;
+		delay *= 2;
+	}
+	return delay > maxDelayUsec ? maxDelayUsec : delay;
+}
+
+
+static bool
+restart_within_budget(int attempt, const RestartPolicy* policy)
+{
+	return attempt < policy->budget;
 }
 
 

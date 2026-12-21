@@ -134,10 +134,10 @@ DownloadHandler::Cancel(uint64_t id)
 		if (found == NULL)
 			return;
 		fDownloads[found].cancelled = true;
+		// Taken under the lock: a finish erases and frees it under the
+		// same lock. webkit_download_cancel must run on the GLib thread.
+		g_object_ref(found);
 	}
-	// webkit_download_cancel must run on the GLib thread; hold a ref so
-	// a finish racing this cancel cannot free the download first.
-	g_object_ref(found);
 	ProcessManager::Instance().InvokeOnGLibThread([](void* d) -> gboolean {
 		WebKitDownload* dl = static_cast<WebKitDownload*>(d);
 		webkit_download_cancel(dl);

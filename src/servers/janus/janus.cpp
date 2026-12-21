@@ -30,6 +30,7 @@
 extern "C" {
 #include <security/pam_appl.h>
 #include <systemd/sd-bus.h>
+#include <systemd/sd-daemon.h>
 }
 
 #include <AppDefs.h>
@@ -1377,7 +1378,7 @@ logind_watch_thread(void* /*arg*/)
 			sd_bus_message_unref(m);
 		}
 		if (r == 0)
-			sd_bus_wait(bus, 500000);
+			sd_bus_wait(bus, UINT64_MAX);
 	}
 	sd_bus_unref(bus);
 	return NULL;
@@ -2039,8 +2040,19 @@ sig_handler(int /*sig*/)
 static void
 daemon_loop()
 {
+	uint64_t watchdogUsec = 0;
+	if (sd_watchdog_enabled(0, &watchdogUsec) <= 0)
+		watchdogUsec = 0;
+	bigtime_t lastPing = 0;
+
 	while (sRunning) {
 		usleep(200 * 1000);
+
+		if (watchdogUsec != 0
+				&& system_time() - lastPing >= (bigtime_t)watchdogUsec / 2) {
+			sd_notify(0, "WATCHDOG=1");
+			lastPing = system_time();
+		}
 
 		pid_t reaped;
 		while (!sShuttingDown && (reaped = waitpid(-1, NULL, WNOHANG)) > 0) {
@@ -2146,6 +2158,8 @@ main(int argc, char** argv)
 			fprintf(stderr, "janus: input_device_socket_thread: %s\n",
 				strerror(errno));
 	}
+
+	sd_notify(0, "READY=1");
 
 	// mount_server needs the login's registrar; see mount_server_registrar_ready().
 

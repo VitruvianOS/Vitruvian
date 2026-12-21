@@ -858,6 +858,61 @@ notify_session_lock_watchers()
 }
 
 
+// logind is the seat authority, and its hints are what loginctl reports
+// for the login's session. janus runs outside that session, so ask for
+// it by the pid of the janus_session that opened it via pam_systemd.
+static void
+set_session_hint(sd_bus* bus, const char* path, const char* member, bool value)
+{
+	sd_bus_error error = SD_BUS_ERROR_NULL;
+	int r = sd_bus_call_method(bus, "org.freedesktop.login1", path,
+		"org.freedesktop.login1.Session", member, &error, NULL, "b",
+		value ? 1 : 0);
+	if (r < 0)
+		fprintf(stderr, "janus: %s(%d): %s\n", member, (int)value,
+			error.message != NULL ? error.message : strerror(-r));
+	sd_bus_error_free(&error);
+}
+
+
+static void
+report_session_hints(bool locked)
+{
+	sSessionLock.Lock();
+	pid_t sessionPid = sSession.pid;
+	sSessionLock.Unlock();
+	if (sessionPid <= 0)
+		return;
+
+	sd_bus* bus = NULL;
+	if (sd_bus_open_system(&bus) < 0)
+		return;
+
+	const char* path = NULL;
+	sd_bus_error error = SD_BUS_ERROR_NULL;
+	sd_bus_message* reply = NULL;
+	int r = sd_bus_call_method(bus, "org.freedesktop.login1",
+		"/org/freedesktop/login1", "org.freedesktop.login1.Manager",
+		"GetSessionByPID", &error, &reply, "u", (uint32_t)sessionPid);
+	if (r >= 0)
+		sd_bus_message_read(reply, "o", &path);
+	else
+		fprintf(stderr, "janus: GetSessionByPID(%d): %s\n",
+			(int)sessionPid,
+			error.message != NULL ? error.message : strerror(-r));
+	sd_bus_message_unref(reply);
+	sd_bus_error_free(&error);
+
+	if (path != NULL) {
+		set_session_hint(bus, path, "SetLockedHint", locked);
+		// A locked session takes no input: logind should treat it as
+		// idle too, or an idle timeout cannot see it.
+		set_session_hint(bus, path, "SetIdleHint", locked);
+	}
+	sd_bus_flush_close_unref(bus);
+}
+
+
 static void
 handle_lock_session(BPrivate::KMessage& kmsg, uid_t sender_uid)
 {
@@ -923,6 +978,7 @@ handle_lock_session(BPrivate::KMessage& kmsg, uid_t sender_uid)
 	sUnlockFailures = 0;
 	sUnlockLockedUntil = 0;
 	notify_session_lock_watchers();
+	report_session_hints(true);
 
 	BPrivate::KMessage reply(B_OK);
 	kmsg.SendReply(&reply);
@@ -1006,6 +1062,7 @@ handle_unlock_auth(BPrivate::KMessage& kmsg, uid_t sender_uid)
 	}
 
 	sScreenLocked = false;
+	report_session_hints(false);
 	printf("janus: session unlocked for %s\n", user);
 
 	BPrivate::KMessage reply(B_OK);

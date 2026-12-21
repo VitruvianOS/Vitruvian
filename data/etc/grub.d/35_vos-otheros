@@ -1,0 +1,14 @@
+#!/bin/sh
+set -e
+# V\OS: other operating systems, kept here because update-grub replaces grub.cfg.
+# Runs last of ours, so every other-OS entry lands after the V\OS ones and the
+# default entry stays first. Same probe and same menuentries the Installer
+# writes; the recorded choice on the target is what turns the probe off.
+
+_root="${VOS_GRUB_ROOT:-}"
+_menu="$_root/usr/libexec/vos-otheros-menu"
+[ -x "$_menu" ] || exit 0
+_state="$(cat "$_root/etc/vos/other-os/menu" 2>/dev/null || true)"
+[ "$_state" = "on" ] || exit 0
+
+"$_menu" probe | "$_menu" emit

@@ -7,6 +7,41 @@ export PATH
 
 log() { printf '[vos-install-helper] %s\n' "$*" >&2; }
 
+# Shared with grub.d/35_vos-otheros, so the Installer's menu and the one
+# update-grub regenerates come from the same code. Tests point it at the
+# tree copy.
+_VOS_OTHEROS_MENU="${VOS_OTHEROS_MENU:-/usr/libexec/vos-otheros-menu}"
+
+# Records on the target whether other operating systems belong in the
+# boot menu. An upgrade keeps whatever the target already says; only a
+# fresh install takes the caller's choice, or the probe's default.
+_vos_otheros_record() {
+    _oo_root="$1"
+    _oo_dir="$_oo_root/etc/vos/other-os"
+    mkdir -p "$_oo_dir"
+    if [ "${_VOS_UPGRADE:-0}" -eq 1 ] && [ -f "$_oo_dir/menu" ]; then
+        log "upgrade: keeping the target's other-OS menu ($(head -n1 "$_oo_dir/menu"))"
+        return 0
+    fi
+    _oo_state="${_VOS_CFG_OTHEROS:-}"
+    if [ -n "$_oo_state" ]; then
+        log "other-OS menu: $_oo_state (as chosen)"
+    else
+        _oo_found="$("$_VOS_OTHEROS_MENU" count 2>/dev/null \
+            | sed -n 's/^count=//p')"
+        case "$_oo_found" in
+        ''|*[!0-9]*) _oo_found=0 ;;
+        esac
+        if [ "$_oo_found" -gt 0 ]; then
+            _oo_state=on
+        else
+            _oo_state=off
+        fi
+        log "other-OS menu: $_oo_found found, recording $_oo_state"
+    fi
+    printf '%s\n' "$_oo_state" > "$_oo_dir/menu"
+}
+
 # Read-only, root-free; runs before the lib is sourced, so self-contained.
 _do_partition_capabilities() {
     _requested="${1:-}"
@@ -821,6 +856,8 @@ EOF
         cp "$TARGET/usr/share/vos/grub/grub" "$TARGET/etc/default/grub"
     fi
 
+    _vos_otheros_record "$TARGET"
+
     # The installer passes the ESP the user chose; fall back to scanning
     # the target's own disk for one.
     _esp_part="${_VOS_CFG_ESP:-}"
@@ -969,10 +1006,23 @@ _write_shim_grubcfg() {
     # Read by _write_efi_stub.
     _SHIM_BOOTPFX="$_bootpfx"; _SHIM_FSINSMOD="$_fs_insmod"
 
+    # Other operating systems go after ours, and only when the choice
+    # recorded on the target says so. Same probe, same emit as
+    # grub.d/35_vos-otheros, so an update-grub run reproduces this.
+    _oo_otheros=""
+    if [ -x "$_VOS_OTHEROS_MENU" ] \
+            && [ -f "$_troot/etc/vos/other-os/menu" ] \
+            && [ "$(head -n1 "$_troot/etc/vos/other-os/menu" 2>/dev/null)" \
+                = "on" ]; then
+        _oo_otheros="$("$_VOS_OTHEROS_MENU" probe 2>/dev/null \
+            | "$_VOS_OTHEROS_MENU" emit)" || _oo_otheros=""
+    fi
+
     # Debug builds ship vos-sshdebug.service; only then offer the Debug entry.
     _debug_menuentry=""
     if [ -f "$_troot/etc/systemd/system/vos-sshdebug.service" ]; then
         _debug_menuentry="menuentry \"Vitruvian (SSH Debug)\" {
+    search --no-floppy --fs-uuid --set=root $_su
     linux (\$root)$_bootpfx/boot/vmlinuz-$_kv root=UUID=$_su rw $_rootflags console=tty0 console=ttyS0,115200 earlyprintk=ttyS0,115200 ignore_loglevel vitruvian.sshdebug $_resume_cmdline
     initrd (\$root)$_bootpfx/boot/initrd.img-$_kv
 }"
@@ -992,16 +1042,19 @@ insmod gfxterm
 search --no-floppy --fs-uuid --set=root $_su
 set timeout=3
 menuentry "Vitruvian" {
+    search --no-floppy --fs-uuid --set=root $_su
     linux (\$root)$_bootpfx/boot/vmlinuz-$_kv root=UUID=$_su rw $_rootflags quiet splash fsck.mode=auto fsck.repair=preen $_resume_cmdline
     initrd (\$root)$_bootpfx/boot/initrd.img-$_kv
 }
 menuentry "Vitruvian (Safe Mode)" {
+    search --no-floppy --fs-uuid --set=root $_su
     insmod all_video
     set gfxpayload=1024x768x32,1024x768,800x600,auto
     linux (\$root)$_bootpfx/boot/vmlinuz-$_kv root=UUID=$_su rw $_rootflags nomodeset acpi=off noapic nosmp console=tty0 console=ttyS0,115200 earlyprintk=ttyS0,115200 ignore_loglevel systemd.show_status=true vitruvian.safemode vitruvian.disable_user_addons noresume
     initrd (\$root)$_bootpfx/boot/initrd.img-$_kv
 }
 menuentry "Vitruvian (Recovery)" {
+    search --no-floppy --fs-uuid --set=root $_su
     linux (\$root)$_bootpfx/boot/vmlinuz-$_kv root=UUID=$_su rw $_rootflags console=tty0 console=ttyS0,115200 earlyprintk=ttyS0,115200 ignore_loglevel vitruvian.recovery systemd.unit=rescue.target noresume
     initrd (\$root)$_bootpfx/boot/initrd.img-$_kv
 }
@@ -1011,6 +1064,7 @@ if [ "\$grub_platform" = "efi" ]; then
         fwsetup
     }
 fi
+$_oo_otheros
 EOF
 }
 
@@ -2602,6 +2656,19 @@ if [ "${1:-}" = "probe-install" ]; then
     exit 0
 fi
 
+# otheros {probe|count|state <root>}: the read-only look for other
+# bootable systems the Installer's checkbox reports and honours.
+if [ "${1:-}" = "otheros" ]; then
+    shift
+    case "${1:-}" in
+        probe|count) exec "$_VOS_OTHEROS_MENU" "$1" ;;
+        state)       exec "$_VOS_OTHEROS_MENU" state "${2:-}" ;;
+        *)
+            printf 'usage: vos-install-helper otheros {probe|count|state <root>}\n' >&2
+            exit 1 ;;
+    esac
+fi
+
 # True only for a real writable disk root; overlay/squashfs/ro live media never qualify.
 _root_is_persistent_rw() {
     _rp_fs="$(findmnt -no FSTYPE / 2>/dev/null | head -n1)"
@@ -2708,6 +2775,13 @@ if [ "${1:-}" = "--full-install" ]; then
                 [ $# -ge 2 ] || { log "--home needs a value"; exit 2; }
                 FI_HOME="$2"; shift 2 ;;
             --allow-clobber-efi) FI_ALLOW_CLOBBER=1; shift ;;
+            --other-os)
+                [ $# -ge 2 ] || { log "--other-os needs a value"; exit 2; }
+                case "$2" in
+                    on|off) _VOS_CFG_OTHEROS="$2" ;;
+                    *) log "bad --other-os value: $2"; exit 2 ;;
+                esac
+                shift 2 ;;
             --upgrade) FI_UPGRADE=1; shift ;;
             --*) log "unknown --full-install option: $1"; exit 2 ;;
             *)
@@ -2745,6 +2819,7 @@ if [ "${1:-}" = "--full-install" ]; then
         echo "       [--upgrade] (existing root device, no plan, keeps /home and local /etc)" >&2
         echo "       [--esp <devnode>|none] [--bios disk|<devnode>|none] [--removable]" >&2
         echo "       [--nvram] [--allow-clobber-efi] [--allow-reformat-esp] [--keep-ssh]" >&2
+        echo "       [--other-os on|off] (record whether other systems join the boot menu)" >&2
         echo "       [--swap partition:<devnode>|partition:plan|file|none] [--swap-size <MiB>]" >&2
         echo "       [--home <devnode>]" >&2
         exit 1

@@ -1,0 +1,407 @@
+#!/bin/sh
+# Copyright 2026, Dario Casalinuovo. All rights reserved.
+#
+# Read-only discovery of other bootable systems and the grub menuentries
+# for them. The Installer and grub.d/35_vos-otheros both go through this
+# file, so the menu written at install time and the one update-grub
+# regenerates come from the same code, never from a second list.
+#
+#   probe            one entry per line:
+#                      uefi|<ESP fs uuid>|<path on that ESP>|<label>
+#                      bios|<fs uuid>|<grub fs module>|<label>
+#   emit [FILE|-]    menuentries for probe output (FILE, else stdin)
+#   count            count=<n>, the probe run as one number
+#   state <rootdir>  state=<on|off|unset> recorded under <rootdir>
+#
+# Nothing here writes to a probed filesystem: reads go through an
+# existing mount, debugfs or mtools, with a read-only mount only as the
+# last resort, and every external step is bounded by VOS_OTHEROS_TIMEOUT.
+
+set -u
+
+PATH="/usr/sbin:/sbin:/usr/bin:/bin:$PATH"
+export PATH
+
+: "${VOS_OTHEROS_TIMEOUT:=10}"
+
+# GPT type of an EFI system partition.
+ESP_TYPE=c12a7328-f81f-11d2-ba4b-00a0c93ec93b
+
+log() { printf '[vos-otheros-menu] %s\n' "$*" >&2; }
+
+# Every external command goes through the bound: a hanging, encrypted or
+# odd disk costs one timeout, never the boot menu.
+to() { timeout -k 1 "$VOS_OTHEROS_TIMEOUT" "$@" 2>/dev/null; }
+
+# "src offset parttype bootable" for every volume of one candidate.
+# sfdisk reads a whole disk and a filesystem image the same way, so a
+# partitioned disk and a bare image take the same path afterwards.
+volumes() {
+	_v_c="$1"
+	_v_file=0
+	[ -b "$_v_c" ] || _v_file=1
+	_v_dump="$(to sfdisk -d "$_v_c")"
+	_v_list="$(printf '%s\n' "$_v_dump" | awk -v disk="$_v_c" -v isfile="$_v_file" '
+		BEGIN { ss = 512 }
+		/^sector-size:/ { ss = $2 }
+		/^[^#].*: *start=/ {
+			line = $0
+			start = ""; type = "-"; boot = 0
+			name = line; sub(/ :.*/, "", name)
+			if (match(line, /start= *[0-9]+/)) {
+				start = substr(line, RSTART + 6, RLENGTH - 6)
+				gsub(/ /, "", start)
+			}
+			if (match(line, /type= *[0-9A-Za-z-]+/)) {
+				type = substr(line, RSTART + 5, RLENGTH - 5)
+				gsub(/ /, "", type)
+			}
+			if (line ~ /bootable/) boot = 1
+			if (isfile) name = disk
+			if (start != "")
+				printf "%s %d %s %d\n", name, start * ss, type, boot
+		}')"
+	# A bare filesystem image has no partition lines (a FAT boot sector
+	# even reads as an empty MBR): it is one volume at offset zero.
+	if [ -n "$_v_list" ]; then
+		printf '%s\n' "$_v_list"
+		return 0
+	fi
+	printf '%s 0 - 0\n' "$_v_c"
+}
+
+# "type uuid" of one volume; empty when unreadable, which covers
+# encrypted, LVM, RAID and plain junk partitions.
+fsinfo() {
+	_f_args="-p -o udev"
+	[ "$2" -eq 0 ] || _f_args="$_f_args -O $2"
+	_f_out="$(to blkid $_f_args "$1")"
+	printf '%s %s\n' \
+		"$(printf '%s\n' "$_f_out" | sed -n 's/^ID_FS_TYPE=//p' | head -n1)" \
+		"$(printf '%s\n' "$_f_out" | sed -n 's/^ID_FS_UUID=//p' | head -n1)"
+}
+
+# Mount point when the volume is already mounted somewhere; empty else.
+mounted() {
+	_m_mnt=""
+	if [ -b "$1" ] && [ "$2" -eq 0 ]; then
+		_m_mnt="$(to findmnt -n -o TARGET -S "$1" | head -n1)"
+	fi
+	printf '%s' "$_m_mnt"
+}
+
+# Names directly under a directory of a FAT volume, one per line.
+# An existing mount first, then mtools, which reads a partition node or
+# a file at an offset and never mounts anything, then a ro mount.
+list_dir() {
+	_l_src="$1"; _l_off="$2"; _l_dir="$3"
+	_l_mnt="$(mounted "$_l_src" "$_l_off")"
+	if [ -n "$_l_mnt" ] && [ -d "$_l_mnt/$_l_dir" ]; then
+		to ls -1 "$_l_mnt/$_l_dir"
+		return 0
+	fi
+	if command -v mdir >/dev/null 2>&1; then
+		_l_spec="$_l_src"
+		[ "$_l_off" -gt 0 ] && _l_spec="$_l_src@@$_l_off"
+		to mdir -b -i "$_l_spec" "::$_l_dir" | sed -e 's|/$||' \
+			-e 's|.*/||'
+		return 0
+	fi
+	[ -b "$_l_src" ] && [ "$_l_off" -eq 0 ] || return 1
+	_l_hold="$(mktemp -d /run/vos/otheros.XXXXXX)" || return 1
+	_l_ok=1
+	if to mount -o ro,nosuid,nodev,noexec "$_l_src" "$_l_hold"; then
+		if [ -d "$_l_hold/$_l_dir" ]; then
+			to ls -1 "$_l_hold/$_l_dir"
+			_l_ok=0
+		fi
+		to umount "$_l_hold"
+	fi
+	rmdir "$_l_hold" 2>/dev/null || true
+	return $_l_ok
+}
+
+# One file out of a volume; empty output means "not there". ext goes
+# through debugfs, which reads an image or a partition read-only and
+# needs no mount at all; the rest take a time-boxed read-only mount.
+read_file() {
+	_r_src="$1"; _r_off="$2"; _r_fs="$3"; _r_path="$4"
+	_r_mnt="$(mounted "$_r_src" "$_r_off")"
+	if [ -n "$_r_mnt" ] && [ -r "$_r_mnt/$_r_path" ]; then
+		_r_out="$(cat "$_r_mnt/$_r_path" 2>/dev/null)"
+		[ -n "$_r_out" ] || return 1
+		printf '%s\n' "$_r_out"
+		return 0
+	fi
+	case "$_r_fs" in
+	ext2|ext3|ext4)
+		_r_out="$(to debugfs -R "cat $_r_path" "$_r_src")"
+		[ -n "$_r_out" ] || return 1
+		printf '%s\n' "$_r_out"
+		return 0
+		;;
+	esac
+	[ -b "$_r_src" ] && [ "$_r_off" -eq 0 ] || return 1
+	_r_hold="$(mktemp -d /run/vos/otheros.XXXXXX)" || return 1
+	_r_ok=1
+	if to mount -o ro,nosuid,nodev,noexec "$_r_src" "$_r_hold"; then
+		if [ -r "$_r_hold/$_r_path" ]; then
+			_r_out="$(cat "$_r_hold/$_r_path" 2>/dev/null)"
+			if [ -n "$_r_out" ]; then
+				printf '%s\n' "$_r_out"
+				_r_ok=0
+			fi
+		fi
+		to umount "$_r_hold"
+	fi
+	rmdir "$_r_hold" 2>/dev/null || true
+	return $_r_ok
+}
+
+# One menu line, flattened to something a grub string can hold.
+emit_line() {
+	_e_kind="$1"; _e_a="$2"; _e_b="$3"; _e_label="$4"
+	_e_label="$(printf '%s' "$_e_label" | tr -d '"|\\$' | tr '\n\t' '  ')"
+	_e_label="$(printf '%s' "$_e_label" | sed 's/  */ /g; s/^ //; s/ $//')"
+	[ -n "$_e_label" ] || _e_label="$_e_a"
+	printf '%s|%s|%s|%s\n' "$_e_kind" "$_e_a" "$_e_b" "$_e_label"
+}
+
+# The preferred loader directly inside one directory: the signed shim
+# when there is one, then the usual names, then anything else.
+pick_direct() {
+	_p_src="$1"; _p_off="$2"; _p_dir="$3"
+	_p_files="$(list_dir "$_p_src" "$_p_off" "$_p_dir")" || return 1
+	_p_files="$(printf '%s\n' "$_p_files" | grep '\.efi$')"
+	[ -n "$_p_files" ] || return 1
+	for _p_want in bootmgfw.efi shimx64.efi shimaa64.efi shimriscv64.efi \
+			shimia32.efi loader.efi grubx64.efi grubaa64.efi \
+			grubia32.efi grubriscv64.efi bootx64.efi bootaa64.efi \
+			bootia32.efi; do
+		if printf '%s\n' "$_p_files" | grep -qx "$_p_want"; then
+			printf '%s/%s\n' "$_p_dir" "$_p_want"
+			return 0
+		fi
+	done
+	_p_first="$(printf '%s\n' "$_p_files" | sort | head -n1)"
+	printf '%s/%s\n' "$_p_dir" "$_p_first"
+}
+
+# Preferred loader inside one vendor directory of an ESP. A vendor that
+# keeps it in a subdirectory (Microsoft's EFI/Microsoft/Boot) is
+# followed one level down.
+pick_loader() {
+	_p_src="$1"; _p_off="$2"; _p_path="$3"
+	if _p_hit="$(pick_direct "$_p_src" "$_p_off" "$_p_path")"; then
+		printf '%s\n' "$_p_hit"
+		return 0
+	fi
+	for _p_sub in $(list_dir "$_p_src" "$_p_off" "$_p_path"); do
+		if _p_hit="$(pick_direct "$_p_src" "$_p_off" "$_p_path/$_p_sub")"; then
+			printf '%s\n' "$_p_hit"
+			return 0
+		fi
+	done
+	return 1
+}
+
+# Every foreign loader on one FAT volume. Our own vendor directory and
+# the removable-media fallback are never offered: the first is us, the
+# second is whichever loader happened to be written there last.
+scan_esp() {
+	_s_src="$1"; _s_off="$2"; _s_uuid="$3"
+	_s_dirs="$(list_dir "$_s_src" "$_s_off" "/EFI")" || return 0
+	[ -n "$_s_dirs" ] || return 0
+	for _s_name in $_s_dirs; do
+		case "$_s_name" in
+		Vitruvian|BOOT) continue ;;
+		esac
+		_s_path="$(pick_loader "$_s_src" "$_s_off" "/EFI/$_s_name")" || {
+			log "skip /EFI/$_s_name on $_s_src: no EFI loader"
+			continue
+		}
+		_s_label="$_s_name"
+		[ "$_s_label" = "Microsoft" ] && _s_label="Windows"
+		emit_line uefi "$_s_uuid" "$_s_path" "$_s_label"
+	done
+	return 0
+}
+
+# Another Linux root, identified by its os-release, which also names it.
+# Ours says ID=vitruvian, so the installed system never lists itself.
+scan_linux_root() {
+	_l_src="$1"; _l_off="$2"; _l_fs="$3"; _l_uuid="$4"
+	_l_rel="$(read_file "$_l_src" "$_l_off" "$_l_fs" "/etc/os-release")" || {
+		log "skip $_l_src: cannot read /etc/os-release"
+		return 0
+	}
+	if printf '%s\n' "$_l_rel" | grep -q '^ID=vitruvian$'; then
+		return 0
+	fi
+	_l_label="$(printf '%s\n' "$_l_rel" \
+		| sed -n 's/^PRETTY_NAME=//p' | head -n1 | tr -d '"')"
+	[ -n "$_l_label" ] || _l_label="$(printf '%s\n' "$_l_rel" \
+		| sed -n 's/^NAME=//p' | head -n1 | tr -d '"')"
+	[ -n "$_l_label" ] || _l_label="Linux"
+	_l_mod="ext2"
+	case "$_l_fs" in
+	xfs)   _l_mod="xfs" ;;
+	btrfs) _l_mod="btrfs" ;;
+	esac
+	emit_line bios "$_l_uuid" "$_l_mod" "$_l_label"
+	return 0
+}
+
+# Legacy BIOS Windows: its boot manager lives in the partition boot
+# sector, so the entry is the partition itself. Offered only when
+# bootmgr is readable on it or the partition is the active one; a plain
+# NTFS data drive stays out of the menu.
+scan_windows_bios() {
+	_w_src="$1"; _w_off="$2"; _w_boot="$3"
+	if read_file "$_w_src" "$_w_off" ntfs "/bootmgr" >/dev/null 2>&1; then
+		return 0
+	fi
+	if read_file "$_w_src" "$_w_off" ntfs "/BOOTMGR" >/dev/null 2>&1; then
+		return 0
+	fi
+	if [ "$_w_boot" = "1" ]; then
+		return 0
+	fi
+	log "skip $_w_src: NTFS without bootmgr and not the active partition"
+	return 1
+}
+
+probe() {
+	_p_list="${VOS_OTHEROS_DISKS-__auto__}"
+	if [ "$_p_list" = "__auto__" ]; then
+		_p_list="$(to lsblk -dn -o NAME,TYPE \
+			| awk '$2 == "disk" { print "/dev/" $1 }')"
+	fi
+	for _p_cand in $_p_list; do
+		[ -e "$_p_cand" ] || {
+			log "skip $_p_cand: not present"
+			continue
+		}
+		volumes "$_p_cand" | while read -r _p_src _p_off _p_type _p_boot; do
+			[ -n "$_p_src" ] || continue
+			_p_info="$(fsinfo "$_p_src" "$_p_off")"
+			_p_fs="${_p_info%% *}"
+			_p_uuid="${_p_info#* }"
+			[ "$_p_uuid" != "$_p_info" ] || _p_uuid=""
+			if [ -z "$_p_fs" ]; then
+				log "skip $_p_src: unreadable or encrypted"
+				continue
+			fi
+			_p_guid="$(printf '%s' "$_p_type" | tr 'A-Z' 'a-z')"
+			case "$_p_guid" in
+			"$ESP_TYPE"|ef|0xef)
+				if [ -n "$_p_uuid" ]; then
+					scan_esp "$_p_src" "$_p_off" "$_p_uuid"
+				else
+					log "skip $_p_src: ESP without a uuid"
+				fi
+				continue
+				;;
+			esac
+			if [ -z "$_p_uuid" ]; then
+				log "skip $_p_src: $_p_fs without a uuid"
+				continue
+			fi
+			case "$_p_fs" in
+			vfat|msdos|fat|fat32)
+				# Not flagged as an ESP (a bare image, an odd
+				# table): still worth asking for an EFI dir.
+				scan_esp "$_p_src" "$_p_off" "$_p_uuid"
+				;;
+			ext2|ext3|ext4|xfs|btrfs)
+				scan_linux_root "$_p_src" "$_p_off" "$_p_fs" \
+					"$_p_uuid"
+				;;
+			ntfs)
+				if scan_windows_bios "$_p_src" "$_p_off" \
+						"$_p_boot"; then
+					emit_line bios "$_p_uuid" ntfs "Windows"
+				fi
+				;;
+			*)
+				log "skip $_p_src: filesystem $_p_fs not probed"
+				;;
+			esac
+		done
+	done
+}
+
+# The grub text for probe output: UEFI loaders inside the efi branch,
+# partition chainloads inside the bios branch, both after every V\OS
+# entry because grub.d runs 35_vos-otheros last of ours.
+emit() {
+	_e_in="${1:--}"
+	if [ "$_e_in" = "-" ]; then
+		_e_data="$(cat)"
+	else
+		_e_data="$(cat "$_e_in" 2>/dev/null)"
+	fi
+	[ -n "$_e_data" ] || return 0
+
+	for _e_kind in uefi bios; do
+		_e_block=""
+		while IFS='|' read -r _e_k _e_a _e_b _e_label; do
+			[ "$_e_k" = "$_e_kind" ] || continue
+			[ -n "$_e_a" ] && [ -n "$_e_b" ] || continue
+			if [ "$_e_kind" = "uefi" ]; then
+				_e_body="insmod part_gpt
+    insmod part_msdos
+    insmod fat
+    insmod chain
+    insmod search_fs_uuid
+    search --no-floppy --fs-uuid --set=root $_e_a
+    chainloader $_e_b"
+			else
+				_e_body="insmod part_gpt
+    insmod part_msdos
+    insmod $_e_b
+    insmod chain
+    insmod search_fs_uuid
+    search --no-floppy --fs-uuid --set=root $_e_a
+    chainloader +1"
+			fi
+			_e_block="$_e_block
+menuentry \"$_e_label\" {
+    $_e_body
+}"
+		done <<EOF
+$_e_data
+EOF
+		[ -n "$_e_block" ] || continue
+		printf 'if [ "$grub_platform" = "%s" ]; then%s\nfi\n' \
+			"$_e_kind" "$_e_block"
+	done
+}
+
+case "${1:-}" in
+probe)
+	probe | awk '!seen[$0]++'
+	;;
+emit)
+	shift
+	emit "${1:--}"
+	;;
+count)
+	printf 'count=%s\n' \
+		"$(probe | awk '!seen[$0]++' | wc -l | tr -d ' ')"
+	;;
+state)
+	_s_root="${2:-}"
+	if [ -f "$_s_root/etc/vos/other-os/menu" ]; then
+		printf 'state=%s\n' \
+			"$(head -n1 "$_s_root/etc/vos/other-os/menu")"
+	else
+		printf 'state=unset\n'
+	fi
+	;;
+*)
+	printf 'usage: vos-otheros-menu {probe|emit [file|-]|count|state <root>}\n' \
+		>&2
+	exit 1
+	;;
+esac

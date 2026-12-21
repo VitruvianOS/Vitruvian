@@ -70,6 +70,14 @@ install(PROGRAMS data/etc/grub.d/15_vos
 install(FILES data/etc/default/grub
   DESTINATION /usr/share/vos/grub/ COMPONENT data)
 
+# Other operating systems: one probe shared by the Installer and
+# update-grub, recorded per target under /etc/vos/other-os/.
+# 35_vos-otheros sorts after 30_uefi-firmware, so their entries come last.
+install(PROGRAMS data/libexec/vos-otheros-menu
+  DESTINATION /usr/libexec/)
+install(PROGRAMS data/etc/grub.d/35_vos-otheros
+  DESTINATION /etc/grub.d/)
+
 # NVIDIA opt-in: the decide tool, the enable helper and the kernel-postinst
 # hook ship (the hook only acts after vos-nvidia-enable installs it into
 # /etc/kernel/postinst.d); the modeset drop and /etc/vos/nvidia.conf never do.

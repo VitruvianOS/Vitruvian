@@ -1074,11 +1074,20 @@ _install_grub_efi() {
     _write_shim_grubcfg "$_ruuid" "$_fullcfg" "$_kver" "$_rmount"
     _write_efi_stub "$_ruuid" "$_fullcfg" "$_tmpcfg"
     rm -f "$_fullcfg"
-    mkdir -p "$(dirname "$_efi_out")"
-    if ! grub-mkstandalone --format="$_efi_fmt" \
+    if [ ! -f "/usr/lib/grub/$_efi_fmt/modinfo.sh" ]; then
+        rm -f "$_tmpcfg"
+        log "GRUB $_efi_fmt modules missing (/usr/lib/grub/$_efi_fmt)"; return 1
+    fi
+    _efi_dir="$(dirname "$_efi_out")"
+    _efi_dir_new=0
+    [ -d "$_efi_dir" ] || _efi_dir_new=1
+    mkdir -p "$_efi_dir"
+    if ! _mkout="$(grub-mkstandalone --format="$_efi_fmt" \
             --output="$_efi_out" --locales="" --fonts="" \
-            "boot/grub/grub.cfg=$_tmpcfg"; then
-        rm -f "$_tmpcfg"; log "grub-mkstandalone ($_efi_fmt) failed"; return 1
+            "boot/grub/grub.cfg=$_tmpcfg" 2>&1)"; then
+        rm -f "$_tmpcfg" "$_efi_out"
+        [ "$_efi_dir_new" -eq 1 ] && rmdir "$_efi_dir" 2>/dev/null
+        log "grub-mkstandalone ($_efi_fmt) failed: $_mkout"; return 1
     fi
     rm -f "$_tmpcfg"
     _efi_was_ours=0

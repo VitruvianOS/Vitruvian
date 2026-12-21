@@ -600,6 +600,12 @@ WorkerThread::_RunFullInstall(const char* devicePath, const InstallSpec& spec,
 		argv[argc++] = "--nvram";
 	if (spec.keepSsh)
 		argv[argc++] = "--keep-ssh";
+	// An upgrade keeps the target's own record, so only a fresh
+	// install carries the choice the checkbox made.
+	if (!spec.upgrade && !spec.otherOs.IsEmpty()) {
+		argv[argc++] = "--other-os";
+		argv[argc++] = spec.otherOs.String();
+	}
 	// An upgrade never asks for swap: the target boots with what it has.
 	if (!spec.upgrade && !spec.swapMode.IsEmpty()) {
 		if (spec.swapMode == "partition") {

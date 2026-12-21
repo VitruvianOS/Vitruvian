@@ -10,6 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <String.h>
 #include <SupportDefs.h>
 
 
@@ -30,6 +31,12 @@ static const int32 kPlannedPartitionId = -3;
 
 // The one privileged helper every disk write goes through.
 extern const char* kInstallHelper;
+
+// Runs "<kInstallHelper> <subcommand> [space separated args]", stdout
+// and stderr merged into output and bounded by timeoutSeconds.
+// Returns the exit status, or -1 if it could not run to completion.
+int32 installer_run_helper(const char* subcommand, const char* args,
+	BString& output, bigtime_t timeoutSeconds = 10);
 
 
 // MemTotal in MiB; a swap file this size is what hibernation needs.

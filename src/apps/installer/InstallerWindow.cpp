@@ -84,6 +84,7 @@ static const uint32 kMsgBootChoice      = 'iBCH';
 static const uint32 kMsgSwapChoice      = 'iSWC';
 static const uint32 kMsgHomeChoice      = 'iHMC';
 static const uint32 kMsgSwapSize        = 'iSWS';
+static const uint32 kMsgOtherOsProbed   = 'iOOS';
 
 // Real partition IDs are >= 0; -2 tags the in-place pseudo-item.
 static const int32 kInPlacePartitionId = -2;
@@ -321,6 +322,25 @@ make_heading(const char* name, const char* text)
 }
 
 
+// One privileged, read-only probe for the Advanced tab's count of other
+// operating systems. The answer comes back as kMsgOtherOsProbed; the
+// window never waits for it.
+static int32
+run_other_os_probe(void* data)
+{
+	BMessenger* target = static_cast<BMessenger*>(data);
+	BString output;
+	int32 status = installer_run_helper("otheros", "count", output);
+	BMessage message(kMsgOtherOsProbed);
+	message.AddInt32("status", status);
+	message.AddString("output", output);
+	if (target->IsValid())
+		target->SendMessage(&message);
+	delete target;
+	return 0;
+}
+
+
 InstallerWindow::InstallerWindow(bool setupMode)
 	:
 	BWindow(BRect(0, 0, 100, 100), B_TRANSLATE_SYSTEM_NAME("Installer"),
@@ -458,6 +478,25 @@ InstallerWindow::InstallerWindow(bool setupMode)
 	fKeepSshCheck = new BCheckBox("keepSsh",
 		B_TRANSLATE("Keep SSH enabled"), NULL);
 
+	// Other operating systems on the disks: offered after ours, and
+	// only while this is ticked. The note always occupies its row, so
+	// the count arriving later never resizes the window.
+	fOtherOsCheck = new BCheckBox("otherOs",
+		B_TRANSLATE("Add other operating systems to the boot menu"), NULL);
+	fOtherOsCheck->SetValue(B_CONTROL_ON);
+	fOtherOsCheck->SetToolTip(B_TRANSLATE(
+		"Offer Windows, Linux and other systems found on the disks "
+		"after the V\\OS entries."));
+	fOtherOsNote = new BStringView("otherOsNote",
+		B_TRANSLATE("Looking for other operating systems" B_UTF8_ELLIPSIS));
+	fOtherOsNote->SetTruncation(B_TRUNCATE_END);
+	fOtherOsNote->SetExplicitMinSize(BSize(0, B_SIZE_UNSET));
+	fOtherOsNote->SetExplicitMaxSize(
+		BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
+	fOtherOsNote->SetExplicitAlignment(
+		BAlignment(B_ALIGN_LEFT, B_ALIGN_VERTICAL_CENTER));
+	fOtherOsNote->SetFont(&smallFont, B_FONT_SIZE);
+
 	float smallGap = be_control_look->ComposeSpacing(B_USE_SMALL_SPACING);
 	float itemGap = be_control_look->ComposeSpacing(B_USE_ITEM_SPACING);
 
@@ -496,6 +535,7 @@ InstallerWindow::InstallerWindow(bool setupMode)
 		BSpaceLayoutItem::CreateVerticalStrut(smallGap),
 		BSpaceLayoutItem::CreateVerticalStrut(smallGap),
 		BSpaceLayoutItem::CreateVerticalStrut(itemGap),
+		BSpaceLayoutItem::CreateVerticalStrut(smallGap),
 		BSpaceLayoutItem::CreateVerticalStrut(smallGap)
 	};
 
@@ -514,15 +554,18 @@ InstallerWindow::InstallerWindow(bool setupMode)
 		.AddMenuField(fHomeField, 0, 8)
 		.Add(bootStruts[3], 0, 9)
 		.Add(fNvramCheck, 0, 10, 2)
-		.Add(bootStruts[4], 0, 11)
-		.Add(securityHeading, 0, 12, 2)
-		.Add(BSpaceLayoutItem::CreateVerticalStrut(smallGap), 0, 13)
-		.Add(fAdvancedCheck, 0, 14, 2)
-		.Add(BSpaceLayoutItem::CreateVerticalStrut(smallGap), 0, 15)
-		.AddTextControl(fRootPasswordField, 0, 16)
-		.Add(BSpaceLayoutItem::CreateVerticalStrut(smallGap), 0, 17)
-		.AddTextControl(fRootConfirmField, 0, 18)
-		.AddGlue(0, 19, 2);
+		.Add(bootStruts[6], 0, 11)
+		.Add(fOtherOsCheck, 0, 12, 2)
+		.Add(fOtherOsNote, 0, 13, 2)
+		.Add(bootStruts[4], 0, 14)
+		.Add(securityHeading, 0, 15, 2)
+		.Add(BSpaceLayoutItem::CreateVerticalStrut(smallGap), 0, 16)
+		.Add(fAdvancedCheck, 0, 17, 2)
+		.Add(BSpaceLayoutItem::CreateVerticalStrut(smallGap), 0, 18)
+		.AddTextControl(fRootPasswordField, 0, 19)
+		.Add(BSpaceLayoutItem::CreateVerticalStrut(smallGap), 0, 20)
+		.AddTextControl(fRootConfirmField, 0, 21)
+		.AddGlue(0, 22, 2);
 
 	BTabView* setupTabs = new BTabView("setup", B_WIDTH_FROM_LABEL);
 	setupTabs->SetBorder(B_NO_BORDER);
@@ -618,6 +661,8 @@ InstallerWindow::InstallerWindow(bool setupMode)
 		fSwapSizeField->Hide();
 		fHomeField->Hide();
 		fNvramCheck->Hide();
+		fOtherOsCheck->Hide();
+		fOtherOsNote->Hide();
 		for (BLayoutItem* item : bootStruts)
 			item->SetVisible(false);
 		fInstallButton->SetLabel(B_TRANSLATE("Set up"));
@@ -649,6 +694,16 @@ InstallerWindow::InstallerWindow(bool setupMode)
 	be_roster->StartWatching(BMessenger(this));
 
 	PostMessage(kMsgInit);
+
+	// The other-OS count is a privileged, read-only probe that reports
+	// back whenever it is ready; the window opens without waiting.
+	BMessenger* probeTarget = new BMessenger(this);
+	thread_id probeThread = spawn_thread(run_other_os_probe,
+		"other_os_probe", B_NORMAL_PRIORITY, probeTarget);
+	if (probeThread >= 0)
+		resume_thread(probeThread);
+	else
+		delete probeTarget;
 }
 
 
@@ -668,6 +723,16 @@ InstallerWindow::MessageReceived(BMessage* message)
 			_ScanPartitions();
 			_UpdateControls();
 			break;
+
+		case kMsgOtherOsProbed:
+		{
+			BString output;
+			int32 status = -1;
+			message->FindString("output", &output);
+			message->FindInt32("status", &status);
+			_UpdateOtherOsNote(output, status);
+			break;
+		}
 
 		case TARGET_PARTITION:
 		{
@@ -874,6 +939,12 @@ InstallerWindow::MessageReceived(BMessage* message)
 			}
 
 			spec.keepSsh = fKeepSshCheck->Value() == B_CONTROL_ON;
+			// An upgrade keeps the target's own record, so only a
+			// fresh install carries the choice the checkbox made.
+			if (!spec.upgrade) {
+				spec.otherOs = fOtherOsCheck->Value()
+					== B_CONTROL_ON ? "on" : "off";
+			}
 
 			BString targetLabel = item->Label();
 			BString prompt = _ComposeSummary(targetLabel.String(), inPlace);
@@ -901,6 +972,7 @@ InstallerWindow::MessageReceived(BMessage* message)
 			fBootloaderField->SetEnabled(false);
 			fNvramCheck->SetEnabled(false);
 			fKeepSshCheck->SetEnabled(false);
+			fOtherOsCheck->SetEnabled(false);
 			fHostnameField->SetEnabled(false);
 			fFullNameField->SetEnabled(false);
 			fUserField->SetEnabled(false);
@@ -1201,6 +1273,41 @@ void
 InstallerWindow::_UpdatePasswordStatus()
 {
 	_UpdateControls();
+}
+
+
+void
+InstallerWindow::_UpdateOtherOsNote(const BString& output, int32 status)
+{
+	// The helper answers with "count=N" on the same pipe as its own
+	// probe log, so only that marker line is read.
+	int32 count = -1;
+	int32 offset = 0;
+	while (offset < output.Length()) {
+		int32 end = output.FindFirst('\n', offset);
+		if (end < 0)
+			end = output.Length();
+		BString line;
+		output.CopyInto(line, offset, end - offset);
+		offset = end + 1;
+		line.Trim();
+		if (line.StartsWith("count=")) {
+			count = atoi(line.String() + 6);
+			break;
+		}
+	}
+
+	BString note;
+	if (status != 0 || count < 0) {
+		note = B_TRANSLATE(
+			"Other operating systems are detected at install time.");
+	} else if (count == 0) {
+		note = B_TRANSLATE("No other operating systems found.");
+	} else {
+		note.SetToFormat(B_TRANSLATE("%d other operating systems "
+			"found."), count);
+	}
+	fOtherOsNote->SetText(note.String());
 }
 
 

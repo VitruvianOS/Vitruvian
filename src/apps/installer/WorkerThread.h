@@ -40,6 +40,9 @@ struct InstallSpec {
 		bool				allowClobberEfi;
 		bool				nvram;
 		bool				keepSsh;
+		// "on"/"off": whether other operating systems found on the
+		// disks join the boot menu. Empty lets the helper decide.
+		BString				otherOs;
 		// Upgrade in place: no partition plan is applied, targetPath is
 		// the existing root, and /home plus the target's local /etc are
 		// kept while the system files are replaced.

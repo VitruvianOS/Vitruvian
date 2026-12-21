@@ -44,12 +44,13 @@ EULAWindow::EULAWindow()
 		"their contents.\n\n");
 	infoText << B_TRANSLATE(
 		"2)   Boot loader. The Installer installs GRUB for you and lets "
-		"you choose UEFI, legacy BIOS or both. It does not add other "
-		"operating systems to the boot menu.\n\n");
+		"you choose UEFI, legacy BIOS or both. Other operating systems "
+		"found on the disks are offered after the V\\OS entries, and "
+		"the Advanced tab's checkbox turns that off.\n\n");
 	infoText << B_TRANSLATE(
 		"3)   Account. You will create the first user account during the "
-		"installation. The Advanced tab holds swap, boot loader and "
-		"root password options.");
+		"installation. The Advanced tab holds swap, boot loader, other "
+		"operating systems and root password options.");
 
 	BTextView* textView = new BTextView("eula", be_plain_font, NULL, B_WILL_DRAW);
 	textView->SetInsets(10, 10, 10, 10);

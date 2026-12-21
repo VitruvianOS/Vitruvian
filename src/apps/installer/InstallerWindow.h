@@ -50,6 +50,8 @@ private:
 			void				_FinishSetup();
 			void				_UpdateAdvancedEnabled();
 			void				_UpdatePasswordStatus();
+			void				_UpdateOtherOsNote(const BString& output,
+									int32 status);
 			bool				_ValidateSetup(BString& errorOut);
 			BString				_ComposeSetupConf();
 			void				_SetCopyEngineCancelSemaphore(sem_id id,
@@ -84,6 +86,8 @@ private:
 			BTextControl*		fSwapSizeField;
 			BCheckBox*			fNvramCheck;
 			BCheckBox*			fKeepSshCheck;
+			BCheckBox*			fOtherOsCheck;
+			BStringView*		fOtherOsNote;
 			BButton*			fLaunchDriveSetupButton;
 			BButton*			fTargetSetupButton;
 

@@ -8,6 +8,7 @@
 
 #include "SetupPanels.h"
 
+#include <Bitmap.h>
 #include <Box.h>
 #include <Alert.h>
 #include <Application.h>
@@ -30,6 +31,7 @@
 #include <View.h>
 #include <Window.h>
 
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -145,16 +147,58 @@ PrintableRectFor(const char* queue, const BRect& paper, const char* media)
 // #pragma mark - PreviewView
 
 
+// The application may put its current page in the settings, as an archived
+// bitmap, to see where it lands on the paper: "preview_page" upright and
+// "preview_page_rotated" turned a quarter, for a sheet of the other
+// orientation.
+static const char* kPreviewPage = "preview_page";
+static const char* kPreviewPageRotated = "preview_page_rotated";
+
+
+static BBitmap*
+LoadPreviewBitmap(const BMessage* settings, const char* name)
+{
+	BMessage archive;
+	if (settings == NULL || settings->FindMessage(name, &archive) != B_OK)
+		return NULL;
+
+	BBitmap* bitmap = new BBitmap(&archive);
+	if (bitmap->InitCheck() != B_OK) {
+		delete bitmap;
+		return NULL;
+	}
+	return bitmap;
+}
+
+
 class PreviewView : public BView {
 public:
 	PreviewView()
 		:
 		BView("preview", B_WILL_DRAW | B_FRAME_EVENTS),
 		fPaper(0, 0, 595, 841),
-		fPrintable(18, 18, 577, 823)
+		fPrintable(18, 18, 577, 823),
+		fPage(NULL),
+		fPageRotated(NULL)
 	{
 		SetViewUIColor(B_PANEL_BACKGROUND_COLOR);
 		SetExplicitMinSize(BSize(160, 160));
+	}
+
+	virtual ~PreviewView()
+	{
+		delete fPage;
+		delete fPageRotated;
+	}
+
+	// Takes both bitmaps.
+	void SetPage(BBitmap* page, BBitmap* rotated)
+	{
+		delete fPage;
+		delete fPageRotated;
+		fPage = page;
+		fPageRotated = rotated;
+		Invalidate();
 	}
 
 	void SetPaper(BRect paper, BRect printable)
@@ -193,6 +237,33 @@ public:
 			page.left + fPrintable.right * scale,
 			page.top + fPrintable.bottom * scale);
 
+		// The page as it will be printed: as large as it fits the printable
+		// area, turned if it is wider than tall on a sheet that is not.
+		if (fPage != NULL) {
+			BBitmap* bitmap = fPage;
+			bool areaLandscape = printable.Width() > printable.Height();
+			BRect size = fPage->Bounds();
+			if ((size.Width() > size.Height()) != areaLandscape
+				&& fPageRotated != NULL) {
+				bitmap = fPageRotated;
+			}
+
+			BRect source = bitmap->Bounds();
+			float width = source.Width() + 1;
+			float height = source.Height() + 1;
+			float areaWidth = printable.Width() + 1;
+			float areaHeight = printable.Height() + 1;
+			float fit = areaWidth / width;
+			if (areaHeight / height < fit)
+				fit = areaHeight / height;
+
+			BRect target(0, 0, width * fit - 1, height * fit - 1);
+			target.OffsetTo(
+				printable.left + floorf((areaWidth - width * fit) / 2),
+				printable.top + floorf((areaHeight - height * fit) / 2));
+			DrawBitmap(bitmap, source, target, B_FILTER_BITMAP_BILINEAR);
+		}
+
 		SetHighColor(128, 128, 255);
 		StrokeRect(printable);
 	}
@@ -200,6 +271,8 @@ public:
 private:
 	BRect		fPaper;
 	BRect		fPrintable;
+	BBitmap*	fPage;
+	BBitmap*	fPageRotated;
 };
 
 
@@ -260,6 +333,8 @@ PageSetupWindow::PageSetupWindow(BMessage* settings, bool* canceled,
 		B_TRANSLATE("Orientation:"), fOrientationMenu);
 
 	fPreview = new PreviewView();
+	fPreview->SetPage(LoadPreviewBitmap(settings, kPreviewPage),
+		LoadPreviewBitmap(settings, kPreviewPageRotated));
 	BBox* box = new BBox("previewBox");
 	box->SetLabel(B_TRANSLATE("Preview"));
 	BLayoutBuilder::Group<>(box, B_VERTICAL)

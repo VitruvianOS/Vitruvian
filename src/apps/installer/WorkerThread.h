@@ -26,6 +26,9 @@ struct InstallSpec {
 								InstallSpec();
 
 		BString				planText;
+		// Home partition devnode; empty keeps /home on the root
+		// filesystem (btrfs @home subvolume when the root is btrfs).
+		BString				homeDevice;
 		// Empty: derive the target from the plan's role=root volume.
 		BString				targetPath;
 		// "vitruvian", "removable" or "none"; BIOS handled separately.

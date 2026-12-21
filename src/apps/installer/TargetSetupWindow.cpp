@@ -36,6 +36,7 @@
 #include <TextView.h>
 
 #include "InstallerDefs.h"
+#include "ExistingPartitionVisitor.h"
 #include "PartitionMenuItem.h"
 #include "PartitionPlanBuilder.h"
 
@@ -45,82 +46,19 @@
 
 static const uint32 kMsgModeChanged = 'iTMC';
 static const uint32 kMsgTableChanged = 'iBTC';
+static const uint32 kMsgHomeChanged = 'iHMC';
 static const uint32 kMsgApply = 'iTAP';
 
 
 // Collects format-candidate partitions for the existing-partition mode.
-class ExistingPartitionVisitor : public BDiskDeviceVisitor {
-public:
-	ExistingPartitionVisitor(BMenu* menu, BString* diskPathOut)
-		:
-		fMenu(menu),
-		fDiskPathOut(diskPathOut)
-	{
-	}
-
-	virtual bool Visit(BDiskDevice* device)
-	{
-		if (device == NULL)
-			return false;
-		BPath path;
-		if (device->GetPath(&path) != B_OK)
-			return false;
-		fCurrentDisk = path.Path();
-		return false;
-	}
-
-	virtual bool Visit(BPartition* partition, int32 /*level*/)
-	{
-		if (partition == NULL || partition->ContentSize() <= 0)
-			return false;
-		if (partition->IsDevice() || partition->IsMounted())
-			return false;
-		BDiskSystem diskSystem;
-		if (partition->GetDiskSystem(&diskSystem) != B_OK
-			|| !diskSystem.IsFileSystem()) {
-			return false;
-		}
-		const char* type = partition->Type();
-		if (type != NULL) {
-			if (strcmp(type, "0657fd6d-a4ab-43c4-84e5-0933c84b4f4f") == 0
-				|| strcmp(type, "c12a7328-f81f-11d2-ba4b-00a0c93ec93b") == 0
-				|| strcasecmp(type, "EFI") == 0)
-				return false;
-		}
-		if (partition->ContentType() == NULL)
-			return false;
-		BPath path;
-		if (partition->GetPath(&path) != B_OK)
-			return false;
-		BString label;
-		BString contentName = partition->ContentName();
-		if (!contentName.IsEmpty())
-			label.SetToFormat("%s (%s)", contentName.String(),
-				path.Path());
-		else
-			label.SetToFormat(B_TRANSLATE("%s"), path.Path());
-		BMessage* message = new BMessage(TARGET_PARTITION);
-		message->AddString("devnode", path.Path());
-		message->AddString("disk", fCurrentDisk);
-		fMenu->AddItem(new BMenuItem(label.String(), message));
-		if (fDiskPathOut->IsEmpty())
-			*fDiskPathOut = fCurrentDisk;
-		return false;
-	}
-
-private:
-	BMenu*		fMenu;
-	BString*	fDiskPathOut;
-	BString		fCurrentDisk;
-};
-
-
+// excludeDevnode/excludeDisk drop the root target: the partition itself in
+// existing mode, every partition on the disk being rebuilt in erase mode.
 static const uint32 kMsgDiskChosen = 'iTDC';
 
 
 TargetSetupWindow::TargetSetupWindow(const BMessenger& notify)
 	:
-	BWindow(BRect(0, 0, 480, 520), B_TRANSLATE("Set up target"),
+	BWindow(BRect(0, 0, 480, 640), B_TRANSLATE("Set up target"),
 		B_TITLED_WINDOW, B_AUTO_UPDATE_SIZE_LIMITS | B_NOT_RESIZABLE
 			| B_NOT_ZOOMABLE),
 	fNotify(notify),
@@ -151,6 +89,33 @@ TargetSetupWindow::TargetSetupWindow(const BMessenger& notify)
 	fFilesystemField = new BMenuField("fsField",
 		B_TRANSLATE("Root filesystem:"), fFilesystemMenu);
 
+	fHomeMenu = new BPopUpMenu("home");
+	fHomeMenu->AddItem(new BMenuItem(B_TRANSLATE("None"),
+		new BMessage(kMsgHomeChanged)));
+	fHomeMenu->ItemAt(0)->SetMarked(true);
+	fHomeMenu->SetTargetForItems(this);
+	fHomeField = new BMenuField("homeField", B_TRANSLATE("Home:"),
+		fHomeMenu);
+	fHomeField->SetToolTip(B_TRANSLATE("Put /home on its own partition"));
+
+	fHomeActionMenu = new BPopUpMenu("homeAction");
+	fHomeActionMenu->AddItem(new BMenuItem(B_TRANSLATE("Format"),
+		new BMessage(kMsgHomeChanged)));
+	fHomeActionMenu->AddItem(new BMenuItem(
+		B_TRANSLATE("Keep existing data"), new BMessage(kMsgHomeChanged)));
+	fHomeActionMenu->ItemAt(0)->SetMarked(true);
+	fHomeActionMenu->SetTargetForItems(this);
+	fHomeActionField = new BMenuField("homeActionField",
+		B_TRANSLATE("Home action:"), fHomeActionMenu);
+
+	fHomeFilesystemMenu = new BPopUpMenu("homeFilesystems");
+	fHomeFilesystemMenu->AddItem(new BMenuItem("ext4", NULL));
+	fHomeFilesystemMenu->AddItem(new BMenuItem("xfs", NULL));
+	fHomeFilesystemMenu->AddItem(new BMenuItem("btrfs", NULL));
+	fHomeFilesystemMenu->ItemAt(0)->SetMarked(true);
+	fHomeFilesystemField = new BMenuField("homeFsField",
+		B_TRANSLATE("Home filesystem:"), fHomeFilesystemMenu);
+
 	fTableMenu = new BPopUpMenu("tables");
 	fTableMenu->AddItem(new BMenuItem("GPT", NULL));
 	fTableMenu->AddItem(new BMenuItem("MBR", NULL));
@@ -160,6 +125,7 @@ TargetSetupWindow::TargetSetupWindow(const BMessenger& notify)
 	fTableMenu->SetTargetForItems(this);
 
 	fExistingMenu = new BPopUpMenu("existing");
+	fExistingMenu->SetTargetForItems(this);
 	fExistingField = new BMenuField("existingField",
 		B_TRANSLATE("Partition:"), fExistingMenu);
 
@@ -211,6 +177,9 @@ TargetSetupWindow::TargetSetupWindow(const BMessenger& notify)
 		.Add(fSwapField)
 		.Add(fSwapSizeField)
 		.Add(fFilesystemField)
+		.Add(fHomeField)
+		.Add(fHomeActionField)
+		.Add(fHomeFilesystemField)
 		.Add(fPreview)
 		.AddGroup(B_HORIZONTAL, B_USE_SMALL_SPACING)
 			.AddGlue()
@@ -221,6 +190,7 @@ TargetSetupWindow::TargetSetupWindow(const BMessenger& notify)
 	_ScanDisks();
 	_ScanExistingPartitions();
 	_ProbeUpgradeTargets();
+	_RefreshHomeMenu();
 	_UpdateControls();
 
 	// UI state, so a run log can show what the menu ends up offering.
@@ -247,6 +217,17 @@ TargetSetupWindow::MessageReceived(BMessage* message)
 		case kMsgModeChanged:
 		case kMsgTableChanged:
 		case kMsgDiskChosen:
+			_RefreshHomeMenu();
+			_UpdateControls();
+			break;
+
+		case kMsgHomeChanged:
+			_UpdateControls();
+			break;
+
+		case TARGET_PARTITION:
+			// Another root partition means another set of home candidates.
+			_RefreshHomeMenu();
 			_UpdateControls();
 			break;
 
@@ -488,6 +469,80 @@ TargetSetupWindow::_ProbeUpgradeTargets()
 
 
 void
+TargetSetupWindow::_RefreshHomeMenu()
+{
+	// Keep a choice that survives the rebuild; anything else falls back
+	// to None.
+	BString chosen;
+	BMenuItem* marked = fHomeMenu->FindMarked();
+	if (marked != NULL && marked->Message() != NULL)
+		marked->Message()->FindString("devnode", &chosen);
+
+	BMenuItem* item;
+	while ((item = fHomeMenu->RemoveItem((int32)0)) != NULL)
+		delete item;
+	fHomeMenu->AddItem(new BMenuItem(B_TRANSLATE("None"),
+		new BMessage(kMsgHomeChanged)));
+
+	BMenuItem* mode = fModeMenu->FindMarked();
+	bool eraseMode = mode == NULL || fModeMenu->IndexOf(mode) == 0;
+	BString excludedDevnode;
+	BString excludedDisk;
+	const char* excludeDevnode = NULL;
+	const char* excludeDisk = NULL;
+	if (eraseMode) {
+		// The plan rebuilds this disk, so every partition on it goes.
+		BMenuItem* diskItem = fDiskMenu->FindMarked();
+		const char* disk = NULL;
+		if (diskItem != NULL && diskItem->Message() != NULL
+			&& diskItem->Message()->FindString("disk", &disk)
+				== B_OK) {
+			excludedDisk = disk;
+			excludeDisk = excludedDisk.String();
+		}
+	} else {
+		// The chosen existing partition is the root target itself.
+		BMenuItem* existing = fExistingMenu->FindMarked();
+		const char* devnode = NULL;
+		if (existing != NULL && existing->Message() != NULL
+			&& existing->Message()->FindString("devnode", &devnode)
+				== B_OK) {
+			excludedDevnode = devnode;
+			excludeDevnode = excludedDevnode.String();
+		}
+	}
+
+	BString diskPathOut;
+	BDiskDeviceRoster roster;
+	roster.RewindDevices();
+	BDiskDevice device;
+	while (roster.GetNextDevice(&device) == B_OK) {
+		ExistingPartitionVisitor visitor(fHomeMenu, &diskPathOut,
+			excludeDevnode, excludeDisk);
+		device.VisitEachDescendant(&visitor);
+	}
+
+	int32 restore = 0;
+	if (!chosen.IsEmpty()) {
+		for (int32 i = 1; i < fHomeMenu->CountItems(); i++) {
+			BMenuItem* candidate = fHomeMenu->ItemAt(i);
+			const char* devnode = NULL;
+			if (candidate->Message() != NULL
+				&& candidate->Message()->FindString("devnode",
+					&devnode) == B_OK
+				&& chosen == devnode) {
+				restore = i;
+				break;
+			}
+		}
+	}
+	fHomeMenu->ItemAt(0)->SetMarked(restore == 0);
+	if (restore > 0)
+		fHomeMenu->ItemAt(restore)->SetMarked(true);
+}
+
+
+void
 TargetSetupWindow::_UpdateControls()
 {
 	BMenuItem* marked = fModeMenu->FindMarked();
@@ -528,6 +583,15 @@ TargetSetupWindow::_UpdateControls()
 			}
 		}
 	}
+	BMenuItem* home = fHomeMenu->FindMarked();
+	const char* homeDev = NULL;
+	bool hasHome = home != NULL && home->Message() != NULL
+		&& home->Message()->FindString("devnode", &homeDev) == B_OK;
+	fHomeActionField->SetEnabled(hasHome);
+	BMenuItem* homeAction = fHomeActionMenu->FindMarked();
+	bool homeFormat = homeAction != NULL
+		&& fHomeActionMenu->IndexOf(homeAction) == 0;
+	fHomeFilesystemField->SetEnabled(hasHome && homeFormat);
 }
 
 
@@ -563,7 +627,12 @@ TargetSetupWindow::_BuildPlan(BString& planOut, BString& errorOut)
 		const char* disk = NULL;
 		existing->Message()->FindString("disk", &disk);
 		builder.SetDisk(disk != NULL ? disk : fExistingDiskPath.String());
-	} else if (!eraseMode) {
+	} else {
+	// Root target, for the home-partition sanity checks below.
+	const char* rootDevnode = NULL;
+	const char* targetDisk = NULL;
+
+	if (!eraseMode) {
 		BMenuItem* existing = fExistingMenu->FindMarked();
 		const char* devnode = NULL;
 		if (existing == NULL || existing->Message() == NULL
@@ -572,6 +641,7 @@ TargetSetupWindow::_BuildPlan(BString& planOut, BString& errorOut)
 			errorOut = B_TRANSLATE("No existing partition chosen.");
 			return false;
 		}
+		rootDevnode = devnode;
 		const char* disk = NULL;
 		existing->Message()->FindString("disk", &disk);
 		builder.SetDisk(disk != NULL ? disk : fExistingDiskPath.String());
@@ -586,6 +656,7 @@ TargetSetupWindow::_BuildPlan(BString& planOut, BString& errorOut)
 			errorOut = B_TRANSLATE("No disk chosen.");
 			return false;
 		}
+		targetDisk = disk;
 		BMenuItem* tableItem = fTableMenu->FindMarked();
 		const char* tableType
 			= (tableItem != NULL && fTableMenu->IndexOf(tableItem) == 1)
@@ -657,6 +728,36 @@ TargetSetupWindow::_BuildPlan(BString& planOut, BString& errorOut)
 		}
 	}
 
+	BMenuItem* homeItem = fHomeMenu->FindMarked();
+	const char* homeDev = NULL;
+	if (homeItem != NULL && homeItem->Message() != NULL)
+		homeItem->Message()->FindString("devnode", &homeDev);
+	if (homeDev != NULL) {
+		const char* homeDisk = NULL;
+		homeItem->Message()->FindString("disk", &homeDisk);
+		if (rootDevnode != NULL && strcmp(homeDev, rootDevnode) == 0) {
+			errorOut = B_TRANSLATE("The home partition is the root "
+				"partition.");
+			return false;
+		}
+		if (targetDisk != NULL && homeDisk != NULL
+			&& strcmp(homeDisk, targetDisk) == 0) {
+			errorOut = B_TRANSLATE("The home partition is on the disk "
+				"being erased.");
+			return false;
+		}
+		BMenuItem* homeAction = fHomeActionMenu->FindMarked();
+		if (homeAction != NULL
+			&& fHomeActionMenu->IndexOf(homeAction) == 0) {
+			BMenuItem* homeFsItem = fHomeFilesystemMenu->FindMarked();
+			BString homeFs = homeFsItem != NULL
+				? homeFsItem->Label() : "ext4";
+			builder.AddFormat("f_home", homeDev, homeFs.String(),
+				"vitruvian-home", "home", NULL);
+		}
+	}
+	}
+
 	if (!builder.IsValid()) {
 		errorOut = B_TRANSLATE("The plan contains an invalid field.");
 		return false;
@@ -702,6 +803,12 @@ TargetSetupWindow::_Apply()
 			: swapKind == 1 ? "file" : "none");
 		message.AddInt64("swap_size", strtoll(fSwapSizeField->Text(), NULL,
 			10));
+	}
+	BMenuItem* homeItem = fHomeMenu->FindMarked();
+	const char* homeDev = NULL;
+	if (homeItem != NULL && homeItem->Message() != NULL
+		&& homeItem->Message()->FindString("devnode", &homeDev) == B_OK) {
+		message.AddString("home", homeDev);
 	}
 	fNotify.SendMessage(&message);
 	PostMessage(B_QUIT_REQUESTED);

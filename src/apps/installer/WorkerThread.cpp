@@ -618,6 +618,10 @@ WorkerThread::_RunFullInstall(const char* devicePath, const InstallSpec& spec,
 			argv[argc++] = swapSizeArg.String();
 		}
 	}
+	if (!spec.homeDevice.IsEmpty()) {
+		argv[argc++] = "--home";
+		argv[argc++] = spec.homeDevice.String();
+	}
 	argv[argc] = NULL;
 
 	int inPipe[2];

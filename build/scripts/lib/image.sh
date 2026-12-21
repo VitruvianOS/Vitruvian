@@ -802,6 +802,13 @@ rm -f /etc/systemd/system/multi-user.target.wants/cups.service \
     /etc/systemd/system/multi-user.target.wants/cups.path \
     /etc/systemd/system/multi-user.target.wants/wpa_supplicant.service \
     /etc/systemd/system/graphical.target.wants/accounts-daemon.service
+# Idle at boot otherwise: NFS client plumbing, a generic openvpn unit
+# (NetworkManager starts its own), gpsd, avahi (its socket starts it), and a
+# per-user PipeWire filter chain with no filters configured.
+systemctl disable rpcbind.service rpcbind.socket nfs-client.target \
+    openvpn.service gpsd.socket avahi-daemon.service 2>/dev/null || true
+systemctl enable avahi-daemon.socket 2>/dev/null || true
+systemctl --global disable filter-chain.service 2>/dev/null || true
 
 # Live/raw marker — Installer strips this on --commit-setup.
 mkdir -p /etc/vos

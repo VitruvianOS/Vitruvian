@@ -189,6 +189,15 @@ install -m 0644 -D /usr/share/vos/profile.d/vos-session.sh \
 install -m 0644 -D /usr/share/vos/pam.d/vitruvian-auth \
 	/etc/pam.d/vitruvian-auth 2>/dev/null || true
 
+# Same boot trim as fresh images, once, so a later manual enable sticks.
+if [ ! -e /var/lib/vos/services-trimmed ]; then
+	systemctl disable rpcbind.service rpcbind.socket nfs-client.target \
+		openvpn.service gpsd.socket avahi-daemon.service 2>/dev/null || true
+	systemctl enable avahi-daemon.socket 2>/dev/null || true
+	systemctl --global disable filter-chain.service 2>/dev/null || true
+	mkdir -p /var/lib/vos && : > /var/lib/vos/services-trimmed
+fi
+
 # Recovery TTY if janus wedges.
 systemctl enable getty@tty2.service 2>/dev/null || true
 

@@ -186,12 +186,13 @@ AlsaControls::Apply(const Control& control, float value, bool mute)
 				result = B_OK;
 		}
 
-		int (*setSwitch)(snd_mixer_elem_t*, snd_mixer_selem_channel_id_t,
-			int) = control.isPlayback
-			? snd_mixer_selem_set_playback_switch
-			: snd_mixer_selem_set_capture_switch;
+		// All channels, like the volume write above: a switch is per
+		// channel, so channel 0 alone would leave the other side audible.
+		int (*setSwitch)(snd_mixer_elem_t*, int) = control.isPlayback
+			? snd_mixer_selem_set_playback_switch_all
+			: snd_mixer_selem_set_capture_switch_all;
 		if (setSwitch != NULL) {
-			if (setSwitch(elem, (snd_mixer_selem_channel_id_t)0, mute ? 0 : 1) == 0)
+			if (setSwitch(elem, mute ? 0 : 1) == 0)
 				result = B_OK;
 		}
 		break;

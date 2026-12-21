@@ -333,17 +333,25 @@ HardwareSectionView::_BuildAlsaControls()
 			BMessage* invocation = new BMessage(kMsgAlsaValue);
 			invocation->AddInt32("row", (int32)i);
 			slider->SetMessage(invocation);
+			// Without an explicit target, BControl::AttachedToWindow()
+			// retargets the slider to the window, away from this view.
+			slider->SetTarget(this);
 			slider->SetValue((int32)(control.value * 100.0f + 0.5f));
 			slider->SetExplicitMinSize(BSize(120, B_SIZE_UNSET));
 			row->GroupLayout()->AddView(slider, 1.0f);
 		}
 
-		BMessage* muteMsg = new BMessage(kMsgAlsaMute);
-		muteMsg->AddInt32("row", (int32)i);
-		BCheckBox* mute = new BCheckBox("alsa_mute", B_TRANSLATE("Mute"),
-			muteMsg);
-		mute->SetValue(control.muted ? B_CONTROL_ON : B_CONTROL_OFF);
-		row->GroupLayout()->AddView(mute);
+		// Apply() can only write a switch where Fetch() read one, so a
+		// Mute box on any other row would do nothing.
+		if (control.isBoolean) {
+			BMessage* muteMsg = new BMessage(kMsgAlsaMute);
+			muteMsg->AddInt32("row", (int32)i);
+			BCheckBox* mute = new BCheckBox("alsa_mute",
+				B_TRANSLATE("Mute"), muteMsg);
+			mute->SetTarget(this);
+			mute->SetValue(control.muted ? B_CONTROL_ON : B_CONTROL_OFF);
+			row->GroupLayout()->AddView(mute);
+		}
 
 		fAlsaGroup->GroupLayout()->AddView(row);
 	}
@@ -418,21 +426,11 @@ HardwareSectionView::MessageReceived(BMessage* msg)
 				break;
 			}
 
-			// The slider lives in the same row as the name; find it by
-			// walking back from the sender's row group.
+			// BControl::Invoke() stamps the live value as "be:value".
 			float value = control.value;
-			void* source = NULL;
-			if (msg->FindPointer("be:source", &source) == B_OK) {
-				BView* view = (BView*)source;
-				while (view != NULL && value == control.value) {
-					BSlider* slider = dynamic_cast<BSlider*>(view);
-					if (slider != NULL) {
-						value = slider->Value() / 100.0f;
-						break;
-					}
-					view = view->Parent();
-				}
-			}
+			int32 liveValue = 0;
+			if (msg->FindInt32("be:value", &liveValue) == B_OK)
+				value = liveValue / 100.0f;
 			control.value = value;
 			fAlsaList[row] = control;
 			fAlsa.Apply(control, value, control.muted);
@@ -446,19 +444,11 @@ HardwareSectionView::MessageReceived(BMessage* msg)
 					|| row < 0 || row >= (int32)fAlsaList.size())
 				break;
 			AlsaControls::Control control = fAlsaList[row];
-			void* source = NULL;
 			bool mute = !control.muted;
-			if (msg->FindPointer("be:source", &source) == B_OK) {
-				BView* view = (BView*)source;
-				while (view != NULL) {
-					BCheckBox* box = dynamic_cast<BCheckBox*>(view);
-					if (box != NULL) {
-						mute = box->Value() == B_CONTROL_ON;
-						break;
-					}
-					view = view->Parent();
-				}
-			}
+			int32 liveValue = 0;
+			// BControl::Invoke() carries the checkbox state as "be:value".
+			if (msg->FindInt32("be:value", &liveValue) == B_OK)
+				mute = liveValue == B_CONTROL_ON;
 			control.muted = mute;
 			fAlsaList[row] = control;
 			fAlsa.Apply(control, control.value, mute);

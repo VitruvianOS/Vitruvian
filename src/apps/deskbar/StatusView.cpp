@@ -62,6 +62,7 @@ All rights reserved.
 #include <NodeInfo.h>
 #include <NodeMonitor.h>
 #include <Path.h>
+#include <ReplaceFile.h>
 #include <PopUpMenu.h>
 #include <Roster.h>
 #include <Screen.h>
@@ -1334,9 +1335,7 @@ TReplicantTray::_SaveSettings()
 	if ((result = GetDeskbarSettingsDirectory(path, true)) == B_OK) {
 		path.Append(kReplicantSettingsFile);
 
-		BFile file(path.Path(), B_READ_WRITE | B_CREATE_FILE | B_ERASE_FILE);
-		if ((result = file.InitCheck()) == B_OK)
-			result = fAddOnSettings.Flatten(&file);
+		result = BPrivate::replace_file_contents(path.Path(), fAddOnSettings);
 	}
 
 	return result;

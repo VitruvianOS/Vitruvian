@@ -9,6 +9,7 @@
 
 
 #include <unicode/uversion.h>
+#include <ReplaceFile.h>
 #include <LocaleRosterData.h>
 
 #include <string.h>
@@ -543,16 +544,10 @@ LocaleRosterData::_SaveLocaleSettings()
 	if (status == B_OK)
 		status = find_directory(B_USER_SETTINGS_DIRECTORY, &path);
 
-	BFile file;
 	if (status == B_OK) {
 		path.Append("Locale settings");
-		status = file.SetTo(path.Path(),
-			B_CREATE_FILE | B_ERASE_FILE | B_WRITE_ONLY);
+		status = BPrivate::replace_file_contents(path.Path(), settings);
 	}
-	if (status == B_OK)
-		status = settings.Flatten(&file);
-	if (status == B_OK)
-		status = file.Sync();
 
 	return status;
 }
@@ -568,16 +563,10 @@ LocaleRosterData::_SaveTimeSettings()
 	if (status == B_OK)
 		status = find_directory(B_USER_SETTINGS_DIRECTORY, &path);
 
-	BFile file;
 	if (status == B_OK) {
 		path.Append("Time settings");
-		status = file.SetTo(path.Path(),
-			B_CREATE_FILE | B_ERASE_FILE | B_WRITE_ONLY);
+		status = BPrivate::replace_file_contents(path.Path(), settings);
 	}
-	if (status == B_OK)
-		status = settings.Flatten(&file);
-	if (status == B_OK)
-		status = file.Sync();
 
 	return status;
 }

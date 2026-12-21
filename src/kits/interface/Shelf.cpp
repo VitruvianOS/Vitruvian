@@ -26,12 +26,14 @@
 #include <Message.h>
 #include <MessageFilter.h>
 #include <Messenger.h>
+#include <Path.h>
 #include <Point.h>
 #include <PropertyInfo.h>
 #include <Rect.h>
 #include <String.h>
 #include <View.h>
 
+#include <ReplaceFile.h>
 #include <ViewPrivate.h>
 
 #include "ZombieReplicantView.h"
@@ -710,14 +712,14 @@ BShelf::Save()
 {
 	status_t status = B_ERROR;
 	if (fEntry != NULL) {
-		BFile *file = new BFile(fEntry, B_READ_WRITE | B_ERASE_FILE);
-		status = file->InitCheck();
-		if (status != B_OK) {
-			delete file;
-			return status;
-		}
-		delete fStream;
-		fStream = file;
+		BPath path;
+		status = fEntry->GetPath(&path);
+		BMessage message;
+		if (status == B_OK)
+			status = _Archive(&message);
+		if (status == B_OK)
+			status = BPrivate::replace_file_contents(path.Path(), message);
+		return status;
 	}
 
 	if (fStream != NULL) {

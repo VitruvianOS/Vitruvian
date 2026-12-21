@@ -29,6 +29,7 @@ target_sources(be PRIVATE
 	NodeMonitor.cpp
 	NodeMonitorHandler.cpp
 	OffsetFile.cpp
+	ReplaceFile.cpp
 	Path.cpp
 	PathFinder.cpp
 	PathMonitor.cpp

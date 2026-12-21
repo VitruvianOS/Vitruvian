@@ -14,6 +14,7 @@
 #include <stdlib.h>
 #include <strings.h>
 
+#include <ReplaceFile.h>
 #include <File.h>
 #include <String.h>
 #include <StringList.h>
@@ -154,13 +155,8 @@ DriverSettingsMessageAdapter::ConvertToDriverSettings(const char* path,
 		return status;
 
 	settings.RemoveFirst("\n");
-	BFile settingsFile(path, B_WRITE_ONLY | B_ERASE_FILE | B_CREATE_FILE);
-
-	ssize_t written = settingsFile.Write(settings.String(), settings.Length());
-	if (written < 0)
-		return written;
-
-	return written == settings.Length() ? B_OK : B_ERROR;
+	return BPrivate::replace_file_contents(path, settings.String(),
+		settings.Length());
 }
 
 

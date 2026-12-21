@@ -43,6 +43,7 @@ All rights reserved.
 #include <SupportDefs.h>
 
 
+class BMallocIO;
 class BFile;
 class BDirectory;
 class BRect;
@@ -168,7 +169,7 @@ private:
 	SettingsArgvDispatcher** fList;
 	int32 fCount;
 	int32 fListSize;
-	BFile* fCurrentSettings;
+	BMallocIO* fCurrentSettings;
 };
 
 }	// namespace BPrivate

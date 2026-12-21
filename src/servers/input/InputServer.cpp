@@ -31,6 +31,7 @@
 #include <OS.h>
 #include <Path.h>
 #include <PanelOrientationTransform.h>
+#include <ReplaceFile.h>
 #include <Roster.h>
 #include <String.h>
 
@@ -325,33 +326,23 @@ InputServer::_SaveKeymap(bool isDefault)
 
 	path.Append("Key_map");
 
-	BFile file;
-	status_t err = file.SetTo(path.Path(), B_WRITE_ONLY | B_CREATE_FILE | B_ERASE_FILE);
+	BMallocIO buffer;
+	for (uint32 i = 0; i < sizeof(fKeys) / sizeof(uint32); i++) {
+		uint32 value = B_HOST_TO_BENDIAN_INT32(((uint32*)&fKeys)[i]);
+		buffer.Write(&value, sizeof(value));
+	}
+	uint32 size = B_HOST_TO_BENDIAN_INT32(fCharsSize);
+	buffer.Write(&size, sizeof(size));
+	buffer.Write(fChars, fCharsSize);
+
+	status_t err = BPrivate::replace_file_contents(path.Path(),
+		buffer.Buffer(), buffer.BufferLength());
 	if (err != B_OK) {
 		PRINTERR(("error %s\n", strerror(err)));
 		return err;
 	}
 
-	for (uint32 i = 0; i < sizeof(fKeys) / sizeof(uint32); i++) {
-		((uint32*)&fKeys)[i] = B_HOST_TO_BENDIAN_INT32(((uint32*)&fKeys)[i]);
-	}
-
-	err = file.Write(&fKeys, sizeof(fKeys));
-
-	for (uint32 i = 0; i < sizeof(fKeys) / sizeof(uint32); i++) {
-		((uint32*)&fKeys)[i] = B_BENDIAN_TO_HOST_INT32(((uint32*)&fKeys)[i]);
-	}
-
-	if (err < (ssize_t)sizeof(fKeys))
-		return err < 0 ? err : B_IO_ERROR;
-
-	uint32 size = B_HOST_TO_BENDIAN_INT32(fCharsSize);
-
-	if ((err = file.Write(&size, sizeof(uint32))) < (ssize_t)sizeof(uint32))
-		return B_BAD_VALUE;
-
-	if ((err = file.Write(fChars, fCharsSize)) < (ssize_t)fCharsSize)
-		return err;
+	BFile file(path.Path(), B_WRITE_ONLY);
 
 	// don't bother reporting an error if this fails, since this isn't fatal
 	// the keymap will still be functional, and will just be identified as (Current) in prefs instead of its

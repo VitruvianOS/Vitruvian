@@ -32,6 +32,8 @@ names are registered trademarks or trademarks of their respective holders.
 All rights reserved.
 */
 
+#include <DataIO.h>
+#include <ReplaceFile.h>
 #include <Debug.h>
 #include <Directory.h>
 #include <Entry.h>
@@ -463,19 +465,18 @@ Settings::SaveCurrentSettings(bool onlyIfNonDefault)
 	if (settingsDir.InitCheck() != B_OK)
 		return;
 
-	// nuke old settings
-	BEntry entry(&settingsDir, fFileName);
-	entry.Remove();
-
-	BFile prefs(&entry, O_RDWR | O_CREAT);
-	if (prefs.InitCheck() != B_OK)
+	BPath path(&settingsDir, fFileName);
+	if (path.InitCheck() != B_OK)
 		return;
 
+	BMallocIO prefs;
 	fCurrentSettings = &prefs;
 	for (int32 index = 0; index < fCount; index++)
 		fList[index]->SaveSettings(this, onlyIfNonDefault);
 
 	fCurrentSettings = NULL;
+	BPrivate::replace_file_contents(path.Path(), prefs.Buffer(),
+		prefs.BufferLength());
 }
 
 
@@ -495,6 +496,6 @@ Settings::VSWrite(const char* format, va_list arg)
 {
 	char buffer[2048];
 	vsnprintf(buffer, sizeof buffer, format, arg);
-	ASSERT(fCurrentSettings && fCurrentSettings->InitCheck() == B_OK);
+	ASSERT(fCurrentSettings != NULL);
 	fCurrentSettings->Write(buffer, strlen(buffer));
 }

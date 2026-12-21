@@ -11,6 +11,7 @@
 
 #include <new>
 
+#include <ReplaceFile.h>
 #include <Autolock.h>
 #include <Entry.h>
 #include <File.h>
@@ -70,13 +71,7 @@ SettingsMessage::Save() const
 {
 	BAutolock _(const_cast<SettingsMessage*>(this));
 
-	BFile file(fPath.Path(), B_WRITE_ONLY | B_CREATE_FILE | B_ERASE_FILE);
-	status_t status = file.InitCheck();
-
-	if (status == B_OK)
-		status = Flatten(&file);
-
-	return status;
+	return BPrivate::replace_file_contents(fPath.Path(), *this);
 }
 
 

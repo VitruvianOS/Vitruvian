@@ -29,6 +29,7 @@
 
 #include <AppMisc.h>
 #include <MessagePrivate.h>
+#include <ReplaceFile.h>
 #include <MessengerPrivate.h>
 #include <RosterPrivate.h>
 #include <ServerProtocol.h>
@@ -2169,7 +2170,9 @@ TRoster::_SaveRosterSettings(const char* path)
 	status_t error;
 	FILE* file;
 
-	file = fopen(settingsPath, "w+");
+	char* buffer = NULL;
+	size_t bufferSize = 0;
+	file = open_memstream(&buffer, &bufferSize);
 	error = file ? B_OK : errno;
 	if (!error) {
 		status_t saveError;
@@ -2189,6 +2192,9 @@ TRoster::_SaveRosterSettings(const char* path)
 				"failed with error 0x%" B_PRIx32 "\n", saveError));
 		}
 		fclose(file);
+		error = BPrivate::replace_file_contents(settingsPath, buffer,
+			bufferSize);
+		free(buffer);
 	}
 
 	return error;

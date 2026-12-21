@@ -14,6 +14,7 @@ set(SYSTEM_APPS
 	AboutSystem
 	ActivityMonitor
 	Camera
+	Coder
 	Cortex
 	DeskCalc
 	DiskProbe

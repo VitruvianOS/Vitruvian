@@ -1,0 +1,47 @@
+1	italian	x-vnd.vos-Coder	20261221
+Coder	System name		Coder
+File	CoderWindow		File
+Open Folder…	CoderWindow		Apri cartella…
+Quit	CoderWindow		Esci
+Choose a folder to begin.	CoderWindow		Scegli una cartella per iniziare.
+No folder selected	CoderWindow		Nessuna cartella selezionata
+Choose a folder	CoderWindow		Scegli una cartella
+Sessions	CoderWindow		Sessioni
+Stop	CoderWindow		Interrompi
+Prompt	CoderWindow		Prompt
+Send	CoderWindow		Invia
+Ask	CoderWindow		Chiedi
+Choose a folder first.	CoderWindow		Scegli prima una cartella.
+sending…	CoderWindow		invio in corso…
+asking…	CoderWindow		richiesta in corso…
+stopping…	CoderWindow		interruzione in corso…
+opening session…	CoderWindow		apertura sessione…
+attaching…	CoderWindow		collegamento…
+detaching…	CoderWindow		scollegamento…
+cannot open session: 	CoderWindow		impossibile aprire la sessione: 
+no session	CoderWindow		nessuna sessione
+session ready: 	CoderWindow		sessione pronta: 
+ready — type a prompt	CoderWindow		pronto — scrivi un prompt
+not sent	CoderWindow		non inviato
+ask failed	CoderWindow		richiesta fallita
+ask complete	CoderWindow		richiesta completata
+ask stopped	CoderWindow		richiesta interrotta
+detached	CoderWindow		scollegato
+agent error	CoderWindow		errore dell'agente
+thinking…	CoderWindow		riflettendo…
+model restart	CoderWindow		riavvio del modello
+running tool…	CoderWindow		esecuzione dello strumento…
+approval: 	CoderWindow		approvazione: 
+turn ended	CoderWindow		turno terminato
+turn ended: 	CoderWindow		turno terminato: 
+The agent wants to run: 	CoderWindow		L'agente vuole eseguire: 
+Approval required	CoderWindow		Approvazione richiesta
+Allow once	CoderWindow		Consenti una volta
+Deny	CoderWindow		Nega
+Always	CoderWindow		Sempre
+No sessions	CoderWindow		Nessuna sessione
+Detach	CoderWindow		Scollega
+folder: 	CoderWindow		cartella: 
+[ask] 	CoderWindow		[chiedi] 
+tool	CoderWindow		strumento
+turn running…	CoderWindow		turno in corso…

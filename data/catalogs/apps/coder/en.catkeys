@@ -1,0 +1,47 @@
+1	english	x-vnd.vos-Coder	20261221
+Coder	System name		Coder
+File	CoderWindow		File
+Open Folder…	CoderWindow		Open Folder…
+Quit	CoderWindow		Quit
+Choose a folder to begin.	CoderWindow		Choose a folder to begin.
+No folder selected	CoderWindow		No folder selected
+Choose a folder	CoderWindow		Choose a folder
+Sessions	CoderWindow		Sessions
+Stop	CoderWindow		Stop
+Prompt	CoderWindow		Prompt
+Send	CoderWindow		Send
+Ask	CoderWindow		Ask
+Choose a folder first.	CoderWindow		Choose a folder first.
+sending…	CoderWindow		sending…
+asking…	CoderWindow		asking…
+stopping…	CoderWindow		stopping…
+opening session…	CoderWindow		opening session…
+attaching…	CoderWindow		attaching…
+detaching…	CoderWindow		detaching…
+cannot open session: 	CoderWindow		cannot open session: 
+no session	CoderWindow		no session
+session ready: 	CoderWindow		session ready: 
+ready — type a prompt	CoderWindow		ready — type a prompt
+not sent	CoderWindow		not sent
+ask failed	CoderWindow		ask failed
+ask complete	CoderWindow		ask complete
+ask stopped	CoderWindow		ask stopped
+detached	CoderWindow		detached
+agent error	CoderWindow		agent error
+thinking…	CoderWindow		thinking…
+model restart	CoderWindow		model restart
+running tool…	CoderWindow		running tool…
+approval: 	CoderWindow		approval: 
+turn ended	CoderWindow		turn ended
+turn ended: 	CoderWindow		turn ended: 
+The agent wants to run: 	CoderWindow		The agent wants to run: 
+Approval required	CoderWindow		Approval required
+Allow once	CoderWindow		Allow once
+Deny	CoderWindow		Deny
+Always	CoderWindow		Always
+No sessions	CoderWindow		No sessions
+Detach	CoderWindow		Detach
+folder: 	CoderWindow		folder: 
+[ask] 	CoderWindow		[ask] 
+tool	CoderWindow		tool
+turn running…	CoderWindow		turn running…

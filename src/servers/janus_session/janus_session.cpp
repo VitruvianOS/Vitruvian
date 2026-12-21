@@ -1997,6 +1997,9 @@ x_release_display()
 // D-Bus-activated services (portals, gvfs) start from the user manager, which
 // knows nothing of the display reserved here; without it GTK portal backends
 // fail with "cannot open display" and apps wait out the activation timeout.
+// The same goes for XDG_CONFIG_HOME (set in apply_session_env): dconf-service
+// would write ~/.config/dconf/user while the session's programs read
+// $XDG_CONFIG_HOME/dconf/user, so a GSettings change was never read back.
 static void
 x_export_env()
 {
@@ -2013,6 +2016,7 @@ x_export_env()
 		execlp("systemctl", "systemctl", "--user", "import-environment",
 			"DISPLAY", "XAUTHORITY", "LANG", "LANGUAGE", "LC_TIME",
 			"LC_NUMERIC", "LC_MONETARY", "LC_MEASUREMENT", "LC_PAPER",
+			"XDG_CONFIG_HOME",
 			getenv("GSK_RENDERER") != NULL ? "GSK_RENDERER" : (char*)NULL,
 			(char*)NULL);
 		_exit(127);

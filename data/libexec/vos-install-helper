@@ -754,6 +754,23 @@ _do_config() {
         *)     _root_opts="errors=remount-ro" ;;
     esac
 
+    # A home partition wins over the root filesystem's own /home (the
+    # btrfs @home subvolume): same mountpoint, different UUID line.
+    if [ -n "${_VOS_CFG_HOME:-}" ]; then
+        _home_uuid="$(blkid -s UUID -o value "$_VOS_CFG_HOME" || true)"
+        _home_fstype="$(blkid -p -s TYPE -o value "$_VOS_CFG_HOME" || true)"
+        if [ -z "$_home_uuid" ] || [ -z "$_home_fstype" ]; then
+            log "cannot resolve home partition $_VOS_CFG_HOME"
+            return 2
+        fi
+        case "$_home_fstype" in
+            btrfs|xfs) _home_pass=0 ;;
+            *)         _home_pass=2 ;;
+        esac
+        _home_line="UUID=$_home_uuid  /home  $_home_fstype  defaults  0  $_home_pass"
+        log "home: $_home_fstype on $_VOS_CFG_HOME (UUID=$_home_uuid)"
+    fi
+
     _SWAP_CREATED=0
     _SWAP_RESUME_OFFSET=""
     _SWAP_PART_UUID=""
@@ -2548,7 +2565,7 @@ if [ "${1:-}" = "--full-install" ]; then
     DEV=""; FI_PLAN=""; FI_ALLOW_ESP=0
     FI_ESP=""; FI_BIOS=""; FI_EFI_MODE="vitruvian"
     FI_ALLOW_CLOBBER=0; FI_NVRAM=0
-    FI_SWAP=""; FI_SWAP_SIZE=""
+    FI_SWAP=""; FI_SWAP_SIZE=""; FI_HOME=""
     FI_UPGRADE=0
     while [ $# -gt 0 ]; do
         case "$1" in
@@ -2580,6 +2597,9 @@ if [ "${1:-}" = "--full-install" ]; then
                     ''|*[!0-9]*|0) log "bad --swap-size value: $2"; exit 2 ;;
                 esac
                 FI_SWAP_SIZE="$2"; shift 2 ;;
+            --home)
+                [ $# -ge 2 ] || { log "--home needs a value"; exit 2; }
+                FI_HOME="$2"; shift 2 ;;
             --allow-clobber-efi) FI_ALLOW_CLOBBER=1; shift ;;
             --upgrade) FI_UPGRADE=1; shift ;;
             --*) log "unknown --full-install option: $1"; exit 2 ;;
@@ -2619,6 +2639,7 @@ if [ "${1:-}" = "--full-install" ]; then
         echo "       [--esp <devnode>|none] [--bios disk|<devnode>|none] [--removable]" >&2
         echo "       [--nvram] [--allow-clobber-efi] [--allow-reformat-esp] [--keep-ssh]" >&2
         echo "       [--swap partition:<devnode>|partition:plan|file|none] [--swap-size <MiB>]" >&2
+        echo "       [--home <devnode>]" >&2
         exit 1
     fi
     if [ -n "$DEV" ] && [ ! -b "$DEV" ]; then
@@ -2666,6 +2687,30 @@ if [ "${1:-}" = "--full-install" ]; then
             fi
             FI_SWAP="partition:$_swap_devnode"
         fi
+    fi
+
+    # A separate /home must be a real, unmounted filesystem that the plan
+    # did not just destroy by rebuilding its disk.
+    if [ -n "$FI_HOME" ]; then
+        if [ ! -b "$FI_HOME" ]; then
+            log "full-install: home partition is not a block device: $FI_HOME"
+            exit 3
+        fi
+        if [ -n "$DEV" ] && [ "$FI_HOME" = "$DEV" ]; then
+            log "full-install: home partition equals the root target: $FI_HOME"
+            exit 3
+        fi
+        _home_mnt="$(findmnt -n -o TARGET --source "$FI_HOME" 2>/dev/null || true)"
+        if [ -n "$_home_mnt" ]; then
+            log "full-install: home partition is mounted at $_home_mnt; unmount it first"
+            exit 3
+        fi
+        _home_fs="$(blkid -p -s TYPE -o value "$FI_HOME" 2>/dev/null || true)"
+        if [ -z "$_home_fs" ]; then
+            log "full-install: home partition has no filesystem (did the plan reformat its disk?): $FI_HOME"
+            exit 3
+        fi
+        log "full-install: home partition $FI_HOME ($_home_fs)"
     fi
 
     # Fail before the long copy if BIOS GRUB cannot be embedded on this GPT disk.
@@ -2752,6 +2797,14 @@ if [ "${1:-}" = "--full-install" ]; then
         log "warn: could not compute free space (src=$_src_kib free=$_free_kib); skipping check"
     fi
 
+    # A home partition takes over /home: mount it before the copy so the
+    # live home lands on it instead of on the root filesystem.
+    if [ -n "$FI_HOME" ]; then
+        mkdir -p "$_COPY_DEST/home"
+        mount "$FI_HOME" "$_COPY_DEST/home" || {
+            log "full-install: cannot mount home partition $FI_HOME"; exit 3; }
+    fi
+
     if [ "${_VOS_UPGRADE:-0}" -eq 1 ]; then
         # System files only. rsync never deletes, so every target file the
         # live root does not carry (its own /etc/vos state, first-boot
@@ -2775,15 +2828,22 @@ if [ "${1:-}" = "--full-install" ]; then
             --exclude-from="$EXCLUDES" $_VOS_UPGRADE_EXCLUDES \
             / "$_COPY_DEST/"
     elif [ "$_FI_BTRFS_SUBVOLS" -eq 1 ]; then
-        # Live /home belongs to the live persona; @home stays pristine.
-        rsync -aAX --outbuf=N --info=progress2 --no-inc-recursive --exclude-from="$EXCLUDES" \
-            --exclude=/home / "$_COPY_DEST/"
+        if [ -n "$FI_HOME" ]; then
+            rsync -aAX --outbuf=N --info=progress2 --no-inc-recursive --exclude-from="$EXCLUDES" \
+                / "$_COPY_DEST/"
+        else
+            # Live /home belongs to the live persona; @home stays pristine.
+            rsync -aAX --outbuf=N --info=progress2 --no-inc-recursive --exclude-from="$EXCLUDES" \
+                --exclude=/home / "$_COPY_DEST/"
+        fi
         mkdir -p "$_COPY_DEST/etc/vos"
         : > "$_COPY_DEST/etc/vos/btrfs-subvols"
-        # The user's home must land in @home, where /home is at boot.
-        mkdir -p "$_COPY_DEST/home"
-        mount -o subvol=@home "$DEV" "$_COPY_DEST/home" || {
-            log "full-install: cannot mount @home"; exit 3; }
+        if [ -z "$FI_HOME" ]; then
+            # The user's home must land in @home, where /home is at boot.
+            mkdir -p "$_COPY_DEST/home"
+            mount -o subvol=@home "$DEV" "$_COPY_DEST/home" || {
+                log "full-install: cannot mount @home"; exit 3; }
+        fi
     else
         rsync -aAX --outbuf=N --info=progress2 --no-inc-recursive --exclude-from="$EXCLUDES" \
             / "$_COPY_DEST/"
@@ -2793,6 +2853,7 @@ if [ "${1:-}" = "--full-install" ]; then
 
     # fstab must name the ESP the user chose, not the first one on the disk
     [ -n "$FI_ESP" ] && _VOS_CFG_ESP="$FI_ESP"
+    [ -n "$FI_HOME" ] && _VOS_CFG_HOME="$FI_HOME"
     case "$FI_SWAP" in
         partition:*) _VOS_CFG_SWAP=partition; _VOS_CFG_SWAP_DEV="${FI_SWAP#partition:}" ;;
         file) _VOS_CFG_SWAP=file; _VOS_CFG_SWAP_SIZE="$FI_SWAP_SIZE" ;;
@@ -2904,6 +2965,7 @@ if [ -z "$_arg" ]; then
     echo "usage: vos-install-helper [--commit-setup [--keep-ssh]] /path/to/target" >&2
     echo "       vos-install-helper configure <target-dir> <source-devnode> [<fstype>]" >&2
     echo "       vos-install-helper --full-install [/dev/DEVICE] [--plan <file>] [bootloader options]" >&2
+    echo "       (full-install also takes [--home <devnode>] for a separate /home)" >&2
     exit 1
 fi
 

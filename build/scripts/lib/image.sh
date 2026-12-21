@@ -409,6 +409,7 @@ EOF
     { printf '# GRUB Environment Block\n'; head -c 999 /dev/zero | tr '\0' '#'; } \
         | sudo tee "$_esp_dir/boot/grub/grubenv" >/dev/null
 
+    _mark_installed_root "$_root_dir" ext4
     _seal_machine_identity "$_root_dir"
     qemu_eject "$_root_dir" "$_arch"
 
@@ -867,6 +868,13 @@ ln -sf /dev/null /etc/systemd/system-generators/systemd-ssh-generator" || die "_
 
 # Last step before sealing: strip per-machine identity so no two installs share it,
 # and stage the unit that regenerates host keys before sshd on every boot path.
+# A disk image is an installed root: record its root fs as the Installer
+# does, so upgrades recognise it and set GRUB up for the right driver.
+_mark_installed_root() {
+    sudo mkdir -p "$1/etc/vos"
+    printf '%s\n' "$2" | sudo tee "$1/etc/vos/root-fstype" >/dev/null
+}
+
 _seal_machine_identity() {
     _sr="$1"
     sudo tee "$_sr/etc/systemd/system/vos-ssh-hostkeys.service" >/dev/null <<'KEYEOF'
@@ -1230,6 +1238,7 @@ UUID=$_root_fsuuid  /               ext4  defaults,noatime  0 1
 UUID=$_boot_fsuuid  /boot/firmware  vfat  defaults          0 2
 FSTAB
 
+    _mark_installed_root "$_mnt" ext4
     _seal_machine_identity "$_mnt"
     qemu_eject "$_mnt" "$_board_arch"
 
@@ -1627,6 +1636,7 @@ FSTAB
         fi
     fi
 
+    _mark_installed_root "$_mnt" "$_root_fs"
     _seal_machine_identity "$_mnt"
     qemu_eject "$_mnt" "$_board_arch"
 

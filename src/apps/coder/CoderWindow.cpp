@@ -62,7 +62,8 @@ _ExtractDetails(BMessage& data, BString& out)
 CoderWindow::CoderWindow(BRect frame)
 	:
 	BWindow(frame, B_TRANSLATE_SYSTEM_NAME("Coder"), B_TITLED_WINDOW,
-		B_AUTO_UPDATE_SIZE_LIMITS | B_ASYNCHRONOUS_CONTROLS),
+		B_AUTO_UPDATE_SIZE_LIMITS | B_ASYNCHRONOUS_CONTROLS
+			| B_QUIT_ON_WINDOW_CLOSE),
 	fFilePanel(NULL),
 	fTurnRunning(false)
 {

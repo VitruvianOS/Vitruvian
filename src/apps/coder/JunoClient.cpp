@@ -53,10 +53,23 @@ JunoClient::~JunoClient()
 void
 JunoClient::Quit()
 {
-	_CloseEvents();
-	_CloseAsk();
+	// V\OS: shutdown() does not wake a blocked recv(), so joining the
+	// reader threads here would wedge the process forever.  Abandon
+	// them instead; the app exits immediately after and takes the
+	// threads with it.
+	int eventsFd = fEventsFd;
+	fEventsFd = -1;
+	if (eventsFd >= 0)
+		shutdown(eventsFd, SHUT_RDWR);
+	int askFd = fAskFd;
+	fAskFd = -1;
+	if (askFd >= 0)
+		shutdown(askFd, SHUT_RDWR);
 	_ResetControl();
-	BLooper::Quit();
+	// Ask the looper to quit itself instead of a cross-thread
+	// BLooper::Quit(), which waits on the looper thread and can
+	// wedge forever on V\OS port waits.
+	PostMessage(_QUIT_);
 }
 
 

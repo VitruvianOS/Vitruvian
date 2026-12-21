@@ -61,6 +61,12 @@ for p in data.get("partitiontable", {}).get("partitions", []):
 harness_extract "$WORK/helper-functions-test.sh"
 harness_write_apply_driver "$WORK/drive-apply.sh"
 HELPER="$HARNESS_SRC_ROOT/data/libexec/vos-install-helper"
+MENU="$HARNESS_SRC_ROOT/data/libexec/vos-otheros-menu"
+
+# The other-OS probe goes through the tree copy, and finds no disks
+# unless a scenario names them: never a real one from this host.
+export VOS_OTHEROS_MENU="$MENU"
+export VOS_OTHEROS_DISKS=""
 
 # ---------------------------------------------------------------- staged root
 make_staged_root() {
@@ -68,12 +74,19 @@ make_staged_root() {
 	rm -rf "$_root"
 	mkdir -p "$_root/boot/grub" "$_root/etc/vos" "$_root/home" \
 		"$_root/usr/share/vos/grub" "$_root/var/lib/vos" \
-		"$_root/usr/share/vos/installer" "$_root/etc/ssh"
+		"$_root/usr/share/vos/installer" "$_root/etc/ssh" \
+		"$_root/usr/libexec" "$_root/etc/grub.d"
 	printf 'kernel-stub\n' > "$_root/boot/vmlinuz-6.12.0-rt"
 	printf 'initrd-stub\n' > "$_root/boot/initrd.img-6.12.0-rt"
 	printf 'GRUB_TIMEOUT=5\n' > "$_root/usr/share/vos/grub/grub"
 	cp "$HARNESS_SRC_ROOT/data/etc/installer/excludes.list" \
 		"$_root/usr/share/vos/installer/excludes.list"
+	cp "$HARNESS_SRC_ROOT/data/libexec/vos-otheros-menu" \
+		"$_root/usr/libexec/vos-otheros-menu"
+	cp "$HARNESS_SRC_ROOT/data/etc/grub.d/35_vos-otheros" \
+		"$_root/etc/grub.d/35_vos-otheros"
+	chmod +x "$_root/usr/libexec/vos-otheros-menu" \
+		"$_root/etc/grub.d/35_vos-otheros"
 }
 
 # Foreign EFI content that must survive a V\OS bootloader install.
@@ -541,6 +554,160 @@ EOF
 		grub-script-check "$_d/target/boot/grub/grub.cfg"
 }
 
+# ------------------------------- scenario D: other operating systems
+# A Windows-style ESP, a second Linux root and our own root: the probe
+# offers the first two, never ours, the Installer writes them after its
+# own entries, and update-grub regenerates exactly the same block.
+run_scenario_otheros() {
+	_d="$WORK/d-otheros"
+	mkdir -p "$_d"
+	_esp="$_d/esp.img"
+	_foreign="$_d/foreign-root.img"
+	_ours="$_d/vos-root.img"
+
+	# ESP with a Windows loader, another distro's loader, our vendor
+	# path and the removable fallback: only the foreign ones may show.
+	truncate -s 16M "$_esp"
+	mkfs.fat -F 32 "$_esp" >/dev/null 2>&1
+	printf 'loader\n' > "$_d/loader.efi"
+	mmd -i "$_esp" ::/EFI ::/EFI/Microsoft ::/EFI/Microsoft/Boot \
+		::/EFI/ubuntu ::/EFI/Vitruvian ::/EFI/BOOT
+	mcopy -o -i "$_esp" "$_d/loader.efi" ::/EFI/Microsoft/Boot/bootmgfw.efi
+	mcopy -o -i "$_esp" "$_d/loader.efi" ::/EFI/ubuntu/grubx64.efi
+	mcopy -o -i "$_esp" "$_d/loader.efi" ::/EFI/Vitruvian/grubx64.efi
+	mcopy -o -i "$_esp" "$_d/loader.efi" ::/EFI/BOOT/BOOTX64.EFI
+
+	# A second Linux we may offer, and our own root we never may.
+	truncate -s 64M "$_foreign"
+	mkfs.ext4 -q -F "$_foreign" >/dev/null 2>&1
+	printf 'ID=ubuntu\nPRETTY_NAME="Ubuntu 24.04.1 LTS"\n' \
+		> "$_d/foreign-os-release"
+	debugfs -w -R "mkdir /etc" "$_foreign" >/dev/null 2>&1
+	debugfs -w -R "write $_d/foreign-os-release /etc/os-release" \
+		"$_foreign" >/dev/null 2>&1
+
+	truncate -s 64M "$_ours"
+	mkfs.ext4 -q -F "$_ours" >/dev/null 2>&1
+	printf 'ID=vitruvian\nPRETTY_NAME="Vitruvian"\n' > "$_d/ours-os-release"
+	debugfs -w -R "mkdir /etc" "$_ours" >/dev/null 2>&1
+	debugfs -w -R "write $_d/ours-os-release /etc/os-release" \
+		"$_ours" >/dev/null 2>&1
+
+	_disks="$_esp $_foreign $_ours"
+	_uuid="$(blkid -p -s UUID -o value "$_foreign")"
+
+	VOS_OTHEROS_DISKS="$_disks" sh "$HELPER" otheros count \
+		>"$_d/count.log" 2>&1
+	grep -q '^count=3$' "$_d/count.log" \
+		&& ok "D probe counts the Windows, ubuntu and foreign-root entries" \
+		|| bad "D probe counts the Windows, ubuntu and foreign-root entries ($(tr '\n' ' ' < "$_d/count.log"))"
+	VOS_OTHEROS_DISKS="$_disks" sh "$HELPER" otheros probe \
+		>"$_d/probe.log" 2>&1
+	grep -q '^uefi|.*|/EFI/Microsoft/Boot/bootmgfw.efi|Windows$' \
+		"$_d/probe.log" \
+		&& ok "D Windows loader offered from the ESP" \
+		|| bad "D Windows loader offered from the ESP"
+	grep -q '^bios|.*|ext2|Ubuntu 24.04.1 LTS$' "$_d/probe.log" \
+		&& ok "D foreign Linux root offered by its own GRUB" \
+		|| bad "D foreign Linux root offered by its own GRUB"
+	check_not "D our own root and our own ESP paths never offered" \
+		grep -q '|Vitruvian$' "$_d/probe.log"
+
+	# Fresh install: the helper records the choice, the shim writes the menu.
+	make_staged_root "$_d/target"
+	VOS_OTHEROS_DISKS="$_disks" _VOS_CFG_ESP="$_esp" VOS_INSTALL_NO_SWAPFILE=1 \
+		sh "$HELPER" configure "$_d/target" "$_foreign" ext4 \
+		>"$_d/configure.log" 2>&1
+	_rc=$?
+	[ $_rc -eq 0 ] && ok "D helper configure stage" \
+		|| bad "D helper configure stage (rc=$_rc)"
+	[ "$(cat "$_d/target/etc/vos/other-os/menu" 2>/dev/null)" = on ] \
+		&& ok "D other-OS menu recorded on when something was found" \
+		|| bad "D other-OS menu recorded on when something was found"
+
+	# shellcheck disable=SC1090
+	( . "$WORK/helper-functions-test.sh"
+	  VOS_OTHEROS_DISKS="$_disks"; export VOS_OTHEROS_DISKS
+	  _write_shim_grubcfg "$_uuid" "$_d/target/boot/grub/grub.cfg" \
+		"6.12.0-rt" "$_d/target" ) >"$_d/grubcfg.log" 2>&1
+	check "D grub-script-check accepts the installer's grub.cfg" \
+		grub-script-check "$_d/target/boot/grub/grub.cfg"
+	grep -q 'chainloader /EFI/Microsoft/Boot/bootmgfw.efi' \
+		"$_d/target/boot/grub/grub.cfg" \
+		&& ok "D installer menu chainloads Windows" \
+		|| bad "D installer menu chainloads Windows"
+	grep -q 'menuentry "ubuntu"' "$_d/target/boot/grub/grub.cfg" \
+		&& ok "D installer menu offers the other distro's loader" \
+		|| bad "D installer menu offers the other distro's loader"
+	grep -q 'menuentry "Ubuntu 24.04.1 LTS"' \
+		"$_d/target/boot/grub/grub.cfg" \
+		&& ok "D installer menu offers the other Linux root" \
+		|| bad "D installer menu offers the other Linux root"
+	[ "$(grep -c 'chainloader' "$_d/target/boot/grub/grub.cfg")" -eq 3 ] \
+		&& ok "D exactly three other-OS entries, none for our root" \
+		|| bad "D exactly three other-OS entries, none for our root ($(grep -c 'chainloader' "$_d/target/boot/grub/grub.cfg"))"
+
+	_fw="$(grep -n -m1 'UEFI Firmware Settings' \
+		"$_d/target/boot/grub/grub.cfg" | cut -d: -f1)"
+	_wo="$(grep -n -m1 'menuentry "Windows"' \
+		"$_d/target/boot/grub/grub.cfg" | cut -d: -f1)"
+	[ -n "$_fw" ] && [ -n "$_wo" ] && [ "$_wo" -gt "$_fw" ] \
+		&& ok "D other-OS entries come after every V\OS entry" \
+		|| bad "D other-OS entries come after every V\OS entry (fw=$_fw other=$_wo)"
+
+	# update-grub: the installed grub.d script, through the same helper.
+	VOS_OTHEROS_DISKS="$_disks" VOS_GRUB_ROOT="$_d/target" \
+		sh "$_d/target/etc/grub.d/35_vos-otheros" \
+		>"$_d/update-grub.cfg" 2>"$_d/update-grub.log"
+	VOS_OTHEROS_DISKS="$_disks" sh "$MENU" probe | sh "$MENU" emit \
+		>"$_d/expected.cfg" 2>/dev/null
+	_n="$(wc -l < "$_d/expected.cfg" | tr -d ' ')"
+	tail -n "$_n" "$_d/target/boot/grub/grub.cfg" \
+		| cmp -s - "$_d/expected.cfg" \
+		&& ok "D installer menu ends with the shared other-OS block" \
+		|| bad "D installer menu ends with the shared other-OS block"
+	cmp -s "$_d/expected.cfg" "$_d/update-grub.cfg" \
+		&& ok "D update-grub regenerates byte-identical other-OS entries" \
+		|| bad "D update-grub regenerates byte-identical other-OS entries"
+
+	# An upgrade keeps the target's own choice; it never re-decides.
+	printf 'off\n' > "$_d/target/etc/vos/other-os/menu"
+	# shellcheck disable=SC1090
+	( . "$WORK/helper-functions-test.sh"
+	  VOS_OTHEROS_DISKS="$_disks"; export VOS_OTHEROS_DISKS
+	  _VOS_UPGRADE=1
+	  _VOS_CFG_OTHEROS=on
+	  _vos_otheros_record "$_d/target" ) >"$_d/upgrade.log" 2>&1
+	[ "$(cat "$_d/target/etc/vos/other-os/menu")" = off ] \
+		&& ok "D upgrade keeps the target's own other-OS choice" \
+		|| bad "D upgrade keeps the target's own other-OS choice"
+
+	# Checkbox off: nothing is written and update-grub stays silent.
+	make_staged_root "$_d/target-off"
+	VOS_OTHEROS_DISKS="$_disks" _VOS_CFG_OTHEROS=off _VOS_CFG_ESP="$_esp" \
+		VOS_INSTALL_NO_SWAPFILE=1 \
+		sh "$HELPER" configure "$_d/target-off" "$_foreign" ext4 \
+		>"$_d/configure-off.log" 2>&1
+	_rc=$?
+	[ $_rc -eq 0 ] && [ \
+		"$(cat "$_d/target-off/etc/vos/other-os/menu" 2>/dev/null)" = off ] \
+		&& ok "D checkbox off recorded on a fresh install" \
+		|| bad "D checkbox off recorded on a fresh install (rc=$_rc)"
+	# shellcheck disable=SC1090
+	( . "$WORK/helper-functions-test.sh"
+	  VOS_OTHEROS_DISKS="$_disks"; export VOS_OTHEROS_DISKS
+	  _write_shim_grubcfg "$_uuid" "$_d/target-off/boot/grub/grub.cfg" \
+		"6.12.0-rt" "$_d/target-off" ) >"$_d/grubcfg-off.log" 2>&1
+	check_not "D checkbox off writes no other-OS entry" \
+		grep -q 'chainloader' "$_d/target-off/boot/grub/grub.cfg"
+	VOS_OTHEROS_DISKS="$_disks" VOS_GRUB_ROOT="$_d/target-off" \
+		sh "$_d/target-off/etc/grub.d/35_vos-otheros" \
+		>"$_d/update-grub-off.cfg" 2>"$_d/update-grub-off.log"
+	[ ! -s "$_d/update-grub-off.cfg" ] \
+		&& ok "D update-grub adds nothing with the choice off" \
+		|| bad "D update-grub adds nothing with the choice off"
+}
+
 # ----------------------------------------------------- failure injections
 run_failures() {
 	_d="$WORK/failures"
@@ -712,6 +879,7 @@ run_scenario_a xfs
 run_scenario_a btrfs
 run_scenario_b
 run_scenario_c
+run_scenario_otheros
 run_failures
 
 printf '\n%d passed, %d failed\n' "$PASS" "$FAIL"

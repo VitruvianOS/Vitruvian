@@ -82,6 +82,8 @@ static
 bool
 is_meta_name(const char *name)
 {
+	if (name != NULL && strcmp(name, "SYS:NAME") == 0)
+		return true;
 	if (name == NULL || strncmp(name, "BEOS:", 5) != 0)
 		return false;
 	if (strncmp(name, "BEOS:L:", 7) == 0 || strncmp(name, "BEOS:M:", 7) == 0)

@@ -38,7 +38,7 @@
 #	define DEBUG_APP	"debug"
 #endif
 #ifndef DEBUG_PRINT_FILE
-#	define DEBUG_PRINT_FILE "/var/log/" DEBUG_APP ".log"
+#	define DEBUG_PRINT_FILE "/dev/stderr"
 #endif
 
 // define the debug output function

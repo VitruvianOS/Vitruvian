@@ -13,13 +13,12 @@ if [ "$(id -u)" -ne 0 ]; then
     exit 1
 fi
 
-LOG=/var/log/privilegedguy.log
-
 # PKEXEC_UID is set by pkexec to the uid of the original caller.
 CALLER_UID="${PKEXEC_UID:-unknown}"
 STAMP="$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
 
-printf '%s caller_uid=%s helper_uid=%s\n' "$STAMP" "$CALLER_UID" "$(id -u)" >>"$LOG"
-chmod 600 "$LOG"
+# The journal, not a file in /var/log: logger() reaches systemd-journald.
+logger -t privilegedguy-helper -- \
+    "$STAMP caller_uid=$CALLER_UID helper_uid=$(id -u)"
 
-echo "privilegedguy-helper: ok, wrote $LOG as uid $(id -u) (caller uid $CALLER_UID)"
+echo "privilegedguy-helper: ok, logged to the journal as uid $(id -u) (caller uid $CALLER_UID)"

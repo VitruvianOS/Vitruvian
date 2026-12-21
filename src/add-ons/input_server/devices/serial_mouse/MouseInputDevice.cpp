@@ -92,7 +92,8 @@ MouseInputDevice::MouseInputDevice()
 	sSingletonMouseDevice = this;
 
 #if DEBUG
-	sLogFile = fopen("/var/log/serial_mouse.log", "w");
+	// stderr of input_server is the journal; never fclose() it.
+	sLogFile = stderr;
 #endif
 	CALLED();
 }
@@ -105,7 +106,7 @@ MouseInputDevice::~MouseInputDevice()
 		delete (mouse_device*) fDevices.ItemAt(i);
 
 #if DEBUG
-	fclose(sLogFile);
+	sLogFile = NULL;
 #endif
 }
 

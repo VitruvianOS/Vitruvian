@@ -97,6 +97,14 @@ main(int argc, char** argv)
 	fprintf(f, "%d\n", (int)pid);
 	fclose(f);
 
-	printf("janus_launch: %s started, pid=%d\n", name, (int)pid);
+	// The path the job took is part of the record: for a login server it
+	// is janus_session, and that is what the unit's journal shows.
+	const char* via = NULL;
+	reply.FindString("via", &via);
+	if (via != NULL && *via != '\0')
+		printf("janus_launch: %s started, pid=%d (via %s)\n", name,
+			(int)pid, via);
+	else
+		printf("janus_launch: %s started, pid=%d\n", name, (int)pid);
 	return 0;
 }

@@ -15,9 +15,12 @@
 #include <stdlib.h>
 #include <fcntl.h>
 #include <string.h>
+#include <sys/stat.h>
 
 #include <algorithm>
 
+#include <FindDirectory.h>
+#include <Path.h>
 #include <StackOrHeapArray.h>
 #include <String.h>
 
@@ -1873,10 +1876,27 @@ BasicTerminalBuffer::_NormalizeLinePos(TerminalLine* lineBuffer,
 
 #ifdef USE_DEBUG_SNAPSHOTS
 
+// Debug dumps belong to the user, not to /var/log: a session user cannot
+// write there, and they are not server logs the journal should carry.
+static BString
+debug_dump_directory()
+{
+	BPath path;
+	if (find_directory(B_USER_CACHE_DIRECTORY, &path) == B_OK
+			&& path.Append("terminal") == B_OK) {
+		mkdir(path.Path(), 0755);
+		BString dir(path.Path());
+		dir << "/";
+		return dir;
+	}
+	return BString("/tmp/");
+}
+
+
 void
 BasicTerminalBuffer::MakeLinesSnapshots(time_t timeStamp, const char* fileName)
 {
-	BString str("/var/log/");
+	BString str = debug_dump_directory();
 	struct tm* ts = gmtime(&timeStamp);
 	str << ts->tm_hour << ts->tm_min << ts->tm_sec;
 	str << fileName;
@@ -1942,10 +1962,10 @@ BasicTerminalBuffer::StartStopDebugCapture()
 	}
 
 	time_t timeStamp = time(NULL);
-	BString str("/var/log/");
+	BString str = debug_dump_directory();
 	struct tm* ts = gmtime(&timeStamp);
 	str << ts->tm_hour << ts->tm_min << ts->tm_sec;
-	str << ".Capture.log";
+	str << ".Capture";
 	fCaptureFile = open(str.String(), O_CREAT | O_WRONLY,
 			S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH);
 }

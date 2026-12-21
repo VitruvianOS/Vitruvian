@@ -31,8 +31,6 @@ install(FILES data/etc/modules-load.d/vos-gameinput.conf
 install(PROGRAMS data/libexec/vos-firstboot-commit
   DESTINATION /usr/libexec/)
 
-install(PROGRAMS data/libexec/vos-rotate-log
-  DESTINATION /usr/libexec/)
 install(PROGRAMS data/libexec/vos-pdf-printer
   DESTINATION /usr/libexec/)
 

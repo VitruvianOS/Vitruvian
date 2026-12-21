@@ -509,28 +509,16 @@ inline void PrintDirToStream(const BDirectory*, const char* = 0) {}
 
 #ifdef xDEBUG
 
-	extern FILE* logFile;
-
-	inline void PrintToLogFile(const char* format, ...)
-	{
-		va_list ap;
-		va_start(ap, fmt);
-		vfprintf(logFile, fmt, ap);
-		va_end(ap);
-	}
-
+// stderr of tracker.service is the journal; no log file to rotate.
 #define WRITELOG(_ARGS_)													\
-	if (logFile == 0) 														\
-		logFile = fopen("/var/log/tracker.log", "a+");						\
-																			\
-	if (logFile != 0) {														\
+	{																		\
 		thread_info info;													\
 		get_thread_info(find_thread(NULL), &info);							\
-		PrintToLogFile("[t %lld] \"%s\" (%s:%i) ", system_time(),			\
+		fprintf(stderr, "[t %lld] \"%s\" (%s:%i) ", system_time(),			\
 			info.name, __FILE__, __LINE__);									\
-		PrintToLogFile _ARGS_;												\
-		PrintToLogFile("\n");												\
-		fflush(logFile);													\
+		fprintf(stderr, _ARGS_);											\
+		fprintf(stderr, "\n");												\
+		fflush(stderr);														\
 	}
 
 #else

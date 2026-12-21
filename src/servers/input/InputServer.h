@@ -276,14 +276,12 @@ extern InputServer* gInputServer;
 inline void
 _iprint(const char* fmt, ...)
 {
-	static FILE* log = fopen("/var/log/input_server.log", "a");
-	if (log == NULL)
-		return;
+	// stderr of input_server.service is the journal.
 	va_list ap;
 	va_start(ap, fmt);
-	vfprintf(log, fmt, ap);
+	vfprintf(stderr, fmt, ap);
 	va_end(ap);
-	fflush(log);
+	fflush(stderr);
 }
 
 #undef PRINT

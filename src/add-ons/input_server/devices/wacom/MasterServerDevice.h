@@ -76,15 +76,14 @@ private:
 
 #if DEBUG
 #	undef PRINT
+	// stderr of input_server is the journal; no log file to rotate.
 	inline void _iprint(const char* fmt, ...) {
-		FILE* log = fopen("/var/log/wacom.log", "a");
 		va_list ap;
 		va_start(ap, fmt);
-		vfprintf(log, fmt, ap);
+		vfprintf(stderr, fmt, ap);
 		va_end(ap);
-		fflush(log);
-		fclose(log);
-       }
+		fflush(stderr);
+	}
 #	define PRINT(x)	_iprint x
 #else
 #	define PRINT(x)

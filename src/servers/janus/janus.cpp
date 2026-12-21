@@ -96,33 +96,10 @@ struct CurrentSession {
 
 static CurrentSession       sSession = { -1, "", "", (uid_t)-1, (gid_t)-1, false, "" };
 static BFutexLocker         sSessionLock;
-static bool                 sDebugLogs = false;
 // Set when the login's registrar registers: mount_server attaches to that
 // roster, so its unit's launch waits for this instead of racing it.
 static volatile bool        sRegistrarReady = false;
 
-
-static bool
-kernel_cmdline_has(const char* option)
-{
-	char cmdline[4096];
-	int fd = open("/proc/cmdline", O_RDONLY | O_CLOEXEC);
-	if (fd < 0)
-		return false;
-	ssize_t n = read(fd, cmdline, sizeof(cmdline) - 1);
-	close(fd);
-	if (n <= 0)
-		return false;
-	cmdline[n] = '\0';
-
-	char* save = NULL;
-	for (char* token = strtok_r(cmdline, " \n", &save); token != NULL;
-			token = strtok_r(NULL, " \n", &save)) {
-		if (strcmp(token, option) == 0)
-			return true;
-	}
-	return false;
-}
 
 static bool  sSystemMode = false;
 static bool  sGreeterMode = false;
@@ -476,16 +453,8 @@ handle_launch_job(BPrivate::KMessage& kmsg, uid_t sender_uid)
 	if (pid == 0) {
 		close(fds[0]);
 
-		if (sDebugLogs) {
-			char logpath[256];
-			snprintf(logpath, sizeof(logpath), "/var/log/%s.log", name);
-			int logfd = open(logpath, O_WRONLY | O_CREAT | O_APPEND, 0644);
-			if (logfd >= 0) {
-				dup2(logfd, STDOUT_FILENO);
-				dup2(logfd, STDERR_FILENO);
-				close(logfd);
-			}
-		}
+		// stdout/stderr stay inherited: a unit-launched server reaches
+		// the journal, and everything else lands in janus.service's stream.
 
 		char buf[32];
 		snprintf(buf, sizeof(buf), "%d", fds[1]);
@@ -1223,20 +1192,17 @@ seed_user_settings_from_preauth(const char* userHome, uid_t uid, gid_t gid)
 static void
 jdbg(const char* fmt, ...)
 {
-	FILE* f = fopen("/var/log/janus-dbg.log", "a");
-	if (f == NULL)
-		return;
+	// janus.service's stderr is the journal; keep the monotonic stamp so
+	// ordering against the servers' own lines stays visible.
 	struct timespec ts;
 	clock_gettime(CLOCK_MONOTONIC, &ts);
-	fprintf(f, "[%ld.%03ld] ", (long)ts.tv_sec, ts.tv_nsec / 1000000);
+	fprintf(stderr, "[%ld.%03ld] ", (long)ts.tv_sec, ts.tv_nsec / 1000000);
 	va_list ap;
 	va_start(ap, fmt);
-	vfprintf(f, fmt, ap);
+	vfprintf(stderr, fmt, ap);
 	va_end(ap);
-	fputc('\n', f);
-	fflush(f);
-	fsync(fileno(f));
-	fclose(f);
+	fputc('\n', stderr);
+	fflush(stderr);
 }
 
 
@@ -2129,7 +2095,6 @@ main(int argc, char** argv)
 	setvbuf(stdout, NULL, _IONBF, 0);
 	setvbuf(stderr, NULL, _IONBF, 0);
 
-	sDebugLogs = kernel_cmdline_has("vitruvian.sshdebug");
 
 	signal(SIGTERM, sig_handler);
 	signal(SIGINT,  sig_handler);

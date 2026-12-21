@@ -44,7 +44,8 @@ init_debugging()
 	if (init_counter++ == 0) {
 		// open the file
 		#if DEBUG_PRINT
-			out = open(DEBUG_PRINT_FILE, O_RDWR | O_CREAT | O_TRUNC, 0644);
+			// Default is stderr: the journal, not a file in /var/log.
+			out = open(DEBUG_PRINT_FILE, O_WRONLY, 0644);
 			if (out < 0) {
 				error = errno;
 				init_counter--;

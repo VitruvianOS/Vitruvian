@@ -107,7 +107,6 @@ static uid_t sUserUid            = (uid_t)-1;
 static gid_t sUserGid            = (gid_t)-1;
 static bool  sGreeterMode        = false;
 static char  sRuntimeDir[PATH_MAX] = "";
-static bool  sDebugLogs          = false;
 
 
 static bool
@@ -815,16 +814,8 @@ launch_fanout_server(const KnownServer* ks, port_id replyPort, int32 replyToken,
 	if (pid == 0) {
 		close(fds[0]);
 
-		if (sDebugLogs) {
-			char logpath[256];
-			snprintf(logpath, sizeof(logpath), "/var/log/%s.log", name);
-			int logfd = open(logpath, O_WRONLY | O_CREAT | O_APPEND, 0644);
-			if (logfd >= 0) {
-				dup2(logfd, STDOUT_FILENO);
-				dup2(logfd, STDERR_FILENO);
-				close(logfd);
-			}
-		}
+		// stdout/stderr stay inherited: the fan-out runs inside
+		// janus.service, so the journal holds every server's output.
 
 		char buf[32];
 		snprintf(buf, sizeof(buf), "%d", fds[1]);
@@ -929,6 +920,7 @@ launch_fanout_server(const KnownServer* ks, port_id replyPort, int32 replyToken,
 	if (replyPort >= 0) {
 		BPrivate::KMessage reply(B_OK);
 		reply.AddInt32("pid", (int32)pid);
+		reply.AddString("via", "/system/servers/janus_session");
 		reply.SendTo(replyPort, replyToken);
 	}
 }
@@ -974,6 +966,7 @@ handle_launch_job(BPrivate::KMessage& kmsg, uid_t sender_uid)
 	if (existing > 0) {
 		BPrivate::KMessage reply(B_OK);
 		reply.AddInt32("pid", (int32)existing);
+		reply.AddString("via", "/system/servers/janus_session");
 		kmsg.SendReply(&reply);
 		return;
 	}
@@ -1118,8 +1111,10 @@ check_pending_launches()
 			continue;
 
 		BPrivate::KMessage reply(doneEntry->port >= 0 ? B_OK : B_ERROR);
-		if (doneEntry->port >= 0)
+		if (doneEntry->port >= 0) {
 			reply.AddInt32("pid", (int32)doneEntry->pid);
+			reply.AddString("via", "/system/servers/janus_session");
+		}
 		reply.SendTo(doneEntry->reply_port, doneEntry->reply_token);
 	}
 }
@@ -2200,15 +2195,7 @@ x_start_server()
 		return;
 	}
 	if (pid == 0) {
-		if (sDebugLogs) {
-			int logfd = open("/var/log/Xvitr.log",
-				O_WRONLY | O_CREAT | O_APPEND, 0644);
-			if (logfd >= 0) {
-				dup2(logfd, STDOUT_FILENO);
-				dup2(logfd, STDERR_FILENO);
-				close(logfd);
-			}
-		}
+		// Xvitr's output goes to the journal with the rest of the session.
 		fcntl(sXSocket, F_SETFD, 0);
 		apply_session_env("Xvitr");
 		if (!drop_to_user(groups, ngroups)) {
@@ -2846,8 +2833,6 @@ main(int argc, char** argv)
 {
 	setvbuf(stdout, NULL, _IONBF, 0);
 	setvbuf(stderr, NULL, _IONBF, 0);
-
-	sDebugLogs = kernel_cmdline_has("vitruvian.sshdebug");
 
 	setsid();
 	signal(SIGTERM, sig_handler);

@@ -5,12 +5,12 @@ After=janus.service registrar.service
 Requires=janus.service registrar.service
 
 [Service]
-ExecStartPre=-/usr/libexec/vos-rotate-log /var/log/mount_server.log
 Type=forking
 PIDFile=/run/vos/mount_server.pid
 ExecStart=/system/servers/janus_launch mount_server
-StandardOutput=append:/var/log/mount_server.log
-StandardError=append:/var/log/mount_server.log
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=mount_server
 Restart=on-failure
 RestartSec=1s
 

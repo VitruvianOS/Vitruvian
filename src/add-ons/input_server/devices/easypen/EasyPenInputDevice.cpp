@@ -82,7 +82,8 @@ instantiate_input_device()
 EasyPenInputDevice::EasyPenInputDevice()
 {
 #if DEBUG
-	sLogFile = fopen("/var/log/easypen_device_log.log", "a");
+	// stderr of input_server is the journal; never fclose() it.
+	sLogFile = stderr;
 #endif
 }
 
@@ -94,7 +95,7 @@ EasyPenInputDevice::~EasyPenInputDevice()
 		delete (tablet_device *)fDevices.ItemAt(i);
 
 #if DEBUG
-	fclose(sLogFile);
+	sLogFile = NULL;
 #endif
 }
 

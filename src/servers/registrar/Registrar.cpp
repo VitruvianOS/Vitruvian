@@ -1176,7 +1176,7 @@ Registrar::_HandleLogindSessionLock(BMessage* /*message*/)
 int
 main()
 {
-	// stdout/stderr redirected to /var/log/registrar.log; unbuffer so
+	// stdout/stderr go to the journal; unbuffer so
 	// timing traces reflect reality instead of stdio buffer flush events.
 	setvbuf(stdout, NULL, _IONBF, 0);
 	setvbuf(stderr, NULL, _IONBF, 0);

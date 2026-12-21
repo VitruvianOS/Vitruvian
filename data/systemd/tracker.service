@@ -7,12 +7,12 @@ After=janus.service deskbar.service
 Requires=janus.service
 
 [Service]
-ExecStartPre=-/usr/libexec/vos-rotate-log /var/log/tracker.log
 Type=forking
 PIDFile=/run/vos/Tracker.pid
 ExecStart=/system/servers/janus_launch Tracker
-StandardOutput=append:/var/log/tracker.log
-StandardError=append:/var/log/tracker.log
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=tracker
 Restart=no
 
 [Install]

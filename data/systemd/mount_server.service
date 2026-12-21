@@ -1,6 +1,6 @@
 [Unit]
-Description=Vitruvian mount_server
 ConditionPathExists=!/var/lib/vos/greeter-enabled
+Description=Vitruvian mount_server
 After=janus.service registrar.service
 Requires=janus.service registrar.service
 
@@ -11,7 +11,8 @@ PIDFile=/run/vos/mount_server.pid
 ExecStart=/system/servers/janus_launch mount_server
 StandardOutput=append:/var/log/mount_server.log
 StandardError=append:/var/log/mount_server.log
-Restart=no
+Restart=on-failure
+RestartSec=1s
 
 [Install]
 WantedBy=graphical.target

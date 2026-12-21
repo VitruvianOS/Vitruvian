@@ -97,6 +97,9 @@ struct CurrentSession {
 static CurrentSession       sSession = { -1, "", "", (uid_t)-1, (gid_t)-1, false, "" };
 static BFutexLocker         sSessionLock;
 static bool                 sDebugLogs = false;
+// Set when the login's registrar registers: mount_server attaches to that
+// roster, so its unit's launch waits for this instead of racing it.
+static volatile bool        sRegistrarReady = false;
 
 
 static bool
@@ -206,7 +209,7 @@ static port_id sLaunchPort = -1;
 
 static void janus_handle_shutdown(bool reboot);
 static void jdbg(const char* fmt, ...);
-static void mount_server_registrar_ready();
+static void drop_stale_mount_server();
 
 
 static int
@@ -321,9 +324,13 @@ handle_register_app(BPrivate::KMessage& kmsg)
 	}
 	sAppsLock.Unlock();
 
-	// mount_server needs the login's registrar; start it once it exists.
-	if (strcmp(name, "registrar") == 0)
-		mount_server_registrar_ready();
+	// mount_server needs the login's registrar: mark the roster live, and
+	// retire a survivor of the last login so systemd brings a fresh one up
+	// against this registrar.
+	if (strcmp(name, "registrar") == 0) {
+		sRegistrarReady = true;
+		drop_stale_mount_server();
+	}
 }
 
 
@@ -419,6 +426,14 @@ handle_launch_job(BPrivate::KMessage& kmsg, uid_t sender_uid)
 				return;
 		}
 		// No session yet: tell the caller to come back rather than fail.
+		BPrivate::KMessage reply(B_BUSY);
+		kmsg.SendReply(&reply);
+		return;
+	}
+
+	// mount_server attaches to the login's registrar roster; the unit
+	// starts it, but only once that registrar has registered.
+	if (strcmp(name, "mount_server") == 0 && !sRegistrarReady) {
 		BPrivate::KMessage reply(B_BUSY);
 		kmsg.SendReply(&reply);
 		return;
@@ -1328,6 +1343,8 @@ session_transition_thread(void* arg)
 	strlcpy(sSession.user, t->user, sizeof(sSession.user));
 	sSession.greeter = t->greeter;
 	sSession.controlPort[0] = '\0';
+	// The new login's registrar has not registered yet.
+	sRegistrarReady = false;
 	struct passwd* pw = getpwnam(t->user);
 	if (pw != NULL) {
 		strlcpy(sSession.home, pw->pw_dir, sizeof(sSession.home));
@@ -1989,19 +2006,11 @@ init_launch_daemon_port()
 }
 
 
+// A mount_server left over from the last login still holds that login's
+// dead registrar. The unit owns it: restart it through systemd, a clean
+// SIGTERM exit would not trigger Restart=on-failure.
 static void
-spawn_mount_server()
-{
-	BPrivate::KMessage req(BPrivate::B_LAUNCH_JOB);
-	req.AddString("name", "mount_server");
-	BPrivate::KMessage reply;
-	req.SendTo(sLaunchPort, -1, &reply, 5000000LL, 15000000LL, getpid());
-}
-
-
-// Runs detached: answering B_LAUNCH_JOB inline would deadlock the reply.
-static void*
-mount_server_restart_thread(void*)
+drop_stale_mount_server()
 {
 	const char* signature = NULL;
 	for (int i = 0; kKnownServers[i].name != NULL; i++) {
@@ -2010,39 +2019,28 @@ mount_server_restart_thread(void*)
 			break;
 		}
 	}
+	if (signature == NULL)
+		return;
 
 	sAppsLock.Lock();
-	int idx = (signature != NULL) ? find_app_by_sig(signature) : -1;
+	int idx = find_app_by_sig(signature);
 	pid_t old = (idx >= 0) ? sApps[idx].pid : -1;
 	sAppsLock.Unlock();
 
-	// A survivor of the last login holds a dead be_roster; kill it.
-	if (old > 0) {
-		kill(old, SIGTERM);
-		// Races daemon_loop()'s reaper; ECHILD is fine too.
-		for (int waitMs = 0; waitMs < 2000; waitMs += 20) {
-			if (waitpid(old, NULL, WNOHANG) != 0)
-				break;
-			usleep(20 * 1000);
-		}
-		invalidate_app_by_pid(old);
-	}
-
-	spawn_mount_server();
-	return NULL;
-}
-
-
-static void
-mount_server_registrar_ready()
-{
-	pthread_t th;
-	if (pthread_create(&th, NULL, mount_server_restart_thread, NULL) != 0) {
-		fprintf(stderr, "janus: mount_server restart thread: %s\n",
-			strerror(errno));
+	if (old <= 0)
 		return;
+
+	pid_t pid = fork();
+	if (pid == 0) {
+		execlp("systemctl", "systemctl", "restart", "--no-block",
+			"mount_server.service", (char*)NULL);
+		fprintf(stderr, "janus: execl(systemctl) for mount_server "
+			"restart: %s\n", strerror(errno));
+		_exit(127);
 	}
-	pthread_detach(th);
+	if (pid < 0)
+		fprintf(stderr, "janus: fork for mount_server restart: %s\n",
+			strerror(errno));
 }
 
 
@@ -2177,7 +2175,8 @@ main(int argc, char** argv)
 
 	sd_notify(0, "READY=1");
 
-	// mount_server needs the login's registrar; see mount_server_registrar_ready().
+	// mount_server starts from its own unit once the login's registrar
+	// registers (see handle_register_app).
 
 	if (sSystemMode && haveIdentity) {
 		// A janus restarted during a reboot must not flash the greeter.

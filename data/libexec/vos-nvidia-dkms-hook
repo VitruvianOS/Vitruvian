@@ -8,13 +8,26 @@
 
 set -eu
 
-# $1 is the kernel version being installed. VOS_NVIDIA_DKMS_ETC and
-# VOS_NVIDIA_DKMS_SRC override the live paths (harness use only).
+# $1 is the kernel version being installed. With no argument (the apt
+# Post-Invoke path) every installed kernel is rebuilt, not just the
+# running one. The three overrides keep the harness off the live system
+# (harness use only).
 ETC="${VOS_NVIDIA_DKMS_ETC:-/etc}"
 SRC="${VOS_NVIDIA_DKMS_SRC:-/usr/src}"
+MODULES="${VOS_NVIDIA_DKMS_MODULES:-/lib/modules}"
 
 [ -f "$ETC/vos/nvidia.conf" ] || exit 0
-[ -n "${1:-}" ] || exit 0
+
+_kernels=""
+if [ -n "${1:-}" ]; then
+	_kernels="$1"
+else
+	for _d in "$MODULES"/*; do
+		[ -d "$_d" ] || continue
+		_kernels="$_kernels ${_d##*/}"
+	done
+fi
+[ -n "$_kernels" ] || exit 0
 
 # Debian's dkms.conf refuses PREEMPT_RT and dkms --force does not bypass
 # build_exclude; re-applied here for kernel installs and package upgrades
@@ -24,5 +37,13 @@ for _conf in "$SRC"/nvidia-current-*/dkms.conf; do
 	sed -i 's|^BUILD_EXCLUSIVE_CONFIG=|#&|' "$_conf"
 done
 
-IGNORE_PREEMPT_RT_PRESENCE=1 dkms autoinstall -k "$1" || \
-	echo "vos-nvidia-dkms: rebuild for $1 failed; check dkms status" >&2
+_rc=0
+for _k in $_kernels; do
+	if ! IGNORE_PREEMPT_RT_PRESENCE=1 dkms autoinstall -k "$_k"; then
+		echo "vos-nvidia-dkms: rebuild for $_k failed; check dkms status" >&2
+		logger -t vos-nvidia-dkms \
+			"rebuild for $_k failed; check dkms status" 2>/dev/null || true
+		_rc=1
+	fi
+done
+exit "$_rc"

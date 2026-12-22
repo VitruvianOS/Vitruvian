@@ -184,14 +184,17 @@ EOF
     cat <<'EOF'
 sed -i 's|^BUILD_EXCLUSIVE_CONFIG=|#&|' /usr/src/nvidia-current-*/dkms.conf
 IGNORE_PREEMPT_RT_PRESENCE=1 dkms autoinstall -k "$(uname -r)"
+# autoinstall exits 0 on a skipped kernel; require the module before the
+# drop that blacklists nouveau.
+dkms status -k "$(uname -r)" | grep -q 'installed' || exit 1
 # The KMS drop lands only after the install and the dkms build succeed, so a
 # failed step leaves nouveau loadable.
 mkdir -p /etc/modprobe.d /etc/vos /etc/kernel/postinst.d /etc/apt/apt.conf.d
 printf 'options nvidia-drm modeset=1\nblacklist nouveau\n' > /etc/modprobe.d/nvidia.conf
 install -m 755 /usr/libexec/vos-nvidia-dkms-hook /etc/kernel/postinst.d/vos-nvidia-dkms
-# Package upgrades ship a fresh dkms.conf; this Post-Invoke rebuilds after
-# every dpkg run while the lane is enabled.
-printf '%s\n' 'DPkg::Post-Invoke { "[ ! -f /etc/vos/nvidia.conf ] || [ ! -x /usr/libexec/vos-nvidia-dkms-hook ] || /usr/libexec/vos-nvidia-dkms-hook $(uname -r) || true"; };' > /etc/apt/apt.conf.d/90vos-nvidia-dkms
+# Package upgrades ship a fresh dkms.conf; this Post-Invoke rebuilds every
+# installed kernel after each dpkg run while the lane is enabled.
+printf '%s\n' 'DPkg::Post-Invoke { "[ ! -f /etc/vos/nvidia.conf ] || [ ! -x /usr/libexec/vos-nvidia-dkms-hook ] || /usr/libexec/vos-nvidia-dkms-hook"; };' > /etc/apt/apt.conf.d/90vos-nvidia-dkms
 printf 'VOS_NVIDIA_PROPRIETARY=1\n' > /etc/vos/nvidia.conf
 update-initramfs -u
 update-grub

@@ -9,6 +9,12 @@
 #include "BootPrompt.h"
 
 #include <stdlib.h>
+#include <string.h>
+#include <syslog.h>
+
+#include <Alert.h>
+#include <Entry.h>
+#include <String.h>
 
 #ifndef __VOS__
 #include <LaunchRoster.h>
@@ -71,7 +77,8 @@ BootPromptApp::MessageReceived(BMessage* message)
 		}
 		case MSG_RUN_INSTALLER:
 		{
-			be_roster->Launch("application/x-vnd.vos-Installer");
+			if (!_LaunchInstaller(0, NULL))
+				break;
 			sExitValue = 0;
 			PostMessage(B_QUIT_REQUESTED);
 			break;
@@ -81,7 +88,8 @@ BootPromptApp::MessageReceived(BMessage* message)
 			// The installer in account-only mode, converting this root.
 			char* args[] = { (char*)"Installer", (char*)"--setup-account",
 				NULL };
-			be_roster->Launch("application/x-vnd.vos-Installer", 2, args);
+			if (!_LaunchInstaller(2, args))
+				break;
 			sExitValue = 0;
 			PostMessage(B_QUIT_REQUESTED);
 			break;
@@ -96,6 +104,36 @@ BootPromptApp::MessageReceived(BMessage* message)
 		default:
 			BApplication::MessageReceived(message);
 	}
+}
+
+
+bool
+BootPromptApp::_LaunchInstaller(int32 argc, char** args)
+{
+	const char* signature = "application/x-vnd.vos-Installer";
+	status_t status = be_roster->Launch(signature, argc, args);
+	if (status != B_OK && status != B_ALREADY_RUNNING) {
+		syslog(LOG_ERR, "FirstBootPrompt: launching %s failed: %s",
+			signature, strerror(status));
+		// The type database may not know the signature.
+		entry_ref ref;
+		if (get_ref_for_path("/system/apps/Installer", &ref) == B_OK) {
+			status = be_roster->Launch(&ref, argc, args);
+			if (status != B_OK && status != B_ALREADY_RUNNING) {
+				syslog(LOG_ERR, "FirstBootPrompt: launching "
+					"/system/apps/Installer failed: %s", strerror(status));
+			}
+		}
+	}
+	if (status == B_OK || status == B_ALREADY_RUNNING)
+		return true;
+
+	BString text("The Installer could not be started.\n\n");
+	text << strerror(status);
+	BAlert* alert = new BAlert("Installer", text.String(), "OK", NULL, NULL,
+		B_WIDTH_AS_USUAL, B_STOP_ALERT);
+	alert->Go(NULL);
+	return false;
 }
 
 

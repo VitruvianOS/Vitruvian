@@ -28,6 +28,9 @@ public:
 	virtual	void				MessageReceived(BMessage* message);
 			bool				QuitRequested();
 	virtual	void				ReadyToRun();
+
+private:
+			bool				_LaunchInstaller(int32 argc, char** args);
 };
 
 

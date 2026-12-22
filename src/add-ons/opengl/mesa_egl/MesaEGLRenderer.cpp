@@ -24,6 +24,8 @@
 #include <Screen.h>
 #include <Window.h>
 
+#include <RendererProbe.h>
+
 #ifndef EGL_PLATFORM_GBM_KHR
 #define EGL_PLATFORM_GBM_KHR 0x31D7
 #endif
@@ -1470,4 +1472,16 @@ instantiate_gl_renderer(BGLView* view, ulong options, BGLDispatcher* dispatcher)
 		return NULL;
 	}
 	return renderer;
+}
+
+
+// Probe: Mesa's GBM path needs a DRM device; on Tegra it ranks below
+// the vendor plugin, which owns that hardware by design.
+extern "C" void
+query_gl_renderer(const BGLRendererFacts* facts, int32* rank,
+	char* description, int32 descriptionSize)
+{
+	*rank = gl_renderer_rank_mesa_egl(*facts);
+	snprintf(description, descriptionSize,
+		"Mesa EGL on GBM (DRM driver \"%s\")", facts->drmDriver);
 }

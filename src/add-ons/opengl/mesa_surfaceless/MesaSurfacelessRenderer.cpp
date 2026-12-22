@@ -15,6 +15,8 @@
 #include <string.h>
 #include <syslog.h>
 
+#include <RendererProbe.h>
+
 #include <Bitmap.h>
 #include <FrameRing.h>
 #include <GLView.h>
@@ -913,4 +915,16 @@ instantiate_gl_renderer(BGLView* view, ulong options, BGLDispatcher* dispatcher)
 		return NULL;
 	}
 	return renderer;
+}
+
+
+// Probe: the readback floor that runs on any EGL implementation, so
+// it always claims the software rank and never refuses.
+extern "C" void
+query_gl_renderer(const BGLRendererFacts* facts, int32* rank,
+	char* description, int32 descriptionSize)
+{
+	*rank = gl_renderer_rank_mesa_surfaceless(*facts);
+	snprintf(description, descriptionSize,
+		"EGL surfaceless + FBO, glReadPixels readback");
 }

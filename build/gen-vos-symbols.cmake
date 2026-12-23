@@ -3,9 +3,9 @@
 
 # Generates DEBIAN/symbols for the vos package, run by packages.cmake.
 
-if(NOT DEFINED VOS_ABI_VERSION OR NOT DEFINED OUTPUT OR NOT DEFINED LIBS)
+if(NOT DEFINED VOS_ABI_VERSION OR NOT DEFINED VOS_ABI_TOKEN OR NOT DEFINED OUTPUT OR NOT DEFINED LIBS)
 	message(FATAL_ERROR
-		"gen-vos-symbols: VOS_ABI_VERSION, OUTPUT and LIBS are required")
+		"gen-vos-symbols: VOS_ABI_VERSION, VOS_ABI_TOKEN, OUTPUT and LIBS are required")
 endif()
 
 # LIBS is a @-joined list of library paths.
@@ -55,7 +55,7 @@ foreach(_lib IN LISTS _libs)
 	list(REMOVE_DUPLICATES _names)
 	list(SORT _names)
 
-	string(APPEND _content "${_soname} vos #MINVER#\n")
+	string(APPEND _content "${_soname} vos-abi-${VOS_ABI_TOKEN}, vos #MINVER#\n")
 	foreach(_name IN LISTS _names)
 		string(APPEND _content " ${_name} ${VOS_ABI_VERSION}\n")
 	endforeach()

@@ -155,8 +155,10 @@ endif()
 # Two DEB components: runtime -> vos.deb (OS image), dev -> vos-dev.deb
 # (public headers, link libraries, vos.pc).
 
-# Bump on any library ABI break.
+# Bump both on any library ABI break. Ports built against this vos depend
+# on vos-abi-<VOS_ABI_TOKEN>, which only a vos of the same ABI provides.
 set(VOS_ABI_VERSION "0.6.3")
+set(VOS_ABI_TOKEN "2")
 
 # Shared kits only, SYSTEM_LIBS also lists static archives.
 set(_vos_abi_libs "")
@@ -179,6 +181,7 @@ set(_vos_symbols "${CMAKE_BINARY_DIR}/vos-debian/symbols")
 add_custom_command(OUTPUT "${_vos_symbols}"
 	COMMAND ${CMAKE_COMMAND}
 		"-DVOS_ABI_VERSION=${VOS_ABI_VERSION}"
+		"-DVOS_ABI_TOKEN=${VOS_ABI_TOKEN}"
 		"-DOUTPUT=${_vos_symbols}"
 		"-DLIBS=$<JOIN:${_vos_abi_libfiles},@>"
 		-P "${CMAKE_CURRENT_SOURCE_DIR}/build/gen-vos-symbols.cmake"
@@ -300,6 +303,7 @@ if(VOS_PKG_REV AND _vos_nexus_project AND _vos_nexus_epoch)
 endif()
 message(STATUS "VOS nexus dependency: ${_vos_nexus_dep}")
 
+set(CPACK_DEBIAN_RUNTIME_PACKAGE_PROVIDES "vos-abi-${VOS_ABI_TOKEN}")
 set(CPACK_DEBIAN_RUNTIME_PACKAGE_DEPENDS
 	"${CORE_DEPS}, vos-data (= ${_vos_runtime_version}), vos-archive (>= ${_vos_runtime_version}), ${_vos_nexus_dep}, unzip, ${_vos_kernel_dep}")
 

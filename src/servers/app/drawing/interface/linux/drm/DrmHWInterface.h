@@ -578,6 +578,12 @@ private:
 			void				_EventThreadMain();
 			void				_RestoreDisplay();
 			void				_RepaintAfterDPMS();
+			status_t			_WriteDPMS(uint32 state);
+			bool				_SetDPMSAtomic(uint32 state);
+			void				_QuiesceForDPMS(uint32 state,
+									std::vector<uint32>* savedOutputs);
+			void				_RestoreAfterDPMSFailure(uint32 previous,
+									const std::vector<uint32>& savedOutputs);
 			void				_HandleHotplug();
 			bool				_RescanConnectors();
 			bool				_CheckResume();

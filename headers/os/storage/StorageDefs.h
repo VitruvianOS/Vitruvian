@@ -14,7 +14,7 @@
 
 /* Limits */
 #define B_DEV_NAME_LENGTH		128
-#define B_FILE_NAME_LENGTH		NAME_MAX
+#define B_FILE_NAME_LENGTH		(NAME_MAX + 1)	/* includes the NUL */
 #define B_PATH_NAME_LENGTH		PATH_MAX
 #define B_ATTR_NAME_LENGTH		XATTR_NAME_MAX
 #define B_MIME_TYPE_LENGTH		(B_ATTR_NAME_LENGTH - 15)

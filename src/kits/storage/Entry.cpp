@@ -581,9 +581,8 @@ BEntry::GetName(char* buffer) const
 	if (buffer == NULL)
 		return B_BAD_VALUE;
 
-	// API requires caller to provide at least B_FILE_NAME_LENGTH+1 bytes;
-	// use strlcpy as a safety net against oversized names.
-	strlcpy(buffer, fName, B_FILE_NAME_LENGTH + 1);
+	// The caller provides at least B_FILE_NAME_LENGTH bytes.
+	strlcpy(buffer, fName, B_FILE_NAME_LENGTH);
 	return B_OK;
 }
 

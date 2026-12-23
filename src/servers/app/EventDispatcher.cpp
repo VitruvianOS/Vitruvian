@@ -18,6 +18,8 @@
 #include "OutputAddonManager.h"
 #include "ServerBitmap.h"
 
+#include <algorithm>
+
 #include <MessagePrivate.h>
 #include <MessengerPrivate.h>
 #include <ServerProtocol.h>
@@ -87,14 +89,17 @@ static const float kMouseTransitImportance = 1.0f;
 static const float kStandardImportance = 0.9f;
 static const float kListenerImportance = 0.8f;
 
-// Delivery deadline: 500 ms scaled by the importance factor. Standard
-// events (keys, buttons) wait without limit, the others are dropped so a
-// wedged client cannot freeze the dispatcher.
+// Delivery deadline: 500 ms scaled by the importance factor, 1 s for
+// standard events (keys, buttons). A client that misses a deadline is
+// wedged: it only gets events its port accepts without waiting until it
+// drains, so it cannot freeze the dispatcher.
+static const bigtime_t kStandardDeliveryTimeout = 1000000;
+
 static bigtime_t
 _deliveryTimeout(float importance)
 {
 	if (importance >= kStandardImportance)
-		return B_INFINITE_TIMEOUT;
+		return kStandardDeliveryTimeout;
 	return (bigtime_t)(500000 * importance);
 }
 
@@ -715,17 +720,22 @@ bool
 EventDispatcher::_SendMessage(BMessenger& messenger, BMessage* message,
 	float importance)
 {
-	// TODO: add failed messages to a queue, and start dropping them by importance
-	//	(and use the same mechanism in ServerWindow::SendMessageToClient())
+	port_id port = BMessenger::Private(messenger).Port();
+	std::vector<port_id>::iterator wedged
+		= std::find(fWedgedPorts.begin(), fWedgedPorts.end(), port);
+	bool isWedged = wedged != fWedgedPorts.end();
 
-	// Events below kStandardImportance are dropped on timeout.
 	status_t status = messenger.SendMessage(message, (BHandler*)NULL,
-		_deliveryTimeout(importance));
-	if (status == B_TIMED_OUT) {
+		isWedged ? 0 : _deliveryTimeout(importance));
+	if (status == B_TIMED_OUT || status == B_WOULD_BLOCK) {
 		ETRACE(("events: dropped '%.4s', target did not accept it in time\n",
 			(char*)&message->what));
+		if (!isWedged)
+			fWedgedPorts.push_back(port);
 		return true;
 	}
+	if (isWedged)
+		fWedgedPorts.erase(wedged);
 	if (status != B_OK) {
 		printf("EventDispatcher: failed to send message '%.4s' to target: %s\n",
 			(char*)&message->what, strerror(status));

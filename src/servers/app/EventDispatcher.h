@@ -158,6 +158,7 @@ class EventDispatcher : public BLocker {
 						fKeyboardFilter;
 
 		BObjectList<EventTarget> fTargets;
+		std::vector<port_id>	fWedgedPorts;
 
 		BMessage*		fNextLatestMouseMoved;
 		BPoint			fLastCursorPosition;

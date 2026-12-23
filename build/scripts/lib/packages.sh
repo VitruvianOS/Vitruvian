@@ -91,7 +91,7 @@ get_base_packages() {
                 " libsane1 libsane-common sane-utils sane-airscan ipp-usb libnss-mdns" \
                 " firmware-iwlwifi firmware-atheros firmware-realtek firmware-libertas firmware-brcm80211 firmware-misc-nonfree" \
                 " firmware-intel-graphics firmware-amd-graphics firmware-nvidia-graphics firmware-mediatek bluez-firmware" \
-                " firmware-sof-signed firmware-intel-sound firmware-cirrus intel-microcode amd64-microcode" \
+                " firmware-sof-signed firmware-intel-sound firmware-cirrus intel-microcode amd64-microcode cpio" \
                 " firmware-ti-connectivity firmware-intel-misc firmware-samsung firmware-siano firmware-zd1211 firmware-ath9k-htc firmware-carl9170" \
                 " libwpewebkit-2.0-1 libwpe-1.0-1 libwpebackend-fdo-1.0-1 libetpan20t64 libcurl3t64-gnutls" \
                 " gpsd" \

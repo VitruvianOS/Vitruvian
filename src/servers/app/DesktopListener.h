@@ -83,6 +83,7 @@ typedef DoublyLinkedList<DesktopListener> DesktopListenerDLList;
 class DesktopObservable {
 public:
 								DesktopObservable();
+								~DesktopObservable();
 
 			void				RegisterListener(DesktopListener* listener,
 									Desktop* desktop);

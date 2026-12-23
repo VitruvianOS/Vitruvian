@@ -255,6 +255,34 @@ endforeach()
 string(JOIN " | " _vos_kernel_dep ${_vos_kern_alts})
 message(STATUS "VOS kernel dependency: ${_vos_kernel_dep}")
 
+# Kernel series ceiling, set by CI to the newest series nexus builds on. apt
+# keeps the installed kernel metapackages within it until a build raises it.
+# Unset, vos-archive ships no ceiling (stable stays on its floor).
+set(VOS_KERNEL_SERIES "$ENV{VOS_KERNEL_SERIES}" CACHE STRING "Newest kernel series nexus builds on, e.g. 7.3; defaults to $VOS_KERNEL_SERIES")
+if(VOS_KERNEL_SERIES)
+	if(NOT VOS_KERNEL_SERIES MATCHES "^[0-9]+\\.[0-9]+$")
+		message(FATAL_ERROR "VOS_KERNEL_SERIES must be MAJOR.MINOR, got ${VOS_KERNEL_SERIES}")
+	endif()
+	set(_vos_kern_pin_pkgs "")
+	foreach(_vos_pkg IN LISTS _vos_kern_list)
+		string(REPLACE "linux-image-" "linux-headers-" _vos_hdr "${_vos_pkg}")
+		list(APPEND _vos_kern_pin_pkgs "${_vos_pkg}" "${_vos_hdr}")
+	endforeach()
+	string(JOIN " " _vos_kern_pin_pkgs ${_vos_kern_pin_pkgs})
+	file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/vitruvian-kernel.pref"
+"# Keeps the kernel on a series nexus is known to build on.
+Package: ${_vos_kern_pin_pkgs}
+Pin: version ${VOS_KERNEL_SERIES}.*
+Pin-Priority: 990
+")
+	install(FILES "${CMAKE_CURRENT_BINARY_DIR}/vitruvian-kernel.pref"
+		DESTINATION /etc/apt/preferences.d
+		COMPONENT archive)
+	message(STATUS "VOS kernel ceiling: ${VOS_KERNEL_SERIES} (${_vos_kern_pin_pkgs})")
+else()
+	file(REMOVE "${CMAKE_CURRENT_BINARY_DIR}/vitruvian-kernel.pref")
+endif()
+
 # nexus-dkms is versioned from the same build number, so vos pulls the
 # module source it was built against; apt then never upgrades one alone.
 set(_vos_nexus_dep "nexus-dkms")

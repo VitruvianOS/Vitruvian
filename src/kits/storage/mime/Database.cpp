@@ -183,6 +183,12 @@ Database::Delete(const char *type)
 	if (status == B_OK) {
 		// Notify the installed types database
 		fInstalledTypes.RemoveType(type);
+		// Drop the cached rule and extensions unless another location still
+		// provides the type
+		if (!fLocation->IsInstalled(type)) {
+			fSnifferRules.DeleteSnifferRule(type);
+			fAssociatedTypes.DeleteFileExtensions(type);
+		}
 		// Notify the supporting apps database
 		fSupportingApps.DeleteSupportedTypes(type, true);
 		// Notify the monitor service

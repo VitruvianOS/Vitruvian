@@ -1,8 +1,14 @@
 # Our rebuilds of Debian libraries must win over Debian's, including a
 # Debian +ds-2, +deb13u1 or +b1 that sorts higher: priority decides before the
-# version does. Only this origin is pinned, never the Debian base. 990, not
+# version does. Only our repository is pinned, never the Debian base. 990, not
 # above 1000: a priority over 1000 makes apt downgrade a package to this
 # origin's version, which would overwrite a newer locally built vos.
 Package: *
 Pin: release o=Vitruvian OS
+Pin-Priority: 990
+
+# The same repository matched by host, so the pin holds whatever Origin its
+# Release file carries.
+Package: *
+Pin: origin repo.v-os.dev
 Pin-Priority: 990

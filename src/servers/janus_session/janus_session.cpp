@@ -55,6 +55,7 @@ extern "C" {
 
 #include <LaunchDaemonDefs.h>
 #include <MessengerPrivate.h>
+#include <NexusNamespace.h>
 #include <RegistrarDefs.h>
 #include <syscalls.h>
 
@@ -348,6 +349,11 @@ static pthread_mutex_t sPendingLock = PTHREAD_MUTEX_INITIALIZER;
 static const bigtime_t kLaunchReadinessTimeoutUsec = 10 * 1000000LL;
 
 static port_id sLaunchPort = -1;
+
+// JANUS_SESSION_NS=1 runs session apps in a child port namespace of this
+// one, created at login. Off by default.
+static bool sSessionNs = false;
+static nexus_ns_token sSessionNsToken;
 static char    sLaunchPortName[64] = "";
 
 // libseat's logind backend drives an sd_bus connection that is not
@@ -859,6 +865,11 @@ launch_fanout_server(const KnownServer* ks, port_id replyPort, int32 replyToken,
 		if (chdir(sUserHome) != 0) {
 			fprintf(stderr, "janus_session: chdir(%s) for %s: %s\n",
 				sUserHome, name, strerror(errno));
+		}
+
+		if (sSessionNs && _kern_ns_join(&sSessionNsToken) != B_OK) {
+			fprintf(stderr, "janus_session: ns join for %s failed\n", name);
+			_exit(126);
 		}
 
 		execl(path, name, NULL);
@@ -2856,6 +2867,14 @@ main(int argc, char** argv)
 	apply_session_proxy_env();
 	x_session_setup();
 
+	const char* nsOption = getenv("JANUS_SESSION_NS");
+	if (nsOption != NULL && nsOption[0] == '1') {
+		if (_kern_ns_create(&sSessionNsToken, NULL) == B_OK)
+			sSessionNs = true;
+		else
+			fprintf(stderr, "janus_session: ns create failed; flat\n");
+	}
+
 	sSeatWakeFd = eventfd(0, EFD_CLOEXEC | EFD_NONBLOCK);
 	if (sSeatWakeFd < 0)
 		fprintf(stderr, "janus_session: eventfd: %s\n", strerror(errno));
@@ -2870,6 +2889,7 @@ main(int argc, char** argv)
 		fprintf(stderr, "janus_session: create_port failed: %s\n", strerror(errno));
 		teardown_and_exit();
 	}
+	_kern_port_set_visible(sLaunchPort, 1);
 
 	{
 		thread_id t = spawn_thread(launch_daemon_thread, "janus_session:launch",

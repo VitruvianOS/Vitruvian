@@ -16,8 +16,6 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <signal.h>
-#include <stdio.h>
-#include <string.h>
 #include <syslog.h>
 #include <unistd.h>
 
@@ -176,44 +174,16 @@ AppServer::MessageReceived(BMessage* message)
 			} else {
 				desktop = _FindDesktop(userID, targetScreen);
 				if (desktop == NULL) {
-					// Say who asked: a second desktop can never get screens
-					// (the first one owns them), so this connection fails.
-					{
-						char comm[64] = "?";
-						const team_id askTeam = message->ReturnAddress().Team();
-						char path[48];
-						snprintf(path, sizeof(path), "/proc/%d/comm",
-							(int)askTeam);
-						if (FILE* f = fopen(path, "r")) {
-							if (fgets(comm, sizeof(comm), f) != NULL)
-								comm[strcspn(comm, "\n")] = '\0';
-							fclose(f);
-						}
-						syslog(LOG_WARNING, "AS_GET_DESKTOP: no desktop for "
-							"user %" B_PRId32 " target '%s' (asked by team %d "
-							"'%s', sender uid %u); existing desktops: %d\n",
-							userID, targetScreen != NULL ? targetScreen : "(none)",
-							(int)askTeam, comm, (unsigned)senderUid,
-							(int)fDesktops.CountItems());
-						for (int32 i = 0; i < fDesktops.CountItems(); i++) {
-							Desktop* d = fDesktops.ItemAt(i);
-							syslog(LOG_WARNING, "  desktop %d: user %u target "
-								"'%s'\n", (int)i, (unsigned)d->UserID(),
-								d->TargetScreen() != NULL ? d->TargetScreen()
-									: "(none)");
-						}
-					}
 					// we need to create a new desktop object for this user
 					// TODO: test if the user exists on the system
 					// TODO: maybe have a separate AS_START_DESKTOP_SESSION for
 					// authorizing the user
+					// A session's app_server serves its own user only: a
+					// desktop for another user would take the screens.
 					if (serverUid != 0 && userID != (int32)serverUid) {
-						// This app_server belongs to one user's session. A program of another user (mimeset, run as
-						// root at the first login, asked before the session's own programs on a fresh profile) must not
-						// take the screens with a desktop of its own: the first desktop owns them, and the session's
-						// own programs were then refused (empty desktop, no Deskbar or Tracker).
-						syslog(LOG_WARNING, "AS_GET_DESKTOP: not creating a desktop for user %" B_PRId32
-							" in the session of user %u\n", userID, (unsigned)serverUid);
+						syslog(LOG_WARNING, "AS_GET_DESKTOP: refusing a desktop "
+							"for user %" B_PRId32 " (server uid %u)\n", userID,
+							(unsigned)serverUid);
 					} else
 						desktop = _CreateDesktop(userID, targetScreen);
 				}

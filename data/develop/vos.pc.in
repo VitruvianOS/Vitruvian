@@ -1,0 +1,5 @@
+Name: vos
+Description: V\OS development headers
+Version: @PROJECT_VERSION@
+Cflags: @VOS_PC_CFLAGS@
+Libs:

@@ -281,6 +281,14 @@ ImageIncludeFile("data/bin/welcome" "/bin")
 install(FILES data/develop/makefile-engine DESTINATION /system/develop/etc COMPONENT dev)
 install(FILES data/develop/makefile-engine DESTINATION /etc COMPONENT dev)
 install(FILES data/develop/vos.specs DESTINATION /etc COMPONENT dev)
+
+# vos.pc is generated from vos.specs so both carry the same include list.
+file(STRINGS ${CMAKE_CURRENT_SOURCE_DIR}/data/develop/vos.specs _VOS_SPECS)
+list(JOIN _VOS_SPECS " " VOS_PC_CFLAGS)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/data/develop/vos.specs)
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/data/develop/vos.pc.in ${CMAKE_BINARY_DIR}/vos.pc @ONLY)
+install(FILES ${CMAKE_BINARY_DIR}/vos.pc
+	DESTINATION /usr/share/pkgconfig COMPONENT dev)
 install(FILES
 	data/develop/linkcompat/libbnetapi.so
 	data/develop/linkcompat/libcolumnlistview.so

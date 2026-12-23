@@ -401,6 +401,8 @@ StackAndTile::WindowWorkspacesChanged(Window* window, uint32 workspaces)
 		if (area->WindowList().HasItem(satWindow))
 			continue;
 		SATWindow* topWindow = area->TopWindow();
+		if (topWindow == NULL || topWindow->GetWindow() == NULL)
+			continue;
 		desktop->SetWindowWorkspaces(topWindow->GetWindow(), workspaces);
 	}
 }

@@ -9,6 +9,28 @@
 
 #include "DesktopListener.h"
 
+#include <map>
+
+#include <pthread.h>
+#include <syslog.h>
+
+
+// A DesktopListener has a single link, so it can be in only one desktop's list at a time. A decorator add-on makes its
+// listeners once, and every Desktop registers them: the second desktop put the same listener into its list too, which
+// overwrote the links of the first list. Walking either list then ended in the wrong list or in freed memory (app_server
+// crashed in NotifyMouseMoved, NotifyMouseEvent, NotifyWindowWorkspacesChanged ... on fresh installs). Which list a
+// listener is in is kept here, so a layout of DesktopListener (compiled into the decorator add-ons) stays as it is.
+typedef std::map<DesktopListener*, DesktopObservable*> ListenerOwners;
+
+static pthread_mutex_t sOwnersLock = PTHREAD_MUTEX_INITIALIZER;
+
+static ListenerOwners&
+Owners()
+{
+	static ListenerOwners* owners = new ListenerOwners;
+	return *owners;
+}
+
 
 DesktopListener::~DesktopListener()
 {
@@ -24,9 +46,42 @@ DesktopObservable::DesktopObservable()
 }
 
 
+DesktopObservable::~DesktopObservable()
+{
+	pthread_mutex_lock(&sOwnersLock);
+	ListenerOwners& owners = Owners();
+	for (ListenerOwners::iterator it = owners.begin(); it != owners.end();) {
+		if (it->second == this)
+			owners.erase(it++);
+		else
+			++it;
+	}
+	pthread_mutex_unlock(&sOwnersLock);
+}
+
+
 void
 DesktopObservable::RegisterListener(DesktopListener* listener, Desktop* desktop)
 {
+	pthread_mutex_lock(&sOwnersLock);
+	ListenerOwners& owners = Owners();
+	ListenerOwners::iterator found = owners.find(listener);
+	if (found != owners.end()) {
+		// already in a list: this one (nothing to do) or another desktop's (this desktop goes without it)
+		if (found->second != this) {
+			static bool reported = false;
+			if (!reported) {
+				reported = true;
+				syslog(LOG_WARNING, "app_server: desktop listener %d is in another desktop's list already, "
+					"not shared", (int)listener->Identifier());
+			}
+		}
+		pthread_mutex_unlock(&sOwnersLock);
+		return;
+	}
+	owners[listener] = this;
+	pthread_mutex_unlock(&sOwnersLock);
+
 	fDesktopListenerList.Add(listener);
 	listener->ListenerRegistered(desktop);
 }
@@ -35,6 +90,17 @@ DesktopObservable::RegisterListener(DesktopListener* listener, Desktop* desktop)
 void
 DesktopObservable::UnregisterListener(DesktopListener* listener)
 {
+	pthread_mutex_lock(&sOwnersLock);
+	ListenerOwners& owners = Owners();
+	ListenerOwners::iterator found = owners.find(listener);
+	if (found == owners.end() || found->second != this) {
+		// not in this desktop's list: Remove() on it would damage the list it is in
+		pthread_mutex_unlock(&sOwnersLock);
+		return;
+	}
+	owners.erase(found);
+	pthread_mutex_unlock(&sOwnersLock);
+
 	fDesktopListenerList.Remove(listener);
 	listener->ListenerUnregistered();
 }

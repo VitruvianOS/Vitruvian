@@ -53,6 +53,7 @@
 #include <PortLink.h>
 #include <ShapePrivate.h>
 #include <ServerProtocolStructs.h>
+#include <NexusNamespace.h>
 #include <StackOrHeapArray.h>
 #include <ViewPrivate.h>
 #include <WindowInfo.h>
@@ -282,6 +283,7 @@ ServerWindow::Init(BRect frame, window_look look, window_feel feel,
 	fMessagePort = create_port(100, fTitle);
 	if (fMessagePort < B_OK)
 		return fMessagePort;
+	_kern_port_set_visible(fMessagePort, 1);
 
 	fLink.SetSenderPort(fClientReplyPort);
 	fLink.SetReceiverPort(fMessagePort);

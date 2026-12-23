@@ -68,6 +68,7 @@
 #include "ServerPicture.h"
 #include "ServerTokenSpace.h"
 #include "ServerWindow.h"
+#include <NexusNamespace.h>
 #include <SwapChain.h>
 #include "Window.h"
 
@@ -149,6 +150,7 @@ ServerApp::ServerApp(Desktop* desktop, port_id clientReplyPort,
 	fMessagePort = create_port(DEFAULT_MONITOR_PORT_SIZE, name);
 	if (fMessagePort < B_OK)
 		return;
+	_kern_port_set_visible(fMessagePort, 1);
 
 	fLink.SetSenderPort(fClientReplyPort);
 	fLink.SetReceiverPort(fMessagePort);

@@ -77,6 +77,7 @@
 
 #include <LaunchDaemonDefs.h>
 #include <kernel/util/KMessage.h>
+#include <NexusNamespace.h>
 #include <PanelOrientationTransform.h>
 
 #if TEST_MODE
@@ -529,6 +530,7 @@ Desktop::Desktop(uid_t userID, const char* targetScreen)
 	fMessagePort = create_port(DEFAULT_MONITOR_PORT_SIZE, name);
 	if (fMessagePort < B_OK)
 		return;
+	_kern_port_set_visible(fMessagePort, 1);
 
 	fLink.SetReceiverPort(fMessagePort);
 

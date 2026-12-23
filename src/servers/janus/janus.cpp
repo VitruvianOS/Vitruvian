@@ -44,6 +44,7 @@ extern "C" {
 #include <kernel/util/KMessage.h>
 
 #include <LaunchDaemonDefs.h>
+#include <NexusNamespace.h>
 #include <RegistrarDefs.h>
 #include <syscalls.h>
 
@@ -2013,6 +2014,7 @@ init_launch_daemon_port()
 			strerror(errno));
 		return false;
 	}
+	_kern_port_set_visible(sLaunchPort, 1);
 
 	thread_id t = spawn_thread(launch_daemon_thread, "janus:launch_daemon",
 		B_NORMAL_PRIORITY, NULL);

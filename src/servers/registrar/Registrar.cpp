@@ -35,6 +35,7 @@
 #include <system_info.h>
 
 #include <kernel/util/KMessage.h>
+#include <NexusNamespace.h>
 
 
 #include "AuthenticationManager.h"
@@ -133,6 +134,8 @@ Registrar::Registrar(status_t* _error)
 	fBatteryActed(false)
 {
 	FUNCTION_START();
+
+	_kern_port_set_visible(find_port(B_REGISTRAR_PORT_NAME), 1);
 
 	set_thread_priority(find_thread(NULL), B_NORMAL_PRIORITY + 1);
 }

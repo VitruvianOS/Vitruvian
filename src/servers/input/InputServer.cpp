@@ -43,6 +43,7 @@
 #include "SystemKeymap.h"
 	// this is an automatically generated file
 
+#include <NexusNamespace.h>
 #include <ServerProtocol.h>
 
 using std::nothrow;
@@ -458,6 +459,7 @@ InputServer::_AcquireInput(BMessage& message, BMessage& reply)
 		_ReleaseInput(&message);
 		return fAppServerPort;
 	}
+	_kern_port_set_visible(fAppServerPort, 1);
 
 	reply.AddBool("has keyboard", true);
 	reply.AddBool("has mouse", true);

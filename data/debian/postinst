@@ -269,3 +269,9 @@ fi
 
 # Renamed to 15_vos; a kept copy would list every entry twice.
 rm -f /etc/grub.d/40_vos
+
+# An upgrade under a running session takes effect at the next boot.
+if [ "$1" = configure ] && [ -n "$2" ]; then
+    touch /run/reboot-required 2>/dev/null || true
+    echo vos >> /run/reboot-required.pkgs 2>/dev/null || true
+fi

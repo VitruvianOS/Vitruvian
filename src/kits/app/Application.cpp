@@ -37,6 +37,8 @@
 #include <Window.h>
 
 #include <AppMisc.h>
+#include <DebuggerPrivate.h>
+#include <Server.h>
 #include <AppServerLink.h>
 #include <AutoLocker.h>
 #include <BitmapPrivate.h>
@@ -372,6 +374,9 @@ BApplication::_InitData(const char* signature, bool initGUI, status_t* _error,
 	// check whether there exists already an application
 	if (be_app != NULL)
 		debugger("2 BApplication objects were created. Only one is allowed.");
+
+	// servers never open a crash Terminal
+	__set_gui_app(initGUI && dynamic_cast<BServer*>(this) == NULL);
 
 	fServerLink = new BPrivate::PortLink(-1, -1);
 	fServerAllocator = NULL;

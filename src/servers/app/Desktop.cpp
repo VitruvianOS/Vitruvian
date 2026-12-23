@@ -535,10 +535,7 @@ Desktop::Desktop(uid_t userID, const char* targetScreen)
 	// register listeners
 	RegisterListener(&fStackAndTile);
 
-	const DesktopListenerList& newListeners
-		= gDecorManager.GetDesktopListeners();
-	for (int i = 0; i < newListeners.CountItems(); i++)
- 		RegisterListener(newListeners.ItemAt(i));
+	_RegisterDecorListeners();
 }
 
 
@@ -560,6 +557,8 @@ Desktop::~Desktop()
 		delete_sem(fScreenChangeWakeup);
 	}
 
+	_UnregisterDecorListeners();
+
 	delete fPowerManager;
 	delete_area(fSharedReadOnlyArea);
 	delete_port(fMessagePort);
@@ -572,6 +571,24 @@ void
 Desktop::RegisterListener(DesktopListener* listener)
 {
 	DesktopObservable::RegisterListener(listener, this);
+}
+
+
+void
+Desktop::_RegisterDecorListeners()
+{
+	gDecorManager.AllocateDesktopListeners(this, fDecorListeners);
+	for (int i = 0; i < fDecorListeners.CountItems(); i++)
+		RegisterListener(fDecorListeners.ItemAt(i));
+}
+
+
+void
+Desktop::_UnregisterDecorListeners()
+{
+	for (int i = 0; i < fDecorListeners.CountItems(); i++)
+		UnregisterListener(fDecorListeners.ItemAt(i));
+	fDecorListeners.MakeEmpty();
 }
 
 
@@ -3534,12 +3551,7 @@ Desktop::ReloadDecor(DecorAddOn* oldDecor)
 
 	bool returnValue = true;
 
-	if (oldDecor != NULL) {
-		const DesktopListenerList* oldListeners
-			= &oldDecor->GetDesktopListeners();
-		for (int i = 0; i < oldListeners->CountItems(); i++)
-			UnregisterListener(oldListeners->ItemAt(i));
-	}
+	_UnregisterDecorListeners();
 
 	for (Window* window = fAllWindows.FirstWindow(); window != NULL;
 			window = window->NextWindow(kAllWindowList)) {
@@ -3558,11 +3570,7 @@ Desktop::ReloadDecor(DecorAddOn* oldDecor)
 		RebuildAndRedrawAfterWindowChange(window, border);
 	}
 
-	// register new listeners
-	const DesktopListenerList& newListeners
-		= gDecorManager.GetDesktopListeners();
-	for (int i = 0; i < newListeners.CountItems(); i++)
- 		RegisterListener(newListeners.ItemAt(i));
+	_RegisterDecorListeners();
 
  	return returnValue;
 }

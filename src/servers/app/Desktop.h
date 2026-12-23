@@ -35,6 +35,7 @@
 #include "CursorManager.h"
 #include "DelayedMessage.h"
 #include "DesktopListener.h"
+#include "DecorManager.h"
 #include "DesktopSettings.h"
 #include "DisplayChangeTracker.h"
 #include "EventDispatcher.h"
@@ -372,6 +373,8 @@ private:
 
 			void				_LaunchInputServer();
 			void				_GetLooperName(char* name, size_t size);
+			void				_RegisterDecorListeners();
+			void				_UnregisterDecorListeners();
 			void				_PrepareQuit();
 			void				_DispatchMessage(int32 code,
 									BPrivate::LinkReceiver &link);
@@ -524,6 +527,7 @@ private:
 			Window*				fBack;
 
 			StackAndTile		fStackAndTile;
+			DesktopListenerList	fDecorListeners;
 
 			BMessage			fPendingColors;
 

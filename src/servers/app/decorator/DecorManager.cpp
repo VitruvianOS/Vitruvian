@@ -89,10 +89,10 @@ DecorAddOn::AllocateWindowBehaviour(Window* window)
 }
 
 
-const DesktopListenerList&
-DecorAddOn::GetDesktopListeners()
+void
+DecorAddOn::AllocateDesktopListeners(Desktop* desktop,
+	DesktopListenerList& listeners)
 {
-	return fDesktopListeners;
 }
 
 
@@ -223,10 +223,11 @@ DecorManager::PreviewDecorator(BString path, Window* window)
 }
 
 
-const DesktopListenerList&
-DecorManager::GetDesktopListeners()
+void
+DecorManager::AllocateDesktopListeners(Desktop* desktop,
+	DesktopListenerList& listeners)
 {
-	return fCurrentDecor->GetDesktopListeners();
+	fCurrentDecor->AllocateDesktopListeners(desktop, listeners);
 }
 
 

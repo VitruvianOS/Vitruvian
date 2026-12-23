@@ -519,16 +519,16 @@ VirtualDirectoryManager::TranslateDirectoryEntry(
 		// the subdirectories.
 		const entry_ref& rootEntryRef
 			= parentInfo->Root()->Info()->DefinitionFileEntryRef();
+		// The root is named by path: the ids in an entry_ref are only
+		// meaningful inside this process.
 		BString definitionFileContent;
+		BPath rootPath(&rootEntryRef);
 		definitionFileContent.SetToFormat(
 			"root {\n"
-			"  device %" B_PRIdDEV "\n"
-			"  directory %" B_PRIdINO "\n"
-			"  name \"%s\"\n"
+			"  path \"%s\"\n"
 			"}\n"
 			"subdir \"%s\"\n",
-			rootEntryRef.vdevice(), rootEntryRef.vdirectory(), rootEntryRef.name,
-			info->Path().String());
+			rootPath.Path(), info->Path().String());
 		// failure is not nice, but not mission critical for this application
 		if (!definitionFileContent.IsEmpty()) {
 			definitionFile.WriteAt(0,
@@ -812,6 +812,14 @@ VirtualDirectoryManager::_ReadSubDirectoryDefinitionFileInfo(
 	BDriverParameter rootParameter;
 	if (!driverSettings.FindParameter("root", &rootParameter))
 		return B_BAD_DATA;
+
+	const char* rootPath = rootParameter.GetParameterValue("path");
+	if (rootPath != NULL && rootPath[0] != '\0') {
+		if (get_ref_for_path(rootPath, &_rootDefinitionFileEntryRef) != B_OK)
+			return B_ENTRY_NOT_FOUND;
+		_subDirPath = subDirPath;
+		return _subDirPath.IsEmpty() ? B_NO_MEMORY : B_OK;
+	}
 
 	const char* name = rootParameter.GetParameterValue("name");
 	dev_t device = rootParameter.GetInt32ParameterValue("device", -1, -1);

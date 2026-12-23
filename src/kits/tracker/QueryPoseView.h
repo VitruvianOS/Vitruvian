@@ -55,8 +55,6 @@ public:
 
 	virtual void MessageReceived(BMessage* message);
 
-	virtual void AdoptSystemColors();
-	virtual bool HasSystemColors() const;
 
 	virtual bool IsQueryView() const;
 

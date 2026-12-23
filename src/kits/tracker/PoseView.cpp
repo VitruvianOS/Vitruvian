@@ -395,7 +395,7 @@ BPoseView::InitCommon()
 void
 BPoseView::AdoptSystemColors()
 {
-	if (!TargetVolumeIsReadOnly())
+	if (!_ShowsReadOnlyTint())
 		SetViewUIColor(B_DOCUMENT_BACKGROUND_COLOR);
 	else
 		SetViewUIColor(B_DOCUMENT_BACKGROUND_COLOR, ReadOnlyTint(B_DOCUMENT_BACKGROUND_COLOR));
@@ -9396,6 +9396,17 @@ BPoseView::AddRemovePoseFromSelection(BPose* pose, int32 index, bool select)
 
 
 bool
+BPoseView::_ShowsReadOnlyTint() const
+{
+	Model* target = TargetModel();
+	if (target->IsQuery() || target->IsQueryTemplate() || target->IsVirtualDirectory())
+		return false;
+
+	return TargetVolumeIsReadOnly();
+}
+
+
+bool
 BPoseView::SelectedVolumeIsReadOnly() const
 {
 	BVolume volume;
@@ -9816,7 +9827,7 @@ BPoseView::ColumnRedraw(BRect updateRect)
 	updateRegion.Set(updateRect);
 	ConstrainClippingRegion(&updateRegion);
 	offscreenView->SetDrawingMode(B_OP_COPY);
-	if (!TargetVolumeIsReadOnly())
+	if (!_ShowsReadOnlyTint())
 		offscreenView->SetLowUIColor(LowUIColor());
 	else
 		offscreenView->SetLowUIColor(LowUIColor(), ReadOnlyTint(LowUIColor()));

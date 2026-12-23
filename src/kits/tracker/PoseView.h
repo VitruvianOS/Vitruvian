@@ -498,6 +498,7 @@ protected:
 	ExtendedPoseInfo* ReadExtendedPoseInfo(Model*);
 
 	void _CheckPoseSortOrder(PoseList* list, BPose*, int32 index);
+	bool _ShowsReadOnlyTint() const;
 
 	// pose creation
 	BPose* EntryCreated(const node_ref*, const node_ref*, const char*,

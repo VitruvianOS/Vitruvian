@@ -28,10 +28,7 @@ public:
 
 protected:
 	virtual	void				AttachedToWindow();
-	virtual	void				RestoreState(AttributeStreamNode* node);
-	virtual	void				RestoreState(const BMessage& message);
 	virtual	void				SavePoseLocations(BRect* frameIfDesktop = NULL);
-	virtual	void				SetViewMode(uint32 newMode);
 	virtual	EntryListBase*		InitDirentIterator(const entry_ref* ref);
 
 	virtual	void				StartWatching();

@@ -31,7 +31,7 @@ namespace BPrivate {
 
 VirtualDirectoryPoseView::VirtualDirectoryPoseView(Model* model)
 	:
-	BPoseView(model, kListMode),
+	BPoseView(model, kIconMode),
 	fDirectoryPaths(),
 	fRootDefinitionFileRef(-1, -1),
 	fFileChangeTime(-1),
@@ -68,8 +68,6 @@ VirtualDirectoryPoseView::MessageReceived(BMessage* message)
 		case kCutMoreSelectionToClipboard:
 		case kDeleteSelection:
 		case kDuplicateSelection:
-		case kIconMode:
-		case kMiniIconMode:
 		case kMoveSelectionToTrash:
 		case kNewEntryFromTemplate:
 		case kNewFolder:
@@ -91,29 +89,7 @@ VirtualDirectoryPoseView::AttachedToWindow()
 
 
 void
-VirtualDirectoryPoseView::RestoreState(AttributeStreamNode* node)
-{
-	_inherited::RestoreState(node);
-	fViewState->SetViewMode(kListMode);
-}
-
-
-void
-VirtualDirectoryPoseView::RestoreState(const BMessage& message)
-{
-	_inherited::RestoreState(message);
-	fViewState->SetViewMode(kListMode);
-}
-
-
-void
 VirtualDirectoryPoseView::SavePoseLocations(BRect* frameIfDesktop)
-{
-}
-
-
-void
-VirtualDirectoryPoseView::SetViewMode(uint32 newMode)
 {
 }
 

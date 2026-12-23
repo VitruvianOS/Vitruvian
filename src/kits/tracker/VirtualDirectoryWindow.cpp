@@ -75,7 +75,7 @@ VirtualDirectoryWindow::VirtualDirectoryWindow(LockingList<BWindow>* windowList,
 void
 VirtualDirectoryWindow::CreatePoseView(Model* model)
 {
-	fPoseView = NewPoseView(model, kListMode);
+	fPoseView = NewPoseView(model, kIconMode);
 	if (fPoseView == NULL)
 		return;
 

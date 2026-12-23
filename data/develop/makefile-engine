@@ -6,12 +6,13 @@
 ## Supports Generic Makefile v2.6.
 ##   Probably works with Generic Makefile v2.0+, but support is not guaranteed.
 
+# Cross builds: make TARGET_ARCH=arm|arm64 SYSROOT=/path
 ifeq ($(TARGET_ARCH),arm)
-    CROSS_COMPILE ?= arm-linux-gnueabihf-
-    CPU = arm
+	CROSS_COMPILE ?= arm-linux-gnueabihf-
+	CPU = arm
 else ifeq ($(TARGET_ARCH),arm64)
 	CROSS_COMPILE ?= aarch64-linux-gnu-
-    CPU = arm64
+	CPU = arm64
 else
 	# Determine the CPU type
 	CPU=$(shell uname -m)
@@ -35,9 +36,19 @@ MIMESET	?= mimeset
 XRES	?= xres
 RESCOMP	?= rc
 LINKCATKEYS	?= linkcatkeys
-CC	= $(CROSS_COMPILE)gcc
-C++	= $(CROSS_COMPILE)g++
-LD	:= $(CROSS_COMPILE)gcc
+ifeq ($(origin CC), default)
+	CC := $(if $(CROSS_COMPILE),$(CROSS_COMPILE)gcc,$(CC))
+endif
+ifeq ($(origin CXX), default)
+	CXX := $(if $(CROSS_COMPILE),$(CROSS_COMPILE)g++,$(CXX))
+endif
+C++	?= $(CXX)
+ifeq ($(origin LD), default)
+	LD := $(CC)
+endif
+ifeq ($(origin AR), default)
+	AR := $(CROSS_COMPILE)ar
+endif
 SYSROOT ?=
 
 PKG_CONFIG ?= pkg-config
@@ -47,14 +58,17 @@ ifneq ($(strip $(SYSROOT)),)
   PKG_CONFIG_ENV += PKG_CONFIG_SYSROOT_DIR="$(SYSROOT)"
 endif
 
-VOS_CFLAGS := $(shell $(PKG_CONFIG_ENV) $(PKG_CONFIG) --cflags vos)
-VOS_LIBS   := $(shell $(PKG_CONFIG_ENV) $(PKG_CONFIG) --libs   vos)
+VOS_CFLAGS := $(shell $(PKG_CONFIG_ENV) $(PKG_CONFIG) --cflags vos 2>/dev/null)
+VOS_LIBS   := $(shell $(PKG_CONFIG_ENV) $(PKG_CONFIG) --libs   vos 2>/dev/null)
 
-ifeq ($(strip $(VOS_CFLAGS)$(VOS_LIBS)),)
-  $(warning pkg-config could not resolve the Vitruvian package. Set PKG_CONFIG_PATH (or install vos.pc into the default pkg-config search path).)
+# Without vos.pc, fall back to the include list in vos.specs.
+ifeq ($(strip $(VOS_CFLAGS)),)
+	VOS_CFLAGS := $(shell sed 's|^-I|-I$(SYSROOT)|' $(SYSROOT)/etc/vos.specs 2>/dev/null)
 endif
 
 CFLAGS += $(VOS_CFLAGS)
+CFLAGS += -include LinuxBuildCompatibility.h
+CFLAGS += -MMD -MP
 
 ifneq ($(filter SHARED STATIC, $(strip $(TYPE))), )
 	CFLAGS += -fPIC
@@ -95,9 +109,11 @@ endif
 
 # Architecture-specific flags for cross-compilation.
 ifeq ($(TARGET_ARCH),arm)
-	CFLAGS += -march=armv7ve+neon-vfpv4 -mtune=cortex-a7 -mfpu=neon-vfpv4 -mfloat-abi=hard
+	ARM_CFLAGS ?= -march=armv7ve+neon-vfpv4 -mtune=cortex-a7 -mfpu=neon-vfpv4 -mfloat-abi=hard
+	CFLAGS += $(ARM_CFLAGS)
 else ifeq ($(TARGET_ARCH),arm64)
-	CFLAGS += -march=armv8-a
+	ARM64_CFLAGS ?= -march=armv8-a
+	CFLAGS += $(ARM64_CFLAGS)
 endif
 
 
@@ -108,22 +124,12 @@ ifneq ($(SYSROOT),)
     LDFLAGS += --sysroot=$(SYSROOT)
 endif
 
-#ifneq ($(SYSROOT),)
-#	LDFLAGS += -L$(SYSROOT)/system/lib
-#else
-#	LDFLAGS += -L/system/lib
-#endif
-
 # Binary-type-specific linker flags.
 ifeq ($(strip $(TYPE)), APP)
-	LDFLAGS += -Xlinker -soname=_APP_ -rdynamic # -Wl,-rpath,/system/lib
+	LDFLAGS += -Xlinker -soname=_APP_ -rdynamic
 else
 ifeq ($(strip $(TYPE)), SHARED)
 	LDFLAGS += -shared -Xlinker -soname=$(NAME)
-else
-ifeq ($(CPU), x86_64)
-	LDFLAGS += -z max-page-size=0x1000
-endif
 endif
 endif
 
@@ -206,7 +212,7 @@ LDFLAGS += $(LINKER_FLAGS)
 # Use the archiving tools to create an an archive if we're building a static
 # library, otherwise use the linker.
 ifeq ($(strip $(TYPE)), STATIC)
-	BUILD_LINE = $(CROSS_COMPILE)ar -cru "$(TARGET)" $(OBJS)
+	BUILD_LINE = $(AR) -cru "$(TARGET)" $(OBJS)
 else
 	BUILD_LINE = $(LD) -o "$@" $(OBJS) $(LDFLAGS)
 endif
@@ -271,6 +277,9 @@ $(CATKEYS_DIR)::
 # Create the localization data directory if it doesn't exist.
 $(CATALOGS_DIR):: $(OBJ_DIR)
 	@[ -d $(CATALOGS_DIR) ] || mkdir $(CATALOGS_DIR) >/dev/null 2>&1
+
+# Header dependency files written by the compiler (-MMD).
+-include $(DEPENDS)
 
 # Rules to make the object files.
 $(OBJ_DIR)/%.o : %.c

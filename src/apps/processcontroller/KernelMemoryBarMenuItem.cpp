@@ -77,43 +77,36 @@ KernelMemoryBarMenuItem::DrawBar(bool force)
 	cadre.InsetBy(1, 1);
 	BRect r = cadre;
 
-	double grenze1 = cadre.left + (cadre.right - cadre.left)
-						* fCachedMemory / fPhysicalMemory;
-	double grenze2 = cadre.left + (cadre.right - cadre.left)
-						* fCommittedMemory / fPhysicalMemory;
+	// Committed memory excludes the page cache, so the cache is drawn
+	// after it rather than underneath it.
+	double width = cadre.right - cadre.left;
+	double grenze1 = cadre.left + width * fCommittedMemory / fPhysicalMemory;
+	double grenze2 = cadre.left + width
+		* (fCommittedMemory + fCachedMemory) / fPhysicalMemory;
 	if (grenze1 > cadre.right)
 		grenze1 = cadre.right;
 	if (grenze2 > cadre.right)
 		grenze2 = cadre.right;
+
 	r.right = grenze1;
-	if (!force)
-		r.left = fGrenze1;
+	if (r.left < r.right) {
+		if (selected)
+			menu->SetHighColor(tint_color(kLavender, B_HIGHLIGHT_BACKGROUND_TINT));
+		else
+			menu->SetHighColor(kLavender);
+		menu->FillRect(r);
+	}
+	r.left = grenze1;
+	r.right = grenze2;
 	if (r.left < r.right) {
 		if (selected)
 			menu->SetHighColor(gKernelColorSelected);
 		else
 			menu->SetHighColor(gKernelColor);
-		menu->FillRect (r);
-	}
-	r.left = grenze1;
-	r.right = grenze2;
-	if (!force) {
-		if (fGrenze2 > r.left && r.left >= fGrenze1)
-			r.left = fGrenze2;
-		if (fGrenze1 < r.right && r.right <= fGrenze2)
-			r.right = fGrenze1;
-	}
-	if (r.left < r.right) {
-		if (selected)
-			menu->SetHighColor(tint_color (kLavender, B_HIGHLIGHT_BACKGROUND_TINT));
-		else
-			menu->SetHighColor(kLavender);
-		menu->FillRect (r);
+		menu->FillRect(r);
 	}
 	r.left = grenze2;
 	r.right = cadre.right;
-	if (!force)
-		r.right = fGrenze2;
 	if (r.left < r.right) {
 		if (selected)
 			menu->SetHighColor(gWhiteSelected);

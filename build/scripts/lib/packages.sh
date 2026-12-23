@@ -21,6 +21,12 @@ get_kernel_package() {
     esac
 }
 
+# Headers metapackage matching the kernel image one. Installed systems keep it
+# so a kernel upgrade brings the headers nexus-dkms builds against.
+get_kernel_headers_package() {
+    get_kernel_package "$1" | sed 's/^linux-image-/linux-headers-/'
+}
+
 # Kernel images a system may carry. amd64 lists both flavours: the deb is
 # packed before the flavour is known.
 get_kernel_packages() {

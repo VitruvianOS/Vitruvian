@@ -238,6 +238,7 @@ $(nvidia_dkms_stage "$_nvidia_pkgs" '$_kver')
 
 # The root is a copy of the build chroot; drop its -dev packages, autoremove keeps what dkms needs.
 for _p in $_raw_dev_pkgs libpwquality-dev; do apt-mark auto \"\$_p\" >/dev/null 2>&1 || true; done
+apt-mark manual $(get_kernel_headers_package "$_arch") >/dev/null 2>&1 || true
 apt-get autoremove -y --purge
 
 depmod -v \"\$_kver\"
@@ -534,6 +535,7 @@ $(nvidia_dkms_stage "$_nvidia_pkgs" "$_imagekernelversion")
 # Purge the build-only -dev packages, and what earlier vos versions pulled in
 # (e.g. fonts-noto-extra); dkms keeps what it needs. bake build reinstalls them.
 for _p in $_iso_dev_pkgs libpwquality-dev; do apt-mark auto \"\$_p\" >/dev/null 2>&1 || true; done
+apt-mark manual $(get_kernel_headers_package "$_arch") >/dev/null 2>&1 || true
 apt-get autoremove -y --purge
 depmod -v $_imagekernelversion" || die "iso chroot bash-c failed (dpkg/kernel stage)"
     # /tmp is the bind-mounted build dir: keep the index out of it.

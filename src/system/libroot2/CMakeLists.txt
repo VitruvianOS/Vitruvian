@@ -5,6 +5,7 @@ target_sources(root PRIVATE
 	thread.cpp
 	rtkit.cpp
 	port.cpp
+	ns.cpp
 	sem.cpp
 	area.cpp
 

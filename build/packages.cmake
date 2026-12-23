@@ -255,8 +255,25 @@ endforeach()
 string(JOIN " | " _vos_kernel_dep ${_vos_kern_alts})
 message(STATUS "VOS kernel dependency: ${_vos_kernel_dep}")
 
+# nexus-dkms is versioned from the same build number, so vos pulls the
+# module source it was built against; apt then never upgrades one alone.
+set(_vos_nexus_dep "nexus-dkms")
+file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/src/system/kernel/nexus/nexus/CMakeLists.txt"
+	_vos_nexus_project REGEX "^project\\(nexus VERSION [0-9.]+")
+file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/src/system/kernel/nexus/nexus/CMakeLists.txt"
+	_vos_nexus_epoch REGEX "^set\\(NEXUS_PKG_EPOCH \"[0-9]+\"\\)")
+if(VOS_PKG_REV AND _vos_nexus_project AND _vos_nexus_epoch)
+	string(REGEX REPLACE "^project\\(nexus VERSION ([0-9.]+).*$" "\\1"
+		_vos_nexus_version "${_vos_nexus_project}")
+	string(REGEX REPLACE "^set\\(NEXUS_PKG_EPOCH \"([0-9]+)\"\\).*$" "\\1"
+		_vos_nexus_epoch "${_vos_nexus_epoch}")
+	set(_vos_nexus_dep
+		"nexus-dkms (>= ${_vos_nexus_epoch}:${_vos_nexus_version}+git${VOS_PKG_REV})")
+endif()
+message(STATUS "VOS nexus dependency: ${_vos_nexus_dep}")
+
 set(CPACK_DEBIAN_RUNTIME_PACKAGE_DEPENDS
-	"${CORE_DEPS}, vos-data (= ${_vos_runtime_version}), vos-archive, unzip, ${_vos_kernel_dep}")
+	"${CORE_DEPS}, vos-data (= ${_vos_runtime_version}), vos-archive (>= ${_vos_runtime_version}), ${_vos_nexus_dep}, unzip, ${_vos_kernel_dep}")
 
 set(CPACK_DEBIAN_DEV_PACKAGE_NAME "vos-dev")
 set(CPACK_DEBIAN_DEV_PACKAGE_DEPENDS "vos (= ${_vos_runtime_version})")
@@ -272,7 +289,8 @@ set(CPACK_DEBIAN_DATA_PACKAGE_DESCRIPTION
 # Live session grants: on every image, purged from installed systems.
 set(CPACK_DEBIAN_LIVE_PACKAGE_NAME "vos-live-session")
 set(CPACK_DEBIAN_LIVE_PACKAGE_ARCHITECTURE "all")
-set(CPACK_DEBIAN_LIVE_PACKAGE_DEPENDS "sudo, polkitd")
+set(CPACK_DEBIAN_LIVE_PACKAGE_DEPENDS
+	"vos (= ${_vos_runtime_version}), sudo, polkitd")
 set(CPACK_DEBIAN_LIVE_PACKAGE_REPLACES "vos-data (<< ${_vos_runtime_version})")
 set(CPACK_DEBIAN_LIVE_PACKAGE_BREAKS "vos-data (<< ${_vos_runtime_version})")
 set(CPACK_DEBIAN_LIVE_DESCRIPTION

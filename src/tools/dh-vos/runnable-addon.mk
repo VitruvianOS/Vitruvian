@@ -13,14 +13,23 @@
 DEB_HOST_ARCH ?= $(shell dpkg-architecture -qDEB_HOST_ARCH)
 INTERP_amd64 = /lib64/ld-linux-x86-64.so.2
 INTERP_arm64 = /lib/ld-linux-aarch64.so.1
+INTERP_armhf = /lib/ld-linux-armhf.so.3
 INTERP_riscv64 = /lib/ld-linux-riscv64-lp64d.so.1
+
+# Cross builds: CROSS_COMPILE picks the tools; an overridden CC wins, as in
+# the makefile engine.
+ifeq ($(origin CC),default)
+RUNNABLE_CC := $(if $(CROSS_COMPILE),$(CROSS_COMPILE)gcc,cc)
+else
+RUNNABLE_CC := $(CC)
+endif
 
 RUNNABLE_INTERP_O := $(CURDIR)/runnable_addon_interp.o
 RUNNABLE_LDFLAGS := -nostartfiles -Wl,-e,_start -Wl,-z,noexecstack \
 	$(RUNNABLE_INTERP_O) \
-	$(shell cc -print-file-name=crti.o) $(shell cc -print-file-name=Scrt1.o) \
-	$(shell cc -print-file-name=crtbeginS.o) \
-	$(shell cc -print-file-name=crtendS.o) $(shell cc -print-file-name=crtn.o)
+	$(shell $(RUNNABLE_CC) -print-file-name=crti.o) $(shell $(RUNNABLE_CC) -print-file-name=Scrt1.o) \
+	$(shell $(RUNNABLE_CC) -print-file-name=crtbeginS.o) \
+	$(shell $(RUNNABLE_CC) -print-file-name=crtendS.o) $(shell $(RUNNABLE_CC) -print-file-name=crtn.o)
 
 export DEB_CFLAGS_APPEND += -fPIC
 export DEB_CXXFLAGS_APPEND += -fPIC
@@ -32,7 +41,7 @@ runnable-addon-interp:
 	# ld emits PT_INTERP for a -shared link only from an input object.
 	printf '%s\n' '.section .interp,"a"' '.asciz "$(INTERP_$(DEB_HOST_ARCH))"' \
 		'.section .note.GNU-stack,"",%progbits' > runnable_addon_interp.S
-	cc -c runnable_addon_interp.S -o runnable_addon_interp.o
+	$(RUNNABLE_CC) -c runnable_addon_interp.S -o runnable_addon_interp.o
 
 runnable-addon-clean:
 	rm -f runnable_addon_interp.S runnable_addon_interp.o

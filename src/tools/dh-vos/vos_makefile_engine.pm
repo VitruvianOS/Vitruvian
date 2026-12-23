@@ -50,15 +50,17 @@ sub _interp_object {
 	chomp($arch);
 	my %interp = (
 		amd64 => "/lib64/ld-linux-x86-64.so.2",
+		armhf => "/lib/ld-linux-armhf.so.3",
 		arm64 => "/lib/ld-linux-aarch64.so.1",
 		riscv64 => "/lib/ld-linux-riscv64-lp64d.so.1");
 	my $path = $interp{$arch}
 		or die "Makefile-Engine: no interpreter for $arch\n";
+	my $cc = $ENV{CC} || ($ENV{CROSS_COMPILE} ? "$ENV{CROSS_COMPILE}gcc" : "cc");
 	$this->doit_in_sourcedir("sh", "-c",
 		'printf "%s\n" ".section .interp,\"a\"" ".asciz \"$1\"" '
 		. '".section .note.GNU-stack,\"\",%progbits" > runnable_addon_interp.S '
-		. '&& cc -c runnable_addon_interp.S -o runnable_addon_interp.o',
-		"sh", $path);
+		. '&& $2 -c runnable_addon_interp.S -o runnable_addon_interp.o',
+		"sh", $path, $cc);
 }
 
 # Legacy apps rely on libbe pulling in libroot and libm; Debian's ld does

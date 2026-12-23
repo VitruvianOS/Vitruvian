@@ -1,10 +1,10 @@
 # API Changes {#api-changes}
 
-Known differences between Vitruvian and the BeOS/Haiku APIs. Source-level compatibility is the goal; most applications compile and run unchanged. This page tracks the exceptions.
+Known differences between V\OS and the BeOS APIs. Source-level compatibility is the goal; most applications compile and run unchanged. This page tracks the exceptions.
 
 ## Images
 
-- `image_id` values are local to the application (not system-global as in Haiku).
+- `image_id` values are local to the application (not system-global as in the legacy API).
 
 ## Processes
 
@@ -13,7 +13,7 @@ Known differences between Vitruvian and the BeOS/Haiku APIs. Source-level compat
 ## Threads
 
 - `suspend_thread` is forbidden. Any application calling it will be killed.
-  Haiku spawns threads suspended; Vitruvian uses `pthread_create` which starts immediately. The run-state model differs.
+  The legacy API spawns threads suspended; V\OS uses `pthread_create` which starts immediately. The run-state model differs.
 
 ## Virtual references
 
@@ -27,7 +27,7 @@ Known differences between Vitruvian and the BeOS/Haiku APIs. Source-level compat
 
 ## Keycodes
 
-- Vitruvian uses **evdev keycodes** throughout, no Haiku/Linux translation layer.
+- V\OS uses **evdev keycodes** throughout, no legacy/Linux translation layer.
 - `B_KEY_DOWN` `"key"` field = `ev.code` (evdev keycode).
 - `B_F1_KEY`, `B_LEFT_ARROW`, `B_RETURN`, etc. are redefined to their evdev values.
 - Modifier mapping: xkb `Shift` → `B_SHIFT_KEY`, `Ctrl` → `B_CONTROL_KEY`, `Alt` → `B_COMMAND_KEY`.

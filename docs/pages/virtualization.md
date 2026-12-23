@@ -7,7 +7,7 @@ QEMU with KVM gives near-native performance on Linux hosts and is the primary te
 ### Linux
 
 ```bash
-sudo apt install qemu-system-x86 qemu-kvmi
+sudo apt install qemu-system-x86 qemu-kvm
 kvm-ok # Check that KVM is available
 ```
 

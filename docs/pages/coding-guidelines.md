@@ -1,6 +1,6 @@
 # Coding Guidelines {#coding-guidelines}
 
-Vitruvian inherits Haiku's coding conventions, which descend from the original BeOS API style. Consistency matters more than personal preference; when touching existing code, match the surrounding style.
+V\OS follows coding conventions that descend from the original BeOS API style. Consistency matters more than personal preference; when touching existing code, match the surrounding style.
 
 ## Indentation
 
@@ -83,7 +83,7 @@ Exception: when you genuinely want a local variable's lifetime constrained.
 
 `virtual` belongs in the class declaration in the header. The out-of-class definition does **not** repeat it.
 
-Don't use `override` in this codebase (it predates broad C++11 usage in Haiku).
+Don't use `override` in this codebase (the style predates broad C++11 usage).
 
 ## Naming
 
@@ -100,7 +100,7 @@ Don't use `override` in this codebase (it predates broad C++11 usage in Haiku).
 | Constants             | `kUpperCamelCase` | `kMaxListeners`      |
 | Macros                | `ALL_CAPS`        | `B_ENTRY_CREATED`    |
 
-Do not use `myMethod` or `my_method` for public Haiku API.
+Do not use `myMethod` or `my_method` for public API.
 
 ## Pointers and references
 

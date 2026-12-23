@@ -1,8 +1,8 @@
 # Building {#building}
 
-How to build Vitruvian from source. The build system produces a Debian package (`.deb`) that gets installed into a chroot and packaged as a bootable image. Two architectures are supported: **amd64** and **arm64**.
+How to build V\OS from source. The build system produces a Debian package (`.deb`) that gets installed into a chroot and packaged as a bootable image. Two architectures are supported: **amd64** and **arm64**.
 
-Both `configure`, `bake` commands must be run from inside the build directory (`generated.<arch>/`), not from the repo root. They use `realpath ./` as their base; running them from anywhere else fails.
+Both `configure`, `bake` commands must be run from inside the build directory (`generated.x86/` for amd64), not from the repo root. They use `realpath ./` as their base; running them from anywhere else fails.
 
 ## Prerequisites
 
@@ -73,7 +73,7 @@ git submodule update --init --recursive
 
 ## Build host tools
 
-Before any build, compile the host tools (`rc`, `xres`, `resattr`, `linkcatkeys`) needed by the rdef→resource and catalog pipelines. The buildtools live in their own top-level directory (`buildtools/`), separate from the per-arch build trees (`generated.<arch>/`). Only needs to be done once, shared across all architectures.
+Before any build, compile the host tools (`rc`, `xres`, `resattr`, `linkcatkeys`) needed by the rdef→resource and catalog pipelines. The buildtools live in their own top-level directory (`buildtools/`), separate from the per-arch build trees (`generated.x86/` for amd64). Only needs to be done once, shared across all architectures.
 
 ```bash
 mkdir -p buildtools
@@ -89,13 +89,13 @@ Or, using the `configure` shortcut, which does the same steps:
 ./configure --build-buildtools
 ```
 
-All subsequent `configure` calls need to be pointed at that tree with `--buildtools=PATH` (typically `--buildtools=../buildtools` from inside `generated.<arch>/`). Passing a missing or empty path is an error, this is intentional so a stale or partial buildtools tree can't silently break the main build.
+All subsequent `configure` calls need to be pointed at that tree with `--buildtools=PATH` (typically `--buildtools=../buildtools` from inside `generated.x86/`). Passing a missing or empty path is an error, this is intentional so a stale or partial buildtools tree can't silently break the main build.
 
 Skipping this will cause the main build to fail with "missing rc / xres binary".
 
-### Self-hosting on Vitruvian
+### Self-hosting on V\OS
 
-When building on a Vitruvian host (detected by presence of `/dev/nexus`), `--buildtools` is optional. If omitted, the configure script uses the resource toolchain installed system-wide from `PATH`.
+When building on a V\OS host (detected by presence of `/dev/nexus`), `--buildtools` is optional. If omitted, the configure script uses the resource toolchain installed system-wide from `PATH`.
 
 ## amd64 build
 
@@ -104,8 +104,8 @@ When building on a Vitruvian host (detected by presence of `/dev/nexus`), `--bui
 For development. Compiles against host libraries, no chroot, no image. On a native build the arch is autodetected from `uname -m`, so `--arch=` is optional:
 
 ```bash
-mkdir -p generated.amd64
-cd generated.amd64
+mkdir -p generated.x86
+cd generated.x86
 ../configure --buildtools=../buildtools
 ninja
 ```
@@ -124,8 +124,8 @@ ninja                     # everything
 This uses a debootstrap chroot so the resulting `.deb` is reproducible and installable on a target system. The `configure` command automatically creates the chroot with the debendencies bootstrapped. The chroot is not meant to be manipulated by the user in general.
 
 ```bash
-mkdir -p generated.amd64
-cd generated.amd64
+mkdir -p generated.x86
+cd generated.x86
 ../configure --chroot-build --buildtools=../buildtools
 ../bake build --image-type=iso
 ```
@@ -142,7 +142,7 @@ For a raw GPT+ext4 disk image instead of ISO:
 ../bake boot --image-type=iso
 ```
 
-This launches QEMU with the correct flags. See [Virtualization]({{< relref "/docs/getting-started/virtualization" >}}) for manual QEMU setup.
+This launches QEMU with the correct flags. See \ref virtualization for manual QEMU setup.
 
 ## arm64 cross-compile
 
@@ -181,7 +181,7 @@ Release build example:
 
 ## Troubleshooting
 
-**`CMakeLists.txt not found`**: you're running `configure` from the repo root. `cd` into `generated.<arch>/` first.
+**`CMakeLists.txt not found`**: you're running `configure` from the repo root. `cd` into `generated.x86/` first.
 
 **`no chroot found at ./image_tree/chroot`**: This should not happen normally as `configure --chroot-build`. If you see this, try running `../configure --arch=<arch> --chroot-build` again.
 

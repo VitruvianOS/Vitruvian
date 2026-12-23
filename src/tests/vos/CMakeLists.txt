@@ -59,6 +59,15 @@ Application(test_printcups
 	LIBS be printcups ${CUPS_LIBRARIES})
 UsePrivateHeaders(test_printcups print interface support)
 
+# Buffer layer: VM-guarded test for the app_server half (bitmaps on
+# accelerated buffers, roster on a real render node). Skips cleanly
+# outside a V\OS session; the host tests live next to it and run with
+# build_and_run.sh instead.
+Application(accel_app_server_vm_test
+	SOURCES accel/accel_app_server_vm_test.cpp
+	LIBS accel
+	INCLUDES "${PROJECT_SOURCE_DIR}/headers/private")
+
 # GL smoke for a real Jetson: clear plus triangle, readback, and the
 # winning renderer printed. The host-side selection test lives in
 # tegra/build_and_run.sh and needs no tree build.

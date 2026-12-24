@@ -88,11 +88,13 @@ void
 _BTextViewSupportBuffer_<T>::RemoveItemsAt(int32 inNumItems,
 												int32 inAtIndex)
 {
-	if (inNumItems < 1)
-		return;
-
 	inAtIndex = (inAtIndex > fItemCount - 1) ? (fItemCount - 1) : inAtIndex;
 	inAtIndex = (inAtIndex < 0) ? 0 : inAtIndex;
+
+	if (inNumItems > fItemCount - inAtIndex)
+		inNumItems = fItemCount - inAtIndex;
+	if (inNumItems < 1)
+		return;
 
 	T* loc = fBuffer + inAtIndex;
 	memmove(loc, loc + inNumItems,

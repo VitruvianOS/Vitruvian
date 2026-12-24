@@ -114,14 +114,13 @@ TextGapBuffer::InsertText(BFile* file, int32 fileOffset, int32 inNumItems,
 void
 TextGapBuffer::RemoveRange(int32 start, int32 end)
 {
-	int32 inAtIndex = start;
-	int32 inNumItems = end - start;
-
-	if (inNumItems < 1)
+	start = max_c(start, 0);
+	end = min_c(end, fItemCount);
+	if (end <= start)
 		return;
 
-	inAtIndex = (inAtIndex > fItemCount - 1) ? (fItemCount - 1) : inAtIndex;
-	inAtIndex = (inAtIndex < 0) ? 0 : inAtIndex;
+	int32 inAtIndex = start;
+	int32 inNumItems = end - start;
 
 	_MoveGapTo(inAtIndex);
 
@@ -140,9 +139,16 @@ TextGapBuffer::GetString(int32 fromOffset, int32* _numBytes)
 	if (_numBytes == NULL)
 		return result;
 
+	if (fromOffset < 0 || fromOffset >= fItemCount)
+		return result;
+
 	int32 numBytes = *_numBytes;
 	if (numBytes < 1)
 		return result;
+	if (numBytes > fItemCount - fromOffset) {
+		numBytes = fItemCount - fromOffset;
+		*_numBytes = numBytes;
+	}
 
 	bool isStartBeforeGap = fromOffset < fGapIndex;
 	bool isEndBeforeGap = (fromOffset + numBytes - 1) < fGapIndex;

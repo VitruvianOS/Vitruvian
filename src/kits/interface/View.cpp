@@ -548,10 +548,14 @@ BView::BView(BMessage* archive)
 
 	_InitData(frame, Name(), resizingMode, flags);
 
-	font_family family;
-	font_style style;
-	if (archive->FindString("_fname", 0, (const char**)&family) == B_OK
-		&& archive->FindString("_fname", 1, (const char**)&style) == B_OK) {
+	const char* familyName;
+	const char* styleName;
+	if (archive->FindString("_fname", 0, &familyName) == B_OK
+		&& archive->FindString("_fname", 1, &styleName) == B_OK) {
+		font_family family;
+		font_style style;
+		strlcpy(family, familyName, sizeof(family));
+		strlcpy(style, styleName, sizeof(style));
 		BFont font;
 		font.SetFamilyAndStyle(family, style);
 
@@ -670,6 +674,8 @@ BView::BView(BMessage* archive)
 			BArchivable* object = instantiate_object(&msg);
 			if (BView* child = dynamic_cast<BView*>(object))
 				AddChild(child);
+			else
+				delete object;
 		}
 	}
 }

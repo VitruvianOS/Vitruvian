@@ -33,6 +33,7 @@ namespace {
 	// a placeholder we put in our grid array to make a cell occupied
 	BLayoutItem* const OCCUPIED_GRID_CELL = (BLayoutItem*)0x1;
 
+	const int32 kMaxGridSize = 4096;
 	const char* const kRowSizesField = "BGridLayout:rowsizes";
 		// kRowSizesField = {min, max}
 	const char* const kRowWeightField = "BGridLayout:rowweight";
@@ -178,11 +179,16 @@ BGridLayout::BGridLayout(BMessage* from)
 	fMultiRowItems(0)
 {
 	BUnarchiver unarchiver(from);
-	int32 columns;
+	int32 columns = 0;
 	from->GetInfo(kColumnWeightField, NULL, &columns);
 
-	int32 rows;
+	int32 rows = 0;
 	from->GetInfo(kRowWeightField, NULL, &rows);
+
+	if (columns > kMaxGridSize)
+		columns = kMaxGridSize;
+	if (rows > kMaxGridSize)
+		rows = kMaxGridSize;
 
 	// sets fColumnCount && fRowCount on success
 	if (!_ResizeGrid(columns, rows)) {
@@ -566,6 +572,12 @@ BGridLayout::ItemUnarchived(const BMessage* from,
 
 	if (result != B_OK)
 		return result;
+
+	if (dimensions.x < 0 || dimensions.y < 0 || dimensions.width < 1
+		|| dimensions.height < 1
+		|| dimensions.x > kMaxGridSize - dimensions.width
+		|| dimensions.y > kMaxGridSize - dimensions.height)
+		return B_BAD_DATA;
 
 	if (!_AreGridCellsEmpty(dimensions.x, dimensions.y,
 		dimensions.width, dimensions.height))

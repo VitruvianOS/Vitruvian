@@ -1,5 +1,4 @@
 [Unit]
-ConditionPathExists=!/var/lib/vos/greeter-enabled
 Description=Vitruvian mount_server
 After=janus.service registrar.service
 Requires=janus.service registrar.service

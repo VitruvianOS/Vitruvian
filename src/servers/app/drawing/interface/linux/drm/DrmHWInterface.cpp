@@ -400,7 +400,6 @@ DrmHWInterface::DrmHWInterface()
 		return;
 	}
 
-	// TODO move away from env vars
 	const char* janusDrmFdStr = getenv("JANUS_DRM_FD");
 	bool janusManaged = (janusDrmFdStr != NULL && janusDrmFdStr[0] != '\0');
 
@@ -4909,7 +4908,6 @@ DrmHWInterface::WaitForRetrace(bigtime_t timeout)
 	// If a driver has no vblank let's store this info for next time.
 	static std::atomic<bool> sVBlankUnsupported(false);
 	if (sVBlankUnsupported.load(std::memory_order_relaxed)) {
-		// TODO: seems reasonable but double check this
 		snooze(16667);
 		return B_OK;
 	}

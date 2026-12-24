@@ -42,7 +42,6 @@
 #include <TranslationUtils.h>
 
 #include "ACPIDriverInterface.h"
-#include "APMDriverInterface.h"
 #include "SysFSDriverInterface.h"
 #include "ExtendedInfoWindow.h"
 #include "PowerStatus.h"
@@ -898,14 +897,10 @@ PowerStatusReplicant::_Init()
 	fDriverInterface = new ACPIDriverInterface;
 	if (fDriverInterface->Connect() != B_OK) {
 		delete fDriverInterface;
-		fDriverInterface = new APMDriverInterface;
+		fDriverInterface = new SysFSDriverInterface;
 		if (fDriverInterface->Connect() != B_OK) {
 			delete fDriverInterface;
-			fDriverInterface = new SysFSDriverInterface;
-			if (fDriverInterface->Connect() != B_OK) {
-				delete fDriverInterface;
-				fDriverInterface = NULL;
-			}
+			fDriverInterface = NULL;
 		}
 	}
 	if (fDriverInterface == NULL) {

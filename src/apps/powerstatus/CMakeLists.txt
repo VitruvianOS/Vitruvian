@@ -1,7 +1,6 @@
 RunnableAddOn(PowerStatus
 	SOURCES
 	ACPIDriverInterface.cpp
-	APMDriverInterface.cpp
 	DriverInterface.cpp
 	ExtendedInfoWindow.cpp
 	PowerStatus.cpp

@@ -298,12 +298,14 @@ if(_vos_nexus_project AND _vos_nexus_epoch)
 		_vos_nexus_version "${_vos_nexus_project}")
 	string(REGEX REPLACE "^set\\(NEXUS_PKG_EPOCH \"([0-9]+)\"\\).*$" "\\1"
 		_vos_nexus_epoch "${_vos_nexus_epoch}")
-	# The floor is the lowest version of the same kind: any local
-	# nexus-dkms satisfies "+local", no CI one does.
+	# A local build depends on the exact nexus-dkms built beside it; its
+	# version is only known once that package exists, so it is filled in
+	# at cpack time.
 	if(VOS_PKG_REV)
 		set(_vos_nexus_floor "git${VOS_PKG_REV}")
 	else()
-		set(_vos_nexus_floor "local")
+		set(_vos_nexus_floor "VOSLOCALNEXUS")
+		set(CPACK_VOS_NEXUS_LOCAL_VERSION "${CMAKE_BINARY_DIR}/nexus-local-version")
 	endif()
 	set(_vos_nexus_dep
 		"nexus-dkms (>= ${_vos_nexus_epoch}:${_vos_nexus_version}+${_vos_nexus_floor})")

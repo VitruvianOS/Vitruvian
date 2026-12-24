@@ -531,7 +531,11 @@ kill_thread(thread_id thread)
 	if (thread == find_thread(NULL))
 		return B_NOT_ALLOWED;
 
-	status_t ret = kill_team(thread);
+	thread_info info;
+	if (get_thread_info(thread, &info) != B_OK)
+		return B_BAD_THREAD_ID;
+
+	status_t ret = kill_team(info.team);
 	return ret == B_BAD_TEAM_ID ? B_BAD_THREAD_ID : ret;
 }
 

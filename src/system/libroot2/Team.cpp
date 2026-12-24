@@ -680,9 +680,8 @@ kill_team(team_id team)
 	if (team <= 0)
 		return B_BAD_TEAM_ID;
 
-	int err = kill((pid_t) team, SIGKILL);
-	if (err < 0)
-		return B_BAD_TEAM_ID;
+	if (kill((pid_t)team, SIGKILL) < 0)
+		return errno == EPERM ? B_NOT_ALLOWED : B_BAD_TEAM_ID;
 
 	return B_OK;
 }

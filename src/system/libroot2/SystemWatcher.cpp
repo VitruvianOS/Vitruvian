@@ -147,7 +147,7 @@ SystemWatcher::WatchTask()
 						continue;
 
 					default:
-						HandleProcEvent(NLMSG_DATA(header));
+						HandleProcEvent((cn_msg*)NLMSG_DATA(header));
 				}
 			}
 		}

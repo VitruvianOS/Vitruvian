@@ -1734,13 +1734,11 @@ AboutView::_CreateCreditsView()
 	font.SetFace(B_BOLD_FACE | B_ITALIC_FACE);
 
 	fCreditsView->SetFontAndColor(&font, B_FONT_ALL, &fHaikuOrangeColor);
-	fCreditsView->Insert(B_TRANSLATE("Developers:\n"));
+	fCreditsView->Insert(B_TRANSLATE("Lead Developer:\n"));
 
 	fCreditsView->SetFontAndColor(be_plain_font, B_FONT_ALL, &fTextColor);
 	fCreditsView->Insert(
 		"Dario Casalinuovo\n"
-		"Alberto Calamari\n"
-		"Maxim Kutnij\n"
 		"\n");
 
 	fCreditsView->SetFontAndColor(&font, B_FONT_ALL, &fHaikuOrangeColor);
@@ -1748,11 +1746,12 @@ AboutView::_CreateCreditsView()
 
 	fCreditsView->SetFontAndColor(be_plain_font, B_FONT_ALL, &fTextColor);
 	fCreditsView->Insert(
-		"Ivan Gualandri\n"
-		"Vladislav Janeček\n"
-		"Adam Milner\n"
+		"Alberto Calamari\n"
+		"Maxim Kutnij\n"
 		"Mas Ahmad Muhammad\n"
 		"Angelo Scarnà\n"
+		"Vladislav Janeček\n"
+		"Adam Milner\n"
 		"\n");
 
 	// copyrights for various projects we use

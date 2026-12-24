@@ -28,6 +28,8 @@
 #include <algorithm>
 #include <new>
 
+#include <stddef.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -39,6 +41,7 @@
 #include <ControlLook.h>
 #include <Debug.h>
 #include <Entry.h>
+#include <File.h>
 #include <Input.h>
 #include <LayoutBuilder.h>
 #include <LayoutUtils.h>
@@ -115,6 +118,82 @@ struct flattened_text_run_array {
 
 static const uint32 kFlattenedTextRunArrayMagic = 'Ali!';
 static const uint32 kFlattenedTextRunArrayVersion = 0;
+
+
+static text_run_array*
+_UnflattenRunArrayBounded(const void* data, uint64 dataSize, int32* _size)
+{
+	if (_size != NULL)
+		*_size = 0;
+
+	const uint64 headerSize = offsetof(flattened_text_run_array, styles);
+	if (data == NULL || dataSize < headerSize)
+		return NULL;
+
+	const flattened_text_run_array* array
+		= (const flattened_text_run_array*)data;
+	if (B_BENDIAN_TO_HOST_INT32(array->magic) != kFlattenedTextRunArrayMagic
+		|| B_BENDIAN_TO_HOST_INT32(array->version)
+			!= kFlattenedTextRunArrayVersion) {
+		return NULL;
+	}
+
+	int32 count = B_BENDIAN_TO_HOST_INT32(array->count);
+	if (count < 1)
+		return NULL;
+	if ((uint64)count * sizeof(flattened_text_run) + headerSize > dataSize)
+		return NULL;
+
+	text_run_array* runArray = BTextView::AllocRunArray(count, _size);
+	if (runArray == NULL)
+		return NULL;
+
+	for (int32 i = 0; i < count; i++) {
+		runArray->runs[i].offset = B_BENDIAN_TO_HOST_INT32(
+			array->styles[i].offset);
+
+		// Set family and style independently from each other, so that
+		// even if the family doesn't exist, we try to preserve the style
+		runArray->runs[i].font.SetFamilyAndStyle(array->styles[i].family, NULL);
+		runArray->runs[i].font.SetFamilyAndStyle(NULL, array->styles[i].style);
+
+		runArray->runs[i].font.SetSize(B_BENDIAN_TO_HOST_FLOAT(
+			array->styles[i].size));
+		runArray->runs[i].font.SetShear(B_BENDIAN_TO_HOST_FLOAT(
+			array->styles[i].shear));
+
+		uint16 face = B_BENDIAN_TO_HOST_INT16(array->styles[i].face);
+		if (face != B_REGULAR_FACE) {
+			// Be's version doesn't seem to set this correctly
+			runArray->runs[i].font.SetFace(face);
+		}
+
+		runArray->runs[i].color.red = array->styles[i].red;
+		runArray->runs[i].color.green = array->styles[i].green;
+		runArray->runs[i].color.blue = array->styles[i].blue;
+		runArray->runs[i].color.alpha = array->styles[i].alpha;
+	}
+
+	return runArray;
+}
+
+
+/*!	Offsets must be sorted and lie within [0, textLength]. */
+static bool
+_IsValidRunArray(const text_run_array* runArray, int32 textLength)
+{
+	if (runArray == NULL || runArray->count < 1)
+		return false;
+
+	int32 previous = 0;
+	for (int32 i = 0; i < runArray->count; i++) {
+		int32 offset = runArray->runs[i].offset;
+		if (offset < previous || offset > textLength)
+			return false;
+		previous = offset;
+	}
+	return true;
+}
 
 
 enum {
@@ -363,7 +442,7 @@ BTextView::BTextView(BMessage* archive)
 		SetMaxBytes(flag);
 
 	if (archive->FindInt32("_sel", &flag) == B_OK &&
-		archive->FindInt32("_sel", &flag2) == B_OK)
+		archive->FindInt32("_sel", 1, &flag2) == B_OK)
 		Select(flag, flag2);
 
 	if (archive->FindBool("_stylable", &toggle) == B_OK)
@@ -399,8 +478,12 @@ BTextView::BTextView(BMessage* archive)
 
 	if (archive->FindData("_runs", B_RAW_TYPE, &flattenedRun, &runSize)
 			== B_OK) {
-		text_run_array* runArray = UnflattenRunArray(flattenedRun,
-			(int32*)&runSize);
+		text_run_array* runArray = _UnflattenRunArrayBounded(flattenedRun,
+			runSize, NULL);
+		if (runArray != NULL && !_IsValidRunArray(runArray, fText->Length())) {
+			FreeRunArray(runArray);
+			runArray = NULL;
+		}
 		if (runArray) {
 			SetRunArray(0, fText->Length(), runArray);
 			FreeRunArray(runArray);
@@ -1195,24 +1278,37 @@ BTextView::SetText(BFile* file, int32 offset, int32 length,
 	if (file == NULL)
 		return;
 
-	if (fText->Length() > 0)
-		DeleteText(0, fText->Length());
+	off_t fileSize;
+	if (file->GetSize(&fileSize) != B_OK || !file->IsReadable())
+		return;
 
+	if (offset < 0)
+		offset = 0;
+	if (length < 1 || offset >= fileSize)
+		return;
+	if (length > fileSize - offset)
+		length = (int32)(fileSize - offset);
+
+	int32 oldLength = fText->Length();
 	if (!fText->InsertText(file, offset, length, 0))
 		return;
 
-	// update the start offsets of each line below offset
-	fLines->BumpOffset(length, _LineAt(offset) + 1);
+	// update the start offsets of each line below the insertion point
+	fLines->BumpOffset(length, _LineAt(0) + 1);
 
 	// update the style runs
-	fStyles->BumpOffset(length, fStyles->OffsetToRun(offset - 1) + 1);
+	fStyles->BumpOffset(length, fStyles->OffsetToRun(-1) + 1);
 
 	if (fStylable && runs != NULL)
-		SetRunArray(offset, offset + length, runs);
+		SetRunArray(0, length, runs);
 	else {
 		// apply null-style to inserted text
-		_ApplyStyleRange(offset, offset + length);
+		_ApplyStyleRange(0, length);
 	}
+
+	// the previous text now follows the new text
+	if (oldLength > 0)
+		DeleteText(length, length + oldLength);
 
 	// recalculate line breaks and draw the text
 	_Refresh(0, length);
@@ -1397,8 +1493,13 @@ BTextView::Copy(BClipboard* clipboard)
 			int32 size;
 			if (fStylable) {
 				text_run_array* runArray = RunArray(fSelStart, fSelEnd, &size);
-				clip->AddData("application/x-vnd.Be-text_run_array",
-					B_MIME_TYPE, runArray, size);
+				void* flat = runArray != NULL
+					? FlattenRunArray(runArray, &size) : NULL;
+				if (flat != NULL) {
+					clip->AddData("application/x-vnd.Be-text_run_array",
+						B_MIME_TYPE, flat, size);
+					free(flat);
+				}
 				FreeRunArray(runArray);
 			}
 			clipboard->Commit();
@@ -1425,16 +1526,27 @@ BTextView::Paste(BClipboard* clipboard)
 		if (clip->FindData("text/plain", B_MIME_TYPE,
 				(const void**)&text, &length) == B_OK) {
 			text_run_array* runArray = NULL;
-			ssize_t runLength = 0;
+			int32 runLength = 0;
 
 			if (fStylable) {
-				clip->FindData("application/x-vnd.Be-text_run_array",
-					B_MIME_TYPE, (const void**)&runArray, &runLength);
+				const void* runData = NULL;
+				ssize_t runDataSize = 0;
+				if (clip->FindData("application/x-vnd.Be-text_run_array",
+						B_MIME_TYPE, &runData, &runDataSize) == B_OK) {
+					runArray = _UnflattenRunArrayBounded(runData,
+						runDataSize, &runLength);
+					if (runArray != NULL
+						&& !_IsValidRunArray(runArray, length)) {
+						FreeRunArray(runArray);
+						runArray = NULL;
+					}
+				}
 			}
 
 			_FilterDisallowedChars((char*)text, length, runArray);
 
 			if (length < 1) {
+				FreeRunArray(runArray);
 				beep();
 				clipboard->Unlock();
 				return;
@@ -1450,6 +1562,7 @@ BTextView::Paste(BClipboard* clipboard)
 				Delete();
 
 			Insert(text, length, runArray);
+			FreeRunArray(runArray);
 			ScrollToOffset(fSelEnd);
 		}
 	}
@@ -2895,7 +3008,14 @@ BTextView::AllDetached()
 text_run_array*
 BTextView::AllocRunArray(int32 entryCount, int32* outSize)
 {
-	int32 size = sizeof(text_run_array) + (entryCount - 1) * sizeof(text_run);
+	int64 size64 = (int64)sizeof(text_run_array)
+		+ ((int64)entryCount - 1) * (int64)sizeof(text_run);
+	if (entryCount < 0 || size64 > INT32_MAX) {
+		if (outSize != NULL)
+			*outSize = 0;
+		return NULL;
+	}
+	int32 size = (int32)size64;
 
 	text_run_array* runArray = (text_run_array*)calloc(size, 1);
 	if (runArray == NULL) {
@@ -2999,50 +3119,9 @@ text_run_array*
 BTextView::UnflattenRunArray(const void* data, int32* _size)
 {
 	CALLED();
-	flattened_text_run_array* array = (flattened_text_run_array*)data;
-
-	if (B_BENDIAN_TO_HOST_INT32(array->magic) != kFlattenedTextRunArrayMagic
-		|| B_BENDIAN_TO_HOST_INT32(array->version)
-			!= kFlattenedTextRunArrayVersion) {
-		if (_size)
-			*_size = 0;
-
-		return NULL;
-	}
-
-	int32 count = B_BENDIAN_TO_HOST_INT32(array->count);
-
-	text_run_array* runArray = AllocRunArray(count, _size);
-	if (runArray == NULL)
-		return NULL;
-
-	for (int32 i = 0; i < count; i++) {
-		runArray->runs[i].offset = B_BENDIAN_TO_HOST_INT32(
-			array->styles[i].offset);
-
-		// Set family and style independently from each other, so that
-		// even if the family doesn't exist, we try to preserve the style
-		runArray->runs[i].font.SetFamilyAndStyle(array->styles[i].family, NULL);
-		runArray->runs[i].font.SetFamilyAndStyle(NULL, array->styles[i].style);
-
-		runArray->runs[i].font.SetSize(B_BENDIAN_TO_HOST_FLOAT(
-			array->styles[i].size));
-		runArray->runs[i].font.SetShear(B_BENDIAN_TO_HOST_FLOAT(
-			array->styles[i].shear));
-
-		uint16 face = B_BENDIAN_TO_HOST_INT16(array->styles[i].face);
-		if (face != B_REGULAR_FACE) {
-			// Be's version doesn't seem to set this correctly
-			runArray->runs[i].font.SetFace(face);
-		}
-
-		runArray->runs[i].color.red = array->styles[i].red;
-		runArray->runs[i].color.green = array->styles[i].green;
-		runArray->runs[i].color.blue = array->styles[i].blue;
-		runArray->runs[i].color.alpha = array->styles[i].alpha;
-	}
-
-	return runArray;
+	// The caller does not supply the data size; only the count-derived
+	// allocation is bounded here.
+	return _UnflattenRunArrayBounded(data, ~(uint64)0, _size);
 }
 
 
@@ -3185,8 +3264,12 @@ BTextView::GetDragParameters(BMessage* drag, BBitmap** bitmap, BPoint* point,
 	text_run_array* styles = RunArray(fSelStart, fSelEnd, &size);
 
 	if (styles != NULL) {
-		drag->AddData("application/x-vnd.Be-text_run_array", B_MIME_TYPE,
-			styles, size);
+		void* flat = FlattenRunArray(styles, &size);
+		if (flat != NULL) {
+			drag->AddData("application/x-vnd.Be-text_run_array", B_MIME_TYPE,
+				flat, size);
+			free(flat);
+		}
 
 		FreeRunArray(styles);
 	}
@@ -5000,15 +5083,26 @@ BTextView::_MessageDropped(BMessage* message, BPoint where, BPoint offset)
 	if (message->FindData("text/plain", B_MIME_TYPE, (const void**)&text,
 			&dataLength) == B_OK) {
 		text_run_array* runArray = NULL;
-		ssize_t runLength = 0;
+		int32 runLength = 0;
 		if (fStylable) {
-			message->FindData("application/x-vnd.Be-text_run_array",
-				B_MIME_TYPE, (const void**)&runArray, &runLength);
+			const void* runData = NULL;
+			ssize_t runDataSize = 0;
+			if (message->FindData("application/x-vnd.Be-text_run_array",
+					B_MIME_TYPE, &runData, &runDataSize) == B_OK) {
+				runArray = _UnflattenRunArrayBounded(runData, runDataSize,
+					&runLength);
+				if (runArray != NULL
+					&& !_IsValidRunArray(runArray, dataLength)) {
+					FreeRunArray(runArray);
+					runArray = NULL;
+				}
+			}
 		}
 
 		_FilterDisallowedChars((char*)text, dataLength, runArray);
 
 		if (dataLength < 1) {
+			FreeRunArray(runArray);
 			beep();
 			return true;
 		}
@@ -5026,6 +5120,7 @@ BTextView::_MessageDropped(BMessage* message, BPoint where, BPoint offset)
 		}
 
 		Insert(dropOffset, text, dataLength, runArray);
+		FreeRunArray(runArray);
 		if (IsFocus())
 			Select(dropOffset, dropOffset + dataLength);
 	}
@@ -5597,10 +5692,17 @@ BTextView::_GetProperty(BMessage* message, BMessage* specifier,
 		}
 
 		int32 index, range;
-		specifier->FindInt32("index", &index);
-		specifier->FindInt32("range", &range);
+		if (specifier->FindInt32("index", &index) != B_OK
+			|| specifier->FindInt32("range", &range) != B_OK
+			|| index < 0 || index > fText->Length() || range < 0) {
+			return false;
+		}
+		if (range > fText->Length() - index)
+			range = fText->Length() - index;
 
-		char* buffer = new char[range + 1];
+		char* buffer = new(std::nothrow) char[range + 1];
+		if (buffer == NULL)
+			return false;
 		GetText(index, range, buffer);
 
 		reply->what = B_REPLY;
@@ -5636,13 +5738,24 @@ BTextView::_SetProperty(BMessage* message, BMessage* specifier,
 		return true;
 	} else if (strcmp(property, "Text") == 0) {
 		int32 index, range;
-		specifier->FindInt32("index", &index);
-		specifier->FindInt32("range", &range);
+		if (!fEditable
+			|| specifier->FindInt32("index", &index) != B_OK
+			|| specifier->FindInt32("range", &range) != B_OK
+			|| index < 0 || index > fText->Length() || range < 0) {
+			return false;
+		}
+		if (range > fText->Length() - index)
+			range = fText->Length() - index;
 
 		const char* buffer = NULL;
 		if (message->FindString("data", &buffer) == B_OK) {
-			InsertText(buffer, range, index, NULL);
-			_Refresh(index, index + range);
+			int64 length = strlen(buffer);
+			if (length > range)
+				length = range;
+			if ((int64)fText->Length() + length > (int64)MaxBytes())
+				return false;
+			InsertText(buffer, (int32)length, index, NULL);
+			_Refresh(index, index + (int32)length);
 		} else {
 			DeleteText(index, index + range);
 			_Refresh(index, index);

@@ -110,9 +110,15 @@ BTextView::CutUndoBuffer::RedoSelf(BClipboard* clipboard)
 		clipboard->Clear();
 		if ((clip = clipboard->Data())) {
 			clip->AddData("text/plain", B_MIME_TYPE, fTextData, fTextLength);
-			if (fRunArray)
-				clip->AddData("application/x-vnd.Be-text_run_array",
-					B_MIME_TYPE, fRunArray, fRunArrayLength);
+			if (fRunArray) {
+				int32 flatSize;
+				void* flat = BTextView::FlattenRunArray(fRunArray, &flatSize);
+				if (flat != NULL) {
+					clip->AddData("application/x-vnd.Be-text_run_array",
+						B_MIME_TYPE, flat, flatSize);
+					free(flat);
+				}
+			}
 			clipboard->Commit();
 		}
 		clipboard->Unlock();

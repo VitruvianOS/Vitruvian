@@ -189,6 +189,32 @@ WatchingService::RemoveWatcher(const BMessenger &target, bool deleteWatcher)
 	return result;
 }
 
+// WatcherFor
+/*!	\brief Returns the watcher registered for \a target, or \c NULL.
+*/
+Watcher*
+WatchingService::WatcherFor(const BMessenger &target) const
+{
+	watcher_map::const_iterator it = fWatchers.find(target);
+	return it != fWatchers.end() ? it->second : NULL;
+}
+
+// RemoveWatchersOfTeam
+/*!	\brief Removes and deletes all watchers started by \a team.
+*/
+void
+WatchingService::RemoveWatchersOfTeam(team_id team)
+{
+	for (watcher_map::iterator it = fWatchers.begin();
+		 it != fWatchers.end();) {
+		if (it->second->Team() == team) {
+			delete it->second;
+			fWatchers.erase(it++);
+		} else
+			++it;
+	}
+}
+
 // NotifyWatchers
 /*!	\brief Sends a notification message to all watcher targets selected by a
 		   supplied filter.

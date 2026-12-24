@@ -135,6 +135,7 @@ struct MessageRunnerManager::RunnerInfo {
 			   bigtime_t interval, int32 count, BMessenger replyTarget)
 		: team(team),
 		  owner((uid_t)-1),
+		  ownerTeam((team_id)-1),
 		  token(token),
 		  target(target),
 		  message(message),
@@ -193,6 +194,7 @@ struct MessageRunnerManager::RunnerInfo {
 
 	team_id		team;			//!< The team owning the message runner.
 	uid_t		owner;			//!< The user owning the message runner.
+	team_id		ownerTeam;		//!< The team that registered the runner.
 	int32		token;			/*!< The unique token associated with the
 									 message runner. */
 	BMessenger	target;			//!< The target the message shall be sent to.
@@ -304,6 +306,7 @@ MessageRunnerManager::HandleRegisterRunner(BMessage *request)
 									   interval, count, replyTarget);
 		if (info) {
 			info->owner = sender;
+			info->ownerTeam = BMessage::Private(request).SenderTeam();
 			info->time = system_time();
 			if (!_AddInfo(info)) {
 				delete info;
@@ -531,14 +534,13 @@ MessageRunnerManager::Unlock()
 // _IsOwner
 /*!	\brief Tells whether the sender of a request may act on a runner.
 
-	Root and the runner's owner are allowed; messages that never crossed a
-	port are internal.
+	Root, the registrar, the team that registered the runner and internal
+	messages are allowed.
 */
 bool
 MessageRunnerManager::_IsOwner(RunnerInfo *info, BMessage *request) const
 {
-	uid_t sender = request->SenderUid();
-	return sender == (uid_t)-1 || sender == 0 || sender == info->owner;
+	return sender_may_act_for_team(request, info->ownerTeam);
 }
 
 // _AddInfo

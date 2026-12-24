@@ -54,7 +54,8 @@
 	\param target The watcher's message target.
 */
 Watcher::Watcher(const BMessenger &target)
-	: fTarget(target)
+	: fTarget(target),
+	  fTeam(-1)
 {
 }
 

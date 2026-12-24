@@ -45,6 +45,8 @@ public:
 	bool AddWatcher(const BMessenger &target);
 	bool RemoveWatcher(Watcher *watcher, bool deleteWatcher = true);
 	bool RemoveWatcher(const BMessenger &target, bool deleteWatcher = true);
+	Watcher* WatcherFor(const BMessenger &target) const;
+	void RemoveWatchersOfTeam(team_id team);
 
 	void NotifyWatchers(BMessage *message, WatcherFilter *filter = NULL);
 

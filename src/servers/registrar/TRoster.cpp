@@ -43,6 +43,7 @@
 #include "RegistrarDefs.h"
 #include "RosterAppInfo.h"
 #include "RosterSettingsCharStream.h"
+#include "SenderCheck.h"
 
 using std::nothrow;
 using namespace BPrivate;
@@ -357,6 +358,9 @@ TRoster::HandleCompleteRegistration(BMessage* request)
 	if (fShuttingDown)
 		error = B_SHUTTING_DOWN;
 
+	if (error == B_OK && BMessage::Private(request).SenderTeam() != team)
+		error = B_NOT_ALLOWED;
+
 	// check the parameters
 	// port
 	if (error == B_OK && port < 0)
@@ -521,6 +525,9 @@ TRoster::HandleRemoveApp(BMessage* request)
 	team_id team;
 	error = request->FindInt32("team", &team);
 	PRINT("team: %" B_PRId32 "\n", team);
+
+	if (error == B_OK && !sender_may_act_for_team(request, team))
+		error = B_NOT_ALLOWED;
 
 	// remove the app
 	if (error == B_OK) {
@@ -797,6 +804,8 @@ TRoster::HandleUpdateActiveApp(BMessage* request)
 	team_id team;
 	if (request->FindInt32("team", &team) != B_OK)
 		error = B_BAD_VALUE;
+	if (error == B_OK && !sender_is_app_server(request))
+		error = B_NOT_ALLOWED;
 
 	// activate the app
 	if (error == B_OK) {
@@ -933,6 +942,7 @@ TRoster::HandleStartWatching(BMessage* request)
 	if (error == B_OK) {
 		Watcher* watcher = new(nothrow) EventMaskWatcher(target, events);
 		if (watcher) {
+			watcher->SetTeam(BMessage::Private(request).SenderTeam());
 			if (!fWatchingService.AddWatcher(watcher)) {
 				error = B_NO_MEMORY;
 				delete watcher;
@@ -971,8 +981,13 @@ TRoster::HandleStopWatching(BMessage* request)
 		error = B_BAD_VALUE;
 	// remove the watcher
 	if (error == B_OK) {
-		if (!fWatchingService.RemoveWatcher(target))
+		Watcher* watcher = fWatchingService.WatcherFor(target);
+		if (watcher == NULL)
 			error = B_BAD_VALUE;
+		else if (!sender_may_act_for_team(request, watcher->Team()))
+			error = B_NOT_ALLOWED;
+		else
+			fWatchingService.RemoveWatcher(target);
 	}
 	// reply to the request
 	if (error == B_OK) {
@@ -1329,6 +1344,7 @@ TRoster::RemoveApp(RosterAppInfo* info)
 		if (fRegisteredApps.RemoveInfo(info)) {
 			if (fPidWatcher != NULL)
 				fPidWatcher->Remove(info->team);
+			fWatchingService.RemoveWatchersOfTeam(info->team);
 			if (info->state == APP_STATE_REGISTERED) {
 				info->state = APP_STATE_UNREGISTERED;
 				_AppRemoved(info);

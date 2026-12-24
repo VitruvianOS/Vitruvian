@@ -38,10 +38,14 @@ public:
 
 	const BMessenger &Target() const;
 
+	team_id Team() const			{ return fTeam; }
+	void SetTeam(team_id team)		{ fTeam = team; }
+
 	virtual status_t SendMessage(BMessage *message);
 
 private:
 	BMessenger	fTarget;
+	team_id		fTeam;
 };
 
 // WatcherFilter

@@ -3,6 +3,7 @@
  * Distributed under the terms of the LGPL License.
  */
 
+#include <Errors.h>
 #include <TLS.h>
 
 #include <pthread.h>
@@ -11,8 +12,10 @@
 extern int32
 tls_allocate()
 {
-	pthread_key_t key = 0;
-	return pthread_key_create(&key, NULL);
+	pthread_key_t key;
+	if (pthread_key_create(&key, NULL) != 0)
+		return B_NO_MEMORY;
+	return (int32)key;
 }
 
 

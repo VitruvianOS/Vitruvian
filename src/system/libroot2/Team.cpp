@@ -677,6 +677,9 @@ _get_team_usage_info(team_id team, int32 who, team_usage_info* info, size_t size
 status_t
 kill_team(team_id team)
 {
+	if (team <= 0)
+		return B_BAD_TEAM_ID;
+
 	int err = kill((pid_t) team, SIGKILL);
 	if (err < 0)
 		return B_BAD_TEAM_ID;

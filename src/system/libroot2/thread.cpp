@@ -525,7 +525,7 @@ spawn_thread(thread_func func, const char* name, int32 priority, void* data)
 status_t
 kill_thread(thread_id thread)
 {
-	if (thread < 0)
+	if (thread <= 0)
 		return B_BAD_THREAD_ID;
 
 	if (thread == find_thread(NULL))
@@ -942,6 +942,9 @@ status_t
 resume_thread(thread_id id)
 {
 	CALLED();
+
+	if (id <= 0)
+		return B_BAD_THREAD_ID;
 
 	int nexus = BKernelPrivate::Team::GetNexusDescriptor();
 	status_t ret = nexus_io(nexus, NEXUS_THREAD_RESUME, (void*)(intptr_t)id);

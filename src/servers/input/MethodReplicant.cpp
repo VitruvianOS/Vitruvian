@@ -44,8 +44,7 @@ MethodReplicant::MethodReplicant(const char* signature)
 	fSegments->SetBits(kRemoteBits, kRemoteWidth * kRemoteHeight, 0,
 		kRemoteColorSpace);
 
-	ASSERT(signature != NULL);
-	fSignature = strdup(signature);
+	fSignature = strdup(signature != NULL ? signature : "");
 
 	fMenu.SetFont(be_plain_font);
 	fMenu.SetRadioMode(true);
@@ -65,8 +64,7 @@ MethodReplicant::MethodReplicant(BMessage* message)
 
 	const char* signature = NULL;
 	message->FindString("add_on", &signature);
-	ASSERT(signature != NULL);
-	fSignature = strdup(signature);
+	fSignature = strdup(signature != NULL ? signature : "");
 
 	fMenu.SetFont(be_plain_font);
 	fMenu.SetRadioMode(true);
@@ -243,6 +241,11 @@ MethodReplicant::UpdateMethodIcon(BMessage* message) const
 		return;
 	}
 
+	if (numBytes != MENUITEM_ICON_SIZE * MENUITEM_ICON_SIZE) {
+		fprintf(stderr, "bad icon size %zd\n", numBytes);
+		return;
+	}
+
 	MethodMenuItem* item = FindItemByCookie(cookie);
 	if (item == NULL) {
 		fprintf(stderr, "can't find item with cookie %" B_PRIx32 "\n", cookie);
@@ -276,17 +279,17 @@ MethodReplicant::UpdateMethodMenu(BMessage* message)
 		return;
 	}
 
-	BMenu* menu = (BMenu*)BMenu::Instantiate(&msg);
-	if (menu == NULL) {
-		PRINT(("can't instantiate menu\n"));
-	} else
-		menu->SetTargetForItems(messenger);
-
 	MethodMenuItem* item = FindItemByCookie(cookie);
 	if (item == NULL) {
 		fprintf(stderr, "can't find item with cookie %" B_PRIx32 "\n", cookie);
 		return;
 	}
+
+	BMenu* menu = (BMenu*)BMenu::Instantiate(&msg);
+	if (menu == NULL) {
+		PRINT(("can't instantiate menu\n"));
+	} else
+		menu->SetTargetForItems(messenger);
 	int32 index = fMenu.IndexOf(item);
 
 	MethodMenuItem* item2 = NULL;
@@ -367,6 +370,11 @@ MethodReplicant::AddMethod(BMessage* message)
 		return;
 	}
 
+	if (numBytes != MENUITEM_ICON_SIZE * MENUITEM_ICON_SIZE) {
+		fprintf(stderr, "bad icon size %zd\n", numBytes);
+		return;
+	}
+
 	BMessage menuMsg;
 	if (message->FindMessage("menu", &menuMsg) != B_OK) {
 		fprintf(stderr, "can't find menu in message\n");
@@ -380,17 +388,17 @@ MethodReplicant::AddMethod(BMessage* message)
 		return;
 	}
 
-	BMenu* menu = static_cast<BMenu*>(BMenu::Instantiate(&menuMsg));
-	if (menu == NULL) {
-		PRINT(("can't instantiate menu\n"));
-	} else
-		menu->SetTargetForItems(messenger);
-
 	MethodMenuItem* item = FindItemByCookie(cookie);
 	if (item != NULL) {
 		fprintf(stderr, "item with cookie %" B_PRIx32 " already exists\n", cookie);
 		return;
 	}
+
+	BMenu* menu = static_cast<BMenu*>(BMenu::Instantiate(&menuMsg));
+	if (menu == NULL) {
+		PRINT(("can't instantiate menu\n"));
+	} else
+		menu->SetTargetForItems(messenger);
 
 	if (menu != NULL) {
 		item = new MethodMenuItem(cookie, name, icon, menu, messenger);

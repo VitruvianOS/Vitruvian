@@ -232,8 +232,10 @@ debugger(const char* message)
 	fprintf(stderr, "=========================================\n");
 	fprintf(stderr, "======== *** Guru Meditation *** ========\n");
 	fprintf(stderr, "DEBUGGER: %s\n", message ? message : "(no message)");
-	// TODO: get thread name
-	fprintf(stderr, "Thread: %" B_PRId32 " (%s)\n", thread, "main");
+	thread_info info;
+	const char* threadName = get_thread_info(thread, &info) == B_OK
+		? info.name : "?";
+	fprintf(stderr, "Thread: %" B_PRId32 " (%s)\n", thread, threadName);
 	fprintf(stderr, "PID: %d\n", getpid());
 	fprintf(stderr, "=========================================\n");
 	BKernelPrivate::PrintStackTrace();

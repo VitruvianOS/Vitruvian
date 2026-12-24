@@ -88,6 +88,29 @@ session_owner()
 }
 
 
+// Root and the session owner may change or read the automounter settings.
+static bool
+sender_is_privileged(BMessage* message)
+{
+	uid_t sender = message->SenderUid();
+	if (sender == (uid_t)-1)
+		return false;
+	return sender == 0 || sender == session_owner();
+}
+
+
+static void
+deny_request(BMessage* message)
+{
+	if (!message->IsSourceWaiting())
+		return;
+
+	BMessage reply(B_REPLY);
+	reply.AddInt32("error", B_PERMISSION_DENIED);
+	message->SendReply(&reply);
+}
+
+
 class MountVisitor : public BDiskDeviceVisitor {
 public:
 								MountVisitor(mount_mode normalMode,
@@ -476,6 +499,11 @@ AutoMounter::MessageReceived(BMessage* message)
 
 		case kSetAutomounterParams:
 		{
+			if (!sender_is_privileged(message)) {
+				deny_request(message);
+				break;
+			}
+
 			bool rescanNow = false;
 			message->FindBool("rescanNow", &rescanNow);
 
@@ -490,6 +518,11 @@ AutoMounter::MessageReceived(BMessage* message)
 
 		case kGetAutomounterParams:
 		{
+			if (!sender_is_privileged(message)) {
+				deny_request(message);
+				break;
+			}
+
 			BMessage reply;
 			_GetSettings(&reply);
 			message->SendReply(&reply);
@@ -497,7 +530,14 @@ AutoMounter::MessageReceived(BMessage* message)
 		}
 
 		case kMountAllNow:
-			_MountVolumes(kAllVolumes, kAllVolumes);
+			if (!sender_is_privileged(message)) {
+				deny_request(message);
+				break;
+			}
+
+			// No mount flags dialog inside the looper: use the stored
+			// flags, defaulting to a plain mount.
+			_MountVolumes(kAllVolumes, kAllVolumes, true);
 			break;
 
 		case B_DEVICE_UPDATE:

@@ -196,6 +196,11 @@ KeyStoreServer::MessageReceived(BMessage* message)
 					break;
 				}
 
+				case KEY_STORE_IS_KEYRING_UNLOCKED:
+				case KEY_STORE_GET_NEXT_KEYRING:
+					// Queries that reveal no key material need no grant.
+					break;
+
 				default:
 				{
 					// Management commands are granted on the master keyring.

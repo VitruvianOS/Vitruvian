@@ -1142,8 +1142,11 @@ BLooper::ReadMessageFromPort(bigtime_t timeout)
 	}
 
 	void* buffer = NULL;
-	if (bufferSize > 0)
+	if (bufferSize > 0) {
 		buffer = malloc(bufferSize);
+		if (buffer == NULL)
+			bufferSize = 0;
+	}
 
 	port_cap_out stackCaps[8];
 	port_cap_out* caps = stackCaps;

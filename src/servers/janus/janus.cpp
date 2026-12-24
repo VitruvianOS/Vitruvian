@@ -1151,33 +1151,45 @@ copy_attributes(int srcFd, int dstFd)
 }
 
 
+// Root creates these files inside a directory the user controls, so every
+// step is relative to a descriptor and refuses symbolic links.
+static int
+open_dir_at(int parentFd, const char* name, uid_t uid, gid_t gid)
+{
+	if (mkdirat(parentFd, name, 0755) < 0 && errno != EEXIST)
+		return -1;
+
+	int fd = openat(parentFd, name,
+		O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+	if (fd < 0)
+		return -1;
+
+	if (fchown(fd, uid, gid) < 0) { /* best effort */ }
+	return fd;
+}
+
+
 static void
-copy_settings_file(const char* srcPath, const char* dstDir,
-	const char* fileName, uid_t uid, gid_t gid)
+copy_settings_file(const char* srcPath, int dstDirFd, const char* fileName,
+	uid_t uid, gid_t gid)
 {
 	int src = open(srcPath, O_RDONLY | O_CLOEXEC);
 	if (src < 0)
 		return;
 
-	if (mkdir(dstDir, 0755) < 0 && errno != EEXIST) {
+	int dst = openat(dstDirFd, fileName,
+		O_WRONLY | O_CREAT | O_NOFOLLOW | O_CLOEXEC, 0644);
+	if (dst < 0) {
 		close(src);
 		return;
 	}
-	if (chown(dstDir, uid, gid) < 0) { /* best effort */ }
 
-	// Truncation only makes open() fail below.
-#if defined(__GNUC__)
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wformat-truncation"
-#endif
-	char dstPath[PATH_MAX];
-	snprintf(dstPath, sizeof(dstPath), "%s/%s", dstDir, fileName);
-#if defined(__GNUC__)
-#pragma GCC diagnostic pop
-#endif
-	int dst = open(dstPath, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
-	if (dst < 0) {
+	// A hard link to someone else's file must not be truncated.
+	struct stat st;
+	if (fstat(dst, &st) < 0 || !S_ISREG(st.st_mode) || st.st_nlink != 1
+		|| ftruncate(dst, 0) < 0) {
 		close(src);
+		close(dst);
 		return;
 	}
 
@@ -1194,8 +1206,8 @@ copy_settings_file(const char* srcPath, const char* dstDir,
 done:
 	copy_attributes(src, dst);
 	close(src);
+	if (fchown(dst, uid, gid) < 0) { /* best effort */ }
 	close(dst);
-	if (chown(dstPath, uid, gid) < 0) { /* best effort */ }
 }
 
 
@@ -1205,16 +1217,20 @@ seed_user_settings_from_preauth(const char* userHome, uid_t uid, gid_t gid)
 	if (userHome == NULL || userHome[0] == '\0')
 		return;
 
-	char configDir[PATH_MAX];
-	char settingsDir[PATH_MAX];
-	snprintf(configDir,   sizeof(configDir),   "%s/config", userHome);
-	snprintf(settingsDir, sizeof(settingsDir), "%s/config/settings", userHome);
+	int homeFd = open(userHome,
+		O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+	if (homeFd < 0)
+		return;
 
-	if (mkdir(configDir, 0755) < 0 && errno != EEXIST) return;
-	if (chown(configDir, uid, gid) < 0) { /* best effort */ }
+	int configFd = open_dir_at(homeFd, "config", uid, gid);
+	close(homeFd);
+	if (configFd < 0)
+		return;
 
-	if (mkdir(settingsDir, 0755) < 0 && errno != EEXIST) return;
-	if (chown(settingsDir, uid, gid) < 0) { /* best effort */ }
+	int settingsFd = open_dir_at(configFd, "settings", uid, gid);
+	close(configFd);
+	if (settingsFd < 0)
+		return;
 
 	static const char* kSrcDir = "/system/login/config/settings";
 
@@ -1230,20 +1246,23 @@ seed_user_settings_from_preauth(const char* userHome, uid_t uid, gid_t gid)
 
 	for (size_t i = 0; i < sizeof(kFiles) / sizeof(kFiles[0]); i++) {
 		char src[PATH_MAX];
-		char dstDir[PATH_MAX];
+		int dirFd = settingsFd;
 
 		if (kFiles[i].subDir[0] != '\0') {
 			snprintf(src, sizeof(src), "%s/%s/%s", kSrcDir,
 				kFiles[i].subDir, kFiles[i].name);
-			snprintf(dstDir, sizeof(dstDir), "%s/config/settings/%s",
-				userHome, kFiles[i].subDir);
-		} else {
+			dirFd = open_dir_at(settingsFd, kFiles[i].subDir, uid, gid);
+			if (dirFd < 0)
+				continue;
+		} else
 			snprintf(src, sizeof(src), "%s/%s", kSrcDir, kFiles[i].name);
-			snprintf(dstDir, sizeof(dstDir), "%s", settingsDir);
-		}
 
-		copy_settings_file(src, dstDir, kFiles[i].name, uid, gid);
+		copy_settings_file(src, dirFd, kFiles[i].name, uid, gid);
+		if (dirFd != settingsFd)
+			close(dirFd);
 	}
+
+	close(settingsFd);
 }
 
 

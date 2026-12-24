@@ -1349,14 +1349,6 @@ drm_card_present()
 
 
 static void
-ownToUser(const char* path)
-{
-	int result = chown(path, sUserUid, sUserGid);
-	(void)result;
-}
-
-
-static void
 console_message(const char* text)
 {
 	int fd = open("/dev/console", O_WRONLY | O_NOCTTY | O_CLOEXEC);
@@ -1737,19 +1729,37 @@ run_first_login_for_user()
 	free(entries);
 	free(groups);
 
-	char m[PATH_MAX + 32];
-	snprintf(m, sizeof(m), "%s/config", sUserHome);
-	mkdir(m, 0755);
-	ownToUser(m);
-	snprintf(m, sizeof(m), "%s/config/settings", sUserHome);
-	mkdir(m, 0755);
-	ownToUser(m);
-	snprintf(m, sizeof(m), "%s/config/settings/first_login", sUserHome);
-	int fd = open(m, O_WRONLY | O_CREAT | O_CLOEXEC, 0644);
-	if (fd >= 0) {
-		close(fd);
-		ownToUser(m);
+	// The directories belong to the user: walk them by descriptor and refuse
+	// symbolic links, the ownership change runs with the session's privileges.
+	int dirFd = open(sUserHome,
+		O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+	static const char* const kDirs[] = { "config", "settings" };
+	for (size_t i = 0; dirFd >= 0 && i < 2; i++) {
+		if (mkdirat(dirFd, kDirs[i], 0755) < 0 && errno != EEXIST) {
+			close(dirFd);
+			dirFd = -1;
+			break;
+		}
+		int next = openat(dirFd, kDirs[i],
+			O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+		close(dirFd);
+		dirFd = next;
+		if (dirFd >= 0) {
+			int result = fchown(dirFd, sUserUid, sUserGid);
+			(void)result;
+		}
 	}
+	if (dirFd < 0)
+		return;
+
+	int fd = openat(dirFd, "first_login",
+		O_WRONLY | O_CREAT | O_NOFOLLOW | O_CLOEXEC, 0644);
+	if (fd >= 0) {
+		int result = fchown(fd, sUserUid, sUserGid);
+		(void)result;
+		close(fd);
+	}
+	close(dirFd);
 }
 
 

@@ -102,6 +102,28 @@ get_default_roster_settings_path(BPath& path, bool createDirectory)
 }
 
 
+/*! \brief Maps the file name a client sends to a file in the registrar's own
+	settings directory; anything that names another place is refused.
+*/
+static status_t
+client_settings_path(const char* name, BPath& path)
+{
+	if (name == NULL || name[0] == '\0' || strchr(name, '/') != NULL
+		|| strcmp(name, ".") == 0 || strcmp(name, "..") == 0) {
+		return B_BAD_VALUE;
+	}
+
+	status_t error = find_directory(B_USER_SETTINGS_DIRECTORY, &path);
+	if (error == B_OK)
+		error = path.Append("system/registrar");
+	if (error == B_OK)
+		error = create_directory(path.Path(), 0777);
+	if (error == B_OK)
+		error = path.Append(name);
+	return error;
+}
+
+
 /*! \brief Returns true if entry1's index is larger than entry2's index.
 
 	Also returns true if either entry is \c NULL.
@@ -1131,9 +1153,12 @@ TRoster::HandleLoadRecentLists(BMessage* request)
 	const char* filename;
 	BMessage reply(B_REG_RESULT);
 
+	BPath settingsPath;
 	status_t error = request->FindString("filename", &filename);
 	if (!error)
-		error = _LoadRosterSettings(filename);
+		error = client_settings_path(filename, settingsPath);
+	if (!error)
+		error = _LoadRosterSettings(settingsPath.Path());
 	reply.AddInt32("result", error);
 	request->SendReply(&reply);
 
@@ -1156,9 +1181,12 @@ TRoster::HandleSaveRecentLists(BMessage* request)
 	const char* filename;
 	BMessage reply(B_REG_RESULT);
 
+	BPath settingsPath;
 	status_t error = request->FindString("filename", &filename);
 	if (!error)
-		error = _SaveRosterSettings(filename);
+		error = client_settings_path(filename, settingsPath);
+	if (!error)
+		error = _SaveRosterSettings(settingsPath.Path());
 	reply.AddInt32("result", error);
 	request->SendReply(&reply);
 

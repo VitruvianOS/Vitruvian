@@ -1,5 +1,5 @@
 /*
- * LinuxEvdevShim.h — standalone evdev definitions for the Vitruvian sysroot.
+ * LinuxEvdevShim.h, standalone evdev definitions for the Vitruvian sysroot.
  *
  * Include this INSTEAD OF <linux/input.h> and <libevdev/libevdev.h>.
  */

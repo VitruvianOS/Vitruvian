@@ -231,7 +231,7 @@ ConnectionInfoWindow::_PopulateFrom(const BMessage& deviceInfo)
 	}
 	// BLayout::RemoveView() only detaches the layout item; the BView stays
 	// a child of the window. Deleting it while still attached hits
-	// BView's "Call RemoveSelf first" debugger() -- RemoveSelf() first.
+	// BView's "Call RemoveSelf first" debugger(), RemoveSelf() first.
 	fRootLayout->RemoveView(fInfoView);
 	fInfoView->RemoveSelf();
 	delete fInfoView;

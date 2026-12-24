@@ -119,7 +119,7 @@ NMBackend*
 NMBackend::Instance()
 {
 	// Deliberately leaked: a function-local static's destructor runs at
-	// exit() on whatever thread called exit(), not the dispatch thread --
+	// exit() on whatever thread called exit(), not the dispatch thread
 	// quitting fMainLoop from there races _DispatchThread(). Leaking is the
 	// standard fix; the process is exiting anyway.
 	static NMBackend* instance = new NMBackend();
@@ -168,7 +168,7 @@ NMBackend::_DispatchThread() const
 
 	// Kept pushed for the thread's whole life: g_bus_watch_name() and the
 	// retry nm_client_new() both run here (via g_main_context_invoke) and
-	// bind to whatever context is thread-default *on this thread* -- not
+	// bind to whatever context is thread-default *on this thread*, not
 	// whichever context g_main_context_invoke happens to be dispatching.
 	g_main_context_push_thread_default((GMainContext*)fMainContext);
 	g_main_loop_run((GMainLoop*)fMainLoop);
@@ -196,12 +196,12 @@ NMBackend::_InitLibNM()
 	
 	// The dispatch thread must NOT be running yet: g_main_loop_run() acquires
 	// fMainContext, and g_main_context_push_thread_default() acquires it too
-	// and g_return_if_fail()s if another thread already owns it -- which would
+	// and g_return_if_fail()s if another thread already owns it, which would
 	// silently bind the client to the (never-iterated) default context.
 	g_main_context_push_thread_default((GMainContext*)fMainContext);
 
 	// nm_client_new() has no timeout; an absent/wedged system bus would
-	// otherwise freeze this thread -- Deskbar's window thread included.
+	// otherwise freeze this thread, Deskbar's window thread included.
 	GError* error = NULL;
 	BPrivate::GLibSyncTimeout guard(kInitTimeout);
 	fNMClient = nm_client_new(guard.Cancellable(), &error);
@@ -214,7 +214,7 @@ NMBackend::_InitLibNM()
 	// org.freedesktop.NetworkManager appears on the bus. Every public
 	// method already null-checks fNMClient and the UI already renders
 	// kNMFieldNMAvailable == false as "NetworkManager is not running"
-	// rather than an empty list -- this just makes that state recoverable
+	// rather than an empty list, this just makes that state recoverable
 	// instead of permanent until the app restarts.
 	if (fNMClient == NULL) {
 		fprintf(stderr, "NM client not available yet: %s\n",
@@ -285,7 +285,7 @@ NMBackend::_OnNMNameVanished(GDBusConnection* connection, const char* name,
 
 
 // Dispatch thread only (invoked as a g_bus_watch_name callback, which fires
-// on whichever context is thread-default there -- fMainContext, see
+// on whichever context is thread-default there, fMainContext, see
 // _DispatchThread). A no-op if a client already exists, so a redundant
 // name-appeared (e.g. right after our own successful init) is harmless.
 void
@@ -308,7 +308,7 @@ NMBackend::_TryCreateNMClient()
 	_ConnectClientSignals();
 
 	// Replay the secret-agent registration if the NetworkStatus replicant
-	// had one in place before NM vanished -- see _RegisterSecretAgent()'s
+	// had one in place before NM vanished, see _RegisterSecretAgent()'s
 	// comment for why re-running just the AgentManager call (not the GDBus
 	// object export) is what this needs.
 	if (fSecretRouter.HasUIHandler())
@@ -318,7 +318,7 @@ NMBackend::_TryCreateNMClient()
 
 // Dispatch thread only (g_bus_watch_name callback). Mirrors the client
 // teardown half of _CleanupLibNM(), but leaves fMainContext/fMainLoop/the
-// watcher itself alone -- only NM's own state goes away, not this backend.
+// watcher itself alone, only NM's own state goes away, not this backend.
 void
 NMBackend::_HandleNMVanished()
 {
@@ -378,7 +378,7 @@ NMBackend::_CleanupLibNM()
 
 
 	// Cleanup NM client. Unref destroys every NMDevice/NMAccessPoint it owns
-	// along with it, which drops their signal handlers too -- no explicit
+	// along with it, which drops their signal handlers too, no explicit
 	// g_signal_handler_disconnect needed. Just drop our own bookkeeping.
 	fDeviceStateHandlers.clear();
 	fDeviceIP4Handlers.clear();
@@ -411,9 +411,6 @@ NMBackend::_ConnectClientSignalsSource(gpointer cookie)
 }
 
 
-// Extends the type switch so bridge/bond/tun/loopback/vpn devices get a
-// real label instead of the bare "continue" that used to make them
-// silently vanish from the list.
 static const char*
 _DeviceTypeString(NMDevice* device)
 {
@@ -485,7 +482,7 @@ _PrefixToNetmask(guint32 prefix, BString& outNetmask)
 
 
 // Reads one connection's own NMSettingIPConfig into the kNMFieldIP4* fields
-// -- shared by _FillIP4ConfigFields() (the active connection, for the
+// shared by _FillIP4ConfigFields() (the active connection, for the
 // device-info snapshot) and GetConnectionIP4ConfigAsync() (any saved
 // profile, for StaticIPView's profile chooser). connection == NULL (no such
 // setting, or no connection at all) yields method "unknown" and empty
@@ -538,11 +535,11 @@ _FillConnectionIP4Fields(NMConnection* connection, BMessage* outInfo)
 
 
 // Fills the Gateway/DNS rows (live runtime state, from NMDevice's
-// NMIPConfig -- reflects whatever is actually in effect, DHCP or static) and
+// NMIPConfig, reflects whatever is actually in effect, DHCP or static) and
 // the ip4_* fields StaticIPView seeds itself from by default (the active
 // connection's configured NMSettingIPConfig, not the live lease). A device
 // with no active connection gets method "unknown" and empty profile fields
-// -- StaticIPView falls back to its DHCP-mode default in that case.
+// StaticIPView falls back to its DHCP-mode default in that case.
 //
 // Also fills the live IPv4/IPv6 address list from nm_ip_config_get_addresses(), since the profile's
 // ip4_* fields stay empty under DHCP while the lease is what the UI must show (#236).
@@ -630,9 +627,7 @@ _FillIP4ConfigFields(NMDevice* device, BMessage* outInfo)
 
 // Fills every field the Connection Information dialog and the wired detail
 // pane need. Populated from the real NMDevice, never echoed back from the
-// caller's argument -- the previous "echo the argument" implementation was
-// the device-identity bug (device path vs. interface name confused at
-// call sites). Also what the snapshot cache stores per device, so GetDevices()
+// caller's argument. Also what the snapshot cache stores per device, so GetDevices()
 // and GetDeviceInfo() see the same fields whether they came from the cache
 // or (async callers) a live query.
 static void
@@ -704,7 +699,7 @@ _FindDeviceByPath(NMClient* nmClient, const char* devicePath)
 		if (device == NULL)
 			continue;
 		// nm_device_get_path() returns NULL for a device NM has not finished
-		// exporting on the bus yet -- strcmp() against NULL is a segfault,
+		// exporting on the bus yet, strcmp() against NULL is a segfault,
 		// not a "no match".
 		const char* path = nm_device_get_path(device);
 		if (path != NULL && strcmp(path, devicePath) == 0)
@@ -725,7 +720,7 @@ _FillDevicesMessage(NMClient* nmClient, BMessage* outMessage)
 	outMessage->MakeEmpty();
 
 	// Lets every caller tell "NetworkManager is not running/reachable" apart
-	// from "reachable but genuinely has no devices" -- both look like an
+	// from "reachable but genuinely has no devices", both look like an
 	// empty device_count otherwise, and the two must be distinguishable.
 	outMessage->AddBool(kNMFieldNMAvailable, nmClient != NULL);
 
@@ -982,7 +977,7 @@ NMBackend::_HandleAPStrengthChanged(void* apRaw)
 // Finds the first Wi-Fi device's active access point and moves the
 // notify::strength subscription there, disconnecting from whichever AP (if
 // any) held it before. Called after device-added/removed and after
-// notify::active-connection -- any of those can change which AP is "the
+// notify::active-connection, any of those can change which AP is "the
 // active one". Dispatch thread only.
 void
 NMBackend::_UpdateActiveAPWatch()
@@ -1073,7 +1068,7 @@ NMBackend::_OnActiveAPStrengthNotify(GObject* ap, GParamSpec* pspec,
 // Connects every signal StartWatching's callers care about, and does the
 // initial snapshot fill so GetDevices()/GetDeviceInfo() have something
 // correct to return even before the first signal fires. Runs once, from the
-// dispatch thread, shortly after the client is ready -- not gated on any
+// dispatch thread, shortly after the client is ready, not gated on any
 // watcher being registered yet, unlike BlueZ's lazy per-watcher
 // subscription: NMClient's device-added/removed/notify::state are cheap to
 // keep connected for the life of the process and the snapshot needs them
@@ -1090,7 +1085,7 @@ NMBackend::_ConnectClientSignals()
 		G_CALLBACK(_OnDeviceAdded), this);
 	fDeviceRemovedHandlerId = g_signal_connect(client, "device-removed",
 		G_CALLBACK(_OnDeviceRemoved), this);
-	// This libnm has no singular "active-connection" property -- only the
+	// This libnm has no singular "active-connection" property, only the
 	// list property below (NM_CLIENT_ACTIVE_CONNECTIONS) and the
 	// active-connection-added/removed signals, which fire for the same
 	// underlying change.
@@ -1143,8 +1138,7 @@ NMBackend::_ConnectClientSignals()
 
 
 // Reads the snapshot cache under fLock instead of hopping to the dispatch
-// thread and blocking on a semaphore -- see the "3.1b snapshot cache" note
-// on GetDevices() below for why that rendezvous is gone.
+// thread and blocking on a semaphore.
 status_t
 NMBackend::_ResolveDevicePath(const char* interfaceName, BString& outPath)
 {
@@ -1226,7 +1220,7 @@ NMBackend::GetDevices(BMessage* outDevices)
 	// _RefreshSnapshot below), so a synchronous caller just copies it under
 	// fLock. This is the only reason BNetworkRoster's synchronous contract
 	// (NetworkRoster.cpp) can stay synchronous without blocking on the
-	// dispatch thread on every call -- UI call sites still use
+	// dispatch thread on every call, UI call sites still use
 	// GetDevicesAsync() and never reach here.
 	BAutolock lock(fLock);
 	*outDevices = fDeviceSnapshot;
@@ -1364,7 +1358,7 @@ _RunConnectDevice(gpointer data)
 	// profile for this device (its most-recently-used one), matching what a
 	// plain "Connect" click means. A device with no saved profile at all
 	// fails here with a real NM error message, which is exactly the honest
-	// outcome wanted -- not a fabricated success.
+	// outcome wanted, not a fabricated success.
 	nm_client_activate_connection_async(job->nmClient, NULL, device, NULL,
 		NULL, _OnActivateConnectionDone, job);
 	return G_SOURCE_REMOVE;
@@ -1475,7 +1469,7 @@ _APIsSecured(NMAccessPoint* ap)
 
 
 // Builds the kNMFieldAP* message for one NMDeviceWifi's currently-cached AP
-// list. Dispatch thread only -- reads the GObject-owned AP list libnm keeps
+// list. Dispatch thread only, reads the GObject-owned AP list libnm keeps
 // current from D-Bus PropertiesChanged, the same object nm_device_wifi_get_
 // access_points() would race against from any other thread.
 static void
@@ -1495,7 +1489,7 @@ _FillWiFiMessage(NMDeviceWifi* wifiDevice, BMessage* outMessage)
 	const GPtrArray* aps = nm_device_wifi_get_access_points(wifiDevice);
 	int32 count = 0;
 
-	// Dedupe by SSID, keeping the strongest AP per SSID -- upstream's
+	// Dedupe by SSID, keeping the strongest AP per SSID, upstream's
 	// GNOME/nm-applet behaviour and what WirelessNetworkMenuItem's one-row-
 	// per-network shape expects; NM itself lists one AP object per BSSID; a
 	// network with several access points would otherwise show duplicate rows.
@@ -1672,7 +1666,7 @@ NMBackend::ConnectToWiFi(const char* devicePath, const char* ssid,
 		return B_ERROR;
 
 	// Fire-and-forget wrapper around the same async path used everywhere
-	// else -- BNetworkDevice::JoinNetwork() has no reply channel of its own.
+	// else, BNetworkDevice::JoinNetwork() has no reply channel of its own.
 	return ConnectToWiFiAsync(devicePath, ssid, password, security, true,
 		BMessenger(), 0);
 }
@@ -1751,7 +1745,7 @@ NMBackend::ForgetWiFiNetwork(const char* ssid) const
 // #pragma mark - Saved-network management
 
 
-// Dispatch thread only -- walks NMClient's connection list, GObject-owned
+// Dispatch thread only, walks NMClient's connection list, GObject-owned
 // and mutated from D-Bus signals delivered there.
 static void
 _FillSavedWiFiMessage(NMClient* nmClient, BMessage* outMessage)
@@ -1845,7 +1839,7 @@ NMBackend::GetSavedWiFiNetworksAsync(const BMessenger& replyTo,
 // #pragma mark - GetDeviceConnectionProfilesAsync / GetConnectionIP4ConfigAsync
 
 
-// Dispatch thread only -- nm_device_filter_connections() walks NMClient's
+// Dispatch thread only, nm_device_filter_connections() walks NMClient's
 // connection list against the device's own compatibility check (interface
 // name / MAC / connection type), the same list nm_client_get_connections()
 // exposes, so no extra signal wiring is needed beyond what already keeps
@@ -2061,7 +2055,7 @@ NMBackend::ForgetSavedNetworkAsync(const char* connectionPath,
 }
 
 
-// Shared by SetWiFiAutoconnectAsync() and SetWiFiPriorityAsync() -- both
+// Shared by SetWiFiAutoconnectAsync() and SetWiFiPriorityAsync(), both
 // write a single NMSettingConnection property then commit the same way.
 struct _SavedPropertyJob {
 	NMClient* nmClient;
@@ -2282,7 +2276,7 @@ _AddVPNDetails(NMConnection* connection, NMActiveConnection* active,
 }
 
 
-// Dispatch thread only -- walks NMClient's connection and active-connection
+// Dispatch thread only, walks NMClient's connection and active-connection
 // lists, both GObject-owned and mutated from D-Bus signals delivered there.
 static void
 _FillVPNMessage(NMClient* nmClient, BMessage* outMessage)
@@ -2991,7 +2985,7 @@ NMBackend::RemoveVPNAsync(const char* connectionPath,
 }
 
 
-// Live-write, no Apply -- single atomic NMClient property writes.
+// Live-write, no Apply, single atomic NMClient property writes.
 // nm_client_networking_set_enabled/nm_client_wireless_set_enabled are
 // themselves synchronous D-Bus calls in libnm, so route through the
 // dispatch thread rather than calling from whatever thread the menu click
@@ -3053,7 +3047,7 @@ bool
 NMBackend::IsNetworkingEnabled() const
 {
 	// NMClient caches these booleans locally (no D-Bus round trip), so a
-	// direct read off whatever thread is calling is safe -- unlike the
+	// direct read off whatever thread is calling is safe, unlike the
 	// device list, nothing else mutates it concurrently without going
 	// through the same cached GObject property.
 	if (fNMClient == NULL)
@@ -3074,12 +3068,12 @@ NMBackend::IsWirelessEnabled() const
 status_t
 NMBackend::StartWatching(const BMessenger& target, uint32 notificationMask)
 {
-	// Recorded regardless of whether fNMClient exists yet -- a caller can
+	// Recorded regardless of whether fNMClient exists yet, a caller can
 	// reach here while NetworkManager isn't running (fNMClient == NULL
 	// until _TryCreateNMClient() succeeds, possibly much later via the
 	// org.freedesktop.NetworkManager name watcher). Rejecting outright used
 	// to mean a watcher that registered during that window never got
-	// NM's notifications even after the daemon came up -- the underlying
+	// NM's notifications even after the daemon came up, the underlying
 	// NMClient signals are connected once for the process's lifetime (see
 	// _ConnectClientSignals), so this just needs the entry to already be
 	// in fWatchers by the time that happens.
@@ -3657,9 +3651,7 @@ _RunSetStaticIPConfig(gpointer data)
 {
 	_SetStaticIPJob* job = (_SetStaticIPJob*)data;
 
-	// Keyed on the profile directly now -- the caller (StaticIPView's
-	// profile chooser) decides which saved connection to write to; this no
-	// longer requires the device to have anything active.
+	// The caller picks the saved connection, the device need not be active.
 	NMConnection* connection = (NMConnection*)nm_client_get_connection_by_path(
 		job->nmClient, job->connectionPath.String());
 	if (connection == NULL || !NM_IS_REMOTE_CONNECTION(connection)) {
@@ -3892,7 +3884,7 @@ _RunCreateWiredConnectionProfile(gpointer data)
 		NM_SETTING_IP6_CONFIG_METHOD_AUTO, NULL);
 	nm_connection_add_setting(connection, NM_SETTING(ip6Setting));
 
-	// Saved, not activated -- an existing link must not be disrupted by
+	// Saved, not activated, an existing link must not be disrupted by
 	// merely creating a profile, and a fresh device has nothing yet to
 	// disrupt either way; the user brings it up explicitly once configured.
 	nm_client_add_connection_async(job->nmClient, connection, TRUE, NULL,
@@ -4840,7 +4832,7 @@ NMBackend::GetHotspotStateAsync(const char* devicePath,
 // #pragma mark - org.freedesktop.NetworkManager.SecretAgent
 
 
-// The fixed object path every NM secret agent must export itself at -- NM
+// The fixed object path every NM secret agent must export itself at, NM
 // calls back on this exact path on the agent's own unique bus name; unlike
 // BlueZ's Agent1 it is not something the agent gets to choose.
 static const char* kSecretAgentPath
@@ -5037,7 +5029,7 @@ NMBackend::_HandleGetSecrets(GVariant* parameters,
 
 	if (!allowInteraction) {
 		// Autoconnect/roaming probe with no cached secret and no permission
-		// to prompt -- must return without ever showing a dialog.
+		// to prompt, must return without ever showing a dialog.
 		g_dbus_method_invocation_return_dbus_error(invocation,
 			"org.freedesktop.NetworkManager.SecretAgent.Error.NoSecrets",
 			"No cached secret and interaction not allowed");
@@ -5060,7 +5052,7 @@ NMBackend::_HandleGetSecrets(GVariant* parameters,
 			kind = SECRET_KIND_WEP;
 			keyName = "wep-key0";
 		} else {
-			// wpa-psk, sae (WPA3), or unset -- all get the PSK dialog; NM
+			// wpa-psk, sae (WPA3), or unset, all get the PSK dialog; NM
 			// only calls GetSecrets for this setting on the PSK path, the
 			// WPA-Enterprise case arrives as setting_name "802-1x" instead.
 			kind = SECRET_KIND_WPA_PSK;
@@ -5154,7 +5146,7 @@ NMBackend::_HandleGetSecrets(GVariant* parameters,
 	uint32 requestId = 0;
 	status_t status = fSecretRouter.BeginRequest(request, ctx, &requestId);
 	if (status != B_OK) {
-		// No UI registered (or it just died) -- fail loud and fast rather
+		// No UI registered (or it just died), fail loud and fast rather
 		// than leaving NM's own ~25s secrets timeout as the only thing
 		// standing between this and looking like broken WiFi.
 		g_dbus_method_invocation_return_dbus_error(invocation,
@@ -5225,13 +5217,13 @@ NMBackend::_SecretAgentMethodCall(GDBusConnection* connection,
 		backend->_HandleCancelGetSecrets(parameters, invocation);
 	} else if (strcmp(methodName, "SaveSecrets") == 0) {
 		// Storage is delegated to NM itself (system-owned secrets, the
-		// default flags on connections this backend creates) -- there is
+		// default flags on connections this backend creates), there is
 		// nothing for this agent to persist. Acknowledging is honest: NM
 		// only needs to know the agent handled the notification, not that
 		// it wrote anything of its own.
 		g_dbus_method_invocation_return_value(invocation, NULL);
 	} else if (strcmp(methodName, "DeleteSecrets") == 0) {
-		// Same rationale as SaveSecrets -- this agent holds nothing to
+		// Same rationale as SaveSecrets, this agent holds nothing to
 		// delete.
 		g_dbus_method_invocation_return_value(invocation, NULL);
 	} else {
@@ -5249,7 +5241,7 @@ NMBackend::_CompleteSecretRequest(uint32 requestId, bool accepted,
 {
 	void* cookieRaw = fSecretRouter.Take(requestId);
 	if (cookieRaw == NULL)
-		return;	// already answered, cancelled, or stale -- idempotent
+		return;	// already answered, cancelled, or stale, idempotent
 
 	_SecretRequestContext* ctx = (_SecretRequestContext*)cookieRaw;
 
@@ -5270,7 +5262,7 @@ NMBackend::_CompleteSecretRequest(uint32 requestId, bool accepted,
 	// Closes the 1.1 gap: "remember" (autoconnect) is now applied to the
 	// EXISTING connection profile GetSecrets was called about, not only to
 	// profiles ConnectToWiFiAsync() itself creates. fPendingConnectionPath
-	// is the object path NM handed us in GetSecrets -- update-and-commit is
+	// is the object path NM handed us in GetSecrets, update-and-commit is
 	// fire-and-forget; a failure here does not block answering the secrets
 	// request, which must happen regardless.
 	// A tunnel's autoconnect is not the prompt's business.
@@ -5416,10 +5408,10 @@ NMBackend::_RegisterSecretAgent(const BMessenger& uiHandler)
 	}
 
 	// The GDBus object export is tied to the system-bus connection, not to
-	// NetworkManager's bus name -- it survives an NM restart untouched, so
+	// NetworkManager's bus name, it survives an NM restart untouched, so
 	// only do it once. What does NOT survive an NM restart is the
 	// AgentManager's own record of us (that's NM's state, wiped when NM
-	// restarts), so RegisterWithCapabilities below always re-runs -- this is
+	// restarts), so RegisterWithCapabilities below always re-runs, this is
 	// also how NM restart recovery (_OnNMNameAppeared -> _TryCreateNMClient)
 	// gets the agent working again without re-exporting the object.
 	if (fSecretAgentRegistrationId == 0) {
@@ -5463,7 +5455,7 @@ NMBackend::_RegisterSecretAgent(const BMessenger& uiHandler)
 		// Loud, not silent: there should be exactly one
 		// registered agent, so a failure here (e.g. a stale registration
 		// from a crashed previous instance) is worth knowing about, not
-		// swallowing. The exported object is left in place either way --
+		// swallowing. The exported object is left in place either way
 		// a later retry (e.g. the next NM restart) can still use it.
 		fprintf(stderr, "NMBackend: AgentManager.RegisterWithCapabilities "
 			"failed: %s\n", error ? error->message : "unknown error");

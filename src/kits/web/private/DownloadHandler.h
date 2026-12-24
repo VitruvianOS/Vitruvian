@@ -58,7 +58,7 @@ public:
 
 			void		Cancel(uint64_t id);
 
-			// Returns a snapshot copy — safe to call from any thread.
+			// Returns a snapshot copy, safe to call from any thread.
 			std::vector<DownloadEntry> ActiveDownloads() const;
 
 	using Listener = struct DownloadListener {

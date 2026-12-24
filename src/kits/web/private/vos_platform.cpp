@@ -74,7 +74,7 @@ _vos_view_pace_tick(gpointer data)
 	view->paceSource = 0;
 	if (view->pendingBuffer != nullptr) {
 		// On screen: WebKit may produce the next frame, and this
-		// buffer is free — the pixels were copied out already.
+		// buffer is free, the pixels were copied out already.
 		wpe_view_buffer_rendered(WPE_VIEW(view), view->pendingBuffer);
 		wpe_view_buffer_released(WPE_VIEW(view), view->pendingBuffer);
 		g_object_unref(view->pendingBuffer);

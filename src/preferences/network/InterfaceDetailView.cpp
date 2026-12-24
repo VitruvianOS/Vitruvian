@@ -236,7 +236,7 @@ _StateString(uint32 state)
 
 
 // Single row in the "Available networks" list. Text-only status line rather
-// than a signal-bar glyph -- no such art exists in this tree yet (see
+// than a signal-bar glyph, no such art exists in this tree yet (see
 // DeviceListItem in NetworkWindow.cpp for the same programmatic-over-
 // authored-art approach).
 class WiFiNetworkItem : public BStringItem {
@@ -344,7 +344,7 @@ private:
 };
 
 
-// Single row in the "Saved networks" list -- NM connection profiles, shown
+// Single row in the "Saved networks" list, NM connection profiles, shown
 // regardless of whether their AP is currently in range.
 class SavedNetworkItem : public BStringItem {
 public:
@@ -640,7 +640,7 @@ InterfaceDetailView::MessageReceived(BMessage* message)
 				// Prefer the precise by-path delete: SSID matching (the old
 				// ForgetWiFiNetwork()) deletes every saved profile with that
 				// SSID, which is the wrong thing when two profiles share one
-				// -- fSavedNetworks (already loaded for the Saved networks
+				// fSavedNetworks (already loaded for the Saved networks
 				// list below) is where the path lives. Only fall back to the
 				// SSID-wide delete when there is no saved profile to match
 				// (an in-range network with no saved profile at all has
@@ -668,7 +668,7 @@ InterfaceDetailView::MessageReceived(BMessage* message)
 					backend->ForgetSavedNetworkAsync(path.String(),
 						BMessenger(this), kMsgSavedActionResult);
 				} else if (matches == 0) {
-					// No saved profile at all -- nothing to forget.
+					// No saved profile at all, nothing to forget.
 				} else {
 					// Ambiguous (several profiles share this SSID): the old
 					// delete-every-match behavior is still correct here,
@@ -709,7 +709,7 @@ InterfaceDetailView::MessageReceived(BMessage* message)
 		{
 			// A reply for a device that is no longer the one shown (the user
 			// clicked to a different device before this arrived) would feed
-			// StaticIPView the wrong device's profile chooser -- match the
+			// StaticIPView the wrong device's profile chooser, match the
 			// device path before applying it.
 			BString path;
 			BString shownPath;
@@ -1518,7 +1518,7 @@ void
 InterfaceDetailView::_UpdateWiFiSavedMarkers()
 {
 	// Saved networks load asynchronously and usually land after the
-	// available-networks list has already been built from the scan reply --
+	// available-networks list has already been built from the scan reply
 	// patch the markers in rather than waiting for the next full _Rebuild().
 	if (fWiFiListView == NULL)
 		return;
@@ -1572,7 +1572,7 @@ InterfaceDetailView::_RebuildSavedList()
 	int32 count = 0;
 	fSavedNetworks.FindInt32(kNMFieldSavedCount, &count);
 
-	// Highest priority first -- matches NM's own connect-order semantics and
+	// Highest priority first, matches NM's own connect-order semantics and
 	// makes "Move Up" visually move a profile toward the front of the list.
 	std::vector<BMessage> entries;
 	for (int32 i = 0; i < count; i++) {

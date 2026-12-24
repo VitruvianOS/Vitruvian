@@ -7,7 +7,7 @@
 
 
 // Matches the slider's lower bound (BluetoothSettingsView), not
-// DiscoveryAgent's own BT_DEFAULT_INQUIRY_TIME_SECS -- that default is what
+// DiscoveryAgent's own BT_DEFAULT_INQUIRY_TIME_SECS, that default is what
 // InquiryPanel falls back to when the preflet has never set a preference.
 static const int32 kDefaultInquiryTime = 15;
 

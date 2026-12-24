@@ -90,7 +90,7 @@ void vref_track_msg(vref_track_event op, uint32 what, const char* name,
 #define VREF_TRACK_CALLER ((const void*)__builtin_return_address(0))
 
 
-// Cheap fast-path macros — evaluate side-effect-free arguments only if
+// Cheap fast-path macros, evaluate side-effect-free arguments only if
 // tracking is enabled. Entirely compiled out unless ENABLE_VREF_TRACKING
 // is defined at build time. Even when compiled in, the runtime fast path
 // is a single atomic load against the VREF_TRACE env-var probe.

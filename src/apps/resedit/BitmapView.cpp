@@ -82,7 +82,7 @@ BitmapView::BitmapView(BRect frame, const char *name, BMessage *mod, BBitmap *bi
 	
 	CalculateBitmapRect();
 	
-	// Calculate the offsets for each of the words -- the phrase will be center justified
+	// Calculate the offsets for each of the words, the phrase will be center justified
 	fNoPhotoWidths[0] = StringWidth("Drop");
 	fNoPhotoWidths[1] = StringWidth("a");
 	fNoPhotoWidths[2] = StringWidth("Photo");
@@ -555,7 +555,7 @@ BitmapView::BitmapFromClipboard(void)
 	
 	switch (clipval) {
 		case CLIP_SHOWIMAGE: {
-			// Showimage does it a slightly different way -- it dumps the BBitmap
+			// Showimage does it a slightly different way, it dumps the BBitmap
 			// data directly to the clipboard message instead of packaging it in
 			// a bitmap like everyone else.
 			

@@ -35,7 +35,7 @@ const uint32 kMsgJoinOtherWiFi = 'jowf';
 // snapshot handed in by SetToVPN().
 //
 // Owns the embedded StaticIPView so its Apply/Revert dirty state
-// can be surfaced to NetworkWindow's single Revert button -- a
+// can be surfaced to NetworkWindow's single Revert button, a
 // separate modal dialog would put that state a window away from the button
 // that needs it.
 class InterfaceDetailView : public BView {
@@ -105,7 +105,7 @@ private:
 			BButton*		fForgetButton;
 
 			// Saved-network management (NM's stored profiles, independent of
-			// AP visibility) -- a separate list from fWiFiListView's in-range
+			// AP visibility), a separate list from fWiFiListView's in-range
 			// scan results.
 			BListView*		fSavedListView;
 			BButton*		fSavedForgetButton;

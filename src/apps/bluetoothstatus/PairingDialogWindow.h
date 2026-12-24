@@ -18,7 +18,7 @@ class BTextControl;
 
 // One kind per Agent1 callback. RequestPinCode/DisplayPinCode and
 // RequestAuthorization/AuthorizeService share a table row in the design doc
-// because they differ only in wording, not shape -- kept as separate kinds
+// because they differ only in wording, not shape, kept as separate kinds
 // here so each renders its own exact copy.
 enum pairing_dialog_kind {
 	kPairingRequestConfirmation = 0,
@@ -33,7 +33,7 @@ enum pairing_dialog_kind {
 
 // Fields the caller fills in fRequest before Show(): "device_name" (always),
 // "passkey" (uint32, Request/DisplayPasskey and confirmation), "service_name"
-// (AuthorizeService only). Nothing here talks to BlueZ -- the live Agent1
+// (AuthorizeService only). Nothing here talks to BlueZ, the live Agent1
 // integration fills the request from the real call and reads the result
 // back out.
 class PairingDialogWindow : public BWindow {

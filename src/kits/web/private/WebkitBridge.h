@@ -88,7 +88,7 @@ struct WebKitBridge {
 			int32_t				BlockedCount() const
 									{ return fBlockedCount.load(); }
 
-			// Cached state — safe to call from any thread.
+			// Cached state, safe to call from any thread.
 			bool				CanGoBack() const;
 			bool				CanGoForward() const;
 			std::string			CurrentURL() const;

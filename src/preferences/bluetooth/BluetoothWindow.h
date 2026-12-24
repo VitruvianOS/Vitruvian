@@ -49,7 +49,7 @@ private:
 	void _ToggleReplicant();
 	bool _IsReplicantInstalled();
 	// Runs the HasItem()/AddItem()/RemoveItem() round trips off the window
-	// thread -- BDeskbar's calls target Deskbar's own team and can block
+	// thread, BDeskbar's calls target Deskbar's own team and can block
 	// on a full replicant instantiation; doing that inline froze this
 	// window on rapid clicks. Posts kMsgReplicantToggled back with the
 	// outcome; fReplicantOpPending blocks a second click from stacking a
@@ -116,7 +116,7 @@ private:
 	// Pending kMsgOpenInquiry, 0 if none.
 	bigtime_t fOpenInquiryDeadline;
 
-	// Shared with fSettingsView -- see BluetoothSettingsView.h's constructor
+	// Shared with fSettingsView, see BluetoothSettingsView.h's constructor
 	// comment for why it isn't a private copy on each side.
 	BluetoothSettings fSettings;
 	BTabView* fTabView;

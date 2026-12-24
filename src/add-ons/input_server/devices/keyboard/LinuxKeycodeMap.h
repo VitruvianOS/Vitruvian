@@ -2,7 +2,7 @@
  * Copyright 2026, Dario Casalinuovo <b.vitruvio@gmail.com>.
  * Distributed under the terms of the MIT License.
  *
- * LinuxKeycodeMap.h — evdev scancode -> Haiku keycode translation.
+ * LinuxKeycodeMap.h, evdev scancode -> legacy keycode translation.
  *
  * Maps Linux evdev key codes (from struct input_event.code) to the
  * Haiku physical keycode space used in B_KEY_DOWN/B_KEY_UP messages.

@@ -46,7 +46,7 @@ public:
 	// Adapter enumeration
 	//
 	// The synchronous forms below block the caller until the D-Bus round trip
-	// (or org.bluez auto-activation) completes -- up to kBlueZCallTimeoutMs.
+	// (or org.bluez auto-activation) completes, up to kBlueZCallTimeoutMs.
 	// They are kept for non-UI callers only. No UI surface may call them: see
 	// GetAdaptersAsync()/GetDevicesAsync() etc, which fire the request and
 	// return immediately, delivering the result as a BMessage.
@@ -70,7 +70,7 @@ public:
 		bool discoverable, const BMessenger& replyTo, uint32 replyWhat);
 	// org.bluez.Adapter1.Pairable: whether the adapter accepts incoming
 	// pairing requests at all. This is the only genuine BlueZ knob for
-	// "incoming connections policy" -- there is no multi-level policy
+	// "incoming connections policy", there is no multi-level policy
 	// (all/trusted-only/ask) on the daemon side, just this on/off gate.
 	status_t SetAdapterPairable(const char* adapterPath, bool pairable);
 	status_t SetAdapterPairableAsync(const char* adapterPath, bool pairable,
@@ -109,19 +109,19 @@ public:
 	status_t SetDeviceBlockedAsync(const char* devicePath, bool blocked,
 		const BMessenger& replyTo, uint32 replyWhat);
 
-	// Combined adapters+devices snapshot in one round trip -- what the
+	// Combined adapters+devices snapshot in one round trip, what the
 	// replicant's periodic poll and the preflet's initial scan both actually
 	// want, avoiding two dispatch hops for one status refresh. Reply carries
 	// two sub-BMessages, "adapters" and "devices", each in the same flat
 	// shape as GetAdapters()/GetDevices() (adapter_count/adapter_N, ...).
 	status_t GetStatusAsync(const BMessenger& replyTo, uint32 replyWhat);
 
-	// org.bluez.Agent1 -- registered by the BluetoothStatus replicant only,
+	// org.bluez.Agent1, registered by the BluetoothStatus replicant only,
 	// capability KeyboardDisplay.
 	// uiHandler receives kMsgAgentRequest ("request_id", "kind" a
 	// pairing_dialog_kind, "device_name", plus per-kind fields matching
 	// PairingDialogWindow's request bag) and kMsgAgentCancel. Both calls run
-	// the actual D-Bus work on the dispatch thread and return immediately --
+	// the actual D-Bus work on the dispatch thread and return immediately
 	// safe to call from a window thread (AttachedToWindow/DetachedFromWindow).
 	status_t RegisterAgentAsync(const BMessenger& uiHandler,
 		const BMessenger& replyTo, uint32 replyWhat);
@@ -156,7 +156,7 @@ public:
 	// (the _RunOnDispatchThread jobs for RegisterAgentAsync/
 	// UnregisterAgentAsync/CompleteAgentRequest) can call them, mirroring
 	// how ConnectDevice() etc are public for the same reason. Not part of
-	// the intended external surface -- callers outside this file want
+	// the intended external surface, callers outside this file want
 	// RegisterAgentAsync/UnregisterAgentAsync/CompleteAgentRequest instead.
 	status_t _RegisterAgent(const BMessenger& uiHandler);
 	status_t _UnregisterAgent();
@@ -195,7 +195,7 @@ public:
 		NOTIFICATION_DEVICE_REMOVED = 'BTDR'
 	};
 
-	// Mirrors LocalDevice::{kAgentRequest, kAgentCancel} exactly -- literal
+	// Mirrors LocalDevice::{kAgentRequest, kAgentCancel} exactly, literal
 	// `what` codes posted to the Agent1 UI handler, matched on both sides.
 	enum AgentMessageType {
 		AGENT_REQUEST = 'BTAR',
@@ -245,12 +245,11 @@ private:
 	status_t _RunOnDispatchThread(DispatchFunc func, void* cookie,
 		const BMessenger& replyTo, uint32 replyWhat);
 
-	// Queued _BlueZDispatchJob* (opaque here -- the struct is file-local to
+	// Queued _BlueZDispatchJob* (opaque here, the struct is file-local to
 	// BlueZBackend.cpp) accumulated while fMainContext doesn't exist yet,
 	// i.e. before _InitBlueZ()'s one-shot init thread gets there.
 	// AttachedToWindow() commonly calls RegisterAgentAsync()/StartWatching()
-	// within this window; _RunOnDispatchThread() used to fail those calls
-	// immediately and permanently instead of queuing them. Guarded by fLock.
+	// within this window and must be queued. Guarded by fLock.
 	std::vector<void*> fPendingDispatchJobs;
 	void _FlushPendingDispatchJobs();
 	void _FailPendingDispatchJobs();
@@ -276,7 +275,7 @@ private:
 	// GetAdapters()/GetDevices(), maintained from PropertiesChanged/
 	// InterfacesAdded/InterfacesRemoved so those calls are a locked memory
 	// read, never IPC. fSnapshotPopulated distinguishes "never queried yet"
-	// (false -- callers get an honest B_ERROR while a query is kicked off in
+	// (false, callers get an honest B_ERROR while a query is kicked off in
 	// the background) from "queried, daemon currently has nothing" (true,
 	// maps empty). Caller must hold fLock for all of the following.
 	std::map<BString, BMessage> fAdapterSnapshot;
@@ -288,7 +287,7 @@ private:
 	// captures this before issuing its GetManagedObjects call; if it no
 	// longer matches when the reply lands, something newer than the query's
 	// own view already landed in the cache and the query result must not
-	// clobber it -- see _HandleSnapshotQueryReply.
+	// clobber it, see _HandleSnapshotQueryReply.
 	uint32 fSnapshotGeneration;
 
 	// Health is distinct from fBluezAvailable (org.bluez name ownership): a
@@ -307,7 +306,7 @@ private:
 
 	// Kicks an async GetManagedObjects refresh if one isn't already in
 	// flight and the backoff window has elapsed; always returns immediately,
-	// never touches fLock across D-Bus I/O. Safe to call from any thread --
+	// never touches fLock across D-Bus I/O. Safe to call from any thread
 	// internally hops onto the dispatch thread, since g_dbus_connection_call()
 	// delivers its callback via whatever GMainContext is thread-default at
 	// the moment the call is issued, which is only fMainContext on the
@@ -321,7 +320,7 @@ private:
 		void* cookie);
 
 	// Removes the field an invalidated BlueZ property name maps to from a
-	// cached entry -- the invalidated-properties half of PropertiesChanged
+	// cached entry, the invalidated-properties half of PropertiesChanged
 	// (s a{sv} as): properties BlueZ still has but chose not to send a value
 	// for inline, meaning "this is now unknown", not "unchanged".
 	static void _RemovePropertyFieldLocked(BMessage& entry,
@@ -331,13 +330,13 @@ private:
 	// "trusted" field instead of a second parallel cache. Lets the Agent1
 	// handler decide "is this device already trusted?" without a synchronous
 	// D-Bus call from inside its own method-call callback (that would
-	// re-enter GDBus dispatch -- see the class-level warning below). Caller
+	// re-enter GDBus dispatch, see the class-level warning below). Caller
 	// must hold fLock.
 	bool _IsDeviceCachedTrusted(const char* devicePath) const;
 
 	// GDBus marshalling helpers. These call g_dbus_connection_call_sync()
 	// directly on the caller's own thread rather than via
-	// g_main_context_invoke -- sync GDBus calls are thread-safe and don't
+	// g_main_context_invoke, sync GDBus calls are thread-safe and don't
 	// need to run on the thread pumping fMainContext, unlike NMClient's
 	// cached-property reads. fLock serializes access to fBlueZConnection.
 	status_t _DoCallMethod(const char* path, const char* iface,
@@ -351,7 +350,7 @@ private:
 		GVariant* parameters, void* userData);
 
 	// ObjectManager.InterfacesAdded is the only signal BlueZ emits when a
-	// still-unknown device is found during discovery -- PropertiesChanged
+	// still-unknown device is found during discovery, PropertiesChanged
 	// only fires for objects that already exist. Without this, DiscoveryAgent
 	// would never see a device it has not seen before.
 	static void _InterfacesAddedCallback(GDBusConnection* connection,
@@ -359,7 +358,7 @@ private:
 		const char* interfaceName, const char* signalName,
 		GVariant* parameters, void* userData);
 
-	// ObjectManager.InterfacesRemoved -- the counterpart to InterfacesAdded,
+	// ObjectManager.InterfacesRemoved, the counterpart to InterfacesAdded,
 	// fired when a device disappears (forgotten, out of range and expired
 	// from BlueZ's cache). Needed for NOTIFICATION_ADAPTER_REMOVED.
 	static void _InterfacesRemovedCallback(GDBusConnection* connection,
@@ -367,7 +366,7 @@ private:
 		const char* interfaceName, const char* signalName,
 		GVariant* parameters, void* userData);
 
-	// Agent1 -- all of this runs on the dispatch thread; GDBus invokes the
+	// Agent1, all of this runs on the dispatch thread; GDBus invokes the
 	// method-call vtable callback on whatever thread pumps the connection's
 	// bound GMainContext, which is fMainContext. (_RegisterAgent,
 	// _UnregisterAgent and _CompleteAgentRequest are declared public above.)
@@ -429,7 +428,7 @@ private:
 	// subscription and a concurrent DiscoveryAgent scan) each get their own
 	// mask; a notification fans out to every entry whose mask matches. Dead
 	// messengers are pruned lazily on the next fan-out that would target them
-	// -- BMessenger gives no death notification, only IsValid()/SendMessage()
+	// BMessenger gives no death notification, only IsValid()/SendMessage()
 	// failure.
 	struct Watcher {
 		BMessenger messenger;

@@ -250,7 +250,6 @@ void
 DecorInfo::_Init(bool isUpdate)
 {
 	if (!isUpdate && InitCheck() != B_NO_INIT) {
-		// TODO: remove after validation
 		fprintf(stderr, "DecorInfo::_Init()\tImproper init state\n");
 		return;
 	}

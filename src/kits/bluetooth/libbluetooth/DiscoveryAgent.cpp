@@ -50,7 +50,7 @@ DiscoveryAgent::StartInquiry(DiscoveryListener* listener, bigtime_t secs)
 
 	fListener = listener;
 
-	// Claims BlueZBackend's single watcher slot for the scan's duration --
+	// Claims BlueZBackend's single watcher slot for the scan's duration
 	// see the class comment in DiscoveryAgent.h.
 	backend->StartWatching(BMessenger(listener),
 		BlueZBackend::NOTIFICATION_DEVICE_FOUND);
@@ -59,7 +59,7 @@ DiscoveryAgent::StartInquiry(DiscoveryListener* listener, bigtime_t secs)
 		DiscoveryListener::kInquiryStartAckWhat);
 
 	// Unlike real HCI hardware, BlueZ's StartDiscovery keeps scanning until
-	// explicitly stopped -- the timeout message carries the adapter path so
+	// explicitly stopped, the timeout message carries the adapter path so
 	// DiscoveryListener can stop it before reporting INQUIRY_COMPLETED.
 	BMessage* timeoutMessage = new BMessage(DiscoveryListener::kInquiryTimeoutWhat);
 	timeoutMessage->AddString("adapter_path", fAdapterPath);

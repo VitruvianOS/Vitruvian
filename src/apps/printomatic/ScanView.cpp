@@ -145,10 +145,7 @@ ScanView::_TrackSelection(BPoint where)
 // space (as ScanView.h documents) so Draw()'s existing bitmap->view
 // transform for the selection outline, and PrintOMaticWindow::_BuildOptions()'s
 // division by the bitmap's own bounds, both read the same, single
-// representation -- previously MouseDown()/_TrackSelection() stored raw
-// view-space points instead, which Draw() then rescaled a second time
-// (wrong outline position) and _BuildOptions() divided as if already in
-// bitmap space (wrong scan area, occasionally out of range).
+// representation.
 BPoint
 ScanView::_ViewToBitmap(BPoint where) const
 {
@@ -166,7 +163,7 @@ ScanView::_ViewToBitmap(BPoint where) const
 		(bounds.Height() - dst.Height()) / 2);
 
 	BPoint point((where.x - dst.left) / scale, (where.y - dst.top) / scale);
-	// Clamp into the bitmap's own bounds -- a drag outside the preview
+	// Clamp into the bitmap's own bounds, a drag outside the preview
 	// (easy to do while tracking the mouse) must not produce an
 	// out-of-range scan area.
 	if (point.x < src.left)

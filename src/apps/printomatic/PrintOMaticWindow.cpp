@@ -874,7 +874,7 @@ PrintOMaticWindow::_UpdateButtons()
 	fResolutionField->SetEnabled(!fBusy && hasDevice);
 
 	// Preview always calls libscan_preview_start(), which opens the device
-	// itself -- during an ADF batch the device is already held open by
+	// itself, during an ADF batch the device is already held open by
 	// gBatchSession (kept open between pages so the feeder isn't reset),
 	// and a second sane_open() on it is what many network/eSCL backends
 	// answer with SANE_STATUS_INVAL ("Invalid argument") instead of
@@ -1035,7 +1035,7 @@ PrintOMaticWindow::_BuildOptions(bool preview)
 				* pageHeight;
 		}
 	} else if (haveDeviceArea) {
-		// No selection: request the device's own full area -- safe
+		// No selection: request the device's own full area, safe
 		// since these numbers came from the device, not a guess.
 		opts.br_x = pageWidth;
 		opts.br_y = pageHeight;

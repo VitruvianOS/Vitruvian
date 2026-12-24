@@ -493,11 +493,8 @@ PanelMenu::_UpdateLayout()
 	Unlock();
 
 	// The click-outside tracker decides "outside" from this rect.
-	// It used to be written once in Go() and only on FrameMoved,
-	// so after a page switch it still held the root page's frame:
-	// a press inside the panel but outside that stale rect quit
-	// the panel the moment the button went down, and the view's
-	// own mouse handling never saw the click.
+	// Rewritten on every page switch, a stale rect quits the panel on a
+	// press inside it.
 	if (fTrack != NULL) {
 		BAutolock _(fTrack->lock);
 		fTrack->frame = finalFrame;

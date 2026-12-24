@@ -39,7 +39,7 @@ BlueZBackend*
 BlueZBackend::Instance()
 {
 	// Deliberately leaked: a function-local static's destructor runs at
-	// exit() on whatever thread called exit(), not the dispatch thread --
+	// exit() on whatever thread called exit(), not the dispatch thread
 	// quitting fMainLoop from there races _DispatchThread(). Leaking is the
 	// standard fix; the process is exiting anyway.
 	static BlueZBackend* instance = new BlueZBackend();
@@ -74,7 +74,7 @@ BlueZBackend::BlueZBackend()
 	// Instance() is typically first touched from a window thread (the
 	// replicant's AttachedToWindow(), the preflet's constructor). _InitBlueZ()
 	// blocks on g_bus_get_sync() plus org.bluez auto-activation, bounded by
-	// kInitTimeout but still far too slow for a window thread -- so run it on
+	// kInitTimeout but still far too slow for a window thread, so run it on
 	// a dedicated one-shot thread instead of inline here. Every public method
 	// below already null-checks fBlueZConnection/fMainContext, so callers
 	// that land before init completes get a clean "not ready" rather than a
@@ -135,7 +135,7 @@ BlueZBackend::_InitBlueZ()
 	// Create dedicated GMainContext for BlueZ operations
 	{
 		// fLock also guards the fMainContext != NULL check in
-		// _RunOnDispatchThread()/StartWatching() -- a caller on another
+		// _RunOnDispatchThread()/StartWatching(), a caller on another
 		// thread (typically AttachedToWindow(), racing this init thread)
 		// must see either a fully-NULL or fully-valid pointer, never a
 		// torn write.
@@ -145,7 +145,7 @@ BlueZBackend::_InitBlueZ()
 	if (fMainContext == NULL) {
 		fprintf(stderr, "Failed to create GMainContext for BlueZ\n");
 		// fMainContext will never become non-NULL now (this backend only
-		// gets one _InitBlueZ() attempt) -- fail out any caller queued in
+		// gets one _InitBlueZ() attempt), fail out any caller queued in
 		// _RunOnDispatchThread() rather than leaving it waiting forever.
 		_FailPendingDispatchJobs();
 		return false;
@@ -153,7 +153,7 @@ BlueZBackend::_InitBlueZ()
 
 	// Anything that raced Instance() before fMainContext existed is queued
 	// in fPendingDispatchJobs; drain it now that g_main_context_invoke() has
-	// somewhere to deliver to (see _RunOnDispatchThread's comment -- the
+	// somewhere to deliver to (see _RunOnDispatchThread's comment, the
 	// invoke is harmless to issue before the dispatch thread starts running
 	// this context's loop, it just waits).
 	_FlushPendingDispatchJobs();
@@ -168,12 +168,12 @@ BlueZBackend::_InitBlueZ()
 
 	// The dispatch thread must NOT be running yet: g_main_loop_run() acquires
 	// fMainContext, and g_main_context_push_thread_default() acquires it too
-	// and g_return_if_fail()s if another thread already owns it -- which would
+	// and g_return_if_fail()s if another thread already owns it, which would
 	// silently bind the connection to the (never-iterated) default context.
 	g_main_context_push_thread_default((GMainContext*)fMainContext);
 
 	// g_bus_get_sync() has no timeout; an absent/wedged system bus would
-	// otherwise freeze this thread -- Deskbar's window thread included.
+	// otherwise freeze this thread, Deskbar's window thread included.
 	GError* error = NULL;
 	BPrivate::GLibSyncTimeout guard(kInitTimeout);
 	fBlueZConnection = g_bus_get_sync(G_BUS_TYPE_SYSTEM, guard.Cancellable(),
@@ -262,13 +262,13 @@ BlueZBackend::_OnBluezNameAppeared(GDBusConnection* connection,
 		backend->fBluezAvailable = true;
 		// Name ownership reappearing is new information regardless of any
 		// backoff accumulated from a previous, differently-owned incarnation
-		// of the name -- give it an immediate attempt.
+		// of the name, give it an immediate attempt.
 		backend->fBackoffUntil = 0;
 		backend->fCurrentBackoffUs = 0;
 	}
 
 	// _StartSnapshotQuery() only queues work (g_main_context_invoke) and
-	// returns immediately -- safe to call from here even though this
+	// returns immediately, safe to call from here even though this
 	// callback itself runs on the dispatch thread pumping fMainContext.
 	// fQueryInFlight (checked inside it) naturally coalesces a burst of
 	// appear/vanish/appear into whatever query is already outstanding.
@@ -285,7 +285,7 @@ BlueZBackend::_OnBluezNameVanished(GDBusConnection* connection,
 	backend->fBluezAvailable = false;
 	backend->fDaemonHealthy = false;
 
-	// bluetoothd is gone -- its whole object tree is gone with it. An empty
+	// bluetoothd is gone, its whole object tree is gone with it. An empty
 	// cache is the honest state, not a guess; _OnBluezNameAppeared refills
 	// it from scratch if/when the daemon comes back.
 	backend->_ClearSnapshotLocked();
@@ -412,12 +412,12 @@ BlueZBackend::_RunOnDispatchThread(DispatchFunc func, void* cookie,
 
 	if (fMainContext == NULL) {
 		// bluez_init (the one-shot thread spawned by the constructor)
-		// hasn't created fMainContext yet -- queue instead of failing
+		// hasn't created fMainContext yet, queue instead of failing
 		// immediately. AttachedToWindow() commonly calls
 		// RegisterAgentAsync()/GetDevicesAsync() etc. within this window;
 		// _FlushPendingDispatchJobs() drains this the moment the context
 		// exists (the queued g_main_context_invoke() is harmless to issue
-		// before the dispatch thread starts running that context's loop --
+		// before the dispatch thread starts running that context's loop
 		// it just waits). _FailPendingDispatchJobs() replies these out if
 		// init ultimately fails outright (system bus unreachable).
 		fPendingDispatchJobs.push_back(job);
@@ -508,7 +508,7 @@ _FieldNameForProperty(const char* propName)
 
 // Replace semantics (RemoveName() before adding): safe and equivalent for a
 // full-object parse (each property appears at most once there anyway), and
-// required for merging a PropertiesChanged update into a cached entry --
+// required for merging a PropertiesChanged update into a cached entry
 // BMessage::AddXXX() on an existing name appends instead of overwriting,
 // which would otherwise turn a changed property into a two-element array.
 static void
@@ -568,7 +568,7 @@ _AddVariantProperty(BMessage* info, const char* propName, GVariant* propValue)
 //! Bound every call: org.bluez is D-Bus auto-activated, so the GIO default
 //! (-1, i.e. 25s) becomes a 25s UI stall whenever bluetoothd is slow or absent.
 //! Shortened from the original 5000ms now that a failed/slow query is never
-//! fatal (GetAdapters()/GetDevices() always serve the cache) -- a short bound
+//! fatal (GetAdapters()/GetDevices() always serve the cache), a short bound
 //! just means daemon-unresponsive is discovered, and the backoff/health state
 //! updated, sooner. 2s is comfortably above a live daemon's normal round trip
 //! (sub-100ms even under load) while cutting the worst case by more than half.
@@ -576,7 +576,7 @@ static const gint kBlueZCallTimeoutMs = 2000;
 
 // How many times a GetManagedObjects reply may be discarded and re-issued
 // because a signal mutated the snapshot while it was in flight, before just
-// accepting the result -- see _HandleSnapshotQueryReply. A real churn storm
+// accepting the result, see _HandleSnapshotQueryReply. A real churn storm
 // that outlasts this is vanishingly unlikely and self-heals on the next
 // signal regardless.
 static const int kMaxGenerationRetries = 3;
@@ -585,7 +585,7 @@ static const bigtime_t kBaseBackoff = 2 * 1000000LL;
 static const bigtime_t kMaxBackoff = 30 * 1000000LL;
 
 
-// Pure GVariant parsing, no shared state -- safe to run unlocked and off the
+// Pure GVariant parsing, no shared state, safe to run unlocked and off the
 // dispatch thread, which is exactly what _HandleSnapshotQueryReply does.
 static void
 _ParseManagedObjectsReply(GVariant* reply, std::map<BString, BMessage>& adapters,
@@ -673,7 +673,7 @@ BlueZBackend::_ClearSnapshotLocked()
 // Never blocks: checks/sets state under fLock only long enough to decide
 // whether to proceed, then hops onto the dispatch thread to actually issue
 // the call. Safe to call from any thread, including from inside a signal
-// callback already running on the dispatch thread (_OnBluezNameAppeared) --
+// callback already running on the dispatch thread (_OnBluezNameAppeared)
 // g_main_context_invoke() only queues a source, it never re-enters a loop.
 void
 BlueZBackend::_StartSnapshotQuery()
@@ -763,12 +763,9 @@ BlueZBackend::_HandleSnapshotQueryReply(GVariant* reply, GError* error,
 		return;
 	}
 
-	// Parsing touches no shared state -- done unlocked, off whatever thread
+	// Parsing touches no shared state, done unlocked, off whatever thread
 	// GDBus delivered the reply on (the dispatch thread), before taking
-	// fLock only for the swap below. This is the fix for the original
-	// defect: the 2s-capped round trip above never holds fLock, so nothing
-	// else (StartWatching(), status polls, the Agent1 trust check) can be
-	// stuck behind it.
+	// fLock only for the swap below. The round trip above never holds fLock.
 	std::map<BString, BMessage> adapters, devices;
 	_ParseManagedObjectsReply(reply, adapters, devices);
 	g_variant_unref(reply);
@@ -779,7 +776,7 @@ BlueZBackend::_HandleSnapshotQueryReply(GVariant* reply, GError* error,
 	if (cookie->generation != fSnapshotGeneration && cookie->retriesLeft > 0) {
 		// A signal (PropertiesChanged/InterfacesAdded/InterfacesRemoved)
 		// mutated the cache while this query was in flight. That signal is
-		// strictly newer than the point-in-time view just parsed above --
+		// strictly newer than the point-in-time view just parsed above
 		// swapping it in now would silently revert a newer write with older
 		// data (the exact lost-update race this generation counter exists
 		// to catch). Discard and re-issue instead of swapping.
@@ -824,7 +821,7 @@ BlueZBackend::_HandleSnapshotQueryReply(GVariant* reply, GError* error,
 
 // Caller must hold fLock. Returns the cached entry for `path`, creating an
 // empty one (with "path" set) if this is the first anything has heard about
-// it -- should only happen if a signal is somehow reordered ahead of the
+// it, should only happen if a signal is somehow reordered ahead of the
 // InterfacesAdded that introduced the path.
 static BMessage&
 _SnapshotEntryLocked(std::map<BString, BMessage>& snapshot, const char* path)
@@ -957,7 +954,7 @@ BlueZBackend::_PropertiesChangedCallback(GDBusConnection* connection,
 
 		// One pass over changedProps drives both the outgoing delta
 		// (message, unchanged contract for existing watchers) and the
-		// cached entry (merged in-place -- a partial update must never
+		// cached entry (merged in-place, a partial update must never
 		// drop fields it didn't touch, which is why this isn't a
 		// MakeEmpty()+refill).
 		if (changedProps != NULL) {
@@ -971,7 +968,7 @@ BlueZBackend::_PropertiesChangedCallback(GDBusConnection* connection,
 		}
 
 		// Invalidated properties: BlueZ knows the interface still has these
-		// but chose not to inline a value -- treat as "now unknown" and
+		// but chose not to inline a value, treat as "now unknown" and
 		// drop from the cache rather than leaving a stale value in place.
 		if (invalidatedProps != NULL) {
 			const char* propName;
@@ -1033,10 +1030,10 @@ BlueZBackend::_InterfacesAddedCallback(GDBusConnection* connection,
 		BAutolock lock(backend->fLock);
 
 		// New object: the snapshot entry is whatever InterfacesAdded just
-		// delivered, in full -- unlike PropertiesChanged this isn't a
+		// delivered, in full, unlike PropertiesChanged this isn't a
 		// partial update, so a plain overwrite is correct (and also
 		// resolves the case where a placeholder entry was created early by
-		// a reordered PropertiesChanged -- see _SnapshotEntryLocked).
+		// a reordered PropertiesChanged, see _SnapshotEntryLocked).
 		std::map<BString, BMessage>& snapshot = isAdapter
 			? backend->fAdapterSnapshot : backend->fDeviceSnapshot;
 		snapshot[BString(newObjectPath)] = message;
@@ -1070,16 +1067,16 @@ BlueZBackend::_InterfacesRemovedCallback(GDBusConnection* connection,
 	while (g_variant_iter_loop(interfaces, "&s", &ifaceName)) {
 		// Removing an interface removes only that interface's presence on
 		// the object, not necessarily the whole object (BlueZ objects can
-		// carry other interfaces, e.g. org.bluez.Battery1) -- but this
+		// carry other interfaces, e.g. org.bluez.Battery1), but this
 		// backend only ever tracked Adapter1/Device1 per path as a whole
 		// entry, so losing the interface we cared about means dropping the
 		// entry from that snapshot specifically, leaving the other
 		// snapshot (if the same path is somehow tracked there too, which
-		// doesn't happen in practice -- adapters and devices are disjoint
+		// doesn't happen in practice, adapters and devices are disjoint
 		// object paths) untouched.
 		if (strcmp(ifaceName, "org.bluez.Device1") == 0) {
 			// A forgotten/expired device also can't be "already trusted" any
-			// more -- removing the cached entry handles that too, there's no
+			// more, removing the cached entry handles that too, there's no
 			// separate trusted-path list left to clear.
 			backend->fDeviceSnapshot.erase(BString(removedObjectPath));
 			backend->fSnapshotGeneration++;
@@ -1114,8 +1111,8 @@ BlueZBackend::_InterfacesRemovedCallback(GDBusConnection* connection,
 // #pragma mark - Public API
 
 
-// Serves from the snapshot cache -- a locked memory read, never IPC, never
-// blocking -- once it has been populated at least once. Before the first
+// Serves from the snapshot cache, a locked memory read, never IPC, never
+// blocking, once it has been populated at least once. Before the first
 // successful populate, or whenever the daemon last looked unresponsive, this
 // also kicks an async background refresh (rate-limited by backoff, see
 // _StartSnapshotQuery); it does not wait for it. An unpopulated snapshot
@@ -1229,7 +1226,7 @@ BlueZBackend::_SetAdapterProperty(const char* adapterPath,
 
 	// Issued unlocked: g_dbus_connection_call_sync() here blocks up to
 	// kBlueZCallTimeoutMs on a dead/slow daemon, and fLock also guards
-	// StartWatching(), status polls and the Agent1 trust check -- none of
+	// StartWatching(), status polls and the Agent1 trust check, none of
 	// those may wait behind a Powered/Discoverable/Pairable toggle.
 	status_t status = _DoSetProperty(adapterPath, "org.bluez.Adapter1",
 		property, value);
@@ -1243,7 +1240,7 @@ BlueZBackend::_SetAdapterProperty(const char* adapterPath,
 	BAutolock lock(fLock);
 	if (fSnapshotGeneration != generation) {
 		// A signal landed while the call was in flight and is strictly newer
-		// than our guess about what our own write did -- leave it alone
+		// than our guess about what our own write did, leave it alone
 		// rather than clobber authoritative daemon state with a stale value.
 		return status;
 	}
@@ -1599,7 +1596,7 @@ BlueZBackend::_CallDeviceMethod(const char* devicePath, const char* method)
 
 	// Connect/Disconnect/Pair returning OK over D-Bus already means the
 	// operation completed (these aren't fire-and-forget), so the resulting
-	// property value is known, not a guess -- unlike a bare method success.
+	// property value is known, not a guess, unlike a bare method success.
 	const char* field = NULL;
 	bool value = false;
 	if (strcmp(method, "Connect") == 0) {
@@ -1672,7 +1669,7 @@ BlueZBackend::UnpairDevice(const char* devicePath)
 	if (fBlueZConnection == NULL)
 		return B_ERROR;
 
-	// Issued unlocked -- see _SetAdapterProperty for why.
+	// Issued unlocked, see _SetAdapterProperty for why.
 	status_t callStatus = _DoCallMethod(adapterPath.String(),
 		"org.bluez.Adapter1", "RemoveDevice", devicePath);
 	if (callStatus == B_OK) {
@@ -1681,7 +1678,7 @@ BlueZBackend::UnpairDevice(const char* devicePath)
 		// gone from BlueZ, so erasing it is correct regardless of anything
 		// that raced in meanwhile (InterfacesRemoved will confirm and is
 		// harmless to erase again; a stray PropertiesChanged for the same
-		// path racing in is moot -- the object no longer exists).
+		// path racing in is moot, the object no longer exists).
 		BAutolock lock(fLock);
 		fDeviceSnapshot.erase(BString(devicePath));
 		fSnapshotGeneration++;
@@ -1816,7 +1813,7 @@ BlueZBackend::_SetDeviceProperty(const char* devicePath, const char* property,
 		generation = fSnapshotGeneration;
 	}
 
-	// Issued unlocked -- see _SetAdapterProperty for why.
+	// Issued unlocked, see _SetAdapterProperty for why.
 	status_t status = _DoSetProperty(devicePath, "org.bluez.Device1", property,
 		value);
 	if (status != B_OK)
@@ -1830,7 +1827,7 @@ BlueZBackend::_SetDeviceProperty(const char* devicePath, const char* property,
 	if (fSnapshotGeneration != generation) {
 		// Same lost-update guard as _SetAdapterProperty: a signal raced in
 		// while the call was in flight and is authoritative daemon state,
-		// not our guess -- don't clobber it.
+		// not our guess, don't clobber it.
 		return status;
 	}
 
@@ -1997,9 +1994,8 @@ BlueZBackend::StartWatching(const BMessenger& target, uint32 notificationMask)
 	BAutolock lock(fLock);
 
 	// Recorded regardless of whether fBlueZConnection exists yet: a
-	// caller racing bluez_init (typically AttachedToWindow()) used to get
-	// an immediate, permanent B_ERROR here and never subscribe at all.
-	// The subscription below is skipped until the connection is up;
+	// caller racing bluez_init (typically AttachedToWindow()) must still
+	// subscribe. The subscription below is skipped until the connection is up;
 	// _InitBlueZ()'s own subscription picks this watcher up once it is.
 	bool found = false;
 	for (size_t i = 0; i < fWatchers.size(); i++) {
@@ -2040,7 +2036,7 @@ BlueZBackend::StopWatching(const BMessenger& target)
 	}
 
 	// The three org.bluez signal subscriptions stay up regardless of watcher
-	// count now -- they feed the snapshot cache, which GetAdapters()/
+	// count now, they feed the snapshot cache, which GetAdapters()/
 	// GetDevices() depend on even with zero watchers registered. Only
 	// _CleanupBlueZ() (process teardown) unsubscribes them.
 
@@ -2051,7 +2047,7 @@ BlueZBackend::StopWatching(const BMessenger& target)
 // #pragma mark - org.bluez.Agent1
 
 
-// KeyboardDisplay is the most capable registered capability -- it lets
+// KeyboardDisplay is the most capable registered capability, it lets
 // BlueZ pick the strongest mutually supported SSP flow instead of falling
 // back to legacy PIN entry.
 static const char* kAgentPath = "/org/vitruvian/bluetooth/agent";
@@ -2095,7 +2091,7 @@ static const char* kAgentIntrospectionXML =
 
 
 // Mirrors src/apps/bluetoothstatus/PairingDialogWindow.h's pairing_dialog_kind
-// exactly (0..6, same order) -- kept as plain int32 here rather than an
+// exactly (0..6, same order), kept as plain int32 here rather than an
 // #include because kit code must not depend on an app header; only the
 // numeric convention is shared, carried across in the "kind" BMessage field.
 enum {
@@ -2131,7 +2127,7 @@ BlueZBackend::_HandleAgentMethodCall(const char* methodName,
 	}
 
 	if (strcmp(methodName, "Cancel") == 0) {
-		// Agent1.Cancel carries no device -- it means "whatever request is
+		// Agent1.Cancel carries no device, it means "whatever request is
 		// outstanding is void now". Must be idempotent: BlueZ may call it
 		// after we already replied, or with nothing pending at all.
 		_CancelPendingAgentRequests();
@@ -2192,7 +2188,7 @@ BlueZBackend::_HandleAgentMethodCall(const char* methodName,
 	// explicitly trusted (Device1.Trusted, set from the preflet's Trust
 	// button or by BlueZ itself after a successful pairing). AuthorizeService
 	// only grants use of a Bluetooth profile/service on a device that is
-	// already bonded -- it does not create or modify the pairing itself, so
+	// already bonded, it does not create or modify the pairing itself, so
 	// this cannot be used to sneak through a new bond. RequestConfirmation,
 	// RequestPasskey/PinCode and RequestAuthorization all establish or
 	// re-establish the pairing (or, for RequestAuthorization, decide whether
@@ -2211,7 +2207,7 @@ BlueZBackend::_HandleAgentMethodCall(const char* methodName,
 	// Do NOT resolve a friendly name here: that would mean a synchronous
 	// GetDeviceInfo() -> GetDevices() -> g_dbus_connection_call_sync() call
 	// from inside this very method-call handler, i.e. a nested D-Bus round
-	// trip on the thread that is dispatching bluetoothd's incoming call --
+	// trip on the thread that is dispatching bluetoothd's incoming call
 	// bluetoothd waits on our reply while we call back into it, stalling the
 	// dispatch thread for up to kBlueZCallTimeoutMs with no notifications
 	// flowing. The UI already has (or can cheaply get) a device list from
@@ -2223,7 +2219,7 @@ BlueZBackend::_HandleAgentMethodCall(const char* methodName,
 	if (!blocking) {
 		// DisplayPasskey/DisplayPinCode are notify-only: BlueZ does not wait
 		// for the user, only for this call to return. Still route through
-		// the router as best-effort UI feedback, but reply right away --
+		// the router as best-effort UI feedback, but reply right away
 		// holding the invocation open here would just stall bluetoothd for
 		// nothing on every incoming digit.
 		BMessenger uiHandler = fAgentRouter.UIHandler();
@@ -2241,7 +2237,7 @@ BlueZBackend::_HandleAgentMethodCall(const char* methodName,
 	status_t status = fAgentRouter.BeginRequest(request, invocation,
 		&requestId);
 	if (status != B_OK) {
-		// No UI registered (or it just died) -- fail loud and fast rather
+		// No UI registered (or it just died), fail loud and fast rather
 		// than leave bluetoothd's own agent timeout (~60s) as the only
 		// thing standing between this and looking like dead hardware.
 		g_dbus_method_invocation_return_dbus_error(invocation,
@@ -2352,14 +2348,14 @@ BlueZBackend::_RegisterAgent(const BMessenger& uiHandler)
 
 		if (fAgentRegistrationId != 0) {
 			// Already exported (e.g. the replicant detached and reattached
-			// without a full teardown in between) -- the UI handler above is
+			// without a full teardown in between), the UI handler above is
 			// all that needed refreshing.
 			return B_OK;
 		}
 	}
 
 	// Everything below issues up to two synchronous D-Bus round trips
-	// (kBlueZCallTimeoutMs each) -- unlocked, like every other write path
+	// (kBlueZCallTimeoutMs each), unlocked, like every other write path
 	// here, so a dead/slow daemon during agent registration doesn't stall
 	// status polls, StartWatching() or the Agent1 trust check behind it.
 	GError* error = NULL;
@@ -2393,7 +2389,7 @@ BlueZBackend::_RegisterAgent(const BMessenger& uiHandler)
 	{
 		BAutolock lock(fLock);
 		// A second RegisterAgentAsync() could have raced this one through the
-		// unlocked window above and already won -- unregister our redundant
+		// unlocked window above and already won, unregister our redundant
 		// export rather than leaking it or clobbering fAgentRegistrationId.
 		if (fAgentRegistrationId != 0) {
 			g_dbus_connection_unregister_object(
@@ -2421,7 +2417,7 @@ BlueZBackend::_RegisterAgent(const BMessenger& uiHandler)
 	}
 	g_variant_unref(result);
 
-	// Non-fatal if this fails (e.g. another agent already claimed default) --
+	// Non-fatal if this fails (e.g. another agent already claimed default)
 	// our agent is still registered and will be used for devices that
 	// target it explicitly.
 	result = g_dbus_connection_call_sync((GDBusConnection*)fBlueZConnection,
@@ -2444,7 +2440,7 @@ BlueZBackend::_RegisterAgent(const BMessenger& uiHandler)
 status_t
 BlueZBackend::_UnregisterAgent()
 {
-	// AuthPromptRouter is internally synchronized (see its own header) --
+	// AuthPromptRouter is internally synchronized (see its own header)
 	// safe to call unlocked, and must run regardless of whether an agent
 	// is currently exported.
 	_CancelPendingAgentRequests();
@@ -2459,7 +2455,7 @@ BlueZBackend::_UnregisterAgent()
 		fAgentRegistrationId = 0;
 	}
 
-	// Issued unlocked, like _RegisterAgent -- see its comment for why.
+	// Issued unlocked, like _RegisterAgent, see its comment for why.
 	if (fBlueZConnection != NULL) {
 		GError* error = NULL;
 		GVariant* result = g_dbus_connection_call_sync(

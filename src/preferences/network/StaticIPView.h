@@ -22,13 +22,13 @@ class IPAddressControl;
 // IPv4 configuration pane. Ported from
 // haiku-latest's InterfaceAddressView with two changes: a DNS servers field
 // (upstream splits that into a separate view we don't have), and Apply/Revert
-// wired to a dirty snapshot instead of writing straight through -- under
+// wired to a dirty snapshot instead of writing straight through, under
 // NetworkManager, IPv4 configuration is a connection-profile transaction, not
 // a live interface mutation, so it cannot use upstream's "Apply on message"
 // shortcut untouched.
 //
 // Apply is disabled whenever it cannot succeed (no device selected, nothing
-// changed, an invalid field, or -- the one case NMBackend itself reports --
+// changed, an invalid field, or, the one case NMBackend itself reports
 // the device has no active connection profile to write to);
 // ReasonApplyDisabled() always explains why.
 class StaticIPView : public BView {
@@ -45,7 +45,7 @@ public:
 	virtual	void			MessageReceived(BMessage* message);
 
 			// Re-snapshots the pane for a newly selected device from its
-			// GetDeviceInfo() message -- interface name and D-Bus device
+			// GetDeviceInfo() message, interface name and D-Bus device
 			// path, plus an initial kNMFieldIP4* seed from the active
 			// connection (a reasonable placeholder while the profile list
 			// below is still loading; SetProfiles()/the per-profile reload it
@@ -59,7 +59,7 @@ public:
 			// shape) and selects the active profile (or the only one) by
 			// default, kicking a GetConnectionIP4ConfigAsync() reload for it.
 			// Zero profiles leaves the chooser empty and Apply disabled with
-			// a stated reason -- no profile-creation fallback.
+			// a stated reason, no profile-creation fallback.
 			void			SetProfiles(const BMessage& profiles);
 
 			// Called once the user commits a name in the "New" profile
@@ -109,7 +109,7 @@ private:
 			BButton*		fRevertButton;
 			BStringView*	fReasonView;
 
-			// Profile chooser -- see SetProfiles(). fSelectedProfilePath is
+			// Profile chooser, see SetProfiles(). fSelectedProfilePath is
 			// what SetStaticIPConfigAsync() writes to; empty means "nothing
 			// selected yet" (no profiles, or still loading), and Apply stays
 			// disabled in that state.
@@ -122,7 +122,7 @@ private:
 			// now must not be appliable to the newly selected one.
 			bool			fProfileLoadPending;
 
-			// "New" profile creation -- wired devices only, see .cpp. True
+			// "New" profile creation, wired devices only, see .cpp. True
 			// while CreateWiredConnectionProfileAsync() is in flight, so a
 			// second click can't fire a second create before the first
 			// finishes.

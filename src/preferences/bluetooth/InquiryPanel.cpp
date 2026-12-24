@@ -47,7 +47,7 @@ namespace {
 
 // Bridges DiscoveryListener's callbacks (which run on the listener's own
 // BLooper thread, see DiscoveryListener.cpp) back to InquiryPanel's window
-// thread via BMessenger -- never touches fPanel's views directly.
+// thread via BMessenger, never touches fPanel's views directly.
 class PanelDiscoveryListener : public DiscoveryListener {
 public:
 	explicit PanelDiscoveryListener(InquiryPanel* panel)

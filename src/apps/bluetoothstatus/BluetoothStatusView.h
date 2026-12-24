@@ -42,7 +42,7 @@ enum {
 	// consumes this message; nothing else about the dialogs changes.
 	kMsgPairingResult = 'btpr',
 
-	// Mirrors Bluetooth::LocalDevice::kAgentRequest/kAgentCancel exactly --
+	// Mirrors Bluetooth::LocalDevice::kAgentRequest/kAgentCancel exactly
 	// BlueZBackend posts these directly to whatever BMessenger registered
 	// via LocalDevice::RegisterAgent().
 	kMsgAgentRequest = 'BTAR',
@@ -116,7 +116,7 @@ private:
 	bool			fInDeskbar;
 	BBitmap*		fTrayIcon;
 
-	// At most one live pairing dialog -- opening another cancels this
+	// At most one live pairing dialog, opening another cancels this
 	// one first. A BMessenger survives the target window quitting (SendMessage
 	// then just fails), unlike holding the BWindow* directly.
 	BMessenger		fPairingDialogTarget;

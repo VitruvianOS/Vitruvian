@@ -12,13 +12,13 @@
  *    (see InquiryPanel, which now takes it as a constructor argument).
  *  - Incoming connections policy: BlueZ has no policy tiers. The only real
  *    knob is org.bluez.Adapter1.Pairable (accept/reject incoming pairing
- *    requests outright), so that -- not upstream's three-way menu -- is
+ *    requests outright), so that, not upstream's three-way menu, is
  *    what this control is, labeled accordingly. It is live-written the
  *    moment it's toggled, same as Powered/Discoverable in BluetoothWindow,
  *    not something staged behind Apply/Revert.
  *  - Identify host as: org.bluez.Adapter1.Class is read-only over D-Bus
  *    (set via Class= in /etc/bluetooth/main.conf, applied by bluetoothd on
- *    reload) -- there is no live setter to wire up. Shown as read-only text
+ *    reload), there is no live setter to wire up. Shown as read-only text
  *    instead of a control that would silently do nothing.
  */
 
@@ -128,7 +128,7 @@ BluetoothSettingsView::BluetoothSettingsView(const char* name,
 BluetoothSettingsView::~BluetoothSettingsView()
 {
 	// fSettings is owned by BluetoothWindow, which saves it on its own
-	// destruction -- this view only mutates the shared instance.
+	// destruction, this view only mutates the shared instance.
 	LocalDevice::StopWatching(BMessenger(this));
 
 	delete fAdapters;
@@ -176,7 +176,7 @@ BluetoothSettingsView::MessageReceived(BMessage* message)
 			if (message->FindString("path", &path) == B_OK
 					&& fSelectedAdapterPath == path) {
 				// A partial delta could be missing "pairable"/"class" if
-				// something else changed -- re-fetch rather than risk
+				// something else changed, re-fetch rather than risk
 				// showing a stale value next to a fresh one.
 				_RequestStatus();
 			}

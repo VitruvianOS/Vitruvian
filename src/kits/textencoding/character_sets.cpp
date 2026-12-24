@@ -319,7 +319,7 @@ static const BCharacterSet kWindows1250(28, 2250, B_TRANSLATE("Windows Central "
  * The following initializes the global character set array.
  * It is organized by id for efficient retrieval using predefined constants in UTF8.h and Font.h.
  * Character sets are stored contiguously and may be efficiently iterated over.
- * To add a new character set, define the character set above -- remember to increment the id --
+ * To add a new character set, define the character set above, remember to increment the id
  * and then add &<charSetName> to the _end_ of the following list.  That's all.
  **/
 

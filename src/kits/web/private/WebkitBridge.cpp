@@ -1931,8 +1931,8 @@ _GMPerformFetch(const std::string& body)
 		10000000);
 	if (wait != B_OK) {
 		// Stop() only sets a flag: the request thread may still be
-		// writing to state. Wait it out here — a fetch thread may
-		// block — then free both; the response cap bounds what a
+		// writing to state. Wait it out here, a fetch thread may
+		// block, then free both; the response cap bounds what a
 		// stuck fetch holds.
 		request->Stop();
 		acquire_sem(state->listener.fDone);

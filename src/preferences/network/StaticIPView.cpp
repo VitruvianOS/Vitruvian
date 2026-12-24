@@ -45,7 +45,7 @@ static const uint32 kMsgCreateProfileResult = 'iCPr';
 static const uint32 kMsgCreateProfilesReloaded = 'iCPl';
 
 
-// Small non-modal dialog that only collects a name -- there is no password
+// Small non-modal dialog that only collects a name, there is no password
 // or security field here (and never should be: the NM SecretAgent owns
 // credential prompts), just the connection id. Posts kMsgNewProfileCommit
 // to fTarget and quits itself; the parent StaticIPView never blocks on it.
@@ -130,7 +130,7 @@ StaticIPView::StaticIPView()
 		B_TRANSLATE("The method for obtaining an IPv4 address"));
 
 	// Populated by SetProfiles() once the device's saved connection profiles
-	// are known -- empty (and disabled) until then, see _UpdateApplyState().
+	// are known, empty (and disabled) until then, see _UpdateApplyState().
 	fProfilePopUpMenu = new BPopUpMenu(B_TRANSLATE("(none)"));
 	fProfileField = new BMenuField(B_TRANSLATE("Profile:"), fProfilePopUpMenu);
 	fProfileField->SetToolTip(B_TRANSLATE(
@@ -174,7 +174,7 @@ StaticIPView::StaticIPView()
 	fRevertButton = new BButton("revertIP", B_TRANSLATE("Revert"),
 		new BMessage(kMsgRevert));
 
-	// Wired-only -- see CreateProfile() -- so disabled until SetToDevice()
+	// Wired-only, see CreateProfile(), so disabled until SetToDevice()
 	// reports an Ethernet device.
 	fNewProfileButton = new BButton("newProfile", B_TRANSLATE("New" B_UTF8_ELLIPSIS),
 		new BMessage(kMsgNewProfile));
@@ -271,7 +271,7 @@ StaticIPView::MessageReceived(BMessage* message)
 			message->FindString(kNMFieldPath, &path);
 			// A reply for a profile that is no longer the selected one (the
 			// user switched again before this arrived) must not clobber
-			// whatever the current selection already seeded -- last request
+			// whatever the current selection already seeded, last request
 			// wins, not last reply.
 			if (path != fSelectedProfilePath)
 				break;
@@ -353,7 +353,7 @@ StaticIPView::MessageReceived(BMessage* message)
 		case kMsgCreateProfilesReloaded:
 		{
 			// Refresh via the normal SetProfiles() path, then override its
-			// default selection with the profile just created -- reuses
+			// default selection with the profile just created, reuses
 			// _SelectProfile()/_RequestProfileIP4()/_ApplyIP4Fields() so the
 			// new profile is seeded and the dirty snapshot recaptured
 			// exactly like any other profile switch.
@@ -387,7 +387,7 @@ StaticIPView::MessageReceived(BMessage* message)
 
 
 // Seeds mode/address/netmask/gateway/DNS from deviceInfo's kNMFieldIP4*
-// fields -- what NMBackend read off the active connection's real
+// fields, what NMBackend read off the active connection's real
 // NMSettingIPConfig, not a fabricated default. A device with no active
 // connection (kNMFieldIP4Method "unknown") falls back to the DHCP/blank
 // state, same as before this call existed.
@@ -399,7 +399,7 @@ StaticIPView::SetToDevice(const BMessage& deviceInfo)
 	deviceInfo.FindString(kNMFieldType, &fDeviceType);
 
 	// Seeds from the device's active-connection snapshot as an initial
-	// placeholder -- SetProfiles(), called right after by the caller once
+	// placeholder, SetProfiles(), called right after by the caller once
 	// GetDeviceConnectionProfilesAsync() replies, supersedes this with the
 	// selected profile's own data. fSelectedProfilePath stays empty until
 	// then, so Apply is disabled the whole time regardless of what these
@@ -457,7 +457,7 @@ StaticIPView::Clear()
 
 // Populates the chooser from GetDeviceConnectionProfilesAsync()'s reply and
 // selects the active profile (or the only one) by default. Does not itself
-// warn about unsaved edits -- SetToDevice() has already reset the pane for
+// warn about unsaved edits, SetToDevice() has already reset the pane for
 // the newly selected device by the time this runs.
 void
 StaticIPView::SetProfiles(const BMessage& profiles)
@@ -510,7 +510,7 @@ StaticIPView::SetProfiles(const BMessage& profiles)
 		return;
 	}
 
-	// Not a "user switched" event -- nothing to warn about, and there is no
+	// Not a "user switched" event, nothing to warn about, and there is no
 	// previous selection's edits to lose.
 	_SelectProfile(defaultPath, false);
 	_UpdateNewProfileButtonState();
@@ -518,7 +518,7 @@ StaticIPView::SetProfiles(const BMessage& profiles)
 
 
 // Switches the pane to a different saved profile. If the currently shown
-// profile has unsaved edits, asks first -- silently discarding them would
+// profile has unsaved edits, asks first, silently discarding them would
 // lose work, and silently keeping them would apply Home's edits to Office
 // (see the header comment on why this exists). Declining the switch restores
 // the previously-marked menu item so the menu doesn't show a profile whose
@@ -537,7 +537,7 @@ StaticIPView::_SelectProfile(const BString& path, bool warnIfDirty)
 			B_WIDTH_AS_USUAL, B_WARNING_ALERT);
 		alert->SetShortcut(0, B_ESCAPE);
 		if (alert->Go() == 0) {
-			// Cancelled -- re-mark whichever item matches the profile still
+			// Cancelled, re-mark whichever item matches the profile still
 			// actually selected so the menu doesn't lie about what's shown.
 			for (int32 i = 0; i < fProfilePopUpMenu->CountItems(); i++) {
 				BMenuItem* item = fProfilePopUpMenu->ItemAt(i);
@@ -588,7 +588,7 @@ StaticIPView::_RequestProfileIP4(const BString& path)
 
 
 // Applies a GetConnectionIP4ConfigAsync() reply's kNMFieldIP4* fields to the
-// pane, then recaptures the dirty snapshot -- selecting a profile must never
+// pane, then recaptures the dirty snapshot, selecting a profile must never
 // itself look like an edit, or Revert would have nothing to restore to and
 // IsDirty() would be true the instant the menu changes.
 void
@@ -823,7 +823,7 @@ StaticIPView::_UpdateApplyState()
 void
 StaticIPView::_DoApply()
 {
-	// Mirrors _UpdateApplyState()'s enable condition -- not reachable through
+	// Mirrors _UpdateApplyState()'s enable condition, not reachable through
 	// the button when it disagrees, but not a silent no-op either if it ever
 	// does.
 	if (ReasonApplyDisabled() != NULL)
@@ -866,7 +866,7 @@ StaticIPView::_ShowNewProfileDialog()
 
 
 // Enabled only for a selected, wired device while no create is already in
-// flight -- CreateProfile() enforces the wired-only rule again itself, this
+// flight, CreateProfile() enforces the wired-only rule again itself, this
 // only governs whether the button can be clicked at all.
 void
 StaticIPView::_UpdateNewProfileButtonState()
@@ -880,7 +880,7 @@ StaticIPView::_UpdateNewProfileButtonState()
 }
 
 
-// Wired only -- see NMBackend::CreateWiredConnectionProfileAsync()'s comment
+// Wired only, see NMBackend::CreateWiredConnectionProfileAsync()'s comment
 // for why WiFi profile creation has no route through here.
 void
 StaticIPView::CreateProfile(const BString& name)

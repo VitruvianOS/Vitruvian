@@ -280,7 +280,7 @@ OverclockView::OverclockView()
 			"of this preflet.")))
 		.SetInsets(B_USE_SMALL_SPACING)
 		.View());
-	// Stubbed on purpose: the tab ships CPU and memory only for now.
+	// The tab ships CPU and memory only.
 	fGpuBox->Hide();
 
 	BButton* applyNow = new BButton("applynow", B_TRANSLATE("Apply now"),

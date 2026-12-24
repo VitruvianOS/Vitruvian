@@ -80,7 +80,7 @@ static const char* kBluetoothStatusSignature
 	= "application/x-vnd.vos-BluetoothStatus";
 
 // The BView name BluetoothStatusView archives itself under (see its
-// constructor) -- BDeskbar's item-lookup API works by that name.
+// constructor), BDeskbar's item-lookup API works by that name.
 static const char* kBluetoothStatusDeskbarItemName = "BluetoothStatus";
 
 
@@ -307,7 +307,7 @@ BluetoothWindow::BluetoothWindow()
 	_ShowLoadingState();
 	_UpdateButtons();
 
-	// Watch adapter/device changes for as long as this window lives -- the
+	// Watch adapter/device changes for as long as this window lives, the
 	// preflet reacts to notifications instead of polling. BlueZBackend's
 	// multi-watcher support means this coexists fine with an InquiryPanel's
 	// own DiscoveryAgent scan.
@@ -335,7 +335,7 @@ BluetoothWindow::~BluetoothWindow()
 	LocalDevice::StopWatching(BMessenger(this));
 
 	// fSettingsView mutates fSettings live but never persists it itself
-	// (see BluetoothSettingsView.h) -- this is the one save point.
+	// (see BluetoothSettingsView.h), this is the one save point.
 	fSettings.SaveSettings();
 }
 
@@ -625,7 +625,7 @@ BluetoothWindow::_ApplyPropertyChanged(BMessage* message)
 	}
 
 	// A device property changed (e.g. Connected toggled by an external
-	// pairing tool) -- the connected/paired badge and section it belongs to
+	// pairing tool), the connected/paired badge and section it belongs to
 	// can both change, so re-fetch rather than patch a single row.
 	_RequestStatusUpdate();
 }
@@ -637,7 +637,7 @@ BluetoothWindow::_RebuildDeviceList(BMessage* devicesReply)
 	RemoteDevicesList devices(10);
 	RemoteDevice::DevicesFromMessage(*devicesReply, devices);
 
-	// BOutlineListView has no bulk "remove children of this header" call --
+	// BOutlineListView has no bulk "remove children of this header" call
 	// walk it backwards, in a range bounded by the header positions.
 	for (int32 i = fDeviceList->CountItems() - 1; i >= 0; i--) {
 		BListItem* item = fDeviceList->ItemAt(i);
@@ -988,7 +988,7 @@ void
 BluetoothWindow::_ToggleReplicant()
 {
 	// A mash of the checkbox must not stack up N concurrent Deskbar
-	// round trips -- ignore further clicks until the one in flight replies.
+	// round trips, ignore further clicks until the one in flight replies.
 	if (fReplicantOpPending)
 		return;
 
@@ -1000,7 +1000,7 @@ BluetoothWindow::_ToggleReplicant()
 
 	// BDeskbar's calls target Deskbar's own team; on add, Deskbar
 	// instantiates the replicant (which registers the BlueZ agent) while
-	// blocked -- doing any of this inline on the window thread froze the
+	// blocked, doing any of this inline on the window thread froze the
 	// preflet on rapid clicks. _ApplyReplicantToggled() resyncs the
 	// checkbox from the reply.
 	thread_id thread = spawn_thread(_ToggleReplicantThread,

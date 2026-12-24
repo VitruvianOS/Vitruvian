@@ -135,7 +135,7 @@ public:
 	status_t GetDeviceInfoAsync(const char* devicePath,
 		const BMessenger& replyTo, uint32 replyWhat);
 
-	// Live-writable global toggles -- simple atomic property writes,
+	// Live-writable global toggles, simple atomic property writes,
 	// no Apply/profile transaction involved.
 	status_t SetNetworkingEnabled(bool enabled) const;
 	status_t SetWirelessEnabled(bool enabled) const;
@@ -148,7 +148,7 @@ public:
 	// func returns, a BMessage with `what` = replyWhat carrying whatever func
 	// wrote into it is posted to replyTo. There is no completion primitive
 	// (no sem_id, no BLocker used as a condition variable, no worker
-	// thread) -- the looper's message queue on the receiving side is the
+	// thread), the looper's message queue on the receiving side is the
 	// synchronisation. A BLocker cannot serve as the completion signal here:
 	// it is a recursive mutex keyed to the owning thread, not a condition
 	// variable. Public only so the free functions in
@@ -160,7 +160,7 @@ public:
 	
 	// Connection management. Both dispatch nm_client_activate_connection_async()
 	// / nm_device_disconnect_async() on the dispatch thread and return
-	// immediately once the request is queued -- B_OK here means "dispatched",
+	// immediately once the request is queued, B_OK here means "dispatched",
 	// not "connected". Real outcome (including WHY a connect failed) is
 	// reported via NOTIFICATION_CONNECTION_STATUS_CHANGED with a "reason"
 	// string field set only on failure; success carries no "reason".
@@ -180,7 +180,7 @@ public:
 	// Fire-and-forget: dispatches the same add-and-activate path as
 	// ConnectToWiFiAsync() but with no reply target, for BNetworkDevice's
 	// synchronous JoinNetwork() contract. Real completion is not observable
-	// from the return value -- callers wanting a real answer must use
+	// from the return value, callers wanting a real answer must use
 	// ConnectToWiFiAsync().
 	status_t ConnectToWiFi(const char* devicePath, const char* ssid,
 		const char* password, const char* security);
@@ -192,7 +192,7 @@ public:
 	// profiles, independent of whether their AP is currently in range.
 	//
 	// GetSavedWiFiNetworksAsync() enumerates every connection profile whose
-	// type is NM_SETTING_WIRELESS_SETTING_NAME, unsorted -- callers wanting
+	// type is NM_SETTING_WIRELESS_SETTING_NAME, unsorted, callers wanting
 	// priority order sort by kNMFieldSavedPriority themselves. Async:
 	// dispatches and returns immediately; reply carries the kNMFieldSaved*
 	// shape and no "status" field (unlike the write calls below), mirroring
@@ -202,7 +202,7 @@ public:
 
 	// Enumerates every saved connection profile applicable to devicePath
 	// (nm_device_filter_connections() against NMClient's full connection
-	// list -- not activation history, so a never-yet-activated profile still
+	// list, not activation history, so a never-yet-activated profile still
 	// shows up). Reply carries the kNMFieldProfile* shape above and no
 	// "status" field, mirroring GetSavedWiFiNetworksAsync(). Async.
 	status_t GetDeviceConnectionProfilesAsync(const char* devicePath,
@@ -238,7 +238,7 @@ public:
 	// failure, "reason" (BString, human-readable). remember=true sets the
 	// connection's autoconnect (the "Remember this network" checkbox).
 	// Full saved-network management (editing/forgetting an existing
-	// profile, static IP, etc) is not implemented -- this only covers the
+	// profile, static IP, etc) is not implemented, this only covers the
 	// create-and-join path an agent-driven reconnect or a fresh join need.
 	// security: "none", "wpa" (default), "sae" or "wep". hidden marks a
 	// network that does not broadcast its name; a hidden join never writes
@@ -249,7 +249,7 @@ public:
 		const char* password, const char* security, bool remember,
 		const BMessenger& replyTo, uint32 replyWhat, bool hidden = false);
 	
-	// IPv4 configuration write mode -- mirrors NM_SETTING_IP4_CONFIG_METHOD_*
+	// IPv4 configuration write mode, mirrors NM_SETTING_IP4_CONFIG_METHOD_*
 	// at the public-API boundary so UI code doesn't need libnm headers.
 	enum IP4ConfigMode {
 		IP4_CONFIG_AUTO = 0,
@@ -257,12 +257,10 @@ public:
 		IP4_CONFIG_DISABLED
 	};
 
-	// Writes IPv4 configuration onto connectionPath -- any saved profile, not
-	// only whichever one is active -- and commits it to disk via
+	// Writes IPv4 configuration onto connectionPath, any saved profile, not
+	// only whichever one is active, and commits it to disk via
 	// nm_remote_connection_commit_changes_async(). Callers resolve which
-	// profile via GetDeviceConnectionProfilesAsync(); the "no active
-	// connection" refusal that used to live here is gone because the caller
-	// now names the profile directly. A path that doesn't resolve to a saved
+	// profile via GetDeviceConnectionProfilesAsync(). A path that doesn't resolve to a saved
 	// connection replies B_ENTRY_NOT_FOUND. dns is a comma-separated list,
 	// may be empty; address/netmask/gateway are ignored unless mode is
 	// IP4_CONFIG_MANUAL. Async: dispatches and returns immediately; reply
@@ -273,14 +271,14 @@ public:
 		uint32 replyWhat);
 
 	// Creates a new saved connection profile for a wired (Ethernet) device
-	// and saves it to disk via nm_client_add_connection_async() -- it is
+	// and saves it to disk via nm_client_add_connection_async(), it is
 	// not activated, so an existing link stays up on whatever profile
 	// already brought it up. Wireless devices are refused
 	// (B_NOT_SUPPORTED): ConnectToWiFiAsync() is the only profile-creation
 	// path for WiFi, because a profile made here would have no SSID/security
 	// and the no-password-field rule means this call can never collect one.
 	// The new profile gets DHCP (NMSettingIPConfig method "auto") and is
-	// bound to the device via NM_SETTING_CONNECTION_INTERFACE_NAME -- the
+	// bound to the device via NM_SETTING_CONNECTION_INTERFACE_NAME, the
 	// device's nm_device_get_iface(), not its MAC, matching how every other
 	// device-scoped lookup in this file already keys off devicePath/iface.
 	// name becomes the connection's id verbatim (NM ids need not be unique;
@@ -357,15 +355,15 @@ public:
 		NOTIFICATION_SIGNAL_STRENGTH_CHANGED = 'SSCH'
 	};
 
-	// org.freedesktop.NetworkManager.SecretAgent -- registered by the
+	// org.freedesktop.NetworkManager.SecretAgent, registered by the
 	// NetworkStatus replicant only: it owns the WPA/802.1x/VPN prompt UI.
 	// uiHandler receives SECRET_REQUEST ("request_id", "kind" a
 	// secret_dialog_kind mirrored below, "ssid", "request_new",
 	// "method"/"missing_file" as applicable, "connection_name"/
-	// "secret_keys"/"secret_messages" for vpn and wireguard -- shaped
+	// "secret_keys"/"secret_messages" for vpn and wireguard, shaped
 	// exactly like SecretDialogWindow's request bag) and SECRET_CANCEL.
 	// Both calls run the D-Bus work on the dispatch thread and return
-	// immediately -- safe from a window thread
+	// immediately, safe from a window thread
 	// (AttachedToWindow/DetachedFromWindow).
 	status_t RegisterSecretAgentAsync(const BMessenger& uiHandler,
 		const BMessenger& replyTo, uint32 replyWhat);
@@ -384,7 +382,7 @@ public:
 
 	// Mirrors secret_dialog_kind in
 	// src/apps/networkstatus/SecretDialogWindow.h exactly (0..6, same
-	// order) -- kept as a plain int32 here rather than an #include because
+	// order), kept as a plain int32 here rather than an #include because
 	// kit code must not depend on an app header; only the numeric
 	// convention is shared, carried across in the "kind" BMessage field.
 	enum SecretDialogKind {
@@ -398,7 +396,7 @@ public:
 	};
 
 	// Mirrors NetworkStatusView's {kMsgAgentRequest,kMsgAgentCancel}-style
-	// literal `what` codes -- BlueZBackend::AgentMessageType is the
+	// literal `what` codes, BlueZBackend::AgentMessageType is the
 	// precedent for this being a plain enum here, matched by name on the UI
 	// side.
 	enum SecretAgentMessageType {
@@ -432,8 +430,7 @@ private:
 	// Recovery when NetworkManager isn't running yet (or has been stopped):
 	// a org.freedesktop.NetworkManager bus-name watcher, set up once on the
 	// dispatch thread regardless of whether the initial nm_client_new()
-	// succeeded, so _InitLibNM() failing is no longer permanent. Without
-	// this every method stayed B_ERROR forever until the app restarted.
+	// succeeded, so a failed _InitLibNM() can recover.
 	static gboolean _SetupNMWatchSource(gpointer cookie);
 	void _SetupNMWatch();
 	static void _OnNMNameAppeared(GDBusConnection* connection,
@@ -454,7 +451,7 @@ private:
 	static int32 _DispatchThreadEntry(void* data);
 	void _DispatchThread() const;
 
-	// SecretAgent -- exported on the same GDBusConnection NMClient already
+	// SecretAgent, exported on the same GDBusConnection NMClient already
 	// uses (nm_client_get_dbus_connection()), at the fixed well-known path
 	// NM requires every secret agent to use. All of this runs on the
 	// dispatch thread; GDBus invokes the method-call vtable callback on
@@ -476,7 +473,7 @@ private:
 
 	// NMClient was created under push_thread_default(fMainContext), so every
 	// g_signal_connect against it or its devices must happen on the
-	// dispatch thread -- signals it emits arrive there, and GObject signal
+	// dispatch thread, signals it emits arrive there, and GObject signal
 	// APIs are not otherwise thread-safe against concurrent connect/
 	// disconnect from another thread.
 	static gboolean _ConnectClientSignalsSource(gpointer cookie);
@@ -500,8 +497,8 @@ private:
 	void _HandleActiveConnectionChanged();
 	void _HandleAPStrengthChanged(void* ap);
 
-	// Re-resolves which NMAccessPoint (if any) is "the active one" -- the
-	// first Wi-Fi device's active AP -- and moves the notify::strength
+	// Re-resolves which NMAccessPoint (if any) is "the active one", the
+	// first Wi-Fi device's active AP, and moves the notify::strength
 	// subscription there. Dispatch thread only.
 	void _UpdateActiveAPWatch();
 
@@ -510,7 +507,7 @@ private:
 	void _RefreshWiFiSnapshots();
 
 	// Fans a notification out to every watcher whose mask includes `type`,
-	// pruning dead messengers. Caller must hold fLock -- mirrors
+	// pruning dead messengers. Caller must hold fLock, mirrors
 	// BlueZBackend::_NotifyWatchers.
 	void _NotifyWatchers(uint32 type, BMessage& message);
 
@@ -552,11 +549,11 @@ private:
 		const BString& devicePath);
 
 	// VPN snapshot (kNMFieldVPN* shape), refreshed alongside fDeviceSnapshot
-	// on every device/active-connection event -- see _RefreshSnapshotAndNotify.
+	// on every device/active-connection event, see _RefreshSnapshotAndNotify.
 	BMessage fVPNSnapshot;
 
 	// Multiple independent watchers, mirrors BlueZBackend::fWatchers/Watcher
-	// exactly -- see its header comment for the pruning rationale.
+	// exactly, see its header comment for the pruning rationale.
 	struct Watcher {
 		BMessenger messenger;
 		uint32 mask;

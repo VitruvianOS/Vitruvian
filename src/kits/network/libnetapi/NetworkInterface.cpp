@@ -196,7 +196,7 @@ BNetworkInterface::SetTo(const char* name)
 status_t
 BNetworkInterface::SetTo(uint32 index)
 {
-	// TODO: Query NetworkManager to get interface name from index
+	// Not backed by NetworkManager.
 	strlcpy(fName, "", IF_NAMESIZE);
 	return B_OK;
 }
@@ -224,7 +224,7 @@ BNetworkInterface::Name() const
 uint32
 BNetworkInterface::Index() const
 {
-	// TODO: Query NetworkManager for interface index
+	// Not backed by NetworkManager.
 	return 0;
 }
 
@@ -232,7 +232,7 @@ BNetworkInterface::Index() const
 uint32
 BNetworkInterface::Flags() const
 {
-	// NMBackend's GetDeviceInfo() has no "flags" field -- IFF_* flags are a
+	// NMBackend's GetDeviceInfo() has no "flags" field, IFF_* flags are a
 	// kernel/glibc concept NM doesn't model, so read them straight from
 	// getifaddrs() the way BNetworkDevice::Flags() does.
 	uint32 flags = 0;
@@ -273,7 +273,7 @@ BNetworkInterface::MTU() const
 int32
 BNetworkInterface::Media() const
 {
-	// TODO: Query NetworkManager for media type
+	// Not backed by NetworkManager.
 	return 0;
 }
 
@@ -334,7 +334,7 @@ read_sysfs_stat(const char* ifName, const char* stat, uint64& value)
 status_t
 BNetworkInterface::GetStats(ifreq_stats& stats)
 {
-	// Plain kernel counters -- read straight from sysfs instead of going
+	// Plain kernel counters, read straight from sysfs instead of going
 	// through NMBackend/libnm: this has nothing to do with connection
 	// management, and would otherwise mean a D-Bus round trip per poll.
 	memset(&stats, 0, sizeof(stats));
@@ -463,7 +463,7 @@ BNetworkInterface::FindFirstAddress(int family)
 status_t
 BNetworkInterface::AddAddress(const BNetworkInterfaceAddress& address)
 {
-	// TODO: Use NetworkManager to add address
+	// Not backed by NetworkManager.
 	return B_OK;
 }
 
@@ -471,7 +471,7 @@ BNetworkInterface::AddAddress(const BNetworkInterfaceAddress& address)
 status_t
 BNetworkInterface::RemoveAddress(const BNetworkInterfaceAddress& address)
 {
-	// TODO: Use NetworkManager to remove address
+	// Not backed by NetworkManager.
 	return B_OK;
 }
 
@@ -479,7 +479,7 @@ BNetworkInterface::RemoveAddress(const BNetworkInterfaceAddress& address)
 status_t
 BNetworkInterface::SetFlags(uint32 flags)
 {
-	// TODO: Use NetworkManager to set flags
+	// Not backed by NetworkManager.
 	return B_OK;
 }
 
@@ -487,7 +487,7 @@ BNetworkInterface::SetFlags(uint32 flags)
 status_t
 BNetworkInterface::SetMTU(uint32 mtu)
 {
-	// TODO: Use NetworkManager to set MTU
+	// Not backed by NetworkManager.
 	return B_OK;
 }
 

@@ -16,8 +16,7 @@
 class BMessage;
 
 
-// Ref counted handle on a team. The count is local to the holding team
-// for now; kernel slots that die with the holder land with the nexus job.
+// Ref counted handle on a team. The count is local to the holding team.
 class BTeamRef {
 public:
 								BTeamRef(team_id team,

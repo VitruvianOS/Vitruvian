@@ -87,7 +87,7 @@ SessionAdapter::ClearCookies()
 {
 	if (!fNetworkSession) return;
 
-	// Clear via website data manager — clears all cookie data.
+	// Clear via website data manager, clears all cookie data.
 	WebKitWebsiteDataManager* dm =
 		webkit_network_session_get_website_data_manager(fNetworkSession);
 	webkit_website_data_manager_clear(dm,

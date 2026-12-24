@@ -620,7 +620,7 @@ ExpandVolumeWindow::_ApplyProbeResult(BMessage* message)
 	_SetStateReady();
 
 	if (fMounted && !fCanResizeWhileMounted) {
-		// Not fatal -- the helper decides -- but set expectations early.
+		// Not fatal, the helper decides, but set expectations early.
 		BString notice;
 		notice.SetToFormat(B_TRANSLATE("%s is in use. Growing a mounted "
 			"volume only works for filesystems that support it (for "

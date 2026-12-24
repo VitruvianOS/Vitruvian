@@ -13,7 +13,7 @@
 namespace Bluetooth {
 
 
-/* hooks -- default no-op, override in a subclass */
+/* hooks, default no-op, override in a subclass */
 
 void
 DiscoveryListener::DeviceDiscovered(RemoteDevice* device, DeviceClass cod)
@@ -36,7 +36,7 @@ DiscoveryListener::InquiryCompleted(int discType)
 // DiscoveryListener is a BLooper, and Run() here (as upstream does) gives it
 // its own thread. DiscoveryAgent talks to it purely via BMessenger::SendMessage,
 // so DeviceDiscovered()/InquiryStarted()/InquiryCompleted() below always run
-// on *this listener's own thread* -- never the caller's, and never
+// on *this listener's own thread*, never the caller's, and never
 // BlueZBackend's GMainContext dispatch thread. A BLooper/BHandler subclass
 // (e.g. a preflet's device-list view, embedded or targeted via BMessenger)
 // can safely touch its own state from these hooks by the normal Handler/

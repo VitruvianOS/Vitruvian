@@ -209,8 +209,7 @@ _kern_get_system_info(system_info* info)
 
 	info->abi = 0x002000000;
 
-	// One bounded line pass over meminfo; the old seven sscanf-per-line
-	// chain re-scanned the whole line for each key.
+	// One bounded line pass over meminfo.
 	ProcLineReader meminfo;
 	if (meminfo.OpenPath("/proc/meminfo")) {
 		unsigned long memTotalKB = 0;
@@ -260,8 +259,8 @@ _kern_get_system_info(system_info* info)
 		}
 	}
 
-	// Count teams via /proc — same source _get_next_team_info enumerates —
-	// so callers sizing buffers from used_teams won't truncate.
+	// Count via /proc, the source _get_next_team_info enumerates, so
+	// buffers sized from used_teams do not truncate.
 	info->used_teams = 0;
 	info->used_threads = 0;
 

@@ -97,7 +97,6 @@ parse_mountinfo(MountEntryList& out)
 		//   id parent major:minor root mount_point opts - fstype source super_opts
 		int id = 0, parent = 0, major = 0, minor = 0;
 		char root[4096], mnt[4096], opts[4096];
-		// %ms not used to keep buffers stack-local.
 		int consumed = 0;
 		if (sscanf(line, "%d %d %d:%d %4095s %4095s %4095s%n",
 				&id, &parent, &major, &minor, root, mnt, opts, &consumed) < 7)
@@ -152,9 +151,8 @@ parse_mountinfo(MountEntryList& out)
 
 
 // Fallback when /proc/self/mountinfo is unavailable (some containers).
-// /proc/mounts lacks major:minor — we stat() each mount point, which
-// inherits the bind-mount disambiguation weakness the new code is
-// supposed to fix. One-time syslog warning.
+// /proc/mounts lacks major:minor, so each mount point is stat()ed and
+// bind mounts cannot be told apart. Logs one syslog warning.
 static bool
 parse_mounts_fallback(MountEntryList& out)
 {

@@ -3,9 +3,8 @@
  * Distributed under the terms of the GPL License.
  */
 
-// janus_session — bounded-lifetime login layer of the janus split; forked
-// fresh per login, owns that login's PAM session, seat, and fan-out.
-// See janus-session-leader-redesign-plan.md for the full design.
+// janus_session: bounded-lifetime login layer of the janus split, forked
+// fresh per login. Owns that login's PAM session, seat, and fan-out.
 
 #include <dirent.h>
 #include <errno.h>
@@ -2473,8 +2472,8 @@ process_seat_request()
 
 
 // Supervised restarts: an essential fan-out server is relaunched on
-// death under its RestartPolicy — a burst limit with backoff — and then
-// given up on for this login.
+// death under its RestartPolicy (burst limit with backoff), then given
+// up on for this login.
 static bigtime_t sRestartDue[JANUS_FANOUT_COUNT];
 static int       sRestartAttempts[JANUS_FANOUT_COUNT];
 static bigtime_t sRestartWindow[JANUS_FANOUT_COUNT];
@@ -2538,7 +2537,7 @@ process_is_session_user(const char* pidName)
 }
 
 
-// True when a process of this login's own carries name; used to avoid
+// True when a process of this login's own carries name. Avoids
 // double-launching a server somebody else already revived.
 static bool
 process_running(const char* name)

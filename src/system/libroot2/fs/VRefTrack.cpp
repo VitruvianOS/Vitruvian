@@ -158,8 +158,7 @@ _caller_str(const void* caller, char* out, size_t outSize)
 		snprintf(out, outSize, "?");
 		return;
 	}
-	// Raw pointer only — dladdr is too expensive on hot paths. Resolve
-	// offline with addr2line against the running binary if needed.
+	// Raw pointer only, dladdr is too expensive on hot paths.
 	snprintf(out, outSize, "%p", caller);
 }
 

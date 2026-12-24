@@ -25,7 +25,7 @@ real_time_clock()
 {
 	struct timespec ts;
 	clock_gettime(CLOCK_REALTIME, &ts);
-	return (uint64_t)ts.tv_sec 
+	return (uint64_t)ts.tv_sec
 		+ (uint64_t)ts.tv_nsec / 1000000000;
 }
 

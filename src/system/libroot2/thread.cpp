@@ -597,7 +597,7 @@ send_data(thread_id thread, int32 code,
 	int nexus = BKernelPrivate::Team::GetNexusDescriptor();
 
 	// B_INTERRUPTED comes before anything was sent; only a kill ends
-	// Haiku's send_data().
+	// the legacy send_data().
 	struct nexus_thread_rw exchange;
 	do {
 		memset(&exchange, 0, sizeof(exchange));
@@ -623,7 +623,7 @@ receive_data(thread_id* sender, void* buffer, size_t bufferSize)
 	int nexus = BKernelPrivate::Team::GetNexusDescriptor();
 
 	// B_INTERRUPTED comes before any data arrived; only a kill ends
-	// Haiku's receive_data().
+	// the legacy receive_data().
 	struct nexus_thread_rw exchange;
 	do {
 		memset(&exchange, 0, sizeof(exchange));
@@ -909,7 +909,7 @@ wait_for_thread(thread_id id, status_t* returnCode)
 
 	int nexus = BKernelPrivate::Team::GetNexusDescriptor();
 
-	// Haiku restarts an interrupted wait_for_thread(); nexus returns
+	// The legacy API restarts an interrupted wait_for_thread(); nexus returns
 	// B_INTERRUPTED for any signal and for the freezer during suspend.
 	struct nexus_thread_waitfor_req exchange;
 	int nio;

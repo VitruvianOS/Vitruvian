@@ -104,7 +104,6 @@ _kern_normalize_path(const char* userPath, bool _ignored, char* buffer)
 		cwd = cwd_stack;
 	}
 
-	// temporary stack buffer to build result
 	char tmp[B_PATH_NAME_LENGTH];
 	size_t tmp_len = 0;
 	tmp[0] = '\0';

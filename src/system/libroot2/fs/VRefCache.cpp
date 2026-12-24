@@ -269,7 +269,7 @@ VRefCache::Release(vref_id id, vref_ticket ticket)
 	auto ti = entry->tickets.find(ticket);
 	if (ti == entry->tickets.end()) {
 		// Ticket never issued for this id: reject without touching
-		// other holders' slots — the point of slot+key.
+		// other holders' slots.
 		return B_BAD_VALUE;
 	}
 	entry->tickets.erase(ti);

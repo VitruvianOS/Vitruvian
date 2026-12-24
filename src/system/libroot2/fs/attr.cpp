@@ -2,9 +2,8 @@
  * Copyright 2019-2026, Dario Casalinuovo. All rights reserved.
  * Distributed under the terms of the LGPL License.
  *
- * Attribute syscall wrappers — all operations are kernel-mediated via
- * NEXUS_ATTR_* ioctls on the node_monitor fd.  No userland xattr calls,
- * no global fake-fd map.
+ * Attribute syscall wrappers over the NEXUS_ATTR_* ioctls on the
+ * node_monitor fd.
  */
 
 #include <syscalls.h>

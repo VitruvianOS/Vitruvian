@@ -203,7 +203,7 @@ translate_fs_to_haiku(const char* linuxFs)
 
 
 static inline bool
-get_mount_info_by_device(const char* devPath, 
+get_mount_info_by_device(const char* devPath,
 	char* mountPoint, size_t mpSize,
 	char* fsType, size_t fsSize)
 {

@@ -48,7 +48,7 @@ blend_pixel_min(int x, int y, const color_type& c, uint8 cover,
 
 // blend_hline_min
 void
-blend_hline_min(int x, int y, unsigned len, 
+blend_hline_min(int x, int y, unsigned len,
 				const color_type& c, uint8 cover,
 				agg_buffer* buffer, const PatternHandler* pattern)
 {
@@ -76,7 +76,7 @@ blend_hline_min(int x, int y, unsigned len,
 
 // blend_solid_hspan_min
 void
-blend_solid_hspan_min(int x, int y, unsigned len, 
+blend_solid_hspan_min(int x, int y, unsigned len,
 					  const color_type& c, const uint8* covers,
 					  agg_buffer* buffer, const PatternHandler* pattern)
 {
@@ -100,7 +100,7 @@ blend_solid_hspan_min(int x, int y, unsigned len,
 
 // blend_solid_vspan_min
 void
-blend_solid_vspan_min(int x, int y, unsigned len, 
+blend_solid_vspan_min(int x, int y, unsigned len,
 					  const color_type& c, const uint8* covers,
 					  agg_buffer* buffer, const PatternHandler* pattern)
 {
@@ -123,8 +123,8 @@ blend_solid_vspan_min(int x, int y, unsigned len,
 
 // blend_color_hspan_min
 void
-blend_color_hspan_min(int x, int y, unsigned len, 
-					  const color_type* colors, 
+blend_color_hspan_min(int x, int y, unsigned len,
+					  const color_type* colors,
 					  const uint8* covers, uint8 cover,
 					  agg_buffer* buffer, const PatternHandler* pattern)
 {

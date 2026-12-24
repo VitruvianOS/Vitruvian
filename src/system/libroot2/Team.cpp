@@ -367,14 +367,14 @@ int32
 Team::GetCPUCount()
 {
 	int32 cpuCount = (int32)sysconf(_SC_NPROCESSORS_ONLN);
-	return (cpuCount > 0) ? cpuCount : 1;	
+	return (cpuCount > 0) ? cpuCount : 1;
 }
 
 
 void
 Team::ReinitChildAtFork()
 {
-	// Reset tid cache before find_thread(NULL) — parent's stale tid must not persist.
+	// The parent's cached tid is stale in the child.
 	ResetCachedThreadId();
 
 	TRACE("ReinitChildAtFork()\n");
@@ -724,7 +724,7 @@ _get_team_info(team_id id, team_info* info, size_t size)
 	if (id < 0 || info == NULL || size != sizeof(team_info))
 		return B_BAD_VALUE;
 
-	// id==0 means "current team" in Haiku — resolve before any /proc checks
+	// id==0 means the current team; resolve it before any /proc checks.
 	if (id == 0)
 		id = getpid();
 

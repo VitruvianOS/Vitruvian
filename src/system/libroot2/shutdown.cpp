@@ -16,8 +16,7 @@
 
 
 // Hand off to systemd. No raw reboot(2) fallback: on ext4 that path
-// skips remount-ro and corrupts the journal — worse than returning
-// B_ERROR to the caller.
+// skips remount-ro and corrupts the journal, so fail with B_ERROR instead.
 status_t
 _kern_shutdown(bool reb)
 {

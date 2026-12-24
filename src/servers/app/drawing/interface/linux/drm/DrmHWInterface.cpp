@@ -3530,7 +3530,7 @@ DrmHWInterface::_EventThreadMain()
 			_CheckScanout();
 
 		// SetMode() deletes and recreates the buffers under the exclusive
-		// lock; reading fWriteTarget outside it used a freed buffer (#303).
+		// lock; reading fWriteTarget outside it would use a freed buffer.
 		bool flipLocked = false;
 		bigtime_t missLockWait = 0;
 		// Without a real vblank (virtio-gpu) a flip completes at once and
@@ -3997,8 +3997,8 @@ DrmHWInterface::~DrmHWInterface()
 	_ReleaseOverlayPlanes();
 	_FlushScanoutZombies();
 
-	// Janus-shared fd is a dup() of janus's open — dropping master here
-	// would revoke janus's too, and the non-root successor can't reacquire.
+	// Janus-shared fd is a dup() of janus's open. Dropping master here
+	// would revoke janus's too, and the non-root successor cannot reacquire.
 	if (fFd >= 0 && fSessionActive.load()
 			&& getenv("JANUS_DRM_FD") == NULL)
 		drmDropMaster(fFd);
@@ -6122,7 +6122,7 @@ DrmHWInterface::MoveCursorTo(float x, float y)
 	UnlockParallelAccess();
 
 	// When the HW sprite is off (software composite / drag), the base
-	// MoveCursorTo already handled the cursor draw — no plane update.
+	// MoveCursorTo already handled the cursor draw.
 	if (!fHardwareCursorEnabled)
 		return;
 

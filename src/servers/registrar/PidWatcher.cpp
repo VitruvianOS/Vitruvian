@@ -215,7 +215,7 @@ PidWatcher::_ThreadLoop()
 		for (int i = 0; i < n; i++) {
 			uint64 tag = events[i].data.u64;
 			if (tag == (uint64)-1) {
-				// Wake-up eventfd — just re-check fRunning.
+				// Wake-up eventfd, re-check fRunning.
 				uint64 val;
 				while (read(fWakeFd, &val, sizeof(val)) > 0) {}
 				continue;

@@ -144,13 +144,13 @@ should_include_device(const char* devName)
 
 	if (strncmp(devName, "loop", 4) == 0) {
 		char sysPath[PATH_MAX];
-		snprintf(sysPath, sizeof(sysPath), "%s/%s/loop/backing_file", 
+		snprintf(sysPath, sizeof(sysPath), "%s/%s/loop/backing_file",
 			SYS_BLOCK_PATH, devName);
-		
+
 		if (!BKernelPrivate::file_exists(sysPath)) {
 			char devPath[PATH_MAX];
 			snprintf(devPath, sizeof(devPath), "/dev/%s", devName);
-			
+
 			std::lock_guard<std::mutex> lock(gFileDiskLock);
 			for (const auto& pair : gFileDevices) {
 				if (strcmp(pair.second->loopPath, devPath) == 0)
@@ -222,7 +222,7 @@ normalize_fs_content_type(const char* fsType)
 
 
 static void
-fill_partition_info(const char* devPath, const char* sysPath, 
+fill_partition_info(const char* devPath, const char* sysPath,
 	user_partition_data* data, bool wholeDevice, int partIndex)
 {
 	memset(data, 0, sizeof(*data));
@@ -407,7 +407,7 @@ find_free_loop_device()
 
 
 static status_t
-setup_loop_device(const char* filePath, int loopNum, bool readOnly, 
+setup_loop_device(const char* filePath, int loopNum, bool readOnly,
 	char* loopPath, size_t loopPathSize)
 {
 	snprintf(loopPath, loopPathSize, "/dev/loop%d", loopNum);
@@ -1114,7 +1114,7 @@ _kern_mount_partition(partition_id id, const char* mountPoint,
 	char detectedFs[64] = {0};
 
 	if (diskSystem && diskSystem[0] != '\0') {
-		// Callers pass Haiku names; mount(2) wants Linux names.
+		// Callers pass legacy names; mount(2) wants Linux names.
 		fsType = BKernelPrivate::translate_fs_to_linux(diskSystem);
 	} else if (BKernelPrivate::detect_filesystem(devPath, detectedFs,
 			sizeof(detectedFs))) {

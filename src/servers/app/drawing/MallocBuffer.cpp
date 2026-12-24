@@ -4,11 +4,6 @@
 
 #include "MallocBuffer.h"
 
-// TODO: maybe this class could be more flexible by taking
-// a color_space argument in the constructor
-// the hardcoded width * 4 (because that's how it's used now anyways)
-// could be avoided, but I'm in a hurry... :-)
-
 // constructor
 MallocBuffer::MallocBuffer(uint32 width,
 						   uint32 height)

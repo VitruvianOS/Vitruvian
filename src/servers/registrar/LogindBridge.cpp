@@ -92,7 +92,7 @@ LogindBridge::Start()
 	if (_AcquireShutdownInhibit() != B_OK
 			|| _AcquireSleepInhibit() != B_OK) {
 		fprintf(stderr, "LogindBridge: failed to acquire inhibit locks\n");
-		// Non-fatal — carry on watching signals without inhibitors.
+		// Non-fatal, carry on watching signals without inhibitors.
 	}
 
 	// While the display driver cannot resume, refuse sleep from every

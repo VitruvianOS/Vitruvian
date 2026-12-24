@@ -590,7 +590,7 @@ FBDevHWInterface::SetMode(const display_mode& mode)
 	}
 
 	// A driver that kept its own var answered 0 without programming
-	// anything; report that, not the old silent B_OK.
+	// anything, so report it.
 	if (fbdev_mode_was_ignored(var, oldVInfo, readBack)) {
 		fprintf(stderr, "FBDevHWInterface: driver ignored "
 			"FBIOPUT_VSCREENINFO\n");

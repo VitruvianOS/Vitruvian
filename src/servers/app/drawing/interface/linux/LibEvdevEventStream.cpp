@@ -492,7 +492,7 @@ LibEvdevEventStream::_ProcessKeyEvent(EvdevDevice& dev, struct input_event& ev)
 	_UpdateModifiers(keyCode, pressed);
 	uint32 modifiers = _GetCurrentModifiers();
 
-	// "key" is Haiku keycode (not character); "bytes"/"raw_char" are characters
+	// "key" is a legacy keycode (not character); "bytes"/"raw_char" are characters
 	int32 haikuKey = linux_to_haiku_keycode(keyCode);
 	if (haikuKey == 0)
 		haikuKey = (int32)keyCode;

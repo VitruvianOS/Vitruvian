@@ -8,6 +8,7 @@ UnitTest(support-kit-tests
 	ArchivableTest.cpp
 	ArchivableTestObject.cpp
 	AutolockTest.cpp
+	BFutexLockerTest.cpp
 	BlockCacheConcurrencyTest.cpp
 	BlockCacheTest.cpp
 	ByteOrderTest.cpp
@@ -21,6 +22,9 @@ UnitTest(support-kit-tests
 	LockerDestructionTest.cpp
 	MallocIOTest.cpp
 	MemoryIOTest.cpp
+	SharedLockerTest.cpp
+	SharedRWLockerTest.cpp
+	UserSemaphoreTest.cpp
 	ValidateInstantiationTest.cpp
 
 	StringAccessTest.cpp

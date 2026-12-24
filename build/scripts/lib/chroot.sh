@@ -355,7 +355,11 @@ exit"; then
         fi
     fi
     if [ "${_native_ok:-0}" = 0 ]; then
+        # nexus-dkms refuses to unpack without kernel headers, and one apt
+        # transaction does not order the headers first: install them alone.
+        _hdr_pkgs="$(printf '%s\n' $_base_pkgs $_dev_pkgs | { grep '^linux-headers-' || true; } | tr '\n' ' ')"
         chroot_isolated "$_chroot_dir" /usr/bin/env $CHROOT_PROXY DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8 /bin/bash -c "\
+{ [ -z '$_hdr_pkgs' ] || apt install -y --no-install-recommends $_hdr_pkgs; } && \
 apt install -y --no-install-recommends $_base_pkgs $_dev_pkgs \$DEBUG_PACKAGES && \
 printf '$_vos_locale_gen' > /etc/locale.gen && locale-gen && \
 exit"

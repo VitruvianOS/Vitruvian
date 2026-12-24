@@ -670,8 +670,9 @@ ConvertBits64To32(const srcByte *srcBits, dstByte *dstBits, int32 srcBitsLength,
 
 	for (int32 i = 0; i < height; i++) {
 		for (int32 j = 0; j < width; j++) {
-			if ((uint8 *)srcBits + sizeof(srcByte) > srcBitsEnd
-				|| (uint8 *)dstBits + sizeof(dstByte) > dstBitsEnd)
+			if ((uint8 *)srcBits + ((srcBitsPerPixel + 7) >> 3) > srcBitsEnd
+				|| (uint8 *)dstBits + ((dstBitsPerPixel + 7) >> 3)
+					> dstBitsEnd)
 				return B_OK;
 
 			if (srcFunc)
@@ -775,10 +776,17 @@ ConvertBits(const srcByte *srcBits, dstByte *dstBits, int32 srcBitsLength,
 		dstOffsetY = 0;
 	}
 
-	srcBits = (srcByte*)((uint8*)srcBits + ((srcOffsetY * srcBitsPerRow
-		+ srcOffsetX * srcBitsPerPixel) >> 3));
-	dstBits = (dstByte*)((uint8*)dstBits + ((dstOffsetY * dstBitsPerRow
-		+ dstOffsetX * dstBitsPerPixel) >> 3));
+	int64 srcAdvance = ((int64)srcOffsetY * srcBitsPerRow
+		+ (int64)srcOffsetX * srcBitsPerPixel) >> 3;
+	int64 dstAdvance = ((int64)dstOffsetY * dstBitsPerRow
+		+ (int64)dstOffsetX * dstBitsPerPixel) >> 3;
+	if (srcAdvance >= srcBitsLength || dstAdvance >= dstBitsLength)
+		return B_OK;
+
+	srcBits = (srcByte*)((uint8*)srcBits + srcAdvance);
+	dstBits = (dstByte*)((uint8*)dstBits + dstAdvance);
+	srcBitsLength -= srcAdvance;
+	dstBitsLength -= dstAdvance;
 
 	// Ensure that the width fits
 	int32 srcWidth = (srcBitsPerRow - srcOffsetX * srcBitsPerPixel)
@@ -797,6 +805,18 @@ ConvertBits(const srcByte *srcBits, dstByte *dstBits, int32 srcBitsLength,
 	// Catch the copy case
 	if (srcColorSpace == dstColorSpace && srcBitsPerPixel % 8 == 0) {
 		int32 copyCount = (width * srcBitsPerPixel) >> 3;
+		if (srcBytesPerRow > 0) {
+			int32 srcRows = (srcBitsLength + srcBytesPerRow - 1)
+				/ srcBytesPerRow;
+			if (height > srcRows)
+				height = srcRows;
+		}
+		if (dstBytesPerRow > 0) {
+			int32 dstRows = (dstBitsLength + dstBytesPerRow - 1)
+				/ dstBytesPerRow;
+			if (height > dstRows)
+				height = dstRows;
+		}
 		for (int32 i = 0; i < height; i++) {
 			// make sure we don't write beyond the bits size
 			if (copyCount > srcBitsLength)
@@ -827,8 +847,9 @@ ConvertBits(const srcByte *srcBits, dstByte *dstBits, int32 srcBitsLength,
 
 	for (int32 i = 0; i < height; i++) {
 		for (int32 j = 0; j < width; j++) {
-			if ((uint8 *)srcBits + sizeof(srcByte) > srcBitsEnd
-				|| (uint8 *)dstBits + sizeof(dstByte) > dstBitsEnd)
+			if ((uint8 *)srcBits + ((srcBitsPerPixel + 7) >> 3) > srcBitsEnd
+				|| (uint8 *)dstBits + ((dstBitsPerPixel + 7) >> 3)
+					> dstBitsEnd)
 				return B_OK;
 
 			if (srcFunc)

@@ -93,7 +93,7 @@ BBitmap::Private::ReconnectToAppServer()
 static inline int32
 get_raw_bytes_per_row(color_space colorSpace, int32 width)
 {
-	int32 bpr = 0;
+	int64 bpr = 0;
 	switch (colorSpace) {
 		// supported
 		case B_RGBA64: case B_RGBA64_BIG:
@@ -147,8 +147,12 @@ get_raw_bytes_per_row(color_space colorSpace, int32 width)
 		case B_NO_COLOR_SPACE:
 		case B_YUV12:
 			break;
+		default:
+			break;
 	}
-	return bpr;
+	if (bpr > INT_MAX)
+		return 0;
+	return (int32)bpr;
 }
 
 
@@ -164,10 +168,14 @@ namespace BPrivate {
 int32
 get_bytes_per_row(color_space colorSpace, int32 width)
 {
-	int32 bpr = get_raw_bytes_per_row(colorSpace, width);
+	int64 bpr = get_raw_bytes_per_row(colorSpace, width);
+	if (bpr <= 0)
+		return 0;
 	// align to int32
-	bpr = (bpr + 3) & 0x7ffffffc;
-	return bpr;
+	bpr = (bpr + 3) & ~(int64)3;
+	if (bpr > INT_MAX)
+		return 0;
+	return (int32)bpr;
 }
 
 }	// namespace BPrivate
@@ -460,7 +468,7 @@ BBitmap::Archive(BMessage* data, bool deep) const
 		if ((fFlags & B_BITMAP_ACCEPTS_VIEWS) != 0) {
 			BMessage views;
 			for (int32 i = 0; i < CountChildren(); i++) {
-				if (ChildAt(i)->Archive(&views, deep))
+				if (ChildAt(i)->Archive(&views, deep) == B_OK)
 					ret = data->AddMessage("_views", &views);
 				views.MakeEmpty();
 				if (ret < B_OK)
@@ -1088,7 +1096,8 @@ BBitmap::_InitObject(BRect bounds, color_space colorSpace, uint32 flags,
 	} else {
 		// bounds is in floats and might be valid but much larger than what we
 		// can handle the size could not be expressed in int32
-		double realSize = bounds.Width() * bounds.Height();
+		double realSize = ((double)bounds.IntegerWidth() + 1)
+			* ((double)bounds.IntegerHeight() + 1);
 		if (realSize > (double)(INT_MAX / 4)) {
 			fprintf(stderr, "bitmap bounds is much too large: "
 				"BRect(%.1f, %.1f, %.1f, %.1f)\n",
@@ -1098,16 +1107,21 @@ BBitmap::_InitObject(BRect bounds, color_space colorSpace, uint32 flags,
 	}
 	if (error == B_OK) {
 		int32 bpr = get_bytes_per_row(colorSpace, bounds.IntegerWidth() + 1);
-		if (bytesPerRow < 0)
+		if (bpr <= 0)
+			error = B_BAD_VALUE;
+		else if (bytesPerRow < 0)
 			bytesPerRow = bpr;
 		else if (bytesPerRow < bpr)
 // NOTE: How does R5 behave?
+			error = B_BAD_VALUE;
+		else if ((int64)bytesPerRow * ((int64)bounds.IntegerHeight() + 1)
+				> INT_MAX)
 			error = B_BAD_VALUE;
 	}
 	// allocate the bitmap buffer
 	if (error == B_OK) {
 		// TODO: Let the app_server return the size when it allocated the bitmap
-		size_t size = bytesPerRow * (bounds.IntegerHeight() + 1);
+		size_t size = (size_t)bytesPerRow * (bounds.IntegerHeight() + 1);
 
 		if ((flags & B_BITMAP_NO_SERVER_LINK) != 0) {
 			// With an area, the bits are the caller's, mapped here.

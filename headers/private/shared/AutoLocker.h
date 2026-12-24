@@ -170,19 +170,23 @@ public:
 
 	inline AutoLocker<Lockable, Locking>& operator=(Lockable* lockable)
 	{
-		SetTo(lockable);
+		SetTo(lockable, false);
 		return *this;
 	}
 
 	inline AutoLocker<Lockable, Locking>& operator=(Lockable& lockable)
 	{
-		SetTo(&lockable);
+		SetTo(&lockable, false);
 		return *this;
 	}
 
 	inline bool IsLocked() const	{ return fLocked; }
 
 	inline operator bool() const	{ return fLocked; }
+
+private:
+					AutoLocker(const ThisClass&);
+					ThisClass& operator=(const ThisClass&);
 
 protected:
 	Lockable*	fLockable;

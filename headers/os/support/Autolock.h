@@ -23,6 +23,9 @@ public:
 	inline	void				Unlock();
 
 private:
+							BAutolock(const BAutolock&);
+			BAutolock&			operator=(const BAutolock&);
+
 			BLocker*			fLocker;
 			BLooper*			fLooper;
 			bool				fIsLocked;
@@ -34,7 +37,7 @@ BAutolock::BAutolock(BLooper *looper)
 	:
 	fLocker(NULL),
 	fLooper(looper),
-	fIsLocked(looper->Lock())
+	fIsLocked(looper != NULL && looper->Lock())
 {
 }
 
@@ -44,7 +47,7 @@ BAutolock::BAutolock(BLocker *locker)
 	:
 	fLocker(locker),
 	fLooper(NULL),
-	fIsLocked(locker->Lock())
+	fIsLocked(locker != NULL && locker->Lock())
 {
 }
 
@@ -81,7 +84,7 @@ BAutolock::Lock()
 
 	if (fLooper != NULL)
 		fIsLocked = fLooper->Lock();
-	else
+	else if (fLocker != NULL)
 		fIsLocked = fLocker->Lock();
 
 	return fIsLocked;
@@ -97,7 +100,7 @@ BAutolock::Unlock()
 	fIsLocked = false;
 	if (fLooper != NULL)
 		fLooper->Unlock();
-	else
+	else if (fLocker != NULL)
 		fLocker->Unlock();
 }
 

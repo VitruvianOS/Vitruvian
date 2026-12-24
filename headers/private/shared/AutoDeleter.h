@@ -17,6 +17,7 @@
 */
 
 
+#include <errno.h>
 #include <stdlib.h>
 #include <unistd.h>
 #include <SupportDefs.h>
@@ -173,8 +174,11 @@ struct CObjectDelete
 {
 	inline void operator()(Type *object)
 	{
-		if (object != NULL)
+		if (object != NULL) {
+			int savedErrno = errno;
 			Destructor(object);
+			errno = savedErrno;
+		}
 	}
 };
 
@@ -280,8 +284,11 @@ public:
 
 	inline ~HandleDeleter()
 	{
-		if (IsSet())
+		if (IsSet()) {
+			int savedErrno = errno;
 			Destructor(fHandle);
+			errno = savedErrno;
+		}
 	}
 
 	inline void SetTo(C handle)

@@ -143,6 +143,8 @@ MIMEManager::MessageReceived(BMessage *message)
 		{
 			const char *type;
 			err = message->FindString("type", &type);
+			if (!err && !BMimeType::IsValid(type))
+				err = B_BAD_VALUE;
 			if (!err)
 				err = message->what == B_REG_MIME_INSTALL
 					? fDatabase.Install(type) : fDatabase.Delete(type);
@@ -351,6 +353,8 @@ MIMEManager::HandleSetParam(BMessage *message)
 	const char *type;
 
 	err = message->FindString("type", &type);
+	if (!err && !BMimeType::IsValid(type))
+		err = B_BAD_VALUE;
 	if (!err)
 		err = message->FindInt32("which", &which);
 	if (!err) {
@@ -486,6 +490,8 @@ MIMEManager::HandleDeleteParam(BMessage *message)
 	const char *type;
 
 	err = message->FindString("type", &type);
+	if (!err && !BMimeType::IsValid(type))
+		err = B_BAD_VALUE;
 	if (!err)
 		err = message->FindInt32("which", &which);
 	if (!err) {

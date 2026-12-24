@@ -748,13 +748,25 @@ BMimeType::IsValid(const char* string)
 	if (len >= B_MIME_TYPE_LENGTH || len == 0)
 		return false;
 
-	for (size_t i = 0; i < len; i++) {
+	size_t partStart = 0;
+	for (size_t i = 0; i <= len; i++) {
 		char ch = string[i];
-		if (ch == '/') {
-			if (foundSlash || i == 0 || i == len - 1)
+		if (ch == '/' || ch == '\0') {
+			// A part is a path component of the database: "." and ".."
+			// would leave it.
+			size_t partLength = i - partStart;
+			if (partLength == 1 && string[partStart] == '.')
 				return false;
-			else
+			if (partLength == 2 && string[partStart] == '.'
+				&& string[partStart + 1] == '.') {
+				return false;
+			}
+			partStart = i + 1;
+			if (ch == '/') {
+				if (foundSlash || i == 0 || i == len - 1)
+					return false;
 				foundSlash = true;
+			}
 		} else if (!isValidMimeChar(ch)) {
 			return false;
 		}

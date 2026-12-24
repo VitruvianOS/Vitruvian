@@ -116,7 +116,7 @@ Database::InitCheck() const
 status_t
 Database::Install(const char *type)
 {
-	if (type == NULL)
+	if (!BMimeType::IsValid(type))
 		return B_BAD_VALUE;
 
 	BEntry entry;
@@ -147,7 +147,7 @@ Database::Install(const char *type)
 status_t
 Database::Delete(const char *type)
 {
-	if (type == NULL)
+	if (!BMimeType::IsValid(type))
 		return B_BAD_VALUE;
 
 	// Open the type

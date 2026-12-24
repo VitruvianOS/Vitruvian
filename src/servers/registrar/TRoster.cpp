@@ -632,7 +632,7 @@ TRoster::HandleSetSignature(BMessage* request)
 	if (error == B_OK) {
 		if (RosterAppInfo* info = fRegisteredApps.InfoFor(team)) {
 			if (hasSignature)
-				strcpy(info->signature, signature);
+				strlcpy(info->signature, signature, sizeof(info->signature));
 			if (hasFlags)
 				info->flags = flags;
 		} else
@@ -1890,18 +1890,24 @@ TRoster::_HandleGetRecentEntries(BMessage* request)
 		if (!typeError)
 			typeError = typeFound == B_STRING_TYPE ? B_OK : B_BAD_TYPE;
 		if (!typeError) {
-			fileTypes = new(nothrow) char*[fileTypesCount];
+			fileTypes = new(nothrow) char*[fileTypesCount]();
 			typeError = fileTypes ? B_OK : B_NO_MEMORY;
 		}
 		if (!typeError) {
 			for (int i = 0; !error && i < fileTypesCount; i++) {
 				const char* type;
 				if (request->FindString("file type", i, &type) == B_OK) {
+					if (strlen(type) >= B_MIME_TYPE_LENGTH) {
+						error = B_BAD_VALUE;
+						break;
+					}
 					fileTypes[i] = new(nothrow) char[B_MIME_TYPE_LENGTH];
 					error = fileTypes[i] ? B_OK : B_NO_MEMORY;
 						// Yes, I do mean to use "error" here, not "typeError"
-					BPrivate::Storage::to_lower(type, fileTypes[i]);
-						// Types are expected to be lowercase
+					if (error == B_OK) {
+						BPrivate::Storage::to_lower(type, fileTypes[i]);
+							// Types are expected to be lowercase
+					}
 				}
 			}
 		}
@@ -1910,10 +1916,13 @@ TRoster::_HandleGetRecentEntries(BMessage* request)
 	if (!error) {
 		const char* sig;
 		error = request->FindString("app sig", &sig);
+		if (!error && strlen(sig) >= B_MIME_TYPE_LENGTH)
+			error = B_BAD_VALUE;
 		if (!error) {
 			appSig = new(nothrow) char[B_MIME_TYPE_LENGTH];
 			error = appSig ? B_OK : B_NO_MEMORY;
-			BPrivate::Storage::to_lower(sig, appSig);
+			if (error == B_OK)
+				BPrivate::Storage::to_lower(sig, appSig);
 		} else if (error == B_NAME_NOT_FOUND)
 			error = B_OK;
 	}

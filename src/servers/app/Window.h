@@ -50,7 +50,7 @@ public:
 
 			Window*				TopLayerWindow() const;
 
-			int32				CountWindows();
+			int32				CountWindows() const;
 			Window*				WindowAt(int32 index);
 			bool				AddWindow(Window* window,
 									int32 position = -1);

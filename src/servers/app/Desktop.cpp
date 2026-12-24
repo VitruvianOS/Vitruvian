@@ -3470,7 +3470,7 @@ Desktop::FindWindowByClientToken(int32 token, team_id teamID)
 
 
 ::EventTarget*
-Desktop::FindTarget(BMessenger& messenger)
+Desktop::FindTarget(BMessenger& messenger) const
 {
 	for (Window *window = fAllWindows.FirstWindow(); window != NULL;
 			window = window->NextWindow(kAllWindowList)) {

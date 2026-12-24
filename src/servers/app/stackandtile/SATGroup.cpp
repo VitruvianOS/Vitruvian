@@ -720,7 +720,7 @@ Tab::RemoveCrossing(Crossing* crossing)
 
 
 int32
-Tab::FindCrossingIndex(Tab* tab)
+Tab::FindCrossingIndex(Tab* tab) const
 {
 	if (fOrientation == kVertical) {
 		for (int32 i = 0; i < fCrossingList.CountItems(); i++) {
@@ -758,7 +758,7 @@ Tab::FindCrossingIndex(float pos)
 
 
 Crossing*
-Tab::FindCrossing(Tab* tab)
+Tab::FindCrossing(Tab* tab) const
 {
 	return fCrossingList.ItemAt(FindCrossingIndex(tab));
 }

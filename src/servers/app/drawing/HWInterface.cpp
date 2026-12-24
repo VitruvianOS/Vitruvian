@@ -211,7 +211,7 @@ HWInterface::SetCursorVisible(bool visible)
 
 
 bool
-HWInterface::IsCursorVisible()
+HWInterface::IsCursorVisible() const
 {
 	bool visible = true;
 	if (fFloatingOverlaysLock.Lock()) {

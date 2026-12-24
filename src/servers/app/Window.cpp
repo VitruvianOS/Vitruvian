@@ -2627,7 +2627,7 @@ WindowStack::TopLayerWindow() const
 
 
 int32
-WindowStack::CountWindows()
+WindowStack::CountWindows() const
 {
 	return fWindowList.CountItems();
 }

@@ -113,7 +113,7 @@ class FontCacheEntry : public BRWLocker, public BReferenceable {
 			const GlyphCache*	CachedGlyph(uint32 glyphCode);
 			const GlyphCache*	CreateGlyph(uint32 glyphCode,
 									FontCacheEntry* fallbackEntry = NULL);
-			bool				CanCreateGlyph(uint32 glyphCode);
+			bool				CanCreateGlyph(uint32 glyphCode) const;
 
 			void				InitAdaptors(const GlyphCache* glyph,
 									double x, double y,

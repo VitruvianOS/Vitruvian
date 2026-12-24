@@ -433,7 +433,7 @@ View::FindViews(uint32 flags, BObjectList<View>& list, int32& left)
 
 
 bool
-View::HasView(View* view)
+View::HasView(View* view) const
 {
 	if (view == this)
 		return true;

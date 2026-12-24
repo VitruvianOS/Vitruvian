@@ -172,7 +172,7 @@ public:
 			ServerCursorReference CursorAndDragBitmap() const;
 	virtual	void				SetCursor(ServerCursor* cursor);
 	virtual	void				SetCursorVisible(bool visible);
-			bool				IsCursorVisible();
+			bool				IsCursorVisible() const;
 	virtual	void				ObscureCursor();
 	virtual	void				MoveCursorTo(float x, float y);
 			BPoint				CursorPosition();

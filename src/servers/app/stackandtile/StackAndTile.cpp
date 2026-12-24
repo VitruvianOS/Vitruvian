@@ -546,7 +546,7 @@ StackAndTile::GetSATWindow(Window* window)
 
 
 SATWindow*
-StackAndTile::FindSATWindow(uint64 id)
+StackAndTile::FindSATWindow(uint64 id) const
 {
 	for (SATWindowMap::const_iterator it = fSATWindowMap.begin();
 		it != fSATWindowMap.end(); it++) {

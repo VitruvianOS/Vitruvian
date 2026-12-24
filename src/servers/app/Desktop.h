@@ -333,7 +333,7 @@ public:
 
 			Window*				FindWindowByClientToken(int32 token,
 									team_id teamID);
-			EventTarget*		FindTarget(BMessenger& messenger);
+			EventTarget*		FindTarget(BMessenger& messenger) const;
 
 			void				MarkDirty(BRegion& dirtyRegion, BRegion& exposeRegion);
 			void				MarkDirty(BRegion& region)

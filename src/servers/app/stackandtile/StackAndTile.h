@@ -95,7 +95,7 @@ public:
 									{ return fSATKeyPressed; }
 
 			SATWindow*			GetSATWindow(Window* window);
-			SATWindow*			FindSATWindow(uint64 id);
+			SATWindow*			FindSATWindow(uint64 id) const;
 
 private:
 			void				_StartSAT();

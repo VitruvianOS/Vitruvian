@@ -265,7 +265,7 @@ CursorSet::FindCursor(BCursorID which, ServerCursor **_cursor) const
 	\return The name of the set
 */
 const char *
-CursorSet::GetName()
+CursorSet::GetName() const
 {
 	const char *name;
 	if (FindString("name", &name) == B_OK)

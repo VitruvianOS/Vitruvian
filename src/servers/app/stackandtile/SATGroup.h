@@ -115,9 +115,9 @@ public:
 
 			BReference<Crossing>	AddCrossing(Tab* tab);
 			bool				RemoveCrossing(Crossing* crossing);
-			int32				FindCrossingIndex(Tab* tab);
+			int32				FindCrossingIndex(Tab* tab) const;
 			int32				FindCrossingIndex(float tabPosition);
-			Crossing*			FindCrossing(Tab* tab);
+			Crossing*			FindCrossing(Tab* tab) const;
 			Crossing*			FindCrossing(float tabPosition);
 
 			const CrossingList*	GetCrossingList() const;

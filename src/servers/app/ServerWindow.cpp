@@ -467,7 +467,7 @@ ServerWindow::NotifyZoom()
 
 
 void
-ServerWindow::GetInfo(window_info& info)
+ServerWindow::GetInfo(window_info& info) const
 {
 	info.team = PresentedTeam();
 	info.server_token = ServerToken();

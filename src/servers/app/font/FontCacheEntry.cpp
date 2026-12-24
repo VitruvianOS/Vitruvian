@@ -284,7 +284,7 @@ FontCacheEntry::CachedGlyph(uint32 glyphCode)
 
 
 bool
-FontCacheEntry::CanCreateGlyph(uint32 glyphCode)
+FontCacheEntry::CanCreateGlyph(uint32 glyphCode) const
 {
 	// Note that this bypass any fallback or caching because it is used in
 	// the fallback code itself.

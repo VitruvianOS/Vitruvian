@@ -624,7 +624,7 @@ EventDispatcher::IdleTime()
 
 
 bool
-EventDispatcher::HasCursorThread()
+EventDispatcher::HasCursorThread() const
 {
 	return fCursorThread >= B_OK;
 }

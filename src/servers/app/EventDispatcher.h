@@ -98,7 +98,7 @@ class EventDispatcher : public BLocker {
 		void SetDisplayAsleep(bool asleep)
 			{ atomic_set(&fDisplayAsleep, asleep ? 1 : 0); }
 
-		bool HasCursorThread();
+		bool HasCursorThread() const;
 		void SetHWInterface(HWInterface* interface);
 
 		void SetDragMessage(BMessage& message, ServerBitmap* bitmap,

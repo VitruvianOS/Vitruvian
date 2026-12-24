@@ -178,8 +178,8 @@ int main(int argc, char **argv)
     printf("argv[%d] = %s\n", i, argv[i]);
   gExePath[0] = '\0';
   if (strncmp(argv[0], "/", 1)) {
-    if (getcwd(gExePath, B_PATH_NAME_LENGTH-10) == NULL)
-      gExePath[0] = '\0';
+		if (getcwd(gExePath, B_PATH_NAME_LENGTH-10) == NULL)
+			gExePath[0] = '\0';
     strcat(gExePath, "/");
   }
   strncat(gExePath, argv[0], B_PATH_NAME_LENGTH-1-strlen(gExePath));

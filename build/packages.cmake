@@ -293,13 +293,22 @@ file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/src/system/kernel/nexus/nexus/CMakeLis
 	_vos_nexus_project REGEX "^project\\(nexus VERSION [0-9.]+")
 file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/src/system/kernel/nexus/nexus/CMakeLists.txt"
 	_vos_nexus_epoch REGEX "^set\\(NEXUS_PKG_EPOCH \"[0-9]+\"\\)")
-if(VOS_PKG_REV AND _vos_nexus_project AND _vos_nexus_epoch)
+if(_vos_nexus_project AND _vos_nexus_epoch)
 	string(REGEX REPLACE "^project\\(nexus VERSION ([0-9.]+).*$" "\\1"
 		_vos_nexus_version "${_vos_nexus_project}")
 	string(REGEX REPLACE "^set\\(NEXUS_PKG_EPOCH \"([0-9]+)\"\\).*$" "\\1"
 		_vos_nexus_epoch "${_vos_nexus_epoch}")
+	# The floor is the lowest version of the same kind: any local
+	# nexus-dkms satisfies "+local", no CI one does.
+	if(VOS_PKG_REV)
+		set(_vos_nexus_floor "git${VOS_PKG_REV}")
+	else()
+		set(_vos_nexus_floor "local")
+	endif()
 	set(_vos_nexus_dep
-		"nexus-dkms (>= ${_vos_nexus_epoch}:${_vos_nexus_version}+git${VOS_PKG_REV})")
+		"nexus-dkms (>= ${_vos_nexus_epoch}:${_vos_nexus_version}+${_vos_nexus_floor})")
+else()
+	message(FATAL_ERROR "cannot read the nexus version from its CMakeLists.txt")
 endif()
 message(STATUS "VOS nexus dependency: ${_vos_nexus_dep}")
 

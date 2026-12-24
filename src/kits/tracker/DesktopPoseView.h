@@ -73,6 +73,7 @@ protected:
 	virtual bool Represents(const entry_ref*) const;
 
 	void AdaptToVolumeChange(BMessage*);
+	void _RegisterSettingsWatch();
 	void AdaptToDesktopIntegrationChange(BMessage*);
 	void AdaptToBackgroundColorChange();
 

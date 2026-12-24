@@ -56,6 +56,9 @@ All rights reserved.
 #include "TrackerString.h"
 
 
+static const uint32 kRegisterSettingsWatch = 'Drsw';
+
+
 //	#pragma mark - DesktopPoseView
 
 
@@ -96,6 +99,10 @@ DesktopPoseView::MessageReceived(BMessage* message)
 			_inherited::MessageReceived(message);
 			break;
 		}
+
+		case kRegisterSettingsWatch:
+			_RegisterSettingsWatch();
+			break;
 
 		case B_RESTORE_BACKGROUND_IMAGE:
 		{
@@ -239,6 +246,18 @@ DesktopPoseView::Represents(const entry_ref* ref) const
 
 void
 DesktopPoseView::StartSettingsWatch() const
+{
+	// The observer list keeps a messenger to this view: register from the
+	// window's own thread, once the window is running.
+	BWindow* window = Window();
+	if (window != NULL)
+		window->PostMessage(kRegisterSettingsWatch,
+			const_cast<DesktopPoseView*>(this));
+}
+
+
+void
+DesktopPoseView::_RegisterSettingsWatch()
 {
 	TTracker* tracker = dynamic_cast<TTracker*>(be_app);
 	if (tracker != NULL && tracker->LockLooper()) {

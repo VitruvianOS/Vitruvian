@@ -6098,6 +6098,17 @@ BPoseView::EntryCreated(const node_ref* dirNode, const node_ref* itemNode,
 		return NULL;
 	}
 
+#ifdef __VOS__
+	// The root volume reaches the Desktop as a plain entry too: it has to be
+	// the Disks pose there as well, as in CreateRootPose().
+	if (IsVolumesRoot() && TrackerSettings().ShowDisksIcon()) {
+		BEntry rootEntry("/");
+		node_ref rootRef;
+		if (rootEntry.GetNodeRef(&rootRef) == B_OK && rootRef == *itemNode)
+			model->OverrideAsDisksRoot();
+	}
+#endif
+
 	PoseInfo poseInfo;
 	ReadPoseInfo(model, &poseInfo);
 

@@ -37,11 +37,16 @@
 #include <ServerProtocol.h>
 #include <ShapePrivate.h>
 #include <StackOrHeapArray.h>
+#include <AutoDeleter.h>
 
 #include <Bitmap.h>
 #include <Debug.h>
 #include <List.h>
 #include <Shape.h>
+
+
+static const int32 kMaxClientArrayCount = 1 << 20;
+static const int32 kMaxClientDataSize = 1 << 26;
 
 
 using std::stack;
@@ -1020,10 +1025,19 @@ CanvasCallbacks::ClipToShape(int32 opCount, const uint32 opList[],
 {
 	shape_data shapeData;
 
-	// TODO: avoid copies
-	shapeData.opList = (uint32*)malloc(opCount * sizeof(uint32));
+	if (opCount <= 0 || opCount > kMaxClientArrayCount
+		|| ptCount <= 0 || ptCount > kMaxClientArrayCount) {
+		return;
+	}
+
+	MemoryDeleter opListDeleter(malloc(opCount * sizeof(uint32)));
+	MemoryDeleter ptListDeleter(malloc(ptCount * sizeof(BPoint)));
+	shapeData.opList = (uint32*)opListDeleter.Get();
+	shapeData.ptList = (BPoint*)ptListDeleter.Get();
+	if (shapeData.opList == NULL || shapeData.ptList == NULL)
+		return;
+
 	memcpy(shapeData.opList, opList, opCount * sizeof(uint32));
-	shapeData.ptList = (BPoint*)malloc(ptCount * sizeof(BPoint));
 	memcpy((void*)shapeData.ptList, ptList, ptCount * sizeof(BPoint));
 
 	shapeData.opCount = opCount;
@@ -1035,9 +1049,6 @@ CanvasCallbacks::ClipToShape(int32 opCount, const uint32 opList[],
 	fCanvas->CurrentState()->GetAlphaMask()->SetCanvasGeometry(BPoint(0, 0),
 		fCanvas->Bounds());
 	fCanvas->ResyncDrawState();
-
-	free(shapeData.opList);
-	free(shapeData.ptList);
 }
 
 
@@ -1315,19 +1326,21 @@ status_t
 ServerPicture::ImportData(BPrivate::LinkReceiver& link)
 {
 	int32 size = 0;
-	link.Read<int32>(&size);
+	if (link.Read<int32>(&size) != B_OK || size < 0
+		|| size > kMaxClientDataSize) {
+		return B_BAD_VALUE;
+	}
 
 	off_t oldPosition = fData->Position();
 	fData->Seek(0, SEEK_SET);
 
 	status_t status = B_NO_MEMORY;
-	char* buffer = new(std::nothrow) char[size];
-	if (buffer) {
+	ArrayDeleter<char> buffer(new(std::nothrow) char[size]);
+	if (buffer.IsSet()) {
 		status = B_OK;
-		ssize_t read = link.Read(buffer, size);
-		if (read < B_OK || fData->Write(buffer, size) < B_OK)
+		ssize_t read = link.Read(buffer.Get(), size);
+		if (read < B_OK || fData->Write(buffer.Get(), size) < B_OK)
 			status = B_ERROR;
-		delete [] buffer;
 	}
 
 	fData->Seek(oldPosition, SEEK_SET);

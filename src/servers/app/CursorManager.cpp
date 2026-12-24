@@ -236,64 +236,6 @@ CursorManager::DeleteCursors(team_id team)
 }
 
 
-/*!	\brief Sets all the cursors from a specified CursorSet
-	\param path Path to the cursor set
-
-	All cursors in the set will be assigned. If the set does not specify a
-	cursor for a particular cursor specifier, it will remain unchanged.
-	This function will fail if passed a NULL path, an invalid path, or the
-	path to a non-CursorSet file.
-*/
-void
-CursorManager::SetCursorSet(const char* path)
-{
-	BAutolock locker (this);
-
-	CursorSet cursorSet(NULL);
-
-	if (!path || cursorSet.Load(path) != B_OK)
-		return;
-
-	_LoadCursor(fCursorSystemDefault, cursorSet, B_CURSOR_ID_SYSTEM_DEFAULT);
-	_LoadCursor(fCursorContextMenu, cursorSet, B_CURSOR_ID_CONTEXT_MENU);
-	_LoadCursor(fCursorCopy, cursorSet, B_CURSOR_ID_COPY);
-	_LoadCursor(fCursorCreateLink, cursorSet, B_CURSOR_ID_CREATE_LINK);
-	_LoadCursor(fCursorCrossHair, cursorSet, B_CURSOR_ID_CROSS_HAIR);
-	_LoadCursor(fCursorFollowLink, cursorSet, B_CURSOR_ID_FOLLOW_LINK);
-	_LoadCursor(fCursorGrab, cursorSet, B_CURSOR_ID_GRAB);
-	_LoadCursor(fCursorGrabbing, cursorSet, B_CURSOR_ID_GRABBING);
-	_LoadCursor(fCursorHelp, cursorSet, B_CURSOR_ID_HELP);
-	_LoadCursor(fCursorIBeam, cursorSet, B_CURSOR_ID_I_BEAM);
-	_LoadCursor(fCursorIBeamHorizontal, cursorSet,
-		B_CURSOR_ID_I_BEAM_HORIZONTAL);
-	_LoadCursor(fCursorMove, cursorSet, B_CURSOR_ID_MOVE);
-	_LoadCursor(fCursorNotAllowed, cursorSet, B_CURSOR_ID_NOT_ALLOWED);
-	_LoadCursor(fCursorProgress, cursorSet, B_CURSOR_ID_PROGRESS);
-	_LoadCursor(fCursorResizeEast, cursorSet, B_CURSOR_ID_RESIZE_EAST);
-	_LoadCursor(fCursorResizeEastWest, cursorSet,
-		B_CURSOR_ID_RESIZE_EAST_WEST);
-	_LoadCursor(fCursorResizeNorth, cursorSet, B_CURSOR_ID_RESIZE_NORTH);
-	_LoadCursor(fCursorResizeNorthEast, cursorSet,
-		B_CURSOR_ID_RESIZE_NORTH_EAST);
-	_LoadCursor(fCursorResizeNorthEastSouthWest, cursorSet,
-		B_CURSOR_ID_RESIZE_NORTH_EAST_SOUTH_WEST);
-	_LoadCursor(fCursorResizeNorthSouth, cursorSet,
-		B_CURSOR_ID_RESIZE_NORTH_SOUTH);
-	_LoadCursor(fCursorResizeNorthWest, cursorSet,
-		B_CURSOR_ID_RESIZE_NORTH_WEST);
-	_LoadCursor(fCursorResizeNorthWestSouthEast, cursorSet,
-		B_CURSOR_ID_RESIZE_NORTH_WEST_SOUTH_EAST);
-	_LoadCursor(fCursorResizeSouth, cursorSet, B_CURSOR_ID_RESIZE_SOUTH);
-	_LoadCursor(fCursorResizeSouthEast, cursorSet,
-		B_CURSOR_ID_RESIZE_SOUTH_EAST);
-	_LoadCursor(fCursorResizeSouthWest, cursorSet,
-		B_CURSOR_ID_RESIZE_SOUTH_WEST);
-	_LoadCursor(fCursorResizeWest, cursorSet, B_CURSOR_ID_RESIZE_WEST);
-	_LoadCursor(fCursorZoomIn, cursorSet, B_CURSOR_ID_ZOOM_IN);
-	_LoadCursor(fCursorZoomOut, cursorSet, B_CURSOR_ID_ZOOM_OUT);
-}
-
-
 /*!	\brief Acquire the cursor which is used for a particular system cursor
 	\param which Which system cursor to get
 	\return Pointer to the particular cursor used or NULL if which is

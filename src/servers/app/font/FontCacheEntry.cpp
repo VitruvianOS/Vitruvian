@@ -182,21 +182,6 @@ FontCacheEntry::Init(const ServerFont& font, bool forceVector)
 }
 
 
-bool
-FontCacheEntry::HasGlyphs(const char* utf8String, ssize_t length) const
-{
-	uint32 glyphCode;
-	const char* start = utf8String;
-	while ((glyphCode = UTF8ToCharCode(&utf8String))) {
-		if (fGlyphCache->FindGlyph(glyphCode) == NULL)
-			return false;
-		if (utf8String - start + 1 > length)
-			break;
-	}
-	return true;
-}
-
-
 inline bool
 render_as_space(uint32 glyphCode)
 {

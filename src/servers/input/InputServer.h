@@ -153,7 +153,6 @@ class InputServer : public BApplication {
 		void SetActiveMethod(BInputServerMethod* method);
 		const BMessenger* MethodReplicant();
 		void SetMethodReplicant(const BMessenger *replicant);
-		bool EventLoopRunning() const;
 
 		status_t GetDeviceInfo(const char* name, input_device_type *_type,
 					bool *_isRunning = NULL);
@@ -167,8 +166,6 @@ class InputServer : public BApplication {
 		status_t StartStopDevices(BInputServerDevice& serverDevice, bool start);
 		status_t ControlDevices(const char *name, input_device_type type,
 					uint32 code, BMessage* message);
-
-		bool SafeMode() const;
 
 		::AddOnManager* AddOnManager() { return fAddOnManager; }
 

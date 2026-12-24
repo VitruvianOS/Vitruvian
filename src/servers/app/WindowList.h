@@ -33,7 +33,6 @@ public:
 			void	RemoveWindow(Window* window);
 
 			bool	HasWindow(Window* window) const;
-			bool	ValidateWindow(Window* window) const;
 
 			int32	Count() const;
 						// O(n)

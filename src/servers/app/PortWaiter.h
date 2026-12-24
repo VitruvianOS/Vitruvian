@@ -25,7 +25,6 @@ public:
 			// false: no fd, callers read the port blocking
 			bool				SetPort(port_id port);
 			bool				IsValid() const { return fEpoll >= 0; }
-			status_t			AddFd(int fd, int tag);
 
 	// deadline is a system_time() value, or B_INFINITE_TIMEOUT.
 			result				Wait(bigtime_t deadline);

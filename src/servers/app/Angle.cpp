@@ -80,36 +80,6 @@ Angle::Sine()
 }
 
 /*!
-	\brief Calculates an angle given a float value
-	\param value Number between 0 and 1 inclusive
-	\return The angle obtained or 0 if value passed was invalid
-*/
-Angle
-Angle::InvSine(float value)
-{
-	// Returns the inverse sine of a value in the range 0 <= value <= 1 via
-	//	reverse-lookup any value out of range causes the function to return 0
-
-	// Filter out bad values
-	value = fabs(value);
-
-	if (value > 1)
-		return Angle(0);
-
-	uint16 i = 90;
-	while (value < sSinTable[i])
-		i--;
-
-	// current sSinTable[i] is less than value. Pick the degree value which is closer
-	// to the passed value
-	if ((value - sSinTable[i]) > (sSinTable[i + 1] - value))
-		return Angle(i + 1);
-
-	return Angle(i);		// value is closer to previous
-}
-
-
-/*!
 	\brief Obtains the cosine of the angle
 	\return The cosine of the angle
 */
@@ -117,35 +87,6 @@ float
 Angle::Cosine(void)
 {
 	return sCosTable[(int)fAngleValue];
-}
-
-/*!
-	\brief Calculates an angle given a float value
-	\param value Number between 0 and 1 inclusive
-	\return The angle obtained or 0 if value passed was invalid
-*/
-Angle
-Angle::InvCosine(float value)
-{
-	// Returns the inverse cosine of a value in the range 0 <= value <= 1 via
-	//	reverse-lookup any value out of range causes the function to return 0
-
-	// Filter out bad values
-	value = fabs(value);
-
-	if (value > 1)
-		return 0;
-
-	uint16 i = 90;
-	while (value > sCosTable[i])
-		i--;
-
-	// current sCosTable[i] is less than value. Pick the degree value which is closer
-	// to the passed value
-	if ((value - sCosTable[i]) < (sCosTable[i + 1] - value))
-		return Angle(i + 1);
-
-	return Angle(i);		// value is closer to previous
 }
 
 /*!
@@ -162,30 +103,6 @@ Angle::Tangent(int *status)
 	}
 
 	return sTanTable[(int)fAngleValue];
-}
-
-/*!
-	\brief Returns the inverse tangent of a value given
-	\param value Number between 0 and 1 inclusive
-	\return The angle found or 0 if value was invalid
-*/
-Angle
-Angle::InvTangent(float value)
-{
-	// Filter out bad values
-	value = fabs(value);
-
-	if (value > 1)
-		return Angle(0);
-
-	uint16 i = 90;
-	while (value > sTanTable[i])
-		i--;
-
-	if ((value - sTanTable[i]) < (sTanTable[i+1] - value))
-		return Angle(i+1);
-
-	return Angle(i);		// value is closer to previous
 }
 
 /*!
@@ -211,40 +128,6 @@ Angle::Quadrant()
 		return 3;
 
 	return 4;
-}
-
-/*!
-	\brief Obtains the angle constrained to between 0 and 180 inclusive
-	\return The constrained value
-*/
-Angle
-Angle::Constrain180()
-{
-	// Constrains angle to 0 <= angle < 180
-	if (fAngleValue < 180)
-		return Angle(fAngleValue);
-
-	float value = fmodf(fAngleValue, 180);;
-	if (value < 0)
-		value += 180;
-	return Angle(value);
-}
-
-/*!
-	\brief Obtains the angle constrained to between 0 and 90 inclusive
-	\return The constrained value
-*/
-Angle
-Angle::Constrain90()
-{
-	// Constrains angle to 0 <= angle < 90
-	if (fAngleValue < 90)
-		return Angle(fAngleValue);
-
-	float value = fmodf(fAngleValue, 90);;
-	if (value < 0)
-		value += 90;
-	return Angle(value);
 }
 
 /*!

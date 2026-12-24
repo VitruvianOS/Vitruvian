@@ -130,8 +130,6 @@ class FontStyle : public BReferenceable {
 		FT_Face			FreeTypeFace() const
 							{ return fFreeTypeFace; }
 
-		status_t		UpdateFace(FT_Face face);
-
 		FontManager*	Manager() const
 							{ return fFontManager; }
 

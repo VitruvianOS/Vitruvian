@@ -48,7 +48,6 @@ public:
 
 			void				RemoveCursor(ServerCursor* cursor);
 
-			void				SetCursorSet(const char* path);
 			ServerCursor*		GetCursor(BCursorID which);
 
 			ServerCursor*		FindCursor(int32 token);

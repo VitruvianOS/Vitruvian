@@ -42,8 +42,6 @@ public:
 
 			status_t			InitCheck() { return fInitStatus; }
 
-			void				SaveRecentFontMappings();
-
 	virtual	void				MessageReceived(BMessage* message);
 
 	virtual	int32				CountFamilies();

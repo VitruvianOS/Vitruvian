@@ -103,16 +103,6 @@ Transformable::LoadFrom(double matrix[6])
 }
 
 
-void
-Transformable::SetTransformable(const Transformable& other)
-{
-	if (*this != other) {
-		*this = other;
-		TransformationChanged();
-	}
-}
-
-
 Transformable&
 Transformable::operator=(const Transformable& other)
 {

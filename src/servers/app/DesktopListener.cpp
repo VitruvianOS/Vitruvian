@@ -40,13 +40,6 @@ DesktopObservable::UnregisterListener(DesktopListener* listener)
 }
 
 
-const DesktopListenerDLList&
-DesktopObservable::GetDesktopListenerList()
-{
-	return fDesktopListenerList;
-}
-
-
 bool
 DesktopObservable::MessageForListener(Window* sender,
 	BPrivate::LinkReceiver& link, BPrivate::LinkSender& reply)

@@ -196,7 +196,6 @@ public:
 
 			void			UpdateOverlay();
 
-			void			MarkBackgroundDirty();
 			bool			IsBackgroundDirty() const
 								{ return fBackgroundDirty; }
 

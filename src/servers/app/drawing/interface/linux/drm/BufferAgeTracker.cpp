@@ -58,13 +58,6 @@ BufferAgeTracker::AddDamage(const BRect& rect)
 }
 
 
-int32
-BufferAgeTracker::PendingDamageCount() const
-{
-	return fCurrentDamage.CountRects();
-}
-
-
 void
 BufferAgeTracker::_ShiftHistory()
 {

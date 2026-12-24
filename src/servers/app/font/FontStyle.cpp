@@ -201,28 +201,6 @@ FontStyle::PreservedFace(uint16 face) const
 }
 
 
-status_t
-FontStyle::UpdateFace(FT_Face face)
-{
-	if (!sFontLock.IsLocked()) {
-		debugger("UpdateFace() called without having locked FontStyle!");
-		return B_ERROR;
-	}
-
-	// we only accept the face if it hasn't change its style
-
-	BString name = face->style_name;
-	name.Truncate(B_FONT_STYLE_LENGTH);
-
-	if (name != fName)
-		return B_BAD_VALUE;
-
-	FT_Done_Face(fFreeTypeFace);
-	fFreeTypeFace = face;
-	return B_OK;
-}
-
-
 void
 FontStyle::_SetFontFamily(FontFamily* family, uint16 id)
 {

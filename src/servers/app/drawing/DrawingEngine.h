@@ -80,7 +80,6 @@ public:
 			void			UnlockExclusiveAccess();
 
 	// for screen shots
-			ServerBitmap*	DumpToBitmap();
 	virtual	status_t		ReadBitmap(ServerBitmap *bitmap, bool drawCursor,
 								BRect bounds);
 

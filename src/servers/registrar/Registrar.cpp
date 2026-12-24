@@ -297,17 +297,6 @@ Registrar::QuitRequested()
 }
 
 
-/*!	\brief Returns the registrar's event queue.
-	\return The registrar's event queue.
-*/
-EventQueue*
-Registrar::GetEventQueue() const
-{
-	return fEventQueue;
-}
-
-
-
 /*!	\brief Returns the Registrar application object.
 	\return The Registrar application object.
 */

@@ -485,10 +485,3 @@ RGBColor::operator!=(const RGBColor &color) const
 		|| fColor32.alpha != color.fColor32.alpha;
 }
 
-
-bool
-RGBColor::IsTransparentMagic() const
-{
-	// TODO: validate this for B_CMAP8 for example
-	return *this == B_TRANSPARENT_COLOR;
-}

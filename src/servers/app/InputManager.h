@@ -33,7 +33,6 @@ class InputManager : public BLocker {
 		void SetPointerConstraint(uint32 flags, const BRect& rect);
 
 		bool AddStream(EventStream* stream);
-		void RemoveStream(EventStream* stream);
 
 		EventStream* GetStream();
 		void PutStream(EventStream* stream);

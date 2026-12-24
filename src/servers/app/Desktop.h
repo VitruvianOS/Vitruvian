@@ -116,9 +116,6 @@ public:
 			void				BroadcastToAllApps(int32 code);
 			void				BroadcastToAllWindows(int32 code);
 
-			int32				GetAllWindowTargets(DelayedMessage& message);
-			int32				GetAllAppTargets(DelayedMessage& message);
-
 			filter_result		KeyEvent(uint32 what, int32 key,
 									int32 modifiers);
 	// Locking
@@ -322,11 +319,6 @@ public:
 			status_t			ReleaseKeyboardGrab(team_id team);
 			EventTarget*		PointerGrabTarget();
 			EventTarget*		KeyboardGrabTarget();
-			// While a secure-attention team holds the exclusive (the
-			// authentication dialog), grabs deliver nothing; the
-			// dispatcher falls back to the focus path, which the
-			// secure gate then redirects.
-			void				SetSecureAttentionTeam(team_id team);
 
 			void				SetFocusWindow(Window* window = NULL);
 			void				SetFocusLocked(const Window* window);

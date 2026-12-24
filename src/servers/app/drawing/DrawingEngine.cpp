@@ -1368,13 +1368,6 @@ DrawingEngine::DrawStringDry(const char* string, int32 length,
 // #pragma mark -
 
 
-ServerBitmap*
-DrawingEngine::DumpToBitmap()
-{
-	return NULL;
-}
-
-
 status_t
 DrawingEngine::ReadBitmap(ServerBitmap* bitmap, bool drawCursor, BRect bounds)
 {

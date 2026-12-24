@@ -87,7 +87,6 @@ class FontEngine {
 
 			int					LastError() const
 									{ return fLastError; }
-			unsigned			CountFaces() const;
 			bool				Hinting() const
 									{ return fHinting; }
 

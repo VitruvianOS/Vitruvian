@@ -54,8 +54,6 @@ public:
 	virtual void ReadyToRun();
 	virtual bool QuitRequested();
 
-	EventQueue *GetEventQueue() const;
-
 	static Registrar *App();
 
 private:

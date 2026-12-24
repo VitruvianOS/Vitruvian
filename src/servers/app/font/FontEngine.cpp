@@ -465,16 +465,6 @@ FontEngine::~FontEngine()
 }
 
 
-unsigned
-FontEngine::CountFaces() const
-{
-	if (fFace)
-		return fFace->num_faces;
-
-	return 0;
-}
-
-
 uint32
 FontEngine::GlyphIndexForGlyphCode(uint32 glyphCode) const
 {

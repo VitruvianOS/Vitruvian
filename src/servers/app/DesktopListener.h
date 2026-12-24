@@ -87,7 +87,6 @@ public:
 			void				RegisterListener(DesktopListener* listener,
 									Desktop* desktop);
 			void				UnregisterListener(DesktopListener* listener);
-	const DesktopListenerDLList&	GetDesktopListenerList();
 
 			bool				MessageForListener(Window* sender,
 									BPrivate::LinkReceiver& link,

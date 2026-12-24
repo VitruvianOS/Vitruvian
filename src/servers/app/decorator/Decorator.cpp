@@ -335,17 +335,6 @@ Decorator::Flags(int32 tab) const
 }
 
 
-/*!	\brief Returns the decorator's border rectangle
-	\return the decorator's border rectangle
-*/
-BRect
-Decorator::BorderRect() const
-{
-	AutoReadLocker _(fLocker);
-	return fBorderRect;
-}
-
-
 BRect
 Decorator::TitleBarRect() const
 {

@@ -290,12 +290,6 @@ GlobalFontManager::Revision()
 
 
 void
-GlobalFontManager::SaveRecentFontMappings()
-{
-}
-
-
-void
 GlobalFontManager::_AddDefaultMapping(const char* family, const char* style,
 	const char* path)
 {

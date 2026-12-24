@@ -174,15 +174,6 @@ WindowArea::UpdateSizeConstaints(const BRect& frame)
 }
 
 
-bool
-WindowArea::MoveWindowToPosition(SATWindow* window, int32 index)
-{
-	int32 oldIndex = fWindowList.IndexOf(window);
-	ASSERT(oldIndex != index);
-	return fWindowList.MoveItem(oldIndex, index);
-}
-
-
 SATWindow*
 WindowArea::TopWindow()
 {

@@ -143,7 +143,6 @@ public:
 			window_look			Look(int32 tab) const;
 			uint32				Flags(int32 tab) const;
 
-			BRect				BorderRect() const;
 			BRect				TitleBarRect() const;
 			BRect				TabRect(int32 tab) const;
 			BRect				TabRect(Decorator::Tab* tab) const;

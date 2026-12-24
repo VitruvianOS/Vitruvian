@@ -1308,17 +1308,6 @@ View::UpdateVisibleDeep(bool parentVisible)
 
 
 void
-View::MarkBackgroundDirty()
-{
-	if (fBackgroundDirty)
-		return;
-	fBackgroundDirty = true;
-	for (View* child = FirstChild(); child; child = child->NextSibling())
-		child->MarkBackgroundDirty();
-}
-
-
-void
 View::AddTokensForViewsInRegion(BPrivate::PortLink& link, BRegion& region,
 	BRegion* windowContentClipping)
 {

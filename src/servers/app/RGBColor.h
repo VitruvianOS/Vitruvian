@@ -58,7 +58,6 @@ class RGBColor {
 								operator rgb_color() const
 									{ return fColor32; }
 	
-			bool				IsTransparentMagic() const;
 	
 			void				PrintToStream() const;
 

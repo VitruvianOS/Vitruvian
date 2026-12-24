@@ -42,17 +42,12 @@ virtual					~Angle();
 		void			Normalize();
 
 		float			Sine(void);
-		Angle			InvSine(float value);
 
 		float			Cosine(void);
-		Angle			InvCosine(float value);
 
 		float			Tangent(int *status=NULL);
-		Angle			InvTangent(float value);
 
 		uint8			Quadrant(void);
-		Angle			Constrain180(void);
-		Angle			Constrain90(void);
 
 		void			SetValue(float angle);
 		float			Value(void) const;

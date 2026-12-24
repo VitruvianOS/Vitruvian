@@ -22,7 +22,6 @@ public:
 
 			void		AddDamage(const BRegion& region);
 			void		AddDamage(const BRect& rect);
-			int32		PendingDamageCount() const;
 
 			// Folds the pending damage into the history under serial, marks
 			// presentedSlot as scanned out at it and fills _stale with what

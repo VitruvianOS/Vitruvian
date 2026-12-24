@@ -117,28 +117,6 @@ Workspace::SetColor(const rgb_color& color, bool makeDefault)
 
 
 status_t
-Workspace::GetNextWindow(Window*& _window, BPoint& _leftTop)
-{
-	if (fCurrent == NULL)
-		fCurrent = fWorkspace.Windows().FirstWindow();
-	else
-		fCurrent = fCurrent->NextWindow(fWorkspace.Index());
-
-	if (fCurrent == NULL)
-		return B_ENTRY_NOT_FOUND;
-
-	_window = fCurrent;
-
-	if (fCurrentWorkspace)
-		_leftTop = fCurrent->Frame().LeftTop();
-	else
-		_leftTop = fCurrent->Anchor(fWorkspace.Index()).position;
-
-	return B_OK;
-}
-
-
-status_t
 Workspace::GetPreviousWindow(Window*& _window, BPoint& _leftTop)
 {
 	if (fCurrent == NULL)

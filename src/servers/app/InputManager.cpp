@@ -42,14 +42,6 @@ InputManager::AddStream(EventStream* stream)
 }
 
 
-void
-InputManager::RemoveStream(EventStream* stream)
-{
-	BAutolock _(this);
-	fFreeStreams.RemoveItem(stream);
-}
-
-
 EventStream*
 InputManager::GetStream()
 {

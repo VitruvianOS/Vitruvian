@@ -837,34 +837,6 @@ Desktop::BroadcastToAllWindows(int32 code)
 }
 
 
-int32
-Desktop::GetAllWindowTargets(DelayedMessage& message)
-{
-	AutoReadLocker _(fWindowLock);
-	int32 count = 0;
-
-	for (Window* window = fAllWindows.FirstWindow(); window != NULL;
-			window = window->NextWindow(kAllWindowList)) {
-		message.AddTarget(window->ServerWindow()->MessagePort());
-		++count;
-	}
-
-	return count;
-}
-
-
-int32
-Desktop::GetAllAppTargets(DelayedMessage& message)
-{
-	BAutolock _(fApplicationsLock);
-
-	for (int32 index = 0; index < fApplications.CountItems(); ++index)
-		message.AddTarget(fApplications.ItemAt(index)->MessagePort());
-
-	return fApplications.CountItems();
-}
-
-
 filter_result
 Desktop::KeyEvent(uint32 what, int32 key, int32 modifiers)
 {
@@ -3285,14 +3257,6 @@ Desktop::KeyboardGrabTarget()
 	if (fInputGrabs.secureAttentionTeam >= 0)
 		return NULL;
 	return fKeyboardGrabTarget;
-}
-
-
-void
-Desktop::SetSecureAttentionTeam(team_id team)
-{
-	BAutolock _(fGrabLock);
-	input_grab_set_secure_attention_team(&fInputGrabs, team);
 }
 
 

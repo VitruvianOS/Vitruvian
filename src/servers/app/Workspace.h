@@ -33,8 +33,6 @@ public:
 			bool				IsCurrent() const
 									{ return fCurrentWorkspace; }
 
-			status_t			GetNextWindow(Window*& _window,
-									BPoint& _leftTop);
 			status_t			GetPreviousWindow(Window*& _window,
 									BPoint& _leftTop);
 			void				RewindWindows();

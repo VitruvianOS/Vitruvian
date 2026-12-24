@@ -31,7 +31,6 @@ class Transformable : public BArchivable,
 			void				LoadFrom(double matrix[6]);
 
 								// set to or combine with other matrix
-			void				SetTransformable(const Transformable& other);
 			Transformable&		operator=(const agg::trans_affine& other);
 			Transformable&		operator=(const Transformable& other);
 			Transformable&		Multiply(const Transformable& other);

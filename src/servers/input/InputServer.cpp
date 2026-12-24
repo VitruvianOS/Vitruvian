@@ -1383,13 +1383,6 @@ InputServer::SetMethodReplicant(const BMessenger* messenger)
 }
 
 
-bool
-InputServer::EventLoopRunning() const
-{
-	return fEventLooperPort >= B_OK;
-}
-
-
 status_t
 InputServer::GetDeviceInfo(const char* name, input_device_type *_type,
 	bool *_isRunning)
@@ -1649,34 +1642,6 @@ InputServer::ControlDevices(const char* name, input_device_type type,
 		return B_ERROR;
 
 	return B_OK;
-}
-
-
-bool
-InputServer::SafeMode() const
-{
-	char parameter[32];
-	size_t parameterLength = sizeof(parameter);
-
-	if (_kern_get_safemode_option(B_SAFEMODE_SAFE_MODE, parameter,
-			&parameterLength) == B_OK) {
-		if (!strcasecmp(parameter, "enabled") || !strcasecmp(parameter, "on")
-			|| !strcasecmp(parameter, "true") || !strcasecmp(parameter, "yes")
-			|| !strcasecmp(parameter, "enable") || !strcmp(parameter, "1")) {
-			return true;
-		}
-	}
-
-	if (_kern_get_safemode_option(B_SAFEMODE_DISABLE_USER_ADD_ONS, parameter,
-			&parameterLength) == B_OK) {
-		if (!strcasecmp(parameter, "enabled") || !strcasecmp(parameter, "on")
-			|| !strcasecmp(parameter, "true") || !strcasecmp(parameter, "yes")
-			|| !strcasecmp(parameter, "enable") || !strcmp(parameter, "1")) {
-			return true;
-		}
-	}
-
-	return false;
 }
 
 

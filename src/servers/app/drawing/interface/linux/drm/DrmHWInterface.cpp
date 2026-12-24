@@ -6531,45 +6531,6 @@ DrmHWInterface::_ApplyResize()
 
 
 status_t
-DrmHWInterface::CreateLease(uint32_t* connectors, int connCount,
-	uint32_t* crtcs, int crtcCount, int* leaseFd)
-{
-#ifndef HAVE_DRM_LEASE
-	// drmModeCreateLease needs libdrm >= 2.4.95; there is no caller
-	// inside app_server today, so declining is the whole fallback.
-	return B_UNSUPPORTED;
-#else
-	if (fFd < 0)
-		return B_ERROR;
-
-	int total = connCount + crtcCount;
-	uint32_t* objects = new uint32_t[total];
-	for (int i = 0; i < connCount; i++)
-		objects[i] = connectors[i];
-	for (int i = 0; i < crtcCount; i++)
-		objects[connCount + i] = crtcs[i];
-
-	int fd = drmModeCreateLease(fFd, objects, total, 0, (uint32_t*)leaseFd);
-	delete[] objects;
-
-	if (fd < 0) {
-		fprintf(stderr, "drmModeCreateLease failed: %m\n");
-		return B_ERROR;
-	}
-	return B_OK;
-#endif
-}
-
-
-void
-DrmHWInterface::RevokeLease(int leaseFd)
-{
-	if (leaseFd >= 0)
-		close(leaseFd);
-}
-
-
-status_t
 DrmHWInterface::ImportDmaBuf(int dmaBufFd, uint32 fourcc, uint32 width,
 	uint32 height, uint32 stride, DrmBuffer** _buffer)
 {

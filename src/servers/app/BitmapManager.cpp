@@ -323,7 +323,7 @@ BitmapManager::CreateBitmap(ClientMemoryAllocator* allocator,
 		}
 	} else {
 		// server side only bitmaps
-		buffer = (uint8*)malloc(bitmap->BitsLength());
+		buffer = new(std::nothrow) uint8[bitmap->BitsLength()];
 		if (buffer != NULL) {
 			bitmap->fMemory = NULL;
 
@@ -349,11 +349,11 @@ BitmapManager::CreateBitmap(ClientMemoryAllocator* allocator,
 		// indicate this is needed
 	} else {
 		// Allocation failed for buffer or bitmap list. Only the
-		// plain heap path owns a malloc'd buffer; area- and
+		// plain heap path owns a new[] buffer; area- and
 		// GBM-backed buffers are released with their memory object
 		// when the bitmap is deleted.
 		if (bitmap->fMemory == NULL)
-			free(buffer);
+			delete[] buffer;
 		delete bitmap;
 		bitmap = NULL;
 	}

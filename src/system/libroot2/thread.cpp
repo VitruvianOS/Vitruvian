@@ -328,7 +328,7 @@ void* thread_run(void* data)
 	if (ret < 0) {
 		TRACE("thread_run: NEXUS_THREAD_SPAWN failed\n");
 		delete threadData;
-		return EINVAL;
+		return (void*)(intptr_t)EINVAL;
 	}
 
 	// nexus can't read the name back, so _get_thread_info() takes it from

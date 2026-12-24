@@ -520,7 +520,8 @@ lookup_pci_name(const char* root, unsigned int vendor, unsigned int device,
 				const char* name = line + 5;
 				while (*name == ' ')
 					name++;
-				snprintf(deviceName, sizeof(deviceName), "%s", name);
+				snprintf(deviceName, sizeof(deviceName), "%.*s",
+					(int)sizeof(deviceName) - 1, name);
 				inDevice = true;
 			}
 			continue;
@@ -531,7 +532,8 @@ lookup_pci_name(const char* root, unsigned int vendor, unsigned int device,
 			const char* name = line + 4;
 			while (*name == ' ')
 				name++;
-			snprintf(vendorName, sizeof(vendorName), "%s", name);
+			snprintf(vendorName, sizeof(vendorName), "%.*s",
+				(int)sizeof(vendorName) - 1, name);
 			inVendor = true;
 		}
 	}

@@ -297,7 +297,9 @@ __xpg_strerror_r(int errnum, char* buffer, size_t bufferSize)
 	if (bufferSize == 0)
 		return EINVAL;
 
-	strerror_r(errnum, buffer, bufferSize);
+	const char* text = strerror_r(errnum, buffer, bufferSize);
+	if (text != buffer)
+		snprintf(buffer, bufferSize, "%s", text);
 	return 0;
 }
 

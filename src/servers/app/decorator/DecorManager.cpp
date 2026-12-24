@@ -173,9 +173,7 @@ DecorManager::CleanupForWindow(Window* window)
 	if (fPreviewWindow == window && window != NULL){
 		fPreviewWindow = NULL;
 
-		if (fPreviewDecor != NULL)
-			unload_add_on(fPreviewDecor->ImageID());
-
+		_DestroyDecor(fPreviewDecor);
 		fPreviewDecor = NULL;
 	}
 }
@@ -216,8 +214,7 @@ DecorManager::PreviewDecorator(BString path, Window* window)
 	border.Include(&newBorder);
 	window->Desktop()->RebuildAndRedrawAfterWindowChange(window, border);
 
-	if (oldDecor != NULL)
-		unload_add_on(oldDecor->ImageID());
+	_DestroyDecor(oldDecor);
 
 	return B_OK;
 }
@@ -249,15 +246,12 @@ DecorManager::SetDecorator(BString path, Desktop* desktop)
 	DecorAddOn* oldDecor = fCurrentDecor;
 
 	BString oldPath = fCurrentDecorPath;
-	image_id oldImage = fCurrentDecor->ImageID();
-
 	fCurrentDecor = newDecor;
 	fCurrentDecorPath = path.String();
 
 	if (desktop->ReloadDecor(oldDecor)) {
-		// now safe to unload all old decorator data
-		// saves us from deleting oldDecor...
-		unload_add_on(oldImage);
+		// every window has dropped its old decorator by now
+		_DestroyDecor(oldDecor);
 		_SaveSettingsToDisk();
 		return B_OK;
 	}
@@ -271,6 +265,19 @@ DecorManager::SetDecorator(BString path, Desktop* desktop)
 	fCurrentDecor = oldDecor;
 	fCurrentDecorPath = oldPath;
 	return B_ERROR;
+}
+
+
+void
+DecorManager::_DestroyDecor(DecorAddOn* decor)
+{
+	if (decor == NULL || decor == &fDefaultDecor)
+		return;
+
+	// the destructor lives in the add-on image, so delete before unloading
+	image_id image = decor->ImageID();
+	delete decor;
+	unload_add_on(image);
 }
 
 

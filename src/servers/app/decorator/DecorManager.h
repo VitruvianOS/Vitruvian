@@ -81,6 +81,7 @@ public:
 
 private:
 			DecorAddOn*			_LoadDecor(BString path, status_t &error);
+			void				_DestroyDecor(DecorAddOn* decor);
 			bool				_LoadSettingsFromDisk();
 			bool				_SaveSettingsToDisk();
 

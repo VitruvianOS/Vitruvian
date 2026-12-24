@@ -55,10 +55,7 @@ private:
 	bool _AddInfo(RunnerInfo *info);
 	bool _RemoveInfo(RunnerInfo *info);
 	RunnerInfo *_RemoveInfo(int32 index);
-	RunnerInfo *_RemoveInfoWithToken(int32 token);
 	bool _DeleteInfo(RunnerInfo *info, bool eventRemoved);
-
-	int32 _CountInfos() const;
 
 	RunnerInfo *_InfoAt(int32 index) const;
 	RunnerInfo *_InfoForToken(int32 token) const;

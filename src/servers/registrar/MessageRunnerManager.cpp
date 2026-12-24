@@ -544,26 +544,6 @@ MessageRunnerManager::_RemoveInfo(int32 index)
 	return (RunnerInfo*)fRunnerInfos.RemoveItem(index);
 }
 
-// _RemoveInfoWithToken
-/*!	\brief Removes a RunnerInfo with a specified token from the list of
-		   RunnerInfos.
-
-	\note The manager must be locked.
-
-	\param token The token identifying the RunnerInfo to be removed.
-	\return \c true, if removed successfully, \c false, if the list doesn't
-			contain an info with the supplied token.
-*/
-MessageRunnerManager::RunnerInfo*
-MessageRunnerManager::_RemoveInfoWithToken(int32 token)
-{
-	RunnerInfo *info = NULL;
-	int32 index = _IndexOfToken(token);
-	if (index >= 0)
-		info = _RemoveInfo(index);
-	return info;
-}
-
 // _DeleteInfo
 /*!	\brief Removes a RunnerInfo from the list of RunnerInfos and deletes it.
 
@@ -585,19 +565,6 @@ MessageRunnerManager::_DeleteInfo(RunnerInfo *info, bool eventRemoved)
 		delete info;
 	}
 	return result;
-}
-
-// _CountInfos
-/*!	\brief Returns the number of RunnerInfos in the list of RunnerInfos.
-
-	\note The manager must be locked.
-
-	\return Returns the number of RunnerInfos in the list of RunnerInfos.
-*/
-int32
-MessageRunnerManager::_CountInfos() const
-{
-	return fRunnerInfos.CountItems();
 }
 
 // _InfoAt

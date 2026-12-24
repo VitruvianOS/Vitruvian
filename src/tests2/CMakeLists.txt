@@ -12,6 +12,7 @@ function(UnitTest name)
 	cmake_parse_arguments(ARG "" "" "SOURCES;LIBS" ${ARGN})
 
 	add_executable(${name} ${ARG_SOURCES})
+	set_property(GLOBAL APPEND PROPERTY VOS_UNIT_TESTS ${name})
 	target_include_directories(${name} PRIVATE "${UNIT_TEST_UTILS_DIR}")
 	target_compile_options(${name} PRIVATE -include LinuxBuildCompatibility.h)
 	target_link_libraries(${name} PRIVATE be root ${ARG_LIBS} Catch2::Catch2WithMain)

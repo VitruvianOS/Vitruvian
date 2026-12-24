@@ -17,7 +17,6 @@ set(
 	"headers/os/add-ons/registrar"
 	"headers/os/add-ons/network_settings"
 	"headers/os/app"
-	"headers/os/arch/x86_64"
 	"headers/os/device"
 	"headers/os/drivers/bus"
 	"headers/os/game"

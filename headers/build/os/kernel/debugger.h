@@ -12,11 +12,7 @@
 #include <OS.h>
 
 // include architecture specific definitions
-#include <arch/x86/arch_debugger.h>
-#include <arch/x86_64/arch_debugger.h>
-#include <arch/arm/arch_debugger.h>
-#include <arch/arm64/arch_debugger.h>
-#include <arch/riscv64/arch_debugger.h>
+#include <arch/ArchDefs.h>
 
 
 #if defined(__x86_64__)

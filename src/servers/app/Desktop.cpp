@@ -3869,6 +3869,15 @@ Desktop::_DispatchMessage(int32 code, BPrivate::LinkReceiver& link)
 		case kMsgLockScreen:
 		case kMsgUnlockScreen:
 		{
+			// Only root, the desktop user or app_server itself may lock.
+			uid_t sender = link.SenderUid();
+			if (sender != 0 && sender != (uid_t)fUserID
+				&& sender != getuid()) {
+				syslog(LOG_WARNING, "app_server: screen lock request from "
+					"uid %d rejected\n", (int)sender);
+				break;
+			}
+
 			// Apply on the Desktop thread and report to the completion target.
 			team_id unlockTeam = -1;
 			team_id completionTeam = -1;
@@ -3922,6 +3931,14 @@ Desktop::_DispatchMessage(int32 code, BPrivate::LinkReceiver& link)
 			link.Read<int32>(&htoken);
 			if (link.ReadString(&appSignature) != B_OK)
 				break;
+
+			if (link.SenderTeam() != clientTeamID) {
+				syslog(LOG_WARNING, "app_server: AS_CREATE_APP claiming "
+					"team %d from team %d rejected\n", (int)clientTeamID,
+					(int)link.SenderTeam());
+				free(appSignature);
+				break;
+			}
 
 			ObjectDeleter<ServerApp> app(new (std::nothrow) ServerApp(this, clientReplyPort,
 				clientLooperPort, clientTeamID, htoken, appSignature));

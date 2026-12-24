@@ -67,6 +67,7 @@
 #include "ServerConfig.h"
 #include "ServerCursor.h"
 #include "ServerPicture.h"
+#include "SenderCheck.h"
 #include "ServerTokenSpace.h"
 #include "ServerWindow.h"
 #include <NexusNamespace.h>
@@ -558,6 +559,12 @@ ServerApp::_DispatchMessage(int32 code, BPrivate::LinkReceiver& link)
 	switch (code) {
 		case AS_REGISTER_INPUT_SERVER:
 		{
+			if (!sender_is_input_server(link.SenderTeam())) {
+				syslog(LOG_WARNING, "app_server: input_server registration "
+					"from team %d rejected\n", (int)link.SenderTeam());
+				break;
+			}
+
 			EventStream* stream
 				= new(std::nothrow) InputServerStream(fHandlerMessenger);
 			if (stream != NULL

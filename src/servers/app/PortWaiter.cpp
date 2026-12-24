@@ -138,7 +138,8 @@ PortWaiter::Wait(bigtime_t deadline)
 
 		if (event.data.fd == kTimerTag) {
 			uint64_t expirations;
-			(void)read(fTimer, &expirations, sizeof(expirations));
+			ssize_t got = read(fTimer, &expirations, sizeof(expirations));
+			(void)got;
 			fArmed = false;
 			return kDeadline;
 		}

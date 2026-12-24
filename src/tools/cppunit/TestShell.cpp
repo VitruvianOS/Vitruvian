@@ -100,7 +100,7 @@ BTestShell::LoadSuitesFrom(BDirectory *libDir) {
 
 	BEntry addonEntry;
 	BPath addonPath;
-	image_id addonImage;
+	image_id addonImage = B_ERROR;
 	int count = 0;
 
 	typedef BTestSuite* (*suiteFunc)(void);

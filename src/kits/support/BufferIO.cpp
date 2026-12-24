@@ -68,6 +68,9 @@ BBufferIO::ReadAt(off_t pos, void* buffer, size_t size)
 		return fStream->ReadAt(pos, buffer, size);
 	}
 
+	if (pos < 0)
+		return B_BAD_VALUE;
+
 	// If the data we are looking for is not in the buffer...
 	if (size > fBufferUsed
 		|| pos < fBufferStart
@@ -88,6 +91,12 @@ BBufferIO::ReadAt(off_t pos, void* buffer, size_t size)
 			// The data is buffered starting from this offset
 			fBufferStart = pos;
 		}
+	}
+
+	// Nothing is cached at pos (end of the stream): report end of data.
+	if (fBufferUsed == 0 || pos < fBufferStart
+		|| pos >= fBufferStart + (off_t)fBufferUsed) {
+		return 0;
 	}
 
 	size = min_c(size, fBufferUsed - (size_t)(pos - fBufferStart));
@@ -124,6 +133,9 @@ BBufferIO::WriteAt(off_t pos, const void* buffer, size_t size)
 		ssize_t read;
 		off_t where = pos;
 
+		if (fBufferIsDirty)
+			Flush();
+
 		// Can we just cache from the beginning?
 		if (pos + size <= fBufferSize)
 			where = 0;
@@ -136,12 +148,19 @@ BBufferIO::WriteAt(off_t pos, const void* buffer, size_t size)
 		}
 	}
 
-	size = min_c(size, fBufferSize - (size_t)(pos - fBufferStart));
+	// The cache does not cover pos (a failed refill leaves it stale).
+	off_t offset = pos - fBufferStart;
+	if (pos < 0 || offset < 0 || offset > (off_t)fBufferUsed
+		|| offset >= (off_t)fBufferSize) {
+		return fStream->WriteAt(pos, buffer, size);
+	}
 
-	memcpy(fBuffer + pos - fBufferStart, buffer, size);
+	size = min_c(size, fBufferSize - (size_t)offset);
+
+	memcpy(fBuffer + offset, buffer, size);
 
 	fBufferIsDirty = true;
-	fBufferUsed = max_c((size_t)(pos - fBufferStart + size), fBufferUsed);
+	fBufferUsed = max_c((size_t)(offset + size), fBufferUsed);
 
 	return size;
 }
@@ -169,7 +188,7 @@ BBufferIO::Seek(off_t position, uint32 seekMode)
 			if (status != B_OK)
 				return status;
 
-			newPosition = size - position;
+			newPosition = size + position;
 			break;
 		}
 	}

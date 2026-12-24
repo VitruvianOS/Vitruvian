@@ -31,7 +31,7 @@ ssize_t
 BFileDescriptorIO::Read(void* buffer, size_t size)
 {
 	ssize_t bytesRead = read(fFD, buffer, size);
-	return bytesRead >= 0 ? bytesRead : errno;
+	return bytesRead >= 0 ? bytesRead : -errno;
 }
 
 
@@ -39,7 +39,7 @@ ssize_t
 BFileDescriptorIO::Write(const void* buffer, size_t size)
 {
 	ssize_t bytesWritten = write(fFD, buffer, size);
-	return bytesWritten >= 0 ? bytesWritten : errno;
+	return bytesWritten >= 0 ? bytesWritten : -errno;
 }
 
 
@@ -47,7 +47,7 @@ ssize_t
 BFileDescriptorIO::ReadAt(off_t position, void* buffer, size_t size)
 {
 	ssize_t bytesRead = pread(fFD, buffer, size, position);
-	return bytesRead >= 0 ? bytesRead : errno;
+	return bytesRead >= 0 ? bytesRead : -errno;
 }
 
 
@@ -55,7 +55,7 @@ ssize_t
 BFileDescriptorIO::WriteAt(off_t position, const void* buffer, size_t size)
 {
 	ssize_t bytesWritten = pwrite(fFD, buffer, size, position);
-	return bytesWritten >= 0 ? bytesWritten : errno;
+	return bytesWritten >= 0 ? bytesWritten : -errno;
 }
 
 
@@ -63,7 +63,7 @@ off_t
 BFileDescriptorIO::Seek(off_t position, uint32 seekMode)
 {
 	off_t result = lseek(fFD, position, seekMode);
-	return result >= 0 ? result : errno;
+	return result >= 0 ? result : -errno;
 }
 
 
@@ -71,14 +71,14 @@ off_t
 BFileDescriptorIO::Position() const
 {
 	off_t result = lseek(fFD, 0, SEEK_CUR);
-	return result >= 0 ? result : errno;
+	return result >= 0 ? result : -errno;
 }
 
 
 status_t
 BFileDescriptorIO::SetSize(off_t size)
 {
-	return ftruncate(fFD, size) == 0 ? B_OK : errno;
+	return ftruncate(fFD, size) == 0 ? B_OK : -errno;
 }
 
 

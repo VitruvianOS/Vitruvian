@@ -1955,7 +1955,7 @@ BString::UnlockBuffer(int32 length)
 BString&
 BString::SetByteAt(int32 pos, char to)
 {
-	if (pos < Length() && _MakeWritable() == B_OK)
+	if (pos >= 0 && pos < Length() && _MakeWritable() == B_OK)
 		fPrivateData[pos] = to;
 
 	return *this;

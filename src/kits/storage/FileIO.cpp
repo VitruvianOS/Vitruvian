@@ -32,7 +32,7 @@ BFileIO::Read(void* buffer, size_t size)
 {
 	errno = B_OK;
 	ssize_t bytesRead = fread(buffer, 1, size, fFile);
-	return bytesRead >= 0 ? bytesRead : errno;
+	return bytesRead >= 0 ? bytesRead : -errno;
 }
 
 
@@ -41,7 +41,7 @@ BFileIO::Write(const void* buffer, size_t size)
 {
 	errno = B_OK;
 	ssize_t bytesRead = fwrite(buffer, 1, size, fFile);
-	return bytesRead >= 0 ? bytesRead : errno;
+	return bytesRead >= 0 ? bytesRead : -errno;
 }
 
 
@@ -95,7 +95,7 @@ off_t
 BFileIO::Position() const
 {
 	off_t result = ftello(fFile);
-	return result >= 0 ? result : errno;
+	return result >= 0 ? result : -errno;
 }
 
 
@@ -106,10 +106,10 @@ BFileIO::SetSize(off_t size)
 		return B_BAD_VALUE;
 
 	if (fflush(fFile) != 0)
-		return errno;
+		return -errno;
 
 	if (ftruncate(fileno(fFile), size) != 0)
-		return errno;
+		return -errno;
 
 	return B_OK;
 }

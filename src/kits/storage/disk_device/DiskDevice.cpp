@@ -135,7 +135,7 @@ BDiskDevice::Eject(bool update)
 
 	status_t status = B_OK;
 	if (ioctl(fd, B_EJECT_DEVICE) != 0)
-		status = errno;
+		status = -errno;
 
 	close(fd);
 

@@ -363,7 +363,7 @@ get_device_icon(const char* device, uint8** _data, size_t* _size,
 	status_t status = ioctl(fd, B_GET_VECTOR_ICON, &iconData,
 		sizeof(device_icon));
 	if (status != 0)
-		status = errno;
+		status = -errno;
 
 	if (status == B_OK) {
 		*_data = new(std::nothrow) uint8[iconData.icon_size];
@@ -378,7 +378,7 @@ get_device_icon(const char* device, uint8** _data, size_t* _size,
 			status = ioctl(fd, B_GET_VECTOR_ICON, &iconData,
 				sizeof(device_icon));
 			if (status != 0)
-				status = errno;
+				status = -errno;
 		} else
 			memcpy(*_data, data, iconData.icon_size);
 

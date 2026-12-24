@@ -9,6 +9,8 @@
 
 
 #include "MIMEManager.h"
+#include "SenderCheck.h"
+
 
 #include <stdio.h>
 #include <string>
@@ -109,6 +111,9 @@ MIMEManager::~MIMEManager()
 void
 MIMEManager::MessageReceived(BMessage *message)
 {
+	if (!sender_is_trusted(message))
+		return;
+
 	BMessage reply;
 	status_t err;
 

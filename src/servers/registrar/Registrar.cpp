@@ -8,6 +8,8 @@
  */
 
 #include "Registrar.h"
+#include "SenderCheck.h"
+
 
 #include <dirent.h>
 #include <limits.h>
@@ -310,6 +312,9 @@ Registrar::App()
 void
 Registrar::_MessageReceived(BMessage *message)
 {
+	if (!sender_is_trusted(message))
+		return;
+
 	switch (message->what) {
 		case kMsgRosterSanityCheck:
 			fRoster->CheckSanity();

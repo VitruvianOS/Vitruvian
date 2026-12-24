@@ -9,7 +9,9 @@
 
 
 #include "Clipboard.h"
+
 #include "ClipboardHandler.h"
+#include "SenderCheck.h"
 
 #include <Message.h>
 #include <RegistrarDefs.h>
@@ -61,6 +63,9 @@ ClipboardHandler::~ClipboardHandler()
 void
 ClipboardHandler::MessageReceived(BMessage *message)
 {
+	if (!sender_is_trusted(message))
+		return;
+
 	const char *name;
 	BMessage reply;
 	switch (message->what) {

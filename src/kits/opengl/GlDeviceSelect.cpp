@@ -19,6 +19,7 @@
 #include <xf86drm.h>
 #include <xf86drmMode.h>
 
+#include <AutoDeleter.h>
 #include <Directory.h>
 #include <Entry.h>
 #include <File.h>
@@ -92,6 +93,12 @@ _ConnectorIsInternal(uint32_t type)
 
 // Probe connectors on a card node. Never called for a runtime
 // suspended device: that would wake a dGPU the policy may not want.
+typedef CObjectDeleter<drmModeRes, void, drmModeFreeResources>
+	DrmResourcesDeleter;
+typedef CObjectDeleter<drmModeConnector, void, drmModeFreeConnector>
+	DrmConnectorDeleter;
+
+
 static void
 _ProbeConnectors(const char* primaryNode, gl_device* device)
 {
@@ -101,15 +108,17 @@ _ProbeConnectors(const char* primaryNode, gl_device* device)
 	if (fd < 0)
 		return;
 
-	drmModeRes* res = drmModeGetResources(fd);
+	DrmResourcesDeleter resHolder(drmModeGetResources(fd));
+	drmModeRes* res = resHolder.Get();
 	if (res == NULL) {
 		close(fd);
 		return;
 	}
 
 	for (int i = 0; i < res->count_connectors; i++) {
-		drmModeConnector* conn = drmModeGetConnector(fd,
-			res->connectors[i]);
+		DrmConnectorDeleter connHolder(drmModeGetConnector(fd,
+			res->connectors[i]));
+		drmModeConnector* conn = connHolder.Get();
 		if (conn == NULL)
 			continue;
 		device->hasConnectors = true;
@@ -117,10 +126,8 @@ _ProbeConnectors(const char* primaryNode, gl_device* device)
 			device->hasConnected = true;
 		if (_ConnectorIsInternal(conn->connector_type))
 			device->hasInternal = true;
-		drmModeFreeConnector(conn);
 	}
 
-	drmModeFreeResources(res);
 	close(fd);
 }
 

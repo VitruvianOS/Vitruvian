@@ -12,6 +12,7 @@
 
 #include "ClientMemoryAllocator.h"
 #include "DrmBuffer.h"
+#include "DrmAutoFree.h"
 #include "DrmCompat.h"
 #include "DrmFlipPolicy.h"
 #include "DrmOutput.h"
@@ -701,7 +702,9 @@ DrmHWInterface::_OnSessionEnable()
 				'c', st.st_rdev);
 			if (udevDev) {
 				struct modeset_dev* dev = fDev;
-				drmModeConnector* conn = drmModeGetConnector(fFd, dev->conn);
+				DrmConnectorDeleter connHolder(drmModeGetConnector(fFd,
+						dev->conn));
+				drmModeConnector* conn = connHolder.Get();
 				if (conn) {
 					fBacklight = backlight_init(udevDev, conn->connector_type);
 					if (fBacklight != NULL) {
@@ -712,7 +715,6 @@ DrmHWInterface::_OnSessionEnable()
 						fprintf(stderr, "DRM: no backlight device found "
 							"(connector type %u)\n", conn->connector_type);
 					}
-					drmModeFreeConnector(conn);
 				}
 				udev_device_unref(udevDev);
 				_BindDdc();
@@ -830,12 +832,13 @@ DrmHWInterface::_PickDev() const
 
 	for (struct modeset_dev* iter = get_dev(); iter; iter = iter->next) {
 		bool internal = false;
-		drmModeConnector* conn = drmModeGetConnectorCurrent(fFd, iter->conn);
+		DrmConnectorDeleter connHolder(drmModeGetConnectorCurrent(fFd,
+				iter->conn));
+		drmModeConnector* conn = connHolder.Get();
 		if (conn != NULL) {
 			internal = conn->connector_type == DRM_MODE_CONNECTOR_eDP
 				|| conn->connector_type == DRM_MODE_CONNECTOR_LVDS
 				|| conn->connector_type == DRM_MODE_CONNECTOR_DSI;
-			drmModeFreeConnector(conn);
 		}
 
 		if (picked == NULL || (internal && !pickedInternal)
@@ -1635,11 +1638,10 @@ DrmHWInterface::_RestoreOutputs(bool onlyLost)
 			continue;
 
 		if (onlyLost) {
-			drmModeCrtc* crtc = drmModeGetCrtc(output->fd, dev->crtc);
+			DrmCrtcDeleter crtcHolder(drmModeGetCrtc(output->fd, dev->crtc));
+			drmModeCrtc* crtc = crtcHolder.Get();
 			const bool active = crtc != NULL && crtc->mode_valid
 				&& crtc->buffer_id != 0;
-			if (crtc != NULL)
-				drmModeFreeCrtc(crtc);
 			if (active)
 				continue;
 		}
@@ -1668,14 +1670,16 @@ DrmHWInterface::_SetOutputDPMS(Output* output, uint32 state)
 			return;
 	}
 
-	drmModeConnector* conn = drmModeGetConnectorCurrent(output->fd,
-		output->rawConnector);
+	DrmConnectorDeleter connHolder(drmModeGetConnectorCurrent(output->fd,
+			output->rawConnector));
+	drmModeConnector* conn = connHolder.Get();
 	if (conn == NULL)
 		return;
 
 	for (int i = 0; i < conn->count_props; i++) {
-		drmModePropertyPtr prop = drmModeGetProperty(output->fd,
-			conn->props[i]);
+		DrmPropertyDeleter propHolder(drmModeGetProperty(output->fd,
+				conn->props[i]));
+		drmModePropertyPtr prop = propHolder.Get();
 		if (prop == NULL)
 			continue;
 		if (strcmp(prop->name, "DPMS") == 0) {
@@ -1684,9 +1688,7 @@ DrmHWInterface::_SetOutputDPMS(Output* output, uint32 state)
 					prop->prop_id, dpms) == 0)
 				output->dpms = state;
 		}
-		drmModeFreeProperty(prop);
 	}
-	drmModeFreeConnector(conn);
 
 	// Nothing was shown while it was off.
 	if (output->dpms == B_DPMS_ON) {
@@ -1713,13 +1715,15 @@ DrmHWInterface::GetConnectedOutputs(std::vector<uint32>& connectors)
 		const int slot = card == 0 ? 0 : fCards[card - 1].slot;
 		const int fd = card == 0 ? fFd : fCards[card - 1].fd;
 
-		drmModeRes* res = drmModeGetResources(fd);
+		DrmResourcesDeleter resHolder(drmModeGetResources(fd));
+		drmModeRes* res = resHolder.Get();
 		if (res == NULL)
 			continue;
 
 		for (int i = 0; i < res->count_connectors; i++) {
-			drmModeConnector* conn = drmModeGetConnectorCurrent(fd,
-				res->connectors[i]);
+			DrmConnectorDeleter connHolder(drmModeGetConnectorCurrent(fd,
+					res->connectors[i]));
+			drmModeConnector* conn = connHolder.Get();
 			if (conn == NULL)
 				continue;
 			if (conn->connection == DRM_MODE_CONNECTED
@@ -1734,9 +1738,7 @@ DrmHWInterface::GetConnectedOutputs(std::vector<uint32>& connectors)
 				if (!disabled)
 					connectors.push_back(key);
 			}
-			drmModeFreeConnector(conn);
 		}
-		drmModeFreeResources(res);
 	}
 }
 
@@ -1752,13 +1754,15 @@ DrmHWInterface::ListOutputs(std::vector<OutputInfo>& outputs)
 		const int slot = card == 0 ? 0 : fCards[card - 1].slot;
 		const int fd = card == 0 ? fFd : fCards[card - 1].fd;
 
-		drmModeRes* res = drmModeGetResources(fd);
+		DrmResourcesDeleter resHolder(drmModeGetResources(fd));
+		drmModeRes* res = resHolder.Get();
 		if (res == NULL)
 			continue;
 
 		for (int i = 0; i < res->count_connectors; i++) {
-			drmModeConnector* conn = drmModeGetConnectorCurrent(fd,
-				res->connectors[i]);
+			DrmConnectorDeleter connHolder(drmModeGetConnectorCurrent(fd,
+					res->connectors[i]));
+			drmModeConnector* conn = connHolder.Get();
 			if (conn == NULL)
 				continue;
 
@@ -1787,9 +1791,7 @@ DrmHWInterface::ListOutputs(std::vector<OutputInfo>& outputs)
 				else
 					outputs.push_back(info);
 			}
-			drmModeFreeConnector(conn);
 		}
-		drmModeFreeResources(res);
 	}
 }
 
@@ -2002,12 +2004,12 @@ DrmHWInterface::IsInternalConnector(uint32 connector)
 	const int fd = _FdForKey(connector);
 	connector = key_connector(connector);
 	bool internal = false;
-	drmModeConnector* conn = drmModeGetConnectorCurrent(fd, connector);
+	DrmConnectorDeleter connHolder(drmModeGetConnectorCurrent(fd, connector));
+	drmModeConnector* conn = connHolder.Get();
 	if (conn != NULL) {
 		internal = conn->connector_type == DRM_MODE_CONNECTOR_eDP
 			|| conn->connector_type == DRM_MODE_CONNECTOR_LVDS
 			|| conn->connector_type == DRM_MODE_CONNECTOR_DSI;
-		drmModeFreeConnector(conn);
 	}
 	return internal;
 }
@@ -2063,11 +2065,11 @@ bool
 DrmHWInterface::_FirstUsable()
 {
 	bool usable = false;
-	drmModeConnector* conn = drmModeGetConnectorCurrent(fFd, fDev->conn);
+	DrmConnectorDeleter connHolder(drmModeGetConnectorCurrent(fFd, fDev->conn));
+	drmModeConnector* conn = connHolder.Get();
 	if (conn != NULL) {
 		usable = conn->connection == DRM_MODE_CONNECTED
 			&& conn->count_modes > 0;
-		drmModeFreeConnector(conn);
 	}
 
 	fDirtyMutex.Lock();
@@ -2146,10 +2148,10 @@ DrmHWInterface::_BindBacklight()
 	if (udevDev == NULL)
 		return;
 
-	drmModeConnector* conn = drmModeGetConnector(fFd, fDev->conn);
+	DrmConnectorDeleter connHolder(drmModeGetConnector(fFd, fDev->conn));
+	drmModeConnector* conn = connHolder.Get();
 	if (conn != NULL) {
 		fBacklight = backlight_init(udevDev, conn->connector_type);
-		drmModeFreeConnector(conn);
 	}
 	udev_device_unref(udevDev);
 }
@@ -2177,7 +2179,8 @@ DrmHWInterface::_BindDdc()
 		return;
 
 	struct stat st;
-	drmModeConnector* conn = drmModeGetConnectorCurrent(fd, connector);
+	DrmConnectorDeleter connHolder(drmModeGetConnectorCurrent(fd, connector));
+	drmModeConnector* conn = connHolder.Get();
 	if (conn == NULL)
 		return;
 	const char* typeName = drmModeGetConnectorTypeName(conn->connector_type);
@@ -2187,7 +2190,6 @@ DrmHWInterface::_BindDdc()
 			typeName, conn->connector_type_id);
 		fDdc.Start(name);
 	}
-	drmModeFreeConnector(conn);
 }
 
 
@@ -2381,12 +2383,12 @@ DrmHWInterface::ReleaseStandIn()
 	const bool disabled = std::find(fDisabledOutputs.begin(),
 		fDisabledOutputs.end(), fStandIn) != fDisabledOutputs.end();
 	if (output != NULL && !disabled) {
-		drmModeConnector* conn = drmModeGetConnectorCurrent(output->fd,
-			output->rawConnector);
+		DrmConnectorDeleter connHolder(drmModeGetConnectorCurrent(output->fd,
+				output->rawConnector));
+		drmModeConnector* conn = connHolder.Get();
 		if (conn != NULL) {
 			lost = conn->connection != DRM_MODE_CONNECTED
 				|| conn->count_modes == 0;
-			drmModeFreeConnector(conn);
 		}
 	}
 	fDirtyMutex.Unlock();
@@ -2466,7 +2468,8 @@ DrmHWInterface::SetOutputMode(uint32 connector, const display_mode& mode)
 	}
 
 	struct modeset_dev* dev = output->dev;
-	drmModeConnector* conn = drmModeGetConnector(output->fd, dev->conn);
+	DrmConnectorDeleter connHolder(drmModeGetConnector(output->fd, dev->conn));
+	drmModeConnector* conn = connHolder.Get();
 	if (conn == NULL) {
 		UnlockExclusiveAccess();
 		return B_ERROR;
@@ -2487,7 +2490,6 @@ DrmHWInterface::SetOutputMode(uint32 connector, const display_mode& mode)
 			fprintf(stderr, "[drm] %ux%u refused by the display; kept the "
 				"current mode\n", found->hdisplay, found->vdisplay);
 		}
-		drmModeFreeConnector(conn);
 		UnlockExclusiveAccess();
 		return B_BAD_VALUE;
 	}
@@ -2507,7 +2509,6 @@ DrmHWInterface::SetOutputMode(uint32 connector, const display_mode& mode)
 	dev->width = found->hdisplay;
 	dev->height = found->vdisplay;
 	memcpy(&dev->mode, found, sizeof(*found));
-	drmModeFreeConnector(conn);
 
 	status_t status = modeset_create_fb(output->fd, dev) == 0 ? B_OK : B_ERROR;
 	if (status == B_OK)
@@ -4272,7 +4273,8 @@ DrmHWInterface::SetMode(const display_mode& mode)
 		return status;
 	}
 
-	drmModeConnector* conn = drmModeGetConnector(fFd, dev->conn);
+	DrmConnectorDeleter connHolder(drmModeGetConnector(fFd, dev->conn));
+	drmModeConnector* conn = connHolder.Get();
 	if (!conn) { UnlockExclusiveAccess(); return B_ERROR; }
 
 	// mode.virtual_width/height is the caller's logical (post-rotation)
@@ -4289,7 +4291,6 @@ DrmHWInterface::SetMode(const display_mode& mode)
 			fprintf(stderr, "[drm] %ux%u refused by the display; kept the "
 				"current mode\n", found->hdisplay, found->vdisplay);
 		}
-		drmModeFreeConnector(conn);
 		UnlockExclusiveAccess();
 		return B_BAD_VALUE;
 	}
@@ -4323,7 +4324,6 @@ DrmHWInterface::SetMode(const display_mode& mode)
 	dev->width  = found->hdisplay;
 	dev->height = found->vdisplay;
 	memcpy(&dev->mode, found, sizeof(*found));
-	drmModeFreeConnector(conn);
 
 	if (modeset_create_fb(fFd, dev) != 0) {
 		UnlockExclusiveAccess();
@@ -4559,20 +4559,17 @@ DrmHWInterface::_PreferredModeFor(uint32 connector, int32 orientation,
 
 	// drmModeGetConnector() forces a reprobe (DDC/EDID, load
 	// detection). The poll must not do that every two seconds.
-	drmModeConnector* conn = probe
+	DrmConnectorDeleter connHolder(probe
 		? drmModeGetConnector(fd, connector)
-		: drmModeGetConnectorCurrent(fd, connector);
+		: drmModeGetConnectorCurrent(fd, connector));
+	drmModeConnector* conn = connHolder.Get();
 	const drmModeModeInfo* picked
 		= conn != NULL ? modeset_pick_mode(fd, conn) : NULL;
 
-	if (picked == NULL) {
-		if (conn != NULL)
-			drmModeFreeConnector(conn);
+	if (picked == NULL)
 		return B_ERROR;
-	}
 
 	drmModeModeInfo m = *picked;
-	drmModeFreeConnector(conn);
 
 	_FillModeInfo(*mode, m);
 	const bool swapped = orientation == PANEL_ORIENTATION_LEFT_UP
@@ -4666,7 +4663,8 @@ DrmHWInterface::_ModeListFor(uint32 connector, int32 orientation,
 	if (fd < 0)
 		return B_ERROR;
 
-	drmModeConnector* conn = drmModeGetConnector(fd, connector);
+	DrmConnectorDeleter connHolder(drmModeGetConnector(fd, connector));
+	drmModeConnector* conn = connHolder.Get();
 	if (conn == NULL)
 		return B_ERROR;
 
@@ -4676,7 +4674,6 @@ DrmHWInterface::_ModeListFor(uint32 connector, int32 orientation,
 	std::vector<drmModeModeInfo> all = connector_all_modes(fd, conn);
 	int count = (int)all.size();
 	if (count == 0) {
-		drmModeFreeConnector(conn);
 		*_modeList = NULL;
 		*_count = 0;
 		return B_OK;
@@ -4684,7 +4681,6 @@ DrmHWInterface::_ModeListFor(uint32 connector, int32 orientation,
 
 	display_mode* modes = new(std::nothrow) display_mode[count];
 	if (modes == NULL) {
-		drmModeFreeConnector(conn);
 		return B_NO_MEMORY;
 	}
 
@@ -4718,7 +4714,6 @@ DrmHWInterface::_ModeListFor(uint32 connector, int32 orientation,
 		dm.flags = 0;
 	}
 
-	drmModeFreeConnector(conn);
 
 	*_modeList = modes;
 	*_count = (uint32)count;
@@ -4735,12 +4730,12 @@ DrmHWInterface::GetPixelClockLimits(display_mode* mode, uint32* _low, uint32* _h
 	if (dev == NULL || fFd < 0)
 		return B_ERROR;
 
-	drmModeConnector* conn = drmModeGetConnector(fFd, dev->conn);
+	DrmConnectorDeleter connHolder(drmModeGetConnector(fFd, dev->conn));
+	drmModeConnector* conn = connHolder.Get();
 	if (conn == NULL)
 		return B_ERROR;
 
 	if (conn->count_modes == 0) {
-		drmModeFreeConnector(conn);
 		return B_ERROR;
 	}
 
@@ -4753,7 +4748,6 @@ DrmHWInterface::GetPixelClockLimits(display_mode* mode, uint32* _low, uint32* _h
 			high = conn->modes[i].clock;
 	}
 
-	drmModeFreeConnector(conn);
 
 	*_low  = low;
 	*_high = high;
@@ -4990,26 +4984,24 @@ DrmHWInterface::SetDPMSMode(uint32 state)
 		return B_ERROR;
 	}
 
-	drmModeConnector* conn = drmModeGetConnector(fFd, dev->conn);
+	DrmConnectorDeleter connHolder(drmModeGetConnector(fFd, dev->conn));
+	drmModeConnector* conn = connHolder.Get();
 	if (!conn)
 		return B_ERROR;
 
 	for (int i = 0; i < conn->count_props; i++) {
-		drmModePropertyPtr prop = drmModeGetProperty(fFd, conn->props[i]);
+		DrmPropertyDeleter propHolder(drmModeGetProperty(fFd, conn->props[i]));
+		drmModePropertyPtr prop = propHolder.Get();
 		if (prop && strcmp(prop->name, "DPMS") == 0) {
 			drmModeConnectorSetProperty(fFd, dev->conn, prop->prop_id, dpms);
-			drmModeFreeProperty(prop);
-			drmModeFreeConnector(conn);
 			fDpmsState = state;
 			for (size_t j = 0; j < fOutputs.size(); j++)
 				_SetOutputDPMS(fOutputs[j], state);
 			_RepaintAfterDPMS();
 			return B_OK;
 		}
-		if (prop) drmModeFreeProperty(prop);
 	}
 
-	drmModeFreeConnector(conn);
 	return B_UNSUPPORTED;
 }
 
@@ -5188,11 +5180,11 @@ _kelvin_to_rgb(float kelvin, float& r, float& g, float& b)
 static int
 _drm_gamma_size(int fd, uint32_t crtc_id)
 {
-	drmModeCrtc* crtc = drmModeGetCrtc(fd, crtc_id);
+	DrmCrtcDeleter crtcHolder(drmModeGetCrtc(fd, crtc_id));
+	drmModeCrtc* crtc = crtcHolder.Get();
 	if (crtc == NULL)
 		return 0;
 	int size = crtc->gamma_size;
-	drmModeFreeCrtc(crtc);
 	return size;
 }
 
@@ -5308,13 +5300,13 @@ DrmHWInterface::_ConnectorNameFor(uint32 connector, BString& name)
 		return B_NO_INIT;
 
 	// Current: kernel already holds EDID/type; GetConnector would reprobe.
-	drmModeConnector* conn = drmModeGetConnectorCurrent(fd, connector);
+	DrmConnectorDeleter connHolder(drmModeGetConnectorCurrent(fd, connector));
+	drmModeConnector* conn = connHolder.Get();
 	if (conn == NULL)
 		return B_ERROR;
 
 	const char* typeName = drmModeGetConnectorTypeName(conn->connector_type);
 	if (typeName == NULL || typeName[0] == '\0') {
-		drmModeFreeConnector(conn);
 		return B_UNSUPPORTED;
 	}
 
@@ -5325,7 +5317,6 @@ DrmHWInterface::_ConnectorNameFor(uint32 connector, BString& name)
 			conn->connector_type_id);
 	} else
 		name.SetToFormat("%s-%u", typeName, conn->connector_type_id);
-	drmModeFreeConnector(conn);
 	return B_OK;
 }
 
@@ -5397,7 +5388,8 @@ DrmHWInterface::_MonitorInfoFor(uint32 connector, monitor_info* info)
 		const int slot = card == 0 ? 0 : fCards[card - 1].slot;
 		const int fd = card == 0 ? fFd : fCards[card - 1].fd;
 
-		drmModeRes* res = drmModeGetResources(fd);
+		DrmResourcesDeleter resHolder(drmModeGetResources(fd));
+		drmModeRes* res = resHolder.Get();
 		if (res == NULL)
 			continue;
 
@@ -5406,12 +5398,12 @@ DrmHWInterface::_MonitorInfoFor(uint32 connector, monitor_info* info)
 			if (other == connector)
 				continue;
 
-			drmModeConnector* conn = drmModeGetConnectorCurrent(fd,
-				res->connectors[i]);
+			DrmConnectorDeleter connHolder(drmModeGetConnectorCurrent(fd,
+					res->connectors[i]));
+			drmModeConnector* conn = connHolder.Get();
 			if (conn == NULL)
 				continue;
 			const bool connected = conn->connection == DRM_MODE_CONNECTED;
-			drmModeFreeConnector(conn);
 
 			monitor_info otherInfo;
 			shared = connected && _EdidInfoFor(other, &otherInfo) == B_OK
@@ -5420,7 +5412,6 @@ DrmHWInterface::_MonitorInfoFor(uint32 connector, monitor_info* info)
 				&& otherInfo.product_id == info->product_id
 				&& strcmp(otherInfo.serial_number, info->serial_number) == 0;
 		}
-		drmModeFreeResources(res);
 	}
 
 	if (shared) {
@@ -5443,14 +5434,15 @@ DrmHWInterface::_EdidInfoFor(uint32 connector, monitor_info* info)
 		return B_NO_INIT;
 
 	// Current: kernel already holds EDID/type; GetConnector would reprobe.
-	drmModeConnector* conn = drmModeGetConnectorCurrent(fd, connector);
+	DrmConnectorDeleter connHolder(drmModeGetConnectorCurrent(fd, connector));
+	drmModeConnector* conn = connHolder.Get();
 	if (conn == NULL)
 		return B_ERROR;
 
-	drmModeObjectProperties* props = drmModeObjectGetProperties(fd,
-		connector, DRM_MODE_OBJECT_CONNECTOR);
+	DrmObjectPropertiesDeleter propsHolder(drmModeObjectGetProperties(fd,
+			connector, DRM_MODE_OBJECT_CONNECTOR));
+	drmModeObjectProperties* props = propsHolder.Get();
 	if (props == NULL) {
-		drmModeFreeConnector(conn);
 		return B_NOT_SUPPORTED;
 	}
 
@@ -5459,22 +5451,22 @@ DrmHWInterface::_EdidInfoFor(uint32 connector, monitor_info* info)
 	info->version = B_ACCELERANT_VERSION;
 
 	for (uint32_t i = 0; i < props->count_props; i++) {
-		drmModePropertyRes* prop = drmModeGetProperty(fd, props->props[i]);
+		DrmPropertyDeleter propHolder(drmModeGetProperty(fd, props->props[i]));
+		drmModePropertyRes* prop = propHolder.Get();
 		if (prop == NULL)
 			continue;
 
 		if (strcmp(prop->name, "EDID") == 0
 				&& (prop->flags & DRM_MODE_PROP_BLOB)) {
-			drmModePropertyBlobRes* blob
-				= drmModeGetPropertyBlob(fd, props->prop_values[i]);
+			DrmPropertyBlobDeleter blobHolder(
+				drmModeGetPropertyBlob(fd, props->prop_values[i]));
+			drmModePropertyBlobRes* blob = blobHolder.Get();
 			if (blob != NULL) {
 				if (_drm_edid_identity((const uint8_t*)blob->data,
 						blob->length, *info))
 					status = B_OK;
-				drmModeFreePropertyBlob(blob);
 			}
 		}
-		drmModeFreeProperty(prop);
 	}
 
 	if (conn->mmWidth != 0 || conn->mmHeight != 0) {
@@ -5482,8 +5474,6 @@ DrmHWInterface::_EdidInfoFor(uint32 connector, monitor_info* info)
 		info->height = (float)conn->mmHeight;
 	}
 
-	drmModeFreeObjectProperties(props);
-	drmModeFreeConnector(conn);
 	return status;
 }
 
@@ -6273,18 +6263,19 @@ DrmHWInterface::_RescanConnectors()
 	// adds and removes them, here it is only told that something moved.
 	bool outputsChanged = false;
 
-	drmModeRes* res = drmModeGetResources(fFd);
+	DrmResourcesDeleter resHolder(drmModeGetResources(fFd));
+	drmModeRes* res = resHolder.Get();
 	if (res) {
 		for (int i = 0; i < res->count_connectors; i++) {
-			drmModeConnector* conn = drmModeGetConnector(fFd,
-				res->connectors[i]);
+			DrmConnectorDeleter connHolder(drmModeGetConnector(fFd,
+					res->connectors[i]));
+			drmModeConnector* conn = connHolder.Get();
 			if (conn == NULL)
 				continue;
 
 			const uint32_t id = conn->connector_id;
 			const bool connected = conn->connection == DRM_MODE_CONNECTED
 				&& conn->count_modes > 0;
-			drmModeFreeConnector(conn);
 
 			// The first output keeps its node while unplugged: the
 			// buffers we present with live in it.
@@ -6312,18 +6303,19 @@ DrmHWInterface::_RescanConnectors()
 				outputsChanged = true;
 			}
 		}
-		drmModeFreeResources(res);
 	}
 
 	// The other cards only have outputs beside the first one.
 	for (size_t card = 0; card < fCards.size(); card++) {
-		drmModeRes* cardRes = drmModeGetResources(fCards[card].fd);
+		DrmResourcesDeleter cardResHolder(drmModeGetResources(fCards[card].fd));
+		drmModeRes* cardRes = cardResHolder.Get();
 		if (cardRes == NULL)
 			continue;
 
 		for (int i = 0; i < cardRes->count_connectors; i++) {
-			drmModeConnector* conn = drmModeGetConnector(fCards[card].fd,
-				cardRes->connectors[i]);
+			DrmConnectorDeleter connHolder(drmModeGetConnector(fCards[card].fd,
+					cardRes->connectors[i]));
+			drmModeConnector* conn = connHolder.Get();
 			if (conn == NULL)
 				continue;
 
@@ -6331,7 +6323,6 @@ DrmHWInterface::_RescanConnectors()
 				conn->connector_id);
 			const bool connected = conn->connection == DRM_MODE_CONNECTED
 				&& conn->count_modes > 0;
-			drmModeFreeConnector(conn);
 
 			fDirtyMutex.Lock();
 			Output* output = _FindOutput(key);
@@ -6348,7 +6339,6 @@ DrmHWInterface::_RescanConnectors()
 				outputsChanged = true;
 			}
 		}
-		drmModeFreeResources(cardRes);
 	}
 
 	if (outputsChanged && gScreenManager != NULL)
@@ -6460,11 +6450,10 @@ DrmHWInterface::_OnResume()
 	// Re-apply the mode only if the CRTC lost it: no mode or no fb means nothing is displayed.
 	struct modeset_dev* dev = fDev;
 	if (dev != NULL) {
-		drmModeCrtc* crtc = drmModeGetCrtc(fFd, dev->crtc);
+		DrmCrtcDeleter crtcHolder(drmModeGetCrtc(fFd, dev->crtc));
+		drmModeCrtc* crtc = crtcHolder.Get();
 		bool crtcActive = crtc != NULL && crtc->mode_valid
 			&& crtc->buffer_id != 0;
-		if (crtc)
-			drmModeFreeCrtc(crtc);
 		// The commit state may differ from the hardware: remodeset.
 		if (!crtcActive || fAtomicBatch)
 			_RestoreDisplay();
@@ -6955,7 +6944,8 @@ DrmHWInterface::_ProbeCursor()
 int
 DrmHWInterface::_CrtcIndex(uint32_t crtc_id)
 {
-	drmModeRes* res = drmModeGetResources(fFd);
+	DrmResourcesDeleter resHolder(drmModeGetResources(fFd));
+	drmModeRes* res = resHolder.Get();
 	if (!res)
 		return 0;
 	int idx = 0;
@@ -6965,7 +6955,6 @@ DrmHWInterface::_CrtcIndex(uint32_t crtc_id)
 			break;
 		}
 	}
-	drmModeFreeResources(res);
 	return idx;
 }
 
@@ -6975,26 +6964,27 @@ static void
 _ReadInFormats(int fd, uint32_t planeId, std::vector<PlaneFormat>* _list)
 {
 	_list->clear();
-	drmModeObjectPropertiesPtr props = drmModeObjectGetProperties(fd, planeId,
-		DRM_MODE_OBJECT_PLANE);
+	DrmObjectPropertiesDeleter propsHolder(drmModeObjectGetProperties(fd,
+			planeId,
+			DRM_MODE_OBJECT_PLANE));
+	drmModeObjectPropertiesPtr props = propsHolder.Get();
 	if (props == NULL)
 		return;
 
 	for (uint32_t i = 0; i < props->count_props; i++) {
-		drmModePropertyPtr prop = drmModeGetProperty(fd, props->props[i]);
+		DrmPropertyDeleter propHolder(drmModeGetProperty(fd, props->props[i]));
+		drmModePropertyPtr prop = propHolder.Get();
 		if (prop == NULL)
 			continue;
 
 		const bool match = strcmp(prop->name, "IN_FORMATS") == 0;
-		drmModeFreeProperty(prop);
 		if (!match)
 			continue;
 
-		drmModePropertyBlobPtr blob = drmModeGetPropertyBlob(fd,
-			(uint32_t)props->prop_values[i]);
+		DrmPropertyBlobDeleter blobHolder(drmModeGetPropertyBlob(fd,
+				(uint32_t)props->prop_values[i]));
+		drmModePropertyBlobPtr blob = blobHolder.Get();
 		if (blob == NULL || blob->length < sizeof(drm_format_modifier_blob)) {
-			if (blob != NULL)
-				drmModeFreePropertyBlob(blob);
 			break;
 		}
 
@@ -7024,10 +7014,8 @@ _ReadInFormats(int fd, uint32_t planeId, std::vector<PlaneFormat>* _list)
 				}
 			}
 		}
-		drmModeFreePropertyBlob(blob);
 		break;
 	}
-	drmModeFreeObjectProperties(props);
 }
 
 
@@ -7036,13 +7024,16 @@ static void
 _ReadPlaneLimits(int fd, uint32_t planeId, OverlayPlaneInfo* info,
 	uint64_t* _type)
 {
-	drmModeObjectPropertiesPtr props = drmModeObjectGetProperties(fd, planeId,
-		DRM_MODE_OBJECT_PLANE);
+	DrmObjectPropertiesDeleter propsHolder(drmModeObjectGetProperties(fd,
+			planeId,
+			DRM_MODE_OBJECT_PLANE));
+	drmModeObjectPropertiesPtr props = propsHolder.Get();
 	if (props == NULL)
 		return;
 
 	for (uint32_t j = 0; j < props->count_props; j++) {
-		drmModePropertyPtr prop = drmModeGetProperty(fd, props->props[j]);
+		DrmPropertyDeleter propHolder(drmModeGetProperty(fd, props->props[j]));
+		drmModePropertyPtr prop = propHolder.Get();
 		if (prop == NULL)
 			continue;
 		if (strcmp(prop->name, "type") == 0)
@@ -7051,9 +7042,7 @@ _ReadPlaneLimits(int fd, uint32_t planeId, OverlayPlaneInfo* info,
 			info->minWidth = info->minHeight = (uint32)props->prop_values[j];
 		else if (strcmp(prop->name, "max") == 0)
 			info->maxWidth = info->maxHeight = (uint32)props->prop_values[j];
-		drmModeFreeProperty(prop);
 	}
-	drmModeFreeObjectProperties(props);
 }
 
 
@@ -7067,15 +7056,17 @@ DrmHWInterface::_DiscoverProperties()
 	int crtcIdx = _CrtcIndex(dev->crtc);
 	std::vector<OverlayPlaneInfo> overlayPlanes;
 	const bool overlaysUsable = overlay_planes_usable(fFd);
-	drmModePlaneResPtr planes = drmModeGetPlaneResources(fFd);
+	DrmPlaneResourcesDeleter planesHolder(drmModeGetPlaneResources(fFd));
+	drmModePlaneResPtr planes = planesHolder.Get();
 	if (planes) {
 		for (uint32_t i = 0; i < planes->count_planes; i++) {
-			drmModePlanePtr plane = drmModeGetPlane(fFd, planes->planes[i]);
+			DrmPlaneDeleter planeHolder(drmModeGetPlane(fFd,
+					planes->planes[i]));
+			drmModePlanePtr plane = planeHolder.Get();
 			if (!plane)
 				continue;
 			bool forOurCrtc = (plane->possible_crtcs & (1u << crtcIdx)) != 0;
 			if (!forOurCrtc) {
-				drmModeFreePlane(plane);
 				continue;
 			}
 
@@ -7103,9 +7094,7 @@ DrmHWInterface::_DiscoverProperties()
 					plane->formats + plane->count_formats);
 				overlayPlanes.push_back(info);
 			}
-			drmModeFreePlane(plane);
 		}
-		drmModeFreePlaneResources(planes);
 	}
 
 	// Hotplug re-runs this; keep live claims, drop stale free entries.
@@ -7180,12 +7169,14 @@ DrmHWInterface::_DiscoverPlaneProps(int fd, uint32_t plane_id,
 	PlaneProps& props)
 {
 	memset(&props, 0, sizeof(props));
-	drmModeObjectPropertiesPtr oprops = drmModeObjectGetProperties(
-		fd, plane_id, DRM_MODE_OBJECT_PLANE);
+	DrmObjectPropertiesDeleter opropsHolder(drmModeObjectGetProperties(
+			fd, plane_id, DRM_MODE_OBJECT_PLANE));
+	drmModeObjectPropertiesPtr oprops = opropsHolder.Get();
 	if (!oprops)
 		return;
 	for (uint32_t i = 0; i < oprops->count_props; i++) {
-		drmModePropertyPtr prop = drmModeGetProperty(fd, oprops->props[i]);
+		DrmPropertyDeleter propHolder(drmModeGetProperty(fd, oprops->props[i]));
+		drmModePropertyPtr prop = propHolder.Get();
 		if (!prop)
 			continue;
 		if      (strcmp(prop->name, "FB_ID")           == 0)
@@ -7212,9 +7203,7 @@ DrmHWInterface::_DiscoverPlaneProps(int fd, uint32_t plane_id,
 			props.fb_damage_clips = prop->prop_id;
 		else if (strcmp(prop->name, "rotation")        == 0)
 			props.rotation        = prop->prop_id;
-		drmModeFreeProperty(prop);
 	}
-	drmModeFreeObjectProperties(oprops);
 }
 
 
@@ -7222,12 +7211,14 @@ void
 DrmHWInterface::_DiscoverCrtcProps(uint32_t crtc_id)
 {
 	memset(&fCrtcProps, 0, sizeof(fCrtcProps));
-	drmModeObjectPropertiesPtr props = drmModeObjectGetProperties(
-		fFd, crtc_id, DRM_MODE_OBJECT_CRTC);
+	DrmObjectPropertiesDeleter propsHolder(drmModeObjectGetProperties(
+			fFd, crtc_id, DRM_MODE_OBJECT_CRTC));
+	drmModeObjectPropertiesPtr props = propsHolder.Get();
 	if (!props)
 		return;
 	for (uint32_t i = 0; i < props->count_props; i++) {
-		drmModePropertyPtr prop = drmModeGetProperty(fFd, props->props[i]);
+		DrmPropertyDeleter propHolder(drmModeGetProperty(fFd, props->props[i]));
+		drmModePropertyPtr prop = propHolder.Get();
 		if (!prop)
 			continue;
 		if      (strcmp(prop->name, "ACTIVE")      == 0)
@@ -7239,9 +7230,7 @@ DrmHWInterface::_DiscoverCrtcProps(uint32_t crtc_id)
 			fVRRSupported = true;
 			fVRREnabled   = fVRRWanted;
 		}
-		drmModeFreeProperty(prop);
 	}
-	drmModeFreeObjectProperties(props);
 }
 
 
@@ -7254,12 +7243,14 @@ DrmHWInterface::_DiscoverPanelOrientation()
 
 	struct modeset_dev* dev = fDev;
 	if (dev != NULL && fFd >= 0) {
-		drmModeObjectPropertiesPtr props = drmModeObjectGetProperties(
-			fFd, dev->conn, DRM_MODE_OBJECT_CONNECTOR);
+		DrmObjectPropertiesDeleter propsHolder(drmModeObjectGetProperties(
+				fFd, dev->conn, DRM_MODE_OBJECT_CONNECTOR));
+		drmModeObjectPropertiesPtr props = propsHolder.Get();
 		if (props != NULL) {
 			for (uint32_t i = 0; i < props->count_props; i++) {
-				drmModePropertyPtr prop
-					= drmModeGetProperty(fFd, props->props[i]);
+				DrmPropertyDeleter propHolder(drmModeGetProperty(fFd,
+						props->props[i]));
+				drmModePropertyPtr prop = propHolder.Get();
 				if (prop == NULL)
 					continue;
 				if (strcmp(prop->name, "panel orientation") == 0
@@ -7268,9 +7259,7 @@ DrmHWInterface::_DiscoverPanelOrientation()
 					fPanelOrientation
 						= (enum PanelOrientation)props->prop_values[i];
 				}
-				drmModeFreeProperty(prop);
 			}
-			drmModeFreeObjectProperties(props);
 		}
 	}
 
@@ -7550,21 +7539,21 @@ void
 DrmHWInterface::_DiscoverConnProps(uint32_t conn_id)
 {
 	memset(&fConnProps, 0, sizeof(fConnProps));
-	drmModeObjectPropertiesPtr props = drmModeObjectGetProperties(
-		fFd, conn_id, DRM_MODE_OBJECT_CONNECTOR);
+	DrmObjectPropertiesDeleter propsHolder(drmModeObjectGetProperties(
+			fFd, conn_id, DRM_MODE_OBJECT_CONNECTOR));
+	drmModeObjectPropertiesPtr props = propsHolder.Get();
 	if (!props)
 		return;
 	for (uint32_t i = 0; i < props->count_props; i++) {
-		drmModePropertyPtr prop = drmModeGetProperty(fFd, props->props[i]);
+		DrmPropertyDeleter propHolder(drmModeGetProperty(fFd, props->props[i]));
+		drmModePropertyPtr prop = propHolder.Get();
 		if (!prop)
 			continue;
 		if      (strcmp(prop->name, "CRTC_ID") == 0)
 			fConnProps.crtc_id = prop->prop_id;
 		else if (strcmp(prop->name, "DPMS")    == 0)
 			fConnProps.dpms    = prop->prop_id;
-		drmModeFreeProperty(prop);
 	}
-	drmModeFreeObjectProperties(props);
 }
 
 
@@ -8537,13 +8526,13 @@ DrmHWInterface::_DiscoverOutputPlanes(Output* output)
 	drmSetClientCap(output->fd, DRM_CLIENT_CAP_UNIVERSAL_PLANES, 1);
 
 	int crtcIdx = -1;
-	drmModeRes* res = drmModeGetResources(output->fd);
+	DrmResourcesDeleter resHolder(drmModeGetResources(output->fd));
+	drmModeRes* res = resHolder.Get();
 	if (res != NULL) {
 		for (int i = 0; i < res->count_crtcs; i++) {
 			if (res->crtcs[i] == output->dev->crtc)
 				crtcIdx = i;
 		}
-		drmModeFreeResources(res);
 	}
 	if (crtcIdx < 0)
 		return;
@@ -8555,9 +8544,12 @@ DrmHWInterface::_DiscoverOutputPlanes(Output* output)
 	}
 
 	std::vector<OverlayPlaneInfo> found;
-	drmModePlaneResPtr planes = drmModeGetPlaneResources(output->fd);
+	DrmPlaneResourcesDeleter planesHolder(drmModeGetPlaneResources(output->fd));
+	drmModePlaneResPtr planes = planesHolder.Get();
 	for (uint32_t i = 0; planes != NULL && i < planes->count_planes; i++) {
-		drmModePlanePtr plane = drmModeGetPlane(output->fd, planes->planes[i]);
+		DrmPlaneDeleter planeHolder(drmModeGetPlane(output->fd,
+				planes->planes[i]));
+		drmModePlanePtr plane = planeHolder.Get();
 		if (plane == NULL)
 			continue;
 
@@ -8579,10 +8571,7 @@ DrmHWInterface::_DiscoverOutputPlanes(Output* output)
 				found.push_back(info);
 			}
 		}
-		drmModeFreePlane(plane);
 	}
-	if (planes != NULL)
-		drmModeFreePlaneResources(planes);
 
 	pthread_mutex_lock(&fOverlayMutex);
 	for (size_t i = 0; i < found.size(); i++)
@@ -10037,16 +10026,17 @@ _ReadVrrRange(int fd, drmModeConnector* conn, uint32* _min, uint32* _max)
 {
 	*_min = *_max = 0;
 	for (int i = 0; i < conn->count_props; i++) {
-		drmModePropertyPtr prop = drmModeGetProperty(fd, conn->props[i]);
+		DrmPropertyDeleter propHolder(drmModeGetProperty(fd, conn->props[i]));
+		drmModePropertyPtr prop = propHolder.Get();
 		if (prop == NULL)
 			continue;
 		const bool match = strcmp(prop->name, "EDID") == 0;
-		drmModeFreeProperty(prop);
 		if (!match)
 			continue;
 
-		drmModePropertyBlobPtr blob = drmModeGetPropertyBlob(fd,
-			(uint32_t)conn->prop_values[i]);
+		DrmPropertyBlobDeleter blobHolder(drmModeGetPropertyBlob(fd,
+				(uint32_t)conn->prop_values[i]));
+		drmModePropertyBlobPtr blob = blobHolder.Get();
 		if (blob == NULL)
 			return;
 		if (blob->length >= 128) {
@@ -10059,7 +10049,6 @@ _ReadVrrRange(int fd, drmModeConnector* conn, uint32* _min, uint32* _max)
 				}
 			}
 		}
-		drmModeFreePropertyBlob(blob);
 		return;
 	}
 }
@@ -10070,12 +10059,12 @@ _ConnectorVrrCapable(int fd, drmModeConnector* conn)
 {
 	bool capable = false;
 	for (int i = 0; i < conn->count_props; i++) {
-		drmModePropertyPtr prop = drmModeGetProperty(fd, conn->props[i]);
+		DrmPropertyDeleter propHolder(drmModeGetProperty(fd, conn->props[i]));
+		drmModePropertyPtr prop = propHolder.Get();
 		if (prop == NULL)
 			continue;
 		if (strcmp(prop->name, "vrr_capable") == 0)
 			capable = conn->prop_values[i] != 0;
-		drmModeFreeProperty(prop);
 	}
 	return capable;
 }
@@ -10279,8 +10268,9 @@ DrmHWInterface::GetDisplayProfile(DisplayProfile& profile)
 				output.refresh = 1000000.0f / output.period;
 		}
 
-		drmModeConnector* conn = drmModeGetConnectorCurrent(fd,
-			key_connector(key));
+		DrmConnectorDeleter connHolder(drmModeGetConnectorCurrent(fd,
+				key_connector(key)));
+		drmModeConnector* conn = connHolder.Get();
 		if (conn != NULL) {
 			output.vrrCapable = _ConnectorVrrCapable(fd, conn);
 			_ReadVrrRange(fd, conn, &output.vrrMin, &output.vrrMax);
@@ -10301,34 +10291,35 @@ DrmHWInterface::GetDisplayProfile(DisplayProfile& profile)
 				output.modes.push_back(mode);
 			}
 			if (conn->encoder_id != 0) {
-				drmModeEncoder* encoder = drmModeGetEncoder(fd,
-					conn->encoder_id);
+				DrmEncoderDeleter encoderHolder(drmModeGetEncoder(fd,
+						conn->encoder_id));
+				drmModeEncoder* encoder = encoderHolder.Get();
 				if (encoder != NULL) {
 					output.crtc = encoder->crtc_id;
-					drmModeFreeEncoder(encoder);
 				}
 			}
-			drmModeFreeConnector(conn);
 		}
 
-		drmModeRes* res = drmModeGetResources(fd);
+		DrmResourcesDeleter resHolder(drmModeGetResources(fd));
+		drmModeRes* res = resHolder.Get();
 		int crtcIndex = -1;
 		if (res != NULL) {
 			for (int c = 0; c < res->count_crtcs; c++) {
 				if (res->crtcs[c] == output.crtc)
 					crtcIndex = c;
 			}
-			drmModeFreeResources(res);
 		}
-		drmModePlaneResPtr planes = crtcIndex >= 0
-			? drmModeGetPlaneResources(fd) : NULL;
+		DrmPlaneResourcesDeleter planesHolder(crtcIndex >= 0
+			? drmModeGetPlaneResources(fd) : NULL);
+		drmModePlaneResPtr planes = planesHolder.Get();
 		if (planes != NULL) {
 			for (uint32_t p = 0; p < planes->count_planes; p++) {
-				drmModePlanePtr plane = drmModeGetPlane(fd, planes->planes[p]);
+				DrmPlaneDeleter planeHolder(drmModeGetPlane(fd,
+						planes->planes[p]));
+				drmModePlanePtr plane = planeHolder.Get();
 				if (plane == NULL)
 					continue;
 				if ((plane->possible_crtcs & (1u << crtcIndex)) == 0) {
-					drmModeFreePlane(plane);
 					continue;
 				}
 
@@ -10371,9 +10362,7 @@ DrmHWInterface::GetDisplayProfile(DisplayProfile& profile)
 				}
 				pthread_mutex_unlock(&fOverlayMutex);
 				output.planes.push_back(entry);
-				drmModeFreePlane(plane);
 			}
-			drmModeFreePlaneResources(planes);
 		}
 		profile.outputs.push_back(output);
 	}

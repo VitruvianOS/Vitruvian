@@ -104,8 +104,10 @@ TegraEGLRenderer::TegraEGLRenderer(BGLView* view, ulong options,
 		BRect bounds = view->Bounds();
 		fWidth  = (int32)(bounds.Width()  + 1.0f);
 		fHeight = (int32)(bounds.Height() + 1.0f);
-		if (fWidth  < 1) fWidth  = 1;
-		if (fHeight < 1) fHeight = 1;
+		if (fWidth  < 1)
+			fWidth  = 1;
+		if (fHeight < 1)
+			fHeight = 1;
 	}
 
 	if (_InitEgl() != B_OK)
@@ -800,8 +802,10 @@ TegraEGLRenderer::FrameResized(float width, float height)
 
 	int32 newW = (int32)(width  + 1.0f);
 	int32 newH = (int32)(height + 1.0f);
-	if (newW < 1) newW = 1;
-	if (newH < 1) newH = 1;
+	if (newW < 1)
+		newW = 1;
+	if (newH < 1)
+		newH = 1;
 	if (newW == fWidth && newH == fHeight)
 		return;
 

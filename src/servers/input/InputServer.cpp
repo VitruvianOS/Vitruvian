@@ -168,7 +168,8 @@ InputServer::InputServer()
 	fAppServerPort(-1),
 	fAppServerTeam(-1),
 	fCursorArea(-1),
-	fRegistrationPending(false)
+	fRegistrationPending(false),
+	fCursorBuffer(NULL)
 {
 	CALLED();
 	gInputServer = this;

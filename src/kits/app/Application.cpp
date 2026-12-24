@@ -1638,6 +1638,8 @@ BApplication::_ArgvReceived(BMessage* message)
 		if (argv == NULL)
 			return;
 
+		memset(argv, 0, sizeof(char*) * (argc + 1));
+
 		// copy the arguments
 		for (int32 i = 0; error == B_OK && i < argc; i++) {
 			const char* arg = NULL;

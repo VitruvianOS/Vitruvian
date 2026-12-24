@@ -8,6 +8,7 @@
 #include <GLRenderer.h>
 
 #include <pthread.h>
+#include <BFutexLocker.h>
 
 #include <EGL/egl.h>
 #include <EGL/eglext.h>
@@ -113,7 +114,7 @@ private:
 	BBitmap*					fBitmap;
 	bigtime_t					fLastSwap;
 	bigtime_t					fFramePeriod;
-	pthread_mutex_t				fBitmapLock;
+	BFutexLocker				fBitmapLock;
 	pthread_mutex_t				fContextLock;
 
 	struct ChainImage {
@@ -129,7 +130,7 @@ private:
 	bool						fChainCapable;
 	bool						fChainModifiers;
 	BPrivate::SwapChain			fChain;
-	pthread_mutex_t				fChainLock;
+	BFutexLocker				fChainLock;
 	// Acquired and rendered, not yet presented.
 	int32						fChainPending;
 	ChainImage					fChainTargets[BPrivate::kSwapChainMaxBuffers];

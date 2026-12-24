@@ -91,8 +91,6 @@ MesaEGLRenderer::MesaEGLRenderer(BGLView* view, ulong options,
 	memset(&fDevice, 0, sizeof(fDevice));
 	fDebug = getenv("VOS_GL_DEBUG") != NULL;
 
-	pthread_mutex_init(&fBitmapLock, NULL);
-	pthread_mutex_init(&fChainLock, NULL);
 
 	pthread_mutexattr_t attr;
 	pthread_mutexattr_init(&attr);
@@ -116,9 +114,7 @@ MesaEGLRenderer::MesaEGLRenderer(BGLView* view, ulong options,
 MesaEGLRenderer::~MesaEGLRenderer()
 {
 	_Cleanup();
-	pthread_mutex_destroy(&fBitmapLock);
 	pthread_mutex_destroy(&fContextLock);
-	pthread_mutex_destroy(&fChainLock);
 }
 
 
@@ -655,10 +651,10 @@ MesaEGLRenderer::_Cleanup()
 		close(fDrmFd);
 		fDrmFd = -1;
 	}
-	pthread_mutex_lock(&fBitmapLock);
+	fBitmapLock.Lock();
 	delete fBitmap;
 	fBitmap = NULL;
-	pthread_mutex_unlock(&fBitmapLock);
+	fBitmapLock.Unlock();
 }
 
 
@@ -683,10 +679,10 @@ MesaEGLRenderer::_RecreateSurface(int32 width, int32 height)
 	fWidth  = width;
 	fHeight = height;
 
-	pthread_mutex_lock(&fBitmapLock);
+	fBitmapLock.Lock();
 	delete fBitmap;
 	fBitmap = NULL;
-	pthread_mutex_unlock(&fBitmapLock);
+	fBitmapLock.Unlock();
 
 	if (_CreateGbmSurface(fWidth, fHeight)) {
 		fSurface = eglCreateWindowSurface(fDisplay, fConfig,
@@ -734,7 +730,7 @@ MesaEGLRenderer::SwapBuffers(bool vSync)
 	int32 chainIndex = -1;
 	if (fChainState == kChainOn) {
 		_UpdateFramePeriod();
-		pthread_mutex_lock(&fChainLock);
+		fChainLock.Lock();
 		chainIndex = fChainPending;
 		if (chainIndex < 0) {
 			const bigtime_t start = system_time();
@@ -745,7 +741,7 @@ MesaEGLRenderer::SwapBuffers(bool vSync)
 				_ChainNote(chainIndex < 0 ? "no buffer, frame dropped"
 					: "waited for a buffer", system_time() - start);
 		}
-		pthread_mutex_unlock(&fChainLock);
+		fChainLock.Unlock();
 	}
 
 	pthread_mutex_lock(&fContextLock);
@@ -763,9 +759,9 @@ MesaEGLRenderer::SwapBuffers(bool vSync)
 			"gbm_surface_lock_front_buffer failed\n");
 		pthread_mutex_unlock(&fContextLock);
 		if (chainIndex >= 0) {
-			pthread_mutex_lock(&fChainLock);
+			fChainLock.Lock();
 			fChainPending = chainIndex;
-			pthread_mutex_unlock(&fChainLock);
+			fChainLock.Unlock();
 		}
 		return;
 	}
@@ -773,10 +769,10 @@ MesaEGLRenderer::SwapBuffers(bool vSync)
 	if (chainIndex != -1 && fChainState == kChainOn) {
 		// -2: no buffer came free within a refresh, the frame is dropped.
 		if (chainIndex >= 0 && !_ChainBlit(bo, chainIndex)) {
-			pthread_mutex_lock(&fChainLock);
+			fChainLock.Lock();
 			fChainState = kChainOff;
 			fChainPending = -1;
-			pthread_mutex_unlock(&fChainLock);
+			fChainLock.Unlock();
 			fprintf(stderr, "MesaEGLRenderer: swap chain failed, "
 				"using the bitmap path\n");
 			chainIndex = -1;
@@ -803,7 +799,7 @@ MesaEGLRenderer::SwapBuffers(bool vSync)
 		return;
 	}
 
-	pthread_mutex_lock(&fBitmapLock);
+	fBitmapLock.Lock();
 
 	// Lazily allocate or reallocate the staging bitmap (B_RGBA32 = BGRA,
 	// matches GBM_FORMAT_ARGB8888 in little-endian memory order).
@@ -854,7 +850,7 @@ MesaEGLRenderer::SwapBuffers(bool vSync)
 		}
 	}
 
-	pthread_mutex_unlock(&fBitmapLock);
+	fBitmapLock.Unlock();
 
 	gbm_bo_unmap(bo, mapData);
 	gbm_surface_release_buffer(fGbmSurface, bo);
@@ -996,7 +992,7 @@ MesaEGLRenderer::_ChainStart()
 			|| view->Window() == NULL)
 		return;
 
-	pthread_mutex_lock(&fChainLock);
+	fChainLock.Lock();
 	if (!fChainCapable) {
 		fChainState = kChainOff;
 	} else {
@@ -1013,7 +1009,7 @@ MesaEGLRenderer::_ChainStart()
 		} else
 			printf("MesaEGLRenderer: swap chain %dx%d\n", fWidth, fHeight);
 	}
-	pthread_mutex_unlock(&fChainLock);
+	fChainLock.Unlock();
 }
 
 
@@ -1034,11 +1030,11 @@ MesaEGLRenderer::_ChainRetire()
 	}
 	pthread_mutex_unlock(&fContextLock);
 
-	pthread_mutex_lock(&fChainLock);
+	fChainLock.Lock();
 	fChain.Delete();
 	fChainPending = -1;
 	fChainState = kChainUntried;
-	pthread_mutex_unlock(&fChainLock);
+	fChainLock.Unlock();
 }
 
 
@@ -1101,11 +1097,11 @@ MesaEGLRenderer::_ChainNote(const char* what, bigtime_t waited)
 void
 MesaEGLRenderer::_ChainPresent(int32 index)
 {
-	pthread_mutex_lock(&fChainLock);
+	fChainLock.Lock();
 	if (fChainState == kChainOn && fChain.IsValid())
 		fChain.Present(index);
 	fChainPending = -1;
-	pthread_mutex_unlock(&fChainLock);
+	fChainLock.Unlock();
 }
 
 
@@ -1116,11 +1112,11 @@ MesaEGLRenderer::_ChainTarget(int32 index)
 	if (fChainTargets[index].framebuffer != 0)
 		return true;
 
-	pthread_mutex_lock(&fChainLock);
+	fChainLock.Lock();
 	BPrivate::swap_chain_buffer buffer;
 	bool valid = fChain.BufferAt(index, &buffer) == B_OK;
 	int fd = valid ? fChain.BufferFd(index) : -1;
-	pthread_mutex_unlock(&fChainLock);
+	fChainLock.Unlock();
 	if (fd < 0)
 		return false;
 
@@ -1397,10 +1393,10 @@ MesaEGLRenderer::Draw(BRect /*updateRect*/)
 	if (fChainState == kChainOn)
 		return;
 
-	pthread_mutex_lock(&fBitmapLock);
+	fBitmapLock.Lock();
 	if (fBitmap != NULL && fBitmap->IsValid())
 		view->DrawBitmap(fBitmap, BPoint(0.0f, 0.0f));
-	pthread_mutex_unlock(&fBitmapLock);
+	fBitmapLock.Unlock();
 }
 
 
@@ -1445,7 +1441,7 @@ MesaEGLRenderer::FrameResized(float width, float height)
 	if (fChainState == kChainOn) {
 		// The window is locked; the old buffers stay with the server
 		// until the first frame of the new size.
-		pthread_mutex_lock(&fChainLock);
+		fChainLock.Lock();
 		fChainPending = -1;
 		if (fChain.Resize(newW, newH) != B_OK) {
 			fprintf(stderr, "MesaEGLRenderer: swap chain resize failed, "
@@ -1453,7 +1449,7 @@ MesaEGLRenderer::FrameResized(float width, float height)
 			fChain.Delete();
 			fChainState = kChainOff;
 		}
-		pthread_mutex_unlock(&fChainLock);
+		fChainLock.Unlock();
 	}
 	pthread_mutex_unlock(&fContextLock);
 }

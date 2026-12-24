@@ -12,6 +12,7 @@
 #include <GLRenderer.h>
 
 #include <pthread.h>
+#include <BFutexLocker.h>
 
 #include <EGL/egl.h>
 #include <EGL/eglext.h>
@@ -109,7 +110,7 @@ private:
 	char						fGlRenderer[128];
 	char						fDisplayPath[32];
 
-	pthread_mutex_t				fBitmapLock;
+	BFutexLocker				fBitmapLock;
 	pthread_mutex_t				fContextLock;
 };
 

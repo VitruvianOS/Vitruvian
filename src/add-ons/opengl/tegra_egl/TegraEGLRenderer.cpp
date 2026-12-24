@@ -92,7 +92,6 @@ TegraEGLRenderer::TegraEGLRenderer(BGLView* view, ulong options,
 	memset(fGlRenderer, 0, sizeof(fGlRenderer));
 	strcpy(fDisplayPath, "default");
 
-	pthread_mutex_init(&fBitmapLock, NULL);
 
 	pthread_mutexattr_t attr;
 	pthread_mutexattr_init(&attr);
@@ -118,7 +117,6 @@ TegraEGLRenderer::TegraEGLRenderer(BGLView* view, ulong options,
 TegraEGLRenderer::~TegraEGLRenderer()
 {
 	_Cleanup();
-	pthread_mutex_destroy(&fBitmapLock);
 	pthread_mutex_destroy(&fContextLock);
 }
 
@@ -465,7 +463,7 @@ TegraEGLRenderer::_DestroyGlObjects()
 	fZeroCopy = false;
 	fPresentSlot = -1;
 
-	pthread_mutex_lock(&fBitmapLock);
+	fBitmapLock.Lock();
 	delete fReadbackBitmap;
 	fReadbackBitmap = NULL;
 	for (int32 i = 0; i < kRingSize; i++) {
@@ -476,7 +474,7 @@ TegraEGLRenderer::_DestroyGlObjects()
 			fRingArea[i] = -1;
 		}
 	}
-	pthread_mutex_unlock(&fBitmapLock);
+	fBitmapLock.Unlock();
 }
 
 
@@ -605,7 +603,7 @@ TegraEGLRenderer::_PresentRing(bool vSync)
 	uint32 pitch = surface->surfaceList[0].pitch;
 	size_t size = (size_t)pitch * (size_t)fHeight;
 
-	pthread_mutex_lock(&fBitmapLock);
+	fBitmapLock.Lock();
 
 	if (fRingArea[slot] >= 0) {
 		delete_area(fRingArea[slot]);
@@ -622,7 +620,7 @@ TegraEGLRenderer::_PresentRing(bool vSync)
 		B_READ_AREA | B_WRITE_AREA | B_CLONEABLE_AREA, ownedFd);
 	close(ownedFd);
 	if (fRingArea[slot] < 0) {
-		pthread_mutex_unlock(&fBitmapLock);
+		fBitmapLock.Unlock();
 		return false;
 	}
 
@@ -634,12 +632,12 @@ TegraEGLRenderer::_PresentRing(bool vSync)
 		fRingBitmap[slot] = NULL;
 		delete_area(fRingArea[slot]);
 		fRingArea[slot] = -1;
-		pthread_mutex_unlock(&fBitmapLock);
+		fBitmapLock.Unlock();
 		return false;
 	}
 
 	fPresentSlot = slot;
-	pthread_mutex_unlock(&fBitmapLock);
+	fBitmapLock.Unlock();
 
 	// Recycle marker for this slot: the wait at its next reuse is the
 	// point a ring wrap would otherwise race the server's blit.
@@ -669,7 +667,7 @@ TegraEGLRenderer::_PresentReadback()
 	if (!fFboReady)
 		return;
 
-	pthread_mutex_lock(&fBitmapLock);
+	fBitmapLock.Lock();
 
 	if (fReadbackBitmap == NULL
 			|| (int32)(fReadbackBitmap->Bounds().Width() + 1.0f)
@@ -702,7 +700,7 @@ TegraEGLRenderer::_PresentReadback()
 		}
 	}
 
-	pthread_mutex_unlock(&fBitmapLock);
+	fBitmapLock.Unlock();
 
 	BGLView* view = GLView();
 	if (view != NULL && view->LockLooperWithTimeout(0) == B_OK) {
@@ -769,7 +767,7 @@ TegraEGLRenderer::Draw(BRect /*updateRect*/)
 	if (view == NULL)
 		return;
 
-	pthread_mutex_lock(&fBitmapLock);
+	fBitmapLock.Lock();
 	BBitmap* bitmap = NULL;
 	if (fZeroCopy && fPresentSlot >= 0)
 		bitmap = fRingBitmap[fPresentSlot];
@@ -778,7 +776,7 @@ TegraEGLRenderer::Draw(BRect /*updateRect*/)
 
 	if (bitmap != NULL && bitmap->IsValid())
 		view->DrawBitmap(bitmap, BPoint(0.0f, 0.0f));
-	pthread_mutex_unlock(&fBitmapLock);
+	fBitmapLock.Unlock();
 }
 
 

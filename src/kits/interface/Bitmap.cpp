@@ -670,7 +670,8 @@ BBitmap::SetBits(const void* data, int32 length, int32 offset,
 {
 	status_t error = (InitCheck() == B_OK ? B_OK : B_NO_INIT);
 	// check params
-	if (error == B_OK && (data == NULL || offset > (ssize_t)fSize || length < 0))
+	if (error == B_OK && (data == NULL || offset < 0
+			|| offset > (ssize_t)fSize || length < 0))
 		error = B_BAD_VALUE;
 	int32 width = 0;
 	if (error == B_OK)
@@ -734,7 +735,7 @@ BBitmap::ImportBits(const void* data, int32 length, int32 bpr, int32 offset,
 	if (InitCheck() != B_OK)
 		return B_NO_INIT;
 
-	if (!data || offset > (ssize_t)fSize || length < 0)
+	if (!data || offset < 0 || offset > (ssize_t)fSize || length < 0)
 		return B_BAD_VALUE;
 
 	int32 width = fBounds.IntegerWidth() + 1;
@@ -1007,6 +1008,9 @@ BBitmap::IsLocked() const
 BBitmap&
 BBitmap::operator=(const BBitmap& source)
 {
+	if (this == &source)
+		return *this;
+
 	_CleanUp();
 	fInitError = B_NO_INIT;
 

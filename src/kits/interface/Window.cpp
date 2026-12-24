@@ -2443,7 +2443,7 @@ BWindow::GetWindowAlignment(window_alignment* mode,
 		fLink->Read<int32>(width);
 		fLink->Read<int32>(widthOffset);
 		fLink->Read<int32>(v);
-		fLink->Read<int32>(hOffset);
+		fLink->Read<int32>(vOffset);
 		fLink->Read<int32>(height);
 		fLink->Read<int32>(heightOffset);
 	}

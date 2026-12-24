@@ -34,6 +34,7 @@ extern "C" {
 }
 
 #include <AppDefs.h>
+#include <DataIO.h>
 #include <Message.h>
 #include <Messenger.h>
 #include <MessengerPrivate.h>
@@ -274,9 +275,31 @@ handle_get_launch_data(BMessage* msg)
 }
 
 
-static void
-handle_register_app(BPrivate::KMessage& kmsg)
+// Messages that steer the session or the machine come from the processes of
+// the current session (or root). With no user session, the greeter's own
+// processes are the only senders there are.
+static bool
+sender_may_control_session(uid_t sender_uid)
 {
+	sSessionLock.Lock();
+	uid_t sessionUid = sSession.uid;
+	bool greeter = sSession.greeter;
+	sSessionLock.Unlock();
+
+	return sender_uid == 0 || greeter || sessionUid == (uid_t)-1
+		|| sender_uid == sessionUid;
+}
+
+
+static void
+handle_register_app(BPrivate::KMessage& kmsg, uid_t sender_uid)
+{
+	if (!sender_may_control_session(sender_uid)) {
+		fprintf(stderr, "janus: B_JANUS_REGISTER_APP rejected from uid=%u\n",
+			(unsigned)sender_uid);
+		return;
+	}
+
 	const char* name = NULL;
 	const char* signature = NULL;
 	int32 pid = -1;
@@ -285,7 +308,8 @@ handle_register_app(BPrivate::KMessage& kmsg)
 			|| kmsg.FindString("signature", &signature) != B_OK
 			|| kmsg.FindInt32("pid", &pid) != B_OK
 			|| kmsg.FindInt32("port", &port) != B_OK
-			|| name == NULL || signature == NULL)
+			|| name == NULL || signature == NULL
+			|| name[0] == '\0' || strchr(name, '/') != NULL)
 		return;
 
 	sAppsLock.Lock();
@@ -313,8 +337,14 @@ handle_register_app(BPrivate::KMessage& kmsg)
 
 
 static void
-handle_unregister_app(BPrivate::KMessage& kmsg)
+handle_unregister_app(BPrivate::KMessage& kmsg, uid_t sender_uid)
 {
+	if (!sender_may_control_session(sender_uid)) {
+		fprintf(stderr, "janus: B_JANUS_UNREGISTER_APP rejected from uid=%u\n",
+			(unsigned)sender_uid);
+		return;
+	}
+
 	const char* signature = NULL;
 	int32 pid = -1;
 	if (kmsg.FindString("signature", &signature) != B_OK
@@ -1982,18 +2012,24 @@ launch_daemon_thread(void* /*data*/)
 			} else if (kmsg.What() == BPrivate::B_JANUS_SESSION_HELLO) {
 				handle_session_hello(kmsg, mi.sender_team);
 			} else if (kmsg.What() == BPrivate::B_JANUS_REGISTER_APP) {
-				handle_register_app(kmsg);
+				handle_register_app(kmsg, mi.sender);
 			} else if (kmsg.What() == BPrivate::B_JANUS_UNREGISTER_APP) {
-				handle_unregister_app(kmsg);
+				handle_unregister_app(kmsg, mi.sender);
 			}
 		} else {
 			BMessage* msg = new BMessage();
-			if (bufSize > 0 && msg->Unflatten((const char*)buf) == B_OK) {
+			BMemoryIO flat(buf, bufSize > 0 ? (size_t)bufSize : 0);
+			if (bufSize > 0 && msg->Unflatten(&flat) == B_OK) {
 				switch (msg->what) {
 					case BPrivate::B_GET_LAUNCH_DATA:
 						handle_get_launch_data(msg);
 						break;
 					case BPrivate::B_REG_SHUTDOWN_FINISHED: {
+						if (!sender_may_control_session(mi.sender)) {
+							fprintf(stderr, "janus: shutdown request rejected "
+								"from uid=%u\n", (unsigned)mi.sender);
+							break;
+						}
 						bool reboot = false;
 						msg->FindBool("reboot", &reboot);
 						jdbg("MSG B_REG_SHUTDOWN_FINISHED received reboot=%d",

@@ -37,6 +37,7 @@ extern "C" {
 #include <security/pam_appl.h>
 
 #include <File.h>
+#include <DataIO.h>
 #include <Message.h>
 
 #include <locale/LinuxLocale.h>
@@ -1213,7 +1214,8 @@ launch_port_dispatch()
 		}
 	} else {
 		BMessage* msg = new BMessage();
-		if (bufSize > 0 && msg->Unflatten((const char*)buf) == B_OK) {
+		BMemoryIO flat(buf, bufSize > 0 ? (size_t)bufSize : 0);
+		if (bufSize > 0 && msg->Unflatten(&flat) == B_OK) {
 			if (msg->what == BPrivate::B_GET_LAUNCH_DATA)
 				handle_get_launch_data(msg);
 			else if (msg->IsSourceWaiting()) {

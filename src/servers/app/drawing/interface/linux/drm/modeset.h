@@ -96,15 +96,7 @@ int modeset_open(int *out, const char *node);
 int modeset_prepare(int fd);
 int modeset_create_back_fb(int fd, struct modeset_dev *dev);
 
-int modeset_create_render_fb(int fd, struct gbm_device* gbm,
-                          struct modeset_dev* dev);
-
 int modeset_create_cursor_fb(int fd, struct modeset_dev *dev);
-
-#ifdef HAVE_GBM
-int modeset_create_gbm_fb(int fd, struct gbm_device* gbm,
-                          struct modeset_dev* dev, bool isBack);
-#endif
 
 // Hotplug support
 struct modeset_dev* modeset_dev_create(int fd, uint32_t connector_id);

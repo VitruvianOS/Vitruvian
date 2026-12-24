@@ -153,6 +153,7 @@ BCursor::operator=(const BCursor& other)
 {
 	if (&other != this && other != *this) {
 		_FreeCursorData();
+		fNeedToFree = false;
 
 		fServerToken = other.fServerToken;
 

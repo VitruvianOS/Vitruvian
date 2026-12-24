@@ -22,6 +22,7 @@ Application(testsemdeletion SOURCES testsemdeletion.cpp)
 Application(teststopwatch SOURCES teststopwatch.cpp)
 Application(test_stale_id SOURCES test_stale_id.cpp)
 Application(test_attr_rename SOURCES test_attr_rename.cpp)
+Application(test_flatten_bounds SOURCES test_flatten_bounds.cpp)
 #Application(testvrefmessage SOURCES testvrefmessage.cpp)
 
 

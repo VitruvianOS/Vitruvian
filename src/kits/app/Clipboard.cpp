@@ -120,8 +120,8 @@ BClipboard::StartWatching(BMessenger target)
 		&& message.AddMessenger("target", target) == B_OK
 		&& fClipHandler.SendMessage(&message, &reply) == B_OK) {
 		int32 result;
-		reply.FindInt32("result", &result);
-		return result;
+		status_t status = reply.FindInt32("result", &result);
+		return status == B_OK ? result : status;
 	}
 	return B_ERROR;
 }

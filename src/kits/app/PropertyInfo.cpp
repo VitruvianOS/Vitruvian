@@ -255,6 +255,80 @@ BPropertyInfo::AllowsTypeCode(type_code code) const
 }
 
 
+namespace {
+
+// Reads from a flattened buffer without leaving it.
+class FlatReader {
+public:
+	FlatReader(const void* buffer, size_t size)
+		:
+		fData((const uint8*)buffer),
+		fSize(size),
+		fPosition(0)
+	{
+	}
+
+	bool Read(void* out, size_t length)
+	{
+		if (length > fSize - fPosition)
+			return false;
+		memcpy(out, fData + fPosition, length);
+		fPosition += length;
+		return true;
+	}
+
+	void Rewind(size_t length)
+	{
+		fPosition -= length < fPosition ? length : fPosition;
+	}
+
+	// Duplicates the NUL-terminated string at the position.
+	bool ReadString(const char** _string)
+	{
+		const void* end = memchr(fData + fPosition, '\0', fSize - fPosition);
+		if (end == NULL)
+			return false;
+
+		size_t length = (const uint8*)end - (fData + fPosition) + 1;
+		char* copy = (char*)malloc(length);
+		if (copy == NULL)
+			return false;
+
+		memcpy(copy, fData + fPosition, length);
+		fPosition += length;
+		*_string = copy;
+		return true;
+	}
+
+private:
+	const uint8*	fData;
+	size_t			fSize;
+	size_t			fPosition;
+};
+
+
+// Reads a zero-terminated list of int32 values into at most maxCount slots.
+bool
+read_term_list(FlatReader& reader, uint32* list, int32 maxCount,
+	bool swapRequired)
+{
+	int32 value;
+	if (!reader.Read(&value, sizeof(value)))
+		return false;
+
+	for (int32 i = 0; value != 0; i++) {
+		if (i >= maxCount)
+			return false;
+		list[i] = swapRequired ? B_SWAP_INT32(value) : value;
+		if (!reader.Read(&value, sizeof(value)))
+			return false;
+	}
+	return true;
+}
+
+}	// namespace
+
+
 status_t
 BPropertyInfo::Unflatten(type_code code, const void* buffer,
 	ssize_t numBytes)
@@ -262,7 +336,7 @@ BPropertyInfo::Unflatten(type_code code, const void* buffer,
 	if (!AllowsTypeCode(code))
 		return B_BAD_TYPE;
 
-	if (buffer == NULL)
+	if (buffer == NULL || numBytes < 0)
 		return B_BAD_VALUE;
 
 	FreeMem();
@@ -270,121 +344,131 @@ BPropertyInfo::Unflatten(type_code code, const void* buffer,
 	// The tables built below are heap copies owned by this object.
 	fInHeap = true;
 
-	BMemoryIO flatData(buffer, numBytes);
+	FlatReader reader(buffer, (size_t)numBytes);
 	char tmpChar = B_HOST_IS_BENDIAN;
 	int32 tmpInt;
+	int32 propCount = 0;
+	int32 flags = 0;
 
-	flatData.Read(&tmpChar, sizeof(tmpChar));
+	if (!reader.Read(&tmpChar, sizeof(tmpChar))
+		|| !reader.Read(&propCount, sizeof(propCount))
+		|| !reader.Read(&flags, sizeof(flags))) {
+		FreeMem();
+		return B_BAD_VALUE;
+	}
+
 	bool swapRequired = (tmpChar != B_HOST_IS_BENDIAN);
-
-	flatData.Read(&fPropCount, sizeof(fPropCount));
-
-	int32 flags;
-	flatData.Read(&flags, sizeof(flags));
 	if (swapRequired) {
-		fPropCount = B_SWAP_INT32(fPropCount);
+		propCount = B_SWAP_INT32(propCount);
 		flags = B_SWAP_INT32(flags);
 	}
 
+	const int32 kMaxEntries = 4096;
+	if (propCount < 0 || propCount > kMaxEntries) {
+		FreeMem();
+		return B_BAD_VALUE;
+	}
+
 	if (flags & 1) {
-		fPropInfo = static_cast<property_info *>(malloc(sizeof(property_info)
-			* (fPropCount + 1)));
-		memset(fPropInfo, 0, (fPropCount + 1) * sizeof(property_info));
+		fPropInfo = static_cast<property_info *>(calloc(propCount + 1,
+			sizeof(property_info)));
+		if (fPropInfo == NULL) {
+			FreeMem();
+			return B_NO_MEMORY;
+		}
+		fPropCount = propCount;
 
 		// Main chunks
 		for (int32 pi = 0; pi < fPropCount; pi++) {
-			fPropInfo[pi].name = strdup(static_cast<const char*>(buffer)
-				+ flatData.Position());
-			flatData.Seek(strlen(fPropInfo[pi].name) + 1, SEEK_CUR);
-
-			fPropInfo[pi].usage = strdup(static_cast<const char *>(buffer)
-				+ flatData.Position());
-			flatData.Seek(strlen(fPropInfo[pi].usage) + 1, SEEK_CUR);
-
-			flatData.Read(&fPropInfo[pi].extra_data,
-				sizeof(fPropInfo[pi].extra_data));
+			if (!reader.ReadString(&fPropInfo[pi].name)
+				|| !reader.ReadString(&fPropInfo[pi].usage)
+				|| !reader.Read(&fPropInfo[pi].extra_data,
+					sizeof(fPropInfo[pi].extra_data))
+				|| !read_term_list(reader, fPropInfo[pi].commands, 10,
+					swapRequired)
+				|| !read_term_list(reader, fPropInfo[pi].specifiers, 10,
+					swapRequired)) {
+				FreeMem();
+				return B_BAD_VALUE;
+			}
 			if (swapRequired) {
 				fPropInfo[pi].extra_data
 					= B_SWAP_INT32(fPropInfo[pi].extra_data);
-			}
-
-			flatData.Read(&tmpInt, sizeof(tmpInt));
-			for (int32 i = 0; tmpInt != 0; i++) {
-				if (swapRequired) {
-					tmpInt = B_SWAP_INT32(tmpInt);
-				}
-				fPropInfo[pi].commands[i] = tmpInt;
-				flatData.Read(&tmpInt, sizeof(tmpInt));
-			}
-
-			flatData.Read(&tmpInt, sizeof(tmpInt));
-			for (int32 i = 0; tmpInt != 0; i++) {
-				if (swapRequired) {
-					tmpInt = B_SWAP_INT32(tmpInt);
-				}
-				fPropInfo[pi].specifiers[i] = tmpInt;
-				flatData.Read(&tmpInt, sizeof(tmpInt));
 			}
 		}
 
 		// Type chunks
 		for (int32 pi = 0; pi < fPropCount; pi++) {
-			flatData.Read(&tmpInt, sizeof(tmpInt));
-			for (int32 i = 0; tmpInt != 0; i++) {
-				if (swapRequired) {
-					tmpInt = B_SWAP_INT32(tmpInt);
-				}
-				fPropInfo[pi].types[i] = tmpInt;
-				flatData.Read(&tmpInt, sizeof(tmpInt));
+			if (!read_term_list(reader, fPropInfo[pi].types, 10,
+					swapRequired)
+				|| !reader.Read(&tmpInt, sizeof(tmpInt))) {
+				FreeMem();
+				return B_BAD_VALUE;
 			}
 
-			flatData.Read(&tmpInt, sizeof(tmpInt));
 			for (int32 i = 0; tmpInt != 0; i++) {
-				for (int32 j = 0; tmpInt != 0; j++) {
-					flatData.Seek(-sizeof(tmpInt), SEEK_CUR);
-					fPropInfo[pi].ctypes[i].pairs[j].name =
-						strdup(static_cast<const char *>(buffer)
-							+ flatData.Position());
-					flatData.Seek(strlen(fPropInfo[pi].ctypes[i].pairs[j].name)
-						+ 1, SEEK_CUR);
-
-					flatData.Read(&fPropInfo[pi].ctypes[i].pairs[j].type,
-						sizeof(fPropInfo[pi].ctypes[i].pairs[j].type));
-					if (swapRequired) {
-						fPropInfo[pi].ctypes[i].pairs[j].type =
-							B_SWAP_INT32(fPropInfo[pi].ctypes[i].pairs[j].type);
-					}
-					flatData.Read(&tmpInt, sizeof(tmpInt));
+				if (i >= 3) {
+					FreeMem();
+					return B_BAD_VALUE;
 				}
-				flatData.Read(&tmpInt, sizeof(tmpInt));
+
+				for (int32 j = 0; tmpInt != 0; j++) {
+					// tmpInt is the start of the next name, read it again.
+					if (j >= 5) {
+						FreeMem();
+						return B_BAD_VALUE;
+					}
+					reader.Rewind(sizeof(tmpInt));
+
+					compound_type::field_pair& pair
+						= fPropInfo[pi].ctypes[i].pairs[j];
+					if (!reader.ReadString(&pair.name)
+						|| !reader.Read(&pair.type, sizeof(pair.type))
+						|| !reader.Read(&tmpInt, sizeof(tmpInt))) {
+						FreeMem();
+						return B_BAD_VALUE;
+					}
+					if (swapRequired)
+						pair.type = B_SWAP_INT32(pair.type);
+				}
+				if (!reader.Read(&tmpInt, sizeof(tmpInt))) {
+					FreeMem();
+					return B_BAD_VALUE;
+				}
 			}
 		}
 	}
 
 	if (flags & 2) {
-		flatData.Read(&fValueCount, sizeof(fValueCount));
-		if (swapRequired) {
-			fValueCount = B_SWAP_INT16(fValueCount);
+		uint16 valueCount;
+		if (!reader.Read(&valueCount, sizeof(valueCount))) {
+			FreeMem();
+			return B_BAD_VALUE;
 		}
+		if (swapRequired)
+			valueCount = B_SWAP_INT16(valueCount);
 
-		fValueInfo = static_cast<value_info *>(malloc(sizeof(value_info)
-			* (fValueCount + 1)));
-		memset(fValueInfo, 0, (fValueCount + 1) * sizeof(value_info));
+		fValueInfo = static_cast<value_info *>(calloc(valueCount + 1,
+			sizeof(value_info)));
+		if (fValueInfo == NULL) {
+			FreeMem();
+			return B_NO_MEMORY;
+		}
+		fValueCount = valueCount;
 
 		for (int32 vi = 0; vi < fValueCount; vi++) {
-			flatData.Read(&fValueInfo[vi].kind, sizeof(fValueInfo[vi].kind));
-			flatData.Read(&fValueInfo[vi].value, sizeof(fValueInfo[vi].value));
+			if (!reader.Read(&fValueInfo[vi].kind,
+					sizeof(fValueInfo[vi].kind))
+				|| !reader.Read(&fValueInfo[vi].value,
+					sizeof(fValueInfo[vi].value))
+				|| !reader.ReadString(&fValueInfo[vi].name)
+				|| !reader.ReadString(&fValueInfo[vi].usage)
+				|| !reader.Read(&fValueInfo[vi].extra_data,
+					sizeof(fValueInfo[vi].extra_data))) {
+				FreeMem();
+				return B_BAD_VALUE;
+			}
 
-			fValueInfo[vi].name = strdup(static_cast<const char *>(buffer)
-				+ flatData.Position());
-			flatData.Seek(strlen(fValueInfo[vi].name) + 1, SEEK_CUR);
-
-			fValueInfo[vi].usage = strdup(static_cast<const char *>(buffer)
-				+ flatData.Position());
-			flatData.Seek(strlen(fValueInfo[vi].usage) + 1, SEEK_CUR);
-
-			flatData.Read(&fValueInfo[vi].extra_data,
-				sizeof(fValueInfo[vi].extra_data));
 			if (swapRequired) {
 				fValueInfo[vi].kind = static_cast<value_kind>(
 					B_SWAP_INT32(fValueInfo[vi].kind));

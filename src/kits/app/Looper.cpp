@@ -1207,7 +1207,11 @@ BLooper::ReadMessageFromPort(bigtime_t timeout)
 	BPrivate::VRefCache::AdoptCaps(caps, actualCaps,
 		actualCaps > 0 ? adoptedTickets.data() : NULL);
 
-	BMessage* message = ConvertToMessage(buffer, msgCode);
+	BMessage* message = NULL;
+	if (buffer != NULL
+		&& BMessage::Private::IsFlatMessageComplete(buffer, actualBytes)) {
+		message = ConvertToMessage(buffer, msgCode);
+	}
 	if (message != NULL)
 		BMessage::Private(message).SetSenderUid(senderInfo.sender);
 

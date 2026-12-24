@@ -130,7 +130,7 @@ BLooperList::LooperAt(int32 index)
 	AssertLocked();
 
 	BLooper* looper = NULL;
-	if (index < (int32)fData.size())
+	if (index >= 0 && index < (int32)fData.size())
 		looper = fData[(uint32)index].looper;
 
 	return looper;

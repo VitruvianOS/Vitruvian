@@ -1749,6 +1749,17 @@ BMessage::_ValidateMessage()
 				|| nameLen > fHeader->data_size - offset
 				|| dataSize > fHeader->data_size - offset - nameLen)
 			goto corrupt;
+
+		// The name is a C string, the count describes the data.
+		if (fData == NULL || fData[offset + nameLen - 1] != '\0')
+			goto corrupt;
+		if (field->count > 0) {
+			if ((field->flags & FIELD_FLAG_FIXED_SIZE) != 0) {
+				if (dataSize % field->count != 0)
+					goto corrupt;
+			} else if ((uint64)field->count * sizeof(uint32) > dataSize)
+				goto corrupt;
+		}
 	}
 
 	return B_OK;

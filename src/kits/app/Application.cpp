@@ -657,6 +657,7 @@ BApplication::Quit()
 	// Delete the object, if not running only.
 	if (!fRunCalled) {
 		delete this;
+		return;
 	} else if (find_thread(NULL) != fThread) {
 // ToDo: why shouldn't we set fTerminating to true directly in this case?
 		// We are not the looper thread.
@@ -1491,7 +1492,7 @@ BApplication::_ConnectToServer()
 
 	area_id area;
 	uint8* base;
-	status = fServerAllocator->AddArea(sharedReadOnlyArea, area, base, true);
+	status = fServerAllocator->AddArea(sharedReadOnlyArea, area, base, 0, true);
 	if (status < B_OK)
 		return status;
 

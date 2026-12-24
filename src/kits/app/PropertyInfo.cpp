@@ -267,6 +267,9 @@ BPropertyInfo::Unflatten(type_code code, const void* buffer,
 
 	FreeMem();
 
+	// The tables built below are heap copies owned by this object.
+	fInHeap = true;
+
 	BMemoryIO flatData(buffer, numBytes);
 	char tmpChar = B_HOST_IS_BENDIAN;
 	int32 tmpInt;

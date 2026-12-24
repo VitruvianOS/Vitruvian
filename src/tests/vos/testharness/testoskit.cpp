@@ -70,5 +70,10 @@ int main()
 	// Wait for loopers to finish
 	acquire_sem(gThreadLock);
 
+	fLooper2->Lock();
+	fLooper2->Quit();
+	fLooper1->Lock();
+	fLooper1->Quit();
+
 	return 0;
 }

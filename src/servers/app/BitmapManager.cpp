@@ -252,6 +252,17 @@ BitmapManager::CreateBitmap(ClientMemoryAllocator* allocator,
 		return NULL;
 	}
 
+	// The size comes from the client: a wrapped or empty length would leave
+	// a bitmap that claims more pixels than it owns.
+	static const uint32 kMaxBitmapBytes = 1U << 30;
+	uint32 bitsLength = bitmap->BitsLength();
+	if (bitsLength == 0 || bitsLength > kMaxBitmapBytes) {
+		if (overlayToken != NULL)
+			hwInterface.ReleaseOverlayChannel(overlayToken);
+		delete bitmap;
+		return NULL;
+	}
+
 	uint8* buffer = NULL;
 
 #ifdef HAVE_GBM
@@ -381,6 +392,16 @@ BitmapManager::CloneFromClient(area_id clientArea, size_t areaOffset,
 	}
 	int8* buffer = (int8*)memory->Clone(clientArea, areaOffset);
 	if (buffer == NULL) {
+		delete memory;
+		return NULL;
+	}
+
+	// The client's area must hold the whole bitmap at the given offset.
+	area_info areaInfo;
+	uint32 bitsLength = bitmap->BitsLength();
+	if (bitsLength == 0 || get_area_info(memory->Area(), &areaInfo) != B_OK
+		|| areaOffset > areaInfo.size
+		|| bitsLength > areaInfo.size - areaOffset) {
 		delete memory;
 		return NULL;
 	}

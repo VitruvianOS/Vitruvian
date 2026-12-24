@@ -1807,9 +1807,15 @@ Painter::_IterateShapeData(const int32& opCount, const uint32* opList,
 	// it would be nice to use BShape data directly (write
 	// an AGG "VertexSource" adaptor)
 	fPath.remove_all();
+	// The counts in the op list come from the client: never read past
+	// the points that were sent.
+	int32 remaining = ptCount;
 	for (int32 i = 0; i < opCount; i++) {
 		uint32 op = opList[i] & 0xFF000000;
 		if ((op & OP_MOVETO) != 0) {
+			if (remaining < 1)
+				return;
+			remaining--;
 			fPath.move_to(
 				points->x * viewScale + viewToScreenOffset.x,
 				points->y * viewScale + viewToScreenOffset.y);
@@ -1818,6 +1824,9 @@ Painter::_IterateShapeData(const int32& opCount, const uint32* opList,
 
 		if ((op & OP_LINETO) != 0) {
 			int32 count = opList[i] & 0x00FFFFFF;
+			if (count > remaining)
+				return;
+			remaining -= count;
 			while (count--) {
 				fPath.line_to(
 					points->x * viewScale + viewToScreenOffset.x,
@@ -1828,7 +1837,10 @@ Painter::_IterateShapeData(const int32& opCount, const uint32* opList,
 
 		if ((op & OP_BEZIERTO) != 0) {
 			int32 count = opList[i] & 0x00FFFFFF;
-			while (count) {
+			if (count > remaining)
+				return;
+			remaining -= count;
+			while (count >= 3) {
 				fPath.curve4(
 					points[0].x * viewScale + viewToScreenOffset.x,
 					points[0].y * viewScale + viewToScreenOffset.y,
@@ -1839,13 +1851,17 @@ Painter::_IterateShapeData(const int32& opCount, const uint32* opList,
 				points += 3;
 				count -= 3;
 			}
+			points += count;
 		}
 
 		if ((op & OP_LARGE_ARC_TO_CW) != 0 || (op & OP_LARGE_ARC_TO_CCW) != 0
 			|| (op & OP_SMALL_ARC_TO_CW) != 0
 			|| (op & OP_SMALL_ARC_TO_CCW) != 0) {
 			int32 count = opList[i] & 0x00FFFFFF;
-			while (count > 0) {
+			if (count > remaining)
+				return;
+			remaining -= count;
+			while (count >= 3) {
 				fPath.arc_to(
 					points[0].x * viewScale,
 					points[0].y * viewScale,
@@ -1857,6 +1873,7 @@ Painter::_IterateShapeData(const int32& opCount, const uint32* opList,
 				points += 3;
 				count -= 3;
 			}
+			points += count;
 		}
 
 		if ((op & OP_CLOSE) != 0)
@@ -2286,7 +2303,10 @@ Painter::_MakeGradient(Array& array, const BGradient& gradient) const
 		GTRACE("Painter::_MakeGradient> dist = %f\n", dist);
 		// TODO: Review this... offset should better be on [0..1]
 		if (dist > 0) {
-			for (int j = (int)from->offset; j <= (int)to->offset; j++) {
+			// The stops come from the client: keep the writes in the array.
+			int first = max_c((int)from->offset, 0);
+			int last = min_c((int)to->offset, 255);
+			for (int j = first; j <= last; j++) {
 				float f = (float)(to->offset - j) / (float)(dist + 1);
 				array[j] = toColor.gradient(fromColor, f);
 				GTRACE("Painter::_MakeGradient> array[%d](%d, %d, %d, %d)\n",

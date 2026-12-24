@@ -25,6 +25,7 @@ using namespace BPrivate::Network;
 
 #ifdef OPENSSL_ENABLED
 extern "C" {
+#include <openssl/evp.h>
 #include <openssl/md5.h>
 };
 #else
@@ -450,11 +451,19 @@ BHttpAuthentication::_DigestResponse(const BString& uri, const BString& method) 
 BString
 BHttpAuthentication::_H(const BString& value) const
 {
-	MD5_CTX context;
 	uchar hashResult[MD5_DIGEST_LENGTH];
+#ifdef OPENSSL_ENABLED
+	unsigned int hashLength = 0;
+	if (EVP_Digest(value.String(), value.Length(), hashResult, &hashLength,
+			EVP_md5(), NULL) != 1) {
+		return BString();
+	}
+#else
+	MD5_CTX context;
 	MD5_Init(&context);
 	MD5_Update(&context, (void *)(value.String()), value.Length());
 	MD5_Final(hashResult, &context);
+#endif
 
 	BString result;
 	// Preallocate the string

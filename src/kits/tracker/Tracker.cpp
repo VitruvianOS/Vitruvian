@@ -289,7 +289,8 @@ TTracker::TTracker()
 	BPath homePath;
 
 	if (find_directory(B_USER_DIRECTORY, &homePath) == B_OK)
-		chdir(homePath.Path());
+		if (chdir(homePath.Path()) != 0)
+			fprintf(stderr, "cannot change to home directory\n");
 
 	// ask for a bunch more file descriptors so that nested copying works well
 	struct rlimit rl;

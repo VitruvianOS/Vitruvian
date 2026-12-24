@@ -626,8 +626,10 @@ public:
 		// Wait for EOS to propagate to filesink, then bring pipeline down.
 		GstBus* bus = gst_element_get_bus(fPipeline);
 		if (bus != NULL) {
-			gst_bus_timed_pop_filtered(bus, 5 * GST_SECOND,
+			GstMessage* message = gst_bus_timed_pop_filtered(bus, 5 * GST_SECOND,
 				(GstMessageType)(GST_MESSAGE_EOS | GST_MESSAGE_ERROR));
+			if (message != NULL)
+				gst_message_unref(message);
 			gst_object_unref(bus);
 		}
 		gst_element_set_state(fPipeline, GST_STATE_NULL);

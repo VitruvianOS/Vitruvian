@@ -91,8 +91,8 @@ private:
 
 			AppServer*			fAppServer;
 			status_t			fInitStatus;
-			volatile int32		fCaptureSubscribers;
-			volatile int32		fInputSubscribers;
+			int32				fCaptureSubscribers;
+			int32				fInputSubscribers;
 			BLocker				fLock;
 			BObjectList<subscription, true>
 								fSubscriptions;

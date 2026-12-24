@@ -626,7 +626,8 @@ AddOnManager::_RegisterFilter(BInputServerFilter* filter, const entry_ref& ref,
 	int32 index = 0;
 	int32 count = InputServer::gInputFilterList.CountItems();
 	for (; index < count; index++) {
-		BInputServerFilter* other = InputServer::gInputFilterList.ItemAt(index);
+		BInputServerFilter* other = static_cast<BInputServerFilter*>(
+			InputServer::gInputFilterList.ItemAt(index));
 		const char* otherName = NULL;
 		for (int32 k = 0; k < fFilterList.CountItems(); k++) {
 			if (fFilterList.ItemAt(k)->add_on == other)

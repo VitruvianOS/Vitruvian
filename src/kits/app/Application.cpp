@@ -542,7 +542,8 @@ BApplication::_InitData(const char* signature, bool initGUI, status_t* _error,
 		if (readyFdEnv != NULL && readyFdEnv[0] != '\0') {
 			int readyFd = atoi(readyFdEnv);
 			if (readyFd >= 0) {
-				write(readyFd, &fMsgPort, sizeof(port_id));
+				if (write(readyFd, &fMsgPort, sizeof(port_id)) < 0)
+					fprintf(stderr, "BApplication: cannot signal readiness\n");
 				close(readyFd);
 				unsetenv("JANUS_READY_FD");
 			}

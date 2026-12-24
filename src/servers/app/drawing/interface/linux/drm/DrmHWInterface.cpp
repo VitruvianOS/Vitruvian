@@ -3486,7 +3486,8 @@ DrmHWInterface::_EventThreadMain()
 			}
 			if (wake_idx >= 0 && (pfds[wake_idx].revents & POLLIN)) {
 				uint64_t v;
-				read(fWakeFd, &v, sizeof(v));
+				if (read(fWakeFd, &v, sizeof(v)) != (ssize_t)sizeof(v))
+					fprintf(stderr, "DrmHWInterface: wake read failed\n");
 				// Damage waiting for its frame is woken for by the timeout;
 				// further draws must not wake the thread again.
 				fDirtyMutex.Lock();
@@ -4007,7 +4008,8 @@ DrmHWInterface::~DrmHWInterface()
 
 	if (fWakeFd >= 0) {
 		uint64_t v = 1;
-		write(fWakeFd, &v, sizeof(v));
+		if (write(fWakeFd, &v, sizeof(v)) != (ssize_t)sizeof(v))
+			fprintf(stderr, "DrmHWInterface: wake write failed\n");
 	}
 
 	if (fEventThread >= 0) {

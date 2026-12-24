@@ -61,6 +61,7 @@ public:
 	virtual	RenderingBuffer*	BackBuffer() const;
 	virtual	bool				IsDoubleBuffered() const;
 
+	using HWInterface::CopyBackToFront;
 	virtual	status_t			CopyBackToFront(const BRect& frame);
 
 			// Animates a moving bar so a headless output with nothing
@@ -82,7 +83,7 @@ private:
 			sem_id				fRetraceSem;
 			uint32				fDPMSMode;
 			thread_id			fPatternThread;
-			volatile int32		fPatternQuit;
+			int32				fPatternQuit;
 			ObjectDeleter<MallocBuffer>
 								fFrontBuffer;
 			ObjectDeleter<MallocBuffer>

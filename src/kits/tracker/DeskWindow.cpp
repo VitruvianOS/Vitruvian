@@ -521,7 +521,7 @@ void
 BDeskWindow::ScreenChanged(BRect, color_space space)
 {
 	// Any screen may have changed, not only the one this window is on.
-	const BRect frame = _DesktopFrame();
+	BRect frame = _DesktopFrame();
 	bool frameChanged = (frame != fOldFrame);
 
 	SaveDesktopPoseLocations();

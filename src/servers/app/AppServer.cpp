@@ -415,7 +415,10 @@ signal_handler(int signo)
 {
 	unsigned char byte = signo;
 	int saved = errno;
-	write(sSignalPipe[1], &byte, 1);
+	if (write(sSignalPipe[1], &byte, 1) != 1) {
+		errno = saved;
+		return;
+	}
 	errno = saved;
 }
 

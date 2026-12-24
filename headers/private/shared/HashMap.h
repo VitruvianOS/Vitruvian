@@ -67,7 +67,7 @@ class HashMap {
 public:
 	class Entry {
 	public:
-		Entry() {}
+		Entry() : key(), value() {}
 		Entry(const Key& key, Value value) : key(key), value(value) {}
 
 		Key		key;

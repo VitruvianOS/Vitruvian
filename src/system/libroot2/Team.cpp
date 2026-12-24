@@ -540,7 +540,10 @@ Team::LoadImage(int32 argc, const char** argv, const char** envp,
 			if (statusPipe[1] >= 0) {
 				signal(SIGPIPE, SIG_IGN);
 				status_t status = id;
-				write(statusPipe[1], &status, sizeof(status));
+				if (write(statusPipe[1], &status, sizeof(status))
+						!= (ssize_t)sizeof(status)) {
+					fprintf(stderr, "load_image child: status write failed\n");
+				}
 			}
 			fprintf(stderr, "load_image child: nexus park failed (%d)\n",
 				(int)id);
@@ -566,7 +569,10 @@ Team::LoadImage(int32 argc, const char** argv, const char** envp,
 			// launch); the write must not kill us before the log line
 			signal(SIGPIPE, SIG_IGN);
 			status_t status = -execErrno;
-			write(statusPipe[1], &status, sizeof(status));
+			if (write(statusPipe[1], &status, sizeof(status))
+					!= (ssize_t)sizeof(status)) {
+				fprintf(stderr, "load_image child: status write failed\n");
+			}
 		}
 
 		fprintf(stderr, "load_image child: exec failed for '%s': %s\n",
@@ -668,7 +674,7 @@ _get_team_usage_info(team_id team, int32 who, team_usage_info* info, size_t size
 			while ((entry = readdir(tasks)) != NULL) {
 				if (entry->d_name[0] < '0' || entry->d_name[0] > '9')
 					continue;
-				char name[64];
+				char name[272];
 				snprintf(name, sizeof(name), "%s/schedstat", entry->d_name);
 				unsigned long long ns;
 				if (proc_read_schedstat(dirfd(tasks), name, &ns)) {

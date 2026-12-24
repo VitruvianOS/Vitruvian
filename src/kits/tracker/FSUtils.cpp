@@ -1889,14 +1889,16 @@ MoveItem(BEntry* entry, BDirectory* destDir, BPoint* loc, uint32 moveMode,
 				if (statbuf.st_dev == destNode.device()) {
 					// relative link only works on the same device
 					char oldwd[B_PATH_NAME_LENGTH];
-					getcwd(oldwd, B_PATH_NAME_LENGTH);
+					if (getcwd(oldwd, B_PATH_NAME_LENGTH) == NULL)
+						MoveError::FailOnError(B_ERROR);
 
 					BEntry destEntry;
 					destDir->GetEntry(&destEntry);
 					BPath destPath;
 					destEntry.GetPath(&destPath);
 
-					chdir(destPath.Path());
+					if (chdir(destPath.Path()) != 0)
+						MoveError::FailOnError(B_ERROR);
 						// change working dir to target dir
 
 					BString destString(destPath.Path());
@@ -1941,7 +1943,8 @@ MoveItem(BEntry* entry, BDirectory* destDir, BPoint* loc, uint32 moveMode,
 					source.Append(path.Leaf());
 					err = destDir->CreateSymLink(name, source.String(), &link);
 
-					chdir(oldwd);
+					if (chdir(oldwd) != 0 && err == B_OK)
+						err = B_ERROR;
 						// change working dir back to original
 				} else
 					moveMode = kCreateLink;
@@ -2838,7 +2841,8 @@ _link_spec_default_trash(const char* home, const char* trash)
 		}
 	}
 
-	symlink(trash, link.Path());
+	if (symlink(trash, link.Path()) != 0)
+		fprintf(stderr, "cannot create trash link %s\n", link.Path());
 }
 
 

@@ -1299,7 +1299,8 @@ BJoystick::StartRumble(uint16 strongMagnitude, uint16 weakMagnitude,
 	memset(&sync, 0, sizeof(sync));
 	sync.type = EV_SYN;
 	sync.code = SYN_REPORT;
-	write(data->fd, &sync, sizeof(sync));
+	if (write(data->fd, &sync, sizeof(sync)) != (ssize_t)sizeof(sync))
+		return B_ERROR;
 
 	return B_OK;
 }
@@ -1322,13 +1323,15 @@ BJoystick::StopRumble()
 	stop.type = EV_FF;
 	stop.code = data->rumbleEffectID;
 	stop.value = 0;
-	write(data->fd, &stop, sizeof(stop));
+	if (write(data->fd, &stop, sizeof(stop)) != (ssize_t)sizeof(stop))
+		return B_ERROR;
 
 	struct input_event sync;
 	memset(&sync, 0, sizeof(sync));
 	sync.type = EV_SYN;
 	sync.code = SYN_REPORT;
-	write(data->fd, &sync, sizeof(sync));
+	if (write(data->fd, &sync, sizeof(sync)) != (ssize_t)sizeof(sync))
+		return B_ERROR;
 
 	ioctl(data->fd, EVIOCRMFF, data->rumbleEffectID);
 	data->rumbleEffectID = -1;

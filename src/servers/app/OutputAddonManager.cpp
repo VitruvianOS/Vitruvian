@@ -595,7 +595,7 @@ OutputAddonManager::_HandleTeamDeleted(team_id team)
 		return;
 
 	const char* args[2] = { path.String(), NULL };
-	thread_id thread = load_image(1, args, environ);
+	thread_id thread = load_image(1, args, const_cast<const char**>(environ));
 	if (thread >= B_OK) {
 		resume_thread(thread);
 		syslog(LOG_NOTICE, "output add-on %s respawned", path.String());
@@ -656,7 +656,7 @@ OutputAddonManager::_HandleLaunch(BMessage* message)
 		args[argCount++] = second;
 	args[argCount] = NULL;
 
-	thread_id thread = load_image(argCount, args, environ);
+	thread_id thread = load_image(argCount, args, const_cast<const char**>(environ));
 	if (thread < B_OK) {
 		_SendReply(message, thread);
 		return;

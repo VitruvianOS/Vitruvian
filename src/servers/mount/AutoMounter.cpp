@@ -983,6 +983,23 @@ AutoMounter::_UnmountAndEjectVolume(BMessage* message)
 	if (name.IsEmpty())
 		name = B_TRANSLATE("volume");
 
+	// Kernel-attested sender: root, the session owner and whoever owns the
+	// mounted volume may unmount it, and the boot volume is never unmounted.
+	uid_t sender = message->SenderUid();
+	struct stat mountStat;
+	bool known = stat(path.Path(), &mountStat) == 0;
+	bool allowed = sender != (uid_t)-1
+		&& (sender == 0 || sender == session_owner()
+			|| (known && mountStat.st_uid == sender));
+	if (!allowed) {
+		_SendUnmountReply(message, B_PERMISSION_DENIED, name.String(), "");
+		return;
+	}
+	if (dev_for_path(path.Path()) == dev_for_path("/")) {
+		_SendUnmountReply(message, B_NOT_ALLOWED, name.String(), "");
+		return;
+	}
+
 	// Force only on requester's say-so: mount_server cannot ask.
 	bool force = false;
 	message->FindBool("force", &force);

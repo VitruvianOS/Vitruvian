@@ -6134,8 +6134,25 @@ BPoseView::EntryMoved(const BMessage* message)
 
 
 	const char* name;
-	if (message->FindString("name", &name) != B_OK)
+	if (message->FindString("name", &name) != B_OK) {
+		// The folder itself moved: the notification carries no location,
+		// so read the new one from the open node.
+		Model* target = TargetModel();
+		if (target != NULL && !target->IsRoot() && !target->IsTrash()
+			&& itemNode == *target->NodeRef()) {
+			BDirectory directory(target->NodeRef());
+			BEntry entry;
+			entry_ref newRef;
+			if (directory.InitCheck() == B_OK
+				&& directory.GetEntry(&entry) == B_OK
+				&& entry.GetRef(&newRef) == B_OK) {
+				node_ref newDir(newRef.vdevice(), newRef.vdirectory());
+				target->UpdateEntryRef(&newDir, newRef.name);
+				assert_cast<BContainerWindow*>(Window())->UpdateTitle();
+			}
+		}
 		return true;
+	}
 
 	// handle special case of notifying a name change for a volume
 	// - the notification is not enough, because the volume's device

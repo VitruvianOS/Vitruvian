@@ -11,6 +11,8 @@
 
 #include "DecorManager.h"
 
+#include "AddOnPath.h"
+
 #include <Directory.h>
 #include <Entry.h>
 #include <File.h>
@@ -287,6 +289,11 @@ DecorManager::_LoadDecor(BString _path, status_t& error )
 	if (_path == "Default") {
 		error = B_OK;
 		return &fDefaultDecor;
+	}
+
+	if (!is_add_on_path_allowed(_path.String(), "decorators")) {
+		error = B_NOT_ALLOWED;
+		return NULL;
 	}
 
 	BEntry entry(_path.String(), true);

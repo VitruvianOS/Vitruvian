@@ -51,6 +51,7 @@
 #include "BitmapManager.h"
 #include "CursorManager.h"
 #include "CursorSet.h"
+#include "AddOnPath.h"
 #include "Desktop.h"
 #include "DecorManager.h"
 #include "DrawingEngine.h"
@@ -732,8 +733,12 @@ ServerApp::_DispatchMessage(int32 code, BPrivate::LinkReceiver& link)
 			BString path;
 			status_t error = B_ERROR;
 			if (link.ReadString(path) == B_OK) {
-				LockedDesktopSettings settings(fDesktop);
-				error = settings.SetControlLook(path.String());
+				if (path.Length() == 0
+					|| is_add_on_path_allowed(path.String(), "control_look")) {
+					LockedDesktopSettings settings(fDesktop);
+					error = settings.SetControlLook(path.String());
+				} else
+					error = B_NOT_ALLOWED;
 			}
 
 			fLink.StartMessage(error);

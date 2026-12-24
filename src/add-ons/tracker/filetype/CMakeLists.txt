@@ -1,5 +1,3 @@
-# TODO: Tracker add-ons are loaded via load_add_on, so build SHARED.
-# See translators/CMakeLists.txt for the same dual-mode caveat.
 TrackerAddOn(
 	FileType SHARED
 

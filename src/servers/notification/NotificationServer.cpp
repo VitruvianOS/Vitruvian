@@ -104,7 +104,9 @@ NotificationServer::MessageReceived(BMessage* message)
 			// Progress notifications only emit a sound if the visible percentage changed
 			int32 type = 0;
 			if (message->FindInt32("_type", &type) == B_OK) {
-				if (type < (int32)(sizeof(kSoundNames) / sizeof(const char*))
+				const int32 soundCount
+					= sizeof(kSoundNames) / sizeof(const char*);
+				if (type >= 0 && type < soundCount
 					&& type != B_PROGRESS_NOTIFICATION
 					&& !accessibility_visual_alerts_enabled())
 					system_beep(kSoundNames[type]);

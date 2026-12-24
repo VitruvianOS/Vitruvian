@@ -175,6 +175,10 @@ NotificationWindow::MessageReceived(BMessage* message)
 				bigtime_t timeout;
 				if (message->FindInt64("timeout", &timeout) != B_OK)
 					timeout = fTimeout;
+				if (timeout < 1000000)
+					timeout = 1000000;
+				else if (timeout > 300 * 1000000LL)
+					timeout = 300 * 1000000LL;
 				BString sourceSignature(notification->SourceSignature());
 				BString sourceName(notification->SourceName());
 
@@ -217,9 +221,12 @@ NotificationWindow::MessageReceived(BMessage* message)
 					_ShowHide();
 
 					reply.AddInt32("error", B_OK);
-				} else
+				} else {
+					delete notification;
 					reply.AddInt32("error", B_NOT_ALLOWED);
+				}
 			} else {
+				delete notification;
 				reply.what = B_MESSAGE_NOT_UNDERSTOOD;
 				reply.AddInt32("error", B_ERROR);
 			}

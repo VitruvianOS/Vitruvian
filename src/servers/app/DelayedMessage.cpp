@@ -721,6 +721,7 @@ DelayedMessageSender::ScheduleMessage(DelayedMessage& message)
 		return B_OK;
 	}
 
+	delete scheduled;
 	return B_ERROR;
 }
 

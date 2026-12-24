@@ -374,8 +374,13 @@ BNotification::AddOnClickRef(const entry_ref* ref)
 		return B_BAD_VALUE;
 
 	entry_ref* clonedRef = new(std::nothrow) entry_ref(*ref);
-	if (clonedRef == NULL || !fRefs.AddItem(clonedRef))
+	if (clonedRef == NULL)
 		return B_NO_MEMORY;
+
+	if (!fRefs.AddItem(clonedRef)) {
+		delete clonedRef;
+		return B_NO_MEMORY;
+	}
 
 	return B_OK;
 }
@@ -399,8 +404,13 @@ status_t
 BNotification::AddOnClickArg(const BString& arg)
 {
 	char* clonedArg = strdup(arg.String());
-	if (clonedArg == NULL || !fArgv.AddItem(clonedArg))
+	if (clonedArg == NULL)
 		return B_NO_MEMORY;
+
+	if (!fArgv.AddItem(clonedArg)) {
+		free(clonedArg);
+		return B_NO_MEMORY;
+	}
 
 	return B_OK;
 }

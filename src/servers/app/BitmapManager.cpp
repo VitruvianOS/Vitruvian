@@ -309,8 +309,11 @@ BitmapManager::CreateBitmap(ClientMemoryAllocator* allocator,
 			buffer = (uint8*)overlay->OverlayBuffer()->buffer;
 			if (_allocationFlags)
 				*_allocationFlags = kFramebuffer;
-		} else
+		} else {
 			delete overlay;
+			if (overlay == NULL && overlayToken != NULL)
+				hwInterface.ReleaseOverlayChannel(overlayToken);
+		}
 	} else if (allocator != NULL) {
 		// standard bitmaps
 		buffer = (uint8*)bitmap->fClientMemory.Allocate(allocator,

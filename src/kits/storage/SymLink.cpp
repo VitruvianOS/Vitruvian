@@ -131,7 +131,10 @@ BSymLink::MakeLinkedPath(const BDirectory* dir, BPath* path)
 
 	char contents[B_PATH_NAME_LENGTH];
 	ssize_t result = ReadLink(contents, sizeof(contents));
+	if (result >= (ssize_t)sizeof(contents))
+		return B_NAME_TOO_LONG;
 	if (result >= 0) {
+		contents[result] = '\0';
 		if (BPrivate::Storage::is_absolute_path(contents))
 			result = path->SetTo(contents);
 		else
@@ -150,9 +153,12 @@ bool
 BSymLink::IsAbsolute()
 {
 	char contents[B_PATH_NAME_LENGTH];
-	bool result = (ReadLink(contents, sizeof(contents)) >= 0);
-	if (result)
+	ssize_t length = ReadLink(contents, sizeof(contents));
+	bool result = (length >= 0 && length < (ssize_t)sizeof(contents));
+	if (result) {
+		contents[length] = '\0';
 		result = BPrivate::Storage::is_absolute_path(contents);
+	}
 
 	return result;
 }

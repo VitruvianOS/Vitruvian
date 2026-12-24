@@ -448,8 +448,12 @@ BDirectory::GetNextRef(entry_ref* ref)
 	for (;;) {
 		if (fDentPos >= (size_t)fDentBytes) {
 			fDentBytes = _kern_read_dents(fDirFd, fDentBuffer, kDentBufSize);
-			if (fDentBytes < 0)
-				return (status_t)fDentBytes;
+			if (fDentBytes < 0) {
+				status_t error = (status_t)fDentBytes;
+				fDentBytes = 0;
+				fDentPos = 0;
+				return error;
+			}
 			if (fDentBytes == 0)
 				return B_ENTRY_NOT_FOUND;
 			fDentPos = 0;

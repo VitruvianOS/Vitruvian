@@ -535,6 +535,7 @@ BQuery::_EvaluateStack()
 		BString predicate;
 		if (error == B_OK)
 			error = node->GetString(predicate);
+		delete node;
 		if (error == B_OK)
 			error = _SetPredicate(predicate.String());
 		delete fStack;

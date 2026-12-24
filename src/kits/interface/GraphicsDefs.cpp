@@ -249,6 +249,9 @@ bitmaps_support_space(color_space space, uint32 *supportFlags)
 		case B_YUV9: case B_YUV12:
 			result = false;
 			break;
+		default:
+			result = false;
+			break;
 	}
 	return result;
 }

@@ -163,13 +163,19 @@ Database::Delete(const char *type)
 		if (directory.InitCheck() == B_OK) {
 			size_t length = strlen(type);
 			char subType[B_PATH_NAME_LENGTH];
+			if (length + 1 >= sizeof(subType))
+				return B_NAME_TOO_LONG;
 			memcpy(subType, type, length);
 			subType[length++] = '/';
 
 			BEntry subEntry;
 			while (directory.GetNextEntry(&subEntry) == B_OK) {
 				// Construct MIME type and remove it
-				if (subEntry.GetName(subType + length) == B_OK) {
+				char name[B_FILE_NAME_LENGTH];
+				if (subEntry.GetName(name) == B_OK) {
+					if (length + strlen(name) >= sizeof(subType))
+						return B_NAME_TOO_LONG;
+					strcpy(subType + length, name);
 					status = Delete(subType);
 					if (status != B_OK)
 						return status;
@@ -210,6 +216,12 @@ Database::_SetStringValue(const char *type, int32 what, const char* attribute,
 	char oldValue[maxLength];
 	status_t status = fLocation->ReadAttribute(type, attribute, oldValue,
 		maxLength, attributeType);
+	if (status >= B_OK) {
+		if ((size_t)status < maxLength)
+			oldValue[status] = '\0';
+		else
+			oldValue[maxLength - 1] = '\0';
+	}
 	if (status >= B_OK && !strcmp(value, oldValue)) {
 		// nothing has changed, no need to write back the data
 		return B_OK;

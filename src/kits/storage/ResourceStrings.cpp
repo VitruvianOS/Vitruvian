@@ -181,8 +181,16 @@ BResourceStrings::SetStringFile(const entry_ref *ref)
 					_string_id_hash *entry = NULL;
 					if (length == 0)
 						entry = _AddString(NULL, id, false);
-					else
-						entry = _AddString((char*)data, id, false);
+					else {
+						char* copy = (char*)malloc(length + 1);
+						if (copy != NULL) {
+							memcpy(copy, data, length);
+							copy[length] = '\0';
+							entry = _AddString(copy, id, true);
+							if (entry == NULL)
+								free(copy);
+						}
+					}
 					if (!entry)
 						error = B_ERROR;
 				} else
@@ -283,7 +291,7 @@ BResourceStrings::_Rehash(int32 newSize)
 				for (int32 i = 0; i < fHashTableSize; i++) {
 					while (_string_id_hash *entry = fHashTable[i]) {
 						fHashTable[i] = entry->next;
-						int32 newPos = entry->id % newSize;
+						int32 newPos = (uint32)entry->id % newSize;
 						entry->next = newHashTable[newPos];
 						newHashTable[newPos] = entry;
 					}
@@ -318,7 +326,7 @@ BResourceStrings::_AddString(char *str, int32 id, bool wasMalloced)
 		entry->assign_string(str, false);
 		entry->id = id;
 		entry->data_alloced = wasMalloced;
-		int32 pos = id % fHashTableSize;
+		int32 pos = (uint32)id % fHashTableSize;
 		entry->next = fHashTable[pos];
 		fHashTable[pos] = entry;
 	}
@@ -335,7 +343,7 @@ BResourceStrings::_FindString(int32 id)
 {
 	_string_id_hash *entry = NULL;
 	if (fHashTable && fHashTableSize > 0) {
-		int32 pos = id % fHashTableSize;
+		int32 pos = (uint32)id % fHashTableSize;
 		entry = fHashTable[pos];
 		while (entry != NULL && entry->id != id)
 			entry = entry->next;

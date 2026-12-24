@@ -186,7 +186,8 @@ status_t
 BTextToolTip::Archive(BMessage* archive, bool deep) const
 {
 	status_t status = BToolTip::Archive(archive, deep);
-	// TODO!
+	if (status == B_OK)
+		status = archive->AddString("text", Text());
 
 	return status;
 }

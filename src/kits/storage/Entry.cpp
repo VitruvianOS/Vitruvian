@@ -988,15 +988,10 @@ BEntry::_Rename(BEntry& target, bool clobber)
 				sizeof(dstSt)) == B_OK) {
 			if (srcSt.st_dev == dstSt.st_dev && srcSt.st_ino == dstSt.st_ino)
 				return B_NOT_ALLOWED;
-			// On Linux, renaming onto a directory always fails (EISDIR).
-			// Haiku removes empty target dirs and returns B_DIRECTORY_NOT_EMPTY
-			// for non-empty ones.
-			if (S_ISDIR(dstSt.st_mode)) {
-				status_t removeErr = _kern_remove_dir(target.fDirFd, target.fName);
-				if (removeErr != B_OK)
-					return B_DIRECTORY_NOT_EMPTY;
-				// Empty dir removed; fall through to rename
-			}
+			// A directory is only replaced by a directory; the kernel
+			// rename replaces an empty one atomically.
+			if (S_ISDIR(dstSt.st_mode) && !S_ISDIR(srcSt.st_mode))
+				return B_NOT_ALLOWED;
 		}
 	}
 	// rename

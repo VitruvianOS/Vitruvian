@@ -101,11 +101,14 @@ TextGapBuffer::InsertText(BFile* file, int32 fileOffset, int32 inNumItems,
 		_EnlargeGapTo(inNumItems + kTextGapBufferBlockSize);
 
 	// Finally, read the data and put it into the buffer
-	if (file->ReadAt(fileOffset, fBuffer + fGapIndex, inNumItems) > 0) {
-		fGapCount -= inNumItems;
-		fGapIndex += inNumItems;
-		fItemCount += inNumItems;
-	}
+	ssize_t bytesRead = file->ReadAt(fileOffset, fBuffer + fGapIndex,
+		inNumItems);
+	if (bytesRead != inNumItems)
+		return false;
+
+	fGapCount -= inNumItems;
+	fGapIndex += inNumItems;
+	fItemCount += inNumItems;
 
 	return true;
 }

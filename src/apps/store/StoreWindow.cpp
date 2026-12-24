@@ -288,11 +288,9 @@ StoreWindow::StoreWindow(BRect frame, bool dryRun)
 
 StoreWindow::~StoreWindow()
 {
-	if (fWorker != NULL) {
-		if (fWorker->Lock())
-			fWorker->Quit();
-	}
-	delete fWorker;
+	// Quit() waits for the worker thread, which deletes the looper itself.
+	if (fWorker != NULL && fWorker->Lock())
+		fWorker->Quit();
 }
 
 

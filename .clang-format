@@ -1,0 +1,48 @@
+BasedOnStyle: LLVM
+Language: Cpp
+UseTab: Always
+TabWidth: 4
+IndentWidth: 4
+ContinuationIndentWidth: 4
+ColumnLimit: 80
+AccessModifierOffset: -4
+IndentCaseLabels: true
+NamespaceIndentation: None
+PointerAlignment: Left
+SpaceAfterCStyleCast: false
+SortIncludes: Never
+ReflowComments: false
+MaxEmptyLinesToKeep: 2
+BreakAfterReturnType: TopLevelDefinitions
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortFunctionsOnASingleLine: None
+AllowShortBlocksOnASingleLine: Never
+AllowShortCaseLabelsOnASingleLine: false
+BreakBeforeBinaryOperators: NonAssignment
+BreakConstructorInitializers: BeforeColon
+ConstructorInitializerIndentWidth: 4
+BinPackParameters: true
+BinPackArguments: true
+AlignAfterOpenBracket: Align
+BreakBeforeBraces: Custom
+BraceWrapping:
+  AfterFunction: true
+  AfterClass: false
+  AfterStruct: false
+  AfterEnum: false
+  AfterNamespace: false
+  AfterControlStatement: Never
+  BeforeElse: false
+  SplitEmptyFunction: true
+AllowShortEnumsOnASingleLine: false
+AlignEscapedNewlines: DontAlign
+AlignConsecutiveMacros: Consecutive
+Cpp11BracedListStyle: false
+SpaceBeforeCpp11BracedList: false
+PenaltyReturnTypeOnItsOwnLine: 0
+AlwaysBreakTemplateDeclarations: Yes
+BreakInheritanceList: BeforeColon
+IndentPPDirectives: None
+AlignTrailingComments: true
+PenaltyBreakAssignment: 2

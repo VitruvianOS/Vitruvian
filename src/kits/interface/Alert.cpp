@@ -142,16 +142,17 @@ BAlert::BAlert(BMessage* data)
 	fAlertSem = -1;
 	fAlertValue = -1;
 
-	fTextView = (BTextView*)FindView("_tv_");
+	fTextView = dynamic_cast<BTextView*>(FindView("_tv_"));
 
 	// TODO: window loses default button on dearchive!
 	// TODO: ButtonAt() doesn't work afterwards (also affects shortcuts)
 
-	TAlertView* view = (TAlertView*)FindView("_master_");
+	TAlertView* view = dynamic_cast<TAlertView*>(FindView("_master_"));
 	if (view)
 		view->SetBitmap(_CreateTypeIcon());
 
 	// Get keys
+	fKeys.resize(3, 0);
 	char key;
 	for (int32 i = 0; i < 3; ++i) {
 		if (data->FindInt8("_but_key", i, (int8*)&key) == B_OK)
@@ -198,15 +199,18 @@ BAlert::Archive(BMessage* data, bool deep) const
 		ret = data->AddInt32("_but_width", fButtonWidth);
 
 	// Stow the shortcut keys
-	if (fKeys[0] || fKeys[1] || fKeys[2]) {
+	char keys[3] = { 0, 0, 0 };
+	for (size_t i = 0; i < 3 && i < fKeys.size(); i++)
+		keys[i] = fKeys[i];
+	if (keys[0] || keys[1] || keys[2]) {
 		// If we have any to save, we must save something for everyone so it
 		// doesn't get confusing on the unarchive.
 		if (ret == B_OK)
-			ret = data->AddInt8("_but_key", fKeys[0]);
+			ret = data->AddInt8("_but_key", keys[0]);
 		if (ret == B_OK)
-			ret = data->AddInt8("_but_key", fKeys[1]);
+			ret = data->AddInt8("_but_key", keys[1]);
 		if (ret == B_OK)
-			ret = data->AddInt8("_but_key", fKeys[2]);
+			ret = data->AddInt8("_but_key", keys[2]);
 	}
 
 	return ret;

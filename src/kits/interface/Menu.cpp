@@ -381,7 +381,7 @@ BMenu::Archive(BMessage* data, bool deep) const
 	if (err ==  B_OK)
 		err = data->AddBool("_radio", IsRadioMode());
 	if (err == B_OK)
-		err = data->AddBool("_trig_disabled", AreTriggersEnabled());
+		err = data->AddBool("_trig_disabled", !AreTriggersEnabled());
 	if (err == B_OK)
 		err = data->AddBool("_dyn_label", fDynamicName);
 	if (err == B_OK)
@@ -2436,6 +2436,13 @@ BMenu::_AddItem(BMenuItem* item, int32 index)
 	ASSERT(item != NULL);
 	if (index < 0 || index > fItems.CountItems())
 		return false;
+
+	if (item->Menu() != NULL)
+		return false;
+	if (item->Submenu() != NULL && item->Submenu()->Superitem() != NULL
+		&& item->Submenu()->Superitem() != item) {
+		return false;
+	}
 
 	if (item->IsMarked())
 		_ItemMarked(item);

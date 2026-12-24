@@ -948,13 +948,13 @@ BListView::AddList(BList* list, int32 index)
 
 	int32 count = list->CountItems();
 
-	if (fFirstSelected != -1 && index < fFirstSelected)
+	if (fFirstSelected != -1 && index <= fFirstSelected)
 		fFirstSelected += count;
 
-	if (fLastSelected != -1 && index < fLastSelected)
+	if (fLastSelected != -1 && index <= fLastSelected)
 		fLastSelected += count;
 
-	if (fAnchorIndex != -1 && index < fAnchorIndex)
+	if (fAnchorIndex != -1 && index <= fAnchorIndex)
 		fAnchorIndex += count;
 
 	if (Window()) {
@@ -1034,6 +1034,19 @@ BListView::RemoveItems(int32 index, int32 count)
 		fAnchorIndex = index;
 
 	fList.RemoveItems(index, count);
+
+	fFirstSelected = -1;
+	fLastSelected = -1;
+	for (int32 i = 0; i < fList.CountItems(); i++) {
+		if (ItemAt(i)->IsSelected()) {
+			if (fFirstSelected == -1)
+				fFirstSelected = i;
+			fLastSelected = i;
+		}
+	}
+	if (fAnchorIndex >= fList.CountItems())
+		fAnchorIndex = fList.CountItems() - 1;
+
 	if (index < fList.CountItems())
 		_RecalcItemTops(index);
 
@@ -1767,6 +1780,10 @@ BListView::_Select(int32 index, bool extend)
 bool
 BListView::_Select(int32 from, int32 to, bool extend)
 {
+	if (from < 0)
+		from = 0;
+	if (to >= CountItems())
+		to = CountItems() - 1;
 	if (to < from)
 		return false;
 

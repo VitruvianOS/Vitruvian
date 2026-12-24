@@ -68,9 +68,9 @@ BColorControl::BColorControl(BMessage* data)
 	fBlueText(NULL),
 	fOffscreenBitmap(NULL)
 {
-	int32 layout;
-	float cellSize;
-	bool useOffscreen;
+	int32 layout = B_CELLS_32x8;
+	float cellSize = 5.0f;
+	bool useOffscreen = false;
 
 	data->FindInt32("_layout", &layout);
 	data->FindFloat("_csize", &cellSize);

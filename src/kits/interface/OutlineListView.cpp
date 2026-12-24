@@ -811,6 +811,10 @@ BOutlineListView::ExpandOrCollapse(BListItem* item, bool expand)
 
 	item->fExpanded = expand;
 
+	// children of a hidden item are shown when an ancestor expands
+	if (!item->IsItemVisible())
+		return;
+
 	// TODO: merge these cases together, they are pretty similar
 
 	if (expand) {
@@ -1139,22 +1143,22 @@ BOutlineListView::_RemoveItem(BListItem* item, int32 fullListIndex)
 	int32 superIndex;
 	BListItem* super = _SuperitemForIndex(fullListIndex, level, &superIndex);
 
-	if (item->IsItemVisible()) {
-		// remove children, too
-		while (fullListIndex + 1 < FullListCountItems()) {
-			BListItem* subItem = FullListItemAt(fullListIndex + 1);
+	// remove children, too
+	while (fullListIndex + 1 < FullListCountItems()) {
+		BListItem* subItem = FullListItemAt(fullListIndex + 1);
 
-			if (subItem->OutlineLevel() <= level)
-				break;
+		if (subItem->OutlineLevel() <= level)
+			break;
 
-			if (subItem->IsItemVisible())
-				BListView::RemoveItem(subItem);
+		if (subItem->IsItemVisible())
+			BListView::RemoveItem(subItem);
 
-			fFullList.RemoveItem(fullListIndex + 1);
-			delete subItem;
-		}
-		BListView::RemoveItem(item);
+		fFullList.RemoveItem(fullListIndex + 1);
+		delete subItem;
 	}
+
+	if (item->IsItemVisible())
+		BListView::RemoveItem(item);
 
 	fFullList.RemoveItem(fullListIndex);
 

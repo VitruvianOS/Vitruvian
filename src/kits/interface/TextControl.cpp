@@ -1111,7 +1111,7 @@ void
 BTextControl::_InitText(const char* initialText, const BMessage* archive)
 {
 	if (archive)
-		fText = static_cast<BPrivate::_BTextInput_*>(FindView("_input_"));
+		fText = dynamic_cast<BPrivate::_BTextInput_*>(FindView("_input_"));
 
 	if (fText == NULL) {
 		BRect bounds(Bounds());

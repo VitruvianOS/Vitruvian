@@ -245,6 +245,12 @@ BMenuItem::SetTrigger(char trigger)
 {
 	fUserTrigger = trigger;
 
+	if (Label() == NULL) {
+		fTrigger = 0;
+		fTriggerIndex = -1;
+		return;
+	}
+
 	// try uppercase letters first
 
 	const char* pos = strchr(Label(), toupper(trigger));

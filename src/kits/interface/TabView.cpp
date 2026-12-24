@@ -119,7 +119,7 @@ BTab::Archive(BMessage* data, bool deep) const
 		return result;
 
 	if (!fEnabled)
-		result = data->AddBool("_disable", false);
+		result = data->AddBool("_disable", true);
 
 	return result;
 }

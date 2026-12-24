@@ -433,6 +433,9 @@ status_t
 InputServer::_AcquireInput(BMessage& message, BMessage& reply)
 {
 	// TODO: it currently just gets everything we have
+	if (fCursorBuffer != NULL || fAppServerPort >= 0)
+		_ReleaseInput(&message);
+
 	area_id area;
 	if (message.FindInt32("cursor area", &area) == B_OK) {
 		// try to clone the area
@@ -487,6 +490,7 @@ InputServer::_ReleaseInput(BMessage* /*message*/)
 	}
 
 	delete_port(fAppServerPort);
+	fAppServerPort = -1;
 }
 
 
@@ -1101,6 +1105,9 @@ InputServer::HandleGetSetMouseMap(BMessage* message, BMessage* reply)
 	mouse_map *map;
 	ssize_t size;
 	if (message->FindData("mousemap", B_RAW_TYPE, (const void**)&map, &size) == B_OK) {
+		if (size < (ssize_t)sizeof(mouse_map))
+			return B_BAD_VALUE;
+
 		if (settings == NULL) {
 			BList allSettings;
 			_RunningMiceSettings(allSettings);
@@ -1340,8 +1347,10 @@ InputServer::SetNextMethod(bool direction)
 	if (index >= gInputMethodList.CountItems())
 		index = -1;
 
-	if (index == oldIndex)
+	if (index == oldIndex) {
+		gInputMethodListLocker.Unlock();
 		return B_BAD_INDEX;
+	}
 
 	BInputServerMethod *method = &gKeymapMethod;
 

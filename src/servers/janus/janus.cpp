@@ -2086,30 +2086,14 @@ init_launch_daemon_port()
 }
 
 
-// A mount_server left over from the last login still holds that login's
-// dead registrar. The unit owns it: restart it through systemd, a clean
-// SIGTERM exit would not trigger Restart=on-failure.
+// mount_server attaches to the login's registrar roster, so it is brought up
+// again whenever a registrar registers: a survivor of the last login holds a
+// dead roster, and one that died with the session leaves the unit marked
+// active. The unit owns it, restart it through systemd: a clean SIGTERM exit
+// would not trigger Restart=on-failure.
 static void
 drop_stale_mount_server()
 {
-	const char* signature = NULL;
-	for (int i = 0; kKnownServers[i].name != NULL; i++) {
-		if (strcmp(kKnownServers[i].name, "mount_server") == 0) {
-			signature = kKnownServers[i].signature;
-			break;
-		}
-	}
-	if (signature == NULL)
-		return;
-
-	sAppsLock.Lock();
-	int idx = find_app_by_sig(signature);
-	pid_t old = (idx >= 0) ? sApps[idx].pid : -1;
-	sAppsLock.Unlock();
-
-	if (old <= 0)
-		return;
-
 	pid_t pid = fork();
 	if (pid == 0) {
 		execlp("systemctl", "systemctl", "restart", "--no-block",

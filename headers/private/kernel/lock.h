@@ -12,7 +12,6 @@
 
 #include <OS.h>
 
-#include <arch/atomic.h>
 #include <debug.h>
 
 

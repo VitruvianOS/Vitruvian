@@ -10,7 +10,7 @@
 #include "APMDriverInterface.h"
 
 #ifndef __VOS__
-#include <arch/x86/apm_defs.h>
+#include <apm_defs.h>
 #include <generic_syscall_defs.h>
 #include <syscalls.h>
 #endif

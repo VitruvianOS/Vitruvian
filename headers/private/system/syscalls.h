@@ -7,7 +7,6 @@
 #define _SYSTEM_SYSCALLS_H
 
 
-#include <arch_config.h>
 #include <DiskDeviceDefs.h>
 //#include <elf_private.h>
 #include <image.h>
@@ -495,29 +494,6 @@ extern status_t		_kern_system_profiler_next_buffer(size_t bytesRead,
 extern status_t		_kern_system_profiler_stop();
 extern status_t		_kern_system_profiler_recorded(
 						struct system_profiler_parameters* parameters);
-
-/* atomic_* ops (needed for CPUs that don't support them directly) */
-#ifdef ATOMIC_FUNCS_ARE_SYSCALLS
-extern void		_kern_atomic_set(int32 *value, int32 newValue);
-extern int32		_kern_atomic_get_and_set(int32 *value, int32 newValue);
-extern int32		_kern_atomic_test_and_set(int32 *value, int32 newValue,
-						int32 testAgainst);
-extern int32		_kern_atomic_add(int32 *value, int32 addValue);
-extern int32		_kern_atomic_and(int32 *value, int32 andValue);
-extern int32		_kern_atomic_or(int32 *value, int32 orValue);
-extern int32		_kern_atomic_get(int32 *value);
-#endif	// ATOMIC_FUNCS_ARE_SYSCALLS
-
-#ifdef ATOMIC64_FUNCS_ARE_SYSCALLS
-extern void		_kern_atomic_set64(int64 *value, int64 newValue);
-extern int64		_kern_atomic_get_and_set64(int64 *value, int64 newValue);
-extern int64		_kern_atomic_test_and_set64(int64 *value, int64 newValue,
-						int64 testAgainst);
-extern int64		_kern_atomic_add64(int64 *value, int64 addValue);
-extern int64		_kern_atomic_and64(int64 *value, int64 andValue);
-extern int64		_kern_atomic_or64(int64 *value, int64 orValue);
-extern int64		_kern_atomic_get64(int64 *value);
-#endif	// ATOMIC64_FUNCS_ARE_SYSCALLS
 
 /* System informations */
 extern status_t		_kern_get_system_info(system_info* info);

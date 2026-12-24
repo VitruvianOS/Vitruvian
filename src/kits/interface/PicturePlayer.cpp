@@ -1523,8 +1523,9 @@ PicturePlayer::_Play(PicturePlayerCallbacks& callbacks,
 				if (!reader.Get(transformValues, 6))
 					break;
 
-				BAffineTransform transform;
-				memcpy(&transform.sx, transformValues, 6 * sizeof(double));
+				BAffineTransform transform(transformValues[0], transformValues[1],
+					transformValues[2], transformValues[3], transformValues[4],
+					transformValues[5]);
 				callbacks.SetTransform(transform);
 				break;
 			}

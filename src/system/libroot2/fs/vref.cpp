@@ -32,7 +32,7 @@ create_vref(int fd, vref_key* outKey)
 		return B_BAD_VALUE;
 
 	int nexus = BKernelPrivate::Team::GetVRefDescriptor(nullptr);
-	if (nexus < 0)
+	if (unlikely(nexus < 0))
 		return B_ERROR;
 
 	struct nexus_vref_create req = { fd, 0, 0 };
@@ -52,7 +52,7 @@ acquire_vref(vref_id id, vref_key* outKey)
 		return B_BAD_VALUE;
 
 	int nexus = BKernelPrivate::Team::GetVRefDescriptor(nullptr);
-	if (nexus < 0)
+	if (unlikely(nexus < 0))
 		return B_ERROR;
 
 	struct nexus_vref_op req = { id, 0 };
@@ -74,7 +74,7 @@ open_vref(vref_id id, vref_key key)
 		return B_BAD_VALUE;
 
 	int nexus = BKernelPrivate::Team::GetVRefDescriptor(nullptr);
-	if (nexus < 0)
+	if (unlikely(nexus < 0))
 		return B_ERROR;
 
 	struct nexus_vref_open req = { id, key, 0, -1 };
@@ -94,7 +94,7 @@ open_vref_path(vref_id id, vref_key key)
 		return B_BAD_VALUE;
 
 	int nexus = BKernelPrivate::Team::GetVRefDescriptor(nullptr);
-	if (nexus < 0)
+	if (unlikely(nexus < 0))
 		return B_ERROR;
 
 	struct nexus_vref_open req = { id, key, NEXUS_VREF_OPEN_PATH, -1 };
@@ -112,7 +112,7 @@ release_vref(vref_id id, vref_key key)
 		return B_BAD_VALUE;
 
 	int nexus = BKernelPrivate::Team::GetVRefDescriptor(nullptr);
-	if (nexus < 0)
+	if (unlikely(nexus < 0))
 		return B_ERROR;
 
 	struct nexus_vref_op req = { id, key };
@@ -130,7 +130,7 @@ get_vref_dev()
 
 	dev_t vrefDev = -1;
 	int nexus = BKernelPrivate::Team::GetVRefDescriptor(&vrefDev);
-	if (nexus < 0)
+	if (unlikely(nexus < 0))
 		return B_INVALID_DEV;
 
 	sCachedVRefDev = vrefDev;

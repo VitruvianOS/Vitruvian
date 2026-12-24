@@ -20,7 +20,7 @@ _kern_ns_create(nexus_ns_token* token, uint32* parent)
 		return B_BAD_VALUE;
 
 	int nexus = BKernelPrivate::Team::GetNexusDescriptor();
-	if (nexus < 0)
+	if (unlikely(nexus < 0))
 		return B_ERROR;
 
 	struct nexus_ns_create exchange;
@@ -45,7 +45,7 @@ _kern_ns_join(const nexus_ns_token* token)
 		return B_BAD_VALUE;
 
 	int nexus = BKernelPrivate::Team::GetNexusDescriptor();
-	if (nexus < 0)
+	if (unlikely(nexus < 0))
 		return B_ERROR;
 
 	struct nexus_ns_join exchange;
@@ -65,7 +65,7 @@ _kern_ns_team_info(team_id team, nexus_ns_info* info)
 		return B_BAD_VALUE;
 
 	int nexus = BKernelPrivate::Team::GetNexusDescriptor();
-	if (nexus < 0)
+	if (unlikely(nexus < 0))
 		return B_ERROR;
 
 	struct nexus_ns_team_info2 exchange;
@@ -93,7 +93,7 @@ _kern_port_set_visible(port_id port, uint32 depth)
 		return B_BAD_PORT_ID;
 
 	int nexus = BKernelPrivate::Team::GetNexusDescriptor();
-	if (nexus < 0)
+	if (unlikely(nexus < 0))
 		return B_BAD_PORT_ID;
 
 	struct nexus_port_set_visible exchange;

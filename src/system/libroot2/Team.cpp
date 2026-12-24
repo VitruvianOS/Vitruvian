@@ -51,8 +51,8 @@ namespace BKernelPrivate {
 
 static pthread_once_t gTeamOnce = PTHREAD_ONCE_INIT;
 
-static int gNexus = -1;
-static int gNexusArea = -1;
+int gNexus = -1;
+int gNexusArea = -1;
 static int gNexusNodeMonitor = -1;
 static struct udev* gUdev = NULL;
 static pthread_mutex_t gDevicesLock = PTHREAD_MUTEX_INITIALIZER;
@@ -153,7 +153,7 @@ loaded_pid_is_detached(pid_t pid)
 }
 
 
-static void
+void
 OpenNexusDevices()
 {
 	pthread_mutex_lock(&gDevicesLock);
@@ -296,26 +296,6 @@ Team::InitTeam()
 			exit(-1);
 		}
 	}
-}
-
-
-int
-Team::GetNexusDescriptor()
-{
-	if (gNexus == -1)
-		OpenNexusDevices();
-
-	return gNexus;
-}
-
-
-int
-Team::GetAreaDescriptor()
-{
-	if (gNexusArea == -1)
-		OpenNexusDevices();
-
-	return gNexusArea;
 }
 
 

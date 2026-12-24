@@ -185,7 +185,7 @@ create_area(const char* name, void** startAddr, uint32 addrSpec,
 		return B_BAD_VALUE;
 
 	int nexus = BKernelPrivate::Team::GetAreaDescriptor();
-	if (nexus < 0)
+	if (unlikely(nexus < 0))
 		return B_ERROR;
 
 	// A page size other than B_PAGE_SIZE is not reported.
@@ -254,13 +254,13 @@ _kern_create_gbm_area(const char* name, void** startAddr, uint32 addrSpec,
 		return B_BAD_VALUE;
 
 	int nexus = BKernelPrivate::Team::GetAreaDescriptor();
-	if (nexus < 0)
+	if (unlikely(nexus < 0))
 		return B_ERROR;
 
 	// The area closes its descriptor when it is deleted; keep the
 	// caller's ownership untouched.
 	int areaFd = dup(fd);
-	if (areaFd < 0)
+	if (unlikely(areaFd < 0))
 		return B_NO_MEMORY;
 	FileDescriptorCloser areaFdCloser(areaFd);
 
@@ -334,7 +334,7 @@ clone_area(const char* name, void** destAddr, uint32 addrSpec,
 		return B_BAD_VALUE;
 
 	int nexus = BKernelPrivate::Team::GetAreaDescriptor();
-	if (nexus < 0)
+	if (unlikely(nexus < 0))
 		return B_ERROR;
 
 	struct nexus_area_clone clone = {
@@ -434,7 +434,7 @@ delete_area(area_id id)
 	}
 
 	int nexus = BKernelPrivate::Team::GetAreaDescriptor();
-	if (nexus < 0)
+	if (unlikely(nexus < 0))
 		return B_ERROR;
 
 	struct nexus_area_delete del = { .area = id, .ret = B_OK };
@@ -842,7 +842,7 @@ _kern_transfer_area(area_id id, void** _address, uint32 addressSpec,
 		return B_BAD_VALUE;
 
 	int nexus = BKernelPrivate::Team::GetAreaDescriptor();
-	if (nexus < 0)
+	if (unlikely(nexus < 0))
 		return B_ERROR;
 
 	struct nexus_area_transfer tr = {

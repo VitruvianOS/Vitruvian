@@ -146,7 +146,7 @@ convert_data_to_bits(pcx_header &header, StreamBuffer &source,
 			return B_IO_ERROR;
 	} else {
 		TRACE("palette reading %p palette\n", palette);
-		memcpy(palette, &header.paletteInfo, 48);
+		memcpy(palette, header.colormap, 48);
 	}
 
 	uint8 alpha = 255;

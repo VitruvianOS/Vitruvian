@@ -14,9 +14,13 @@
 #include "SenderCheck.h"
 
 #include <Message.h>
+#include <StorageDefs.h>
 #include <RegistrarDefs.h>
 
+#include <string.h>
+
 #include <map>
+#include <new>
 #include <string>
 
 
@@ -29,6 +33,9 @@ using namespace BPrivate;
 	\class ClipboardHandler
 	\brief Handles all clipboard related requests.
 */
+
+static const ssize_t kMaxClipboardSize = 16 * 1024 * 1024;
+
 
 struct ClipboardHandler::ClipboardMap : map<string, Clipboard*> {};
 
@@ -172,7 +179,11 @@ ClipboardHandler::MessageReceived(BMessage *message)
 			if (message->FindString("name", &name) == B_OK
 				&& message->FindMessenger("data source", &source) == B_OK
 				&& message->FindMessage("data", &data) == B_OK) {
-				Clipboard *clipboard = _GetClipboard(name);
+				Clipboard *clipboard = NULL;
+				if (data.FlattenedSize() > kMaxClipboardSize)
+					result = B_NO_MEMORY;
+				else
+					clipboard = _GetClipboard(name);
 				if (clipboard) {
 					int32 localCount;
 					bool failIfChanged;
@@ -216,12 +227,17 @@ ClipboardHandler::_GetClipboard(const char *name) const
 	if (!name)
 		name = "system";
 
+	if (strlen(name) >= B_FILE_NAME_LENGTH)
+		return NULL;
+
 	Clipboard *clipboard = NULL;
 	ClipboardMap::iterator it = fClipboards->find(name);
 	if (it != fClipboards->end()) {
 		clipboard = it->second;
 	} else {
-		clipboard = new Clipboard(name);
+		clipboard = new(std::nothrow) Clipboard(name);
+		if (clipboard == NULL)
+			return NULL;
 		(*fClipboards)[name] = clipboard;
 	}
 

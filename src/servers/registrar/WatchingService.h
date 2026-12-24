@@ -37,6 +37,8 @@ class WatcherFilter;
 class WatchingService {
 public:
 	WatchingService();
+
+	void SetMaxWatchers(int32 max)	{ fMaxWatchers = max; }
 	virtual ~WatchingService();
 
 	bool AddWatcher(Watcher *watcher);
@@ -51,6 +53,7 @@ private:
 
 private:
 	watcher_map	fWatchers;
+	int32		fMaxWatchers;
 };
 
 #endif	// WATCHING_SERVICE_H

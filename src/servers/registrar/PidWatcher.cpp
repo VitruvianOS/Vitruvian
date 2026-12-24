@@ -188,7 +188,7 @@ PidWatcher::_DeliverDeath(team_id team) const
 	BMessage message(B_SYSTEM_OBJECT_UPDATE);
 	message.AddInt32("opcode", B_TEAM_DELETED);
 	message.AddInt32("team", team);
-	fTarget.SendMessage(&message);
+	fTarget.SendMessage(&message, (BHandler*)NULL, 1000000);
 }
 
 

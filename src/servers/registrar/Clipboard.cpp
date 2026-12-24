@@ -20,6 +20,7 @@ Clipboard::Clipboard(const char *name)
 	  fCount(0),
 	  fWatchingService()
 {
+	fWatchingService.SetMaxWatchers(256);
 }
 
 // destructor

@@ -52,6 +52,7 @@ private:
 	friend class RunnerEvent;
 
 private:
+	bool _IsOwner(RunnerInfo *info, BMessage *request) const;
 	bool _AddInfo(RunnerInfo *info);
 	bool _RemoveInfo(RunnerInfo *info);
 	RunnerInfo *_RemoveInfo(int32 index);

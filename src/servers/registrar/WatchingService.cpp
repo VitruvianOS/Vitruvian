@@ -64,7 +64,8 @@ using namespace std;
 	The list of watchers is initially empty.
 */
 WatchingService::WatchingService()
-	: fWatchers()
+	: fWatchers(),
+	  fMaxWatchers(4096)
 {
 }
 
@@ -103,6 +104,10 @@ WatchingService::AddWatcher(Watcher *watcher)
 	bool result = (watcher);
 	if (result) {
 		RemoveWatcher(watcher->Target(), true);
+		if ((int32)fWatchers.size() >= fMaxWatchers) {
+			delete watcher;
+			return false;
+		}
 		fWatchers[watcher->Target()] = watcher;
 	}
 	return result;

@@ -22,6 +22,7 @@
 #include "EventQueue.h"
 #include "MessageDeliverer.h"
 #include "MessageRunnerManager.h"
+#include "SenderCheck.h"
 
 using std::max;
 using std::nothrow;
@@ -66,6 +67,7 @@ using namespace BPrivate;
 
 //! The minimal time interval for message runners (1 us).
 static const bigtime_t kMinimalTimeInterval = 1LL;
+static const int32 kMaxRunnersPerOwner = 1024;
 
 
 static bigtime_t
@@ -132,6 +134,7 @@ struct MessageRunnerManager::RunnerInfo {
 	RunnerInfo(team_id team, int32 token, BMessenger target, BMessage *message,
 			   bigtime_t interval, int32 count, BMessenger replyTarget)
 		: team(team),
+		  owner((uid_t)-1),
 		  token(token),
 		  target(target),
 		  message(message),
@@ -189,6 +192,7 @@ struct MessageRunnerManager::RunnerInfo {
 	}
 
 	team_id		team;			//!< The team owning the message runner.
+	uid_t		owner;			//!< The user owning the message runner.
 	int32		token;			/*!< The unique token associated with the
 									 message runner. */
 	BMessenger	target;			//!< The target the message shall be sent to.
@@ -259,6 +263,7 @@ MessageRunnerManager::HandleRegisterRunner(BMessage *request)
 	bigtime_t interval;
 	int32 count;
 	BMessenger replyTarget;
+	uid_t sender = request->SenderUid();
 	if (error == B_OK && message == NULL)
 		error = B_NO_MEMORY;
 	if (error == B_OK && request->FindInt32("team", &team) != B_OK)
@@ -280,6 +285,17 @@ MessageRunnerManager::HandleRegisterRunner(BMessage *request)
 	if (error == B_OK && count == 0)
 		error = B_BAD_VALUE;
 
+	// cap the number of runners per owner
+	if (error == B_OK) {
+		int32 owned = 0;
+		for (int32 i = 0; RunnerInfo *other = _InfoAt(i); i++) {
+			if (other->owner == sender)
+				owned++;
+		}
+		if (owned >= kMaxRunnersPerOwner)
+			error = B_NO_MEMORY;
+	}
+
 	// add a new runner info
 	RunnerInfo *info = NULL;
 	if (error == B_OK) {
@@ -287,9 +303,14 @@ MessageRunnerManager::HandleRegisterRunner(BMessage *request)
 		info = new(nothrow) RunnerInfo(team, _NextToken(), target, message,
 									   interval, count, replyTarget);
 		if (info) {
+			info->owner = sender;
 			info->time = system_time();
-			if (!_AddInfo(info))
+			if (!_AddInfo(info)) {
+				delete info;
+				info = NULL;
+				message = NULL;
 				error = B_NO_MEMORY;
+			}
 		} else
 			error = B_NO_MEMORY;
 	}
@@ -309,10 +330,11 @@ MessageRunnerManager::HandleRegisterRunner(BMessage *request)
 	// cleanup on error
 	if (error != B_OK) {
 		if (info) {
+			// the info owns the message and the event
 			_RemoveInfo(info);
 			delete info;
-		}
-		delete message;
+		} else
+			delete message;
 	}
 
 	// reply to the request
@@ -346,7 +368,10 @@ MessageRunnerManager::HandleUnregisterRunner(BMessage *request)
 		error = B_BAD_VALUE;
 	// find and delete the runner info
 	if (error == B_OK) {
-		if (RunnerInfo *info = _InfoForToken(token))
+		RunnerInfo *info = _InfoForToken(token);
+		if (info && !_IsOwner(info, request))
+			error = B_NOT_ALLOWED;
+		else if (info)
 			_DeleteInfo(info, false);
 		else
 			error = B_BAD_VALUE;
@@ -401,7 +426,8 @@ MessageRunnerManager::HandleSetRunnerParams(BMessage *request)
 			//	the runner's parameters at this point, it would still be nice
 			//	to allow this.)
 			error = B_BAD_VALUE;
-		}
+		} else if (!_IsOwner(info, request))
+			error = B_NOT_ALLOWED;
 	}
 
 	// set the new values
@@ -465,6 +491,8 @@ MessageRunnerManager::HandleGetRunnerInfo(BMessage *request)
 		info = _InfoForToken(token);
 		if (!info)
 			error = B_BAD_VALUE;
+		else if (!_IsOwner(info, request))
+			error = B_NOT_ALLOWED;
 	}
 	// reply to the request
 	if (error == B_OK) {
@@ -498,6 +526,19 @@ void
 MessageRunnerManager::Unlock()
 {
 	fLock.Unlock();
+}
+
+// _IsOwner
+/*!	\brief Tells whether the sender of a request may act on a runner.
+
+	Root and the runner's owner are allowed; messages that never crossed a
+	port are internal.
+*/
+bool
+MessageRunnerManager::_IsOwner(RunnerInfo *info, BMessage *request) const
+{
+	uid_t sender = request->SenderUid();
+	return sender == (uid_t)-1 || sender == 0 || sender == info->owner;
 }
 
 // _AddInfo

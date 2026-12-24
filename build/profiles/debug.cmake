@@ -98,8 +98,25 @@ set(TEST_ADDONS
 	libexampletest
 )
 
-ImageInclude("/system/tests" ${TEST_BINARIES} ${TEST_VOS_BINARIES} ${TEST_KERNEL_BINARIES} ${TEST_LIBROOT_BINARIES} cppunit)
-ImageInclude("/system/tests/interface" ${TEST_GUI_BINARIES})
-ImageInclude("/system/tests/lib" ${TEST_ADDONS})
+# Only the targets that were built are shipped, so a build without the
+# legacy tests drops them from the image.
+function(_built_targets out)
+	set(_found)
+	foreach(_t ${ARGN})
+		if(TARGET ${_t})
+			list(APPEND _found ${_t})
+		endif()
+	endforeach()
+	set(${out} ${_found} PARENT_SCOPE)
+endfunction()
+
+_built_targets(_tests ${TEST_BINARIES} ${TEST_VOS_BINARIES} ${TEST_KERNEL_BINARIES} ${TEST_LIBROOT_BINARIES} cppunit)
+_built_targets(_gui_tests ${TEST_GUI_BINARIES})
+_built_targets(_test_addons ${TEST_ADDONS})
+ImageInclude("/system/tests" ${_tests})
+ImageInclude("/system/tests/interface" ${_gui_tests})
+ImageInclude("/system/tests/lib" ${_test_addons})
 ImageIncludeFile("src/tests/runsuite.sh" "/system/tests")
-ImageIncludeDir("src/tests/kits/storage/resources" "/system/tests")
+if(BUILD_OLD_TESTS)
+	ImageIncludeDir("src/tests/kits/storage/resources" "/system/tests")
+endif()

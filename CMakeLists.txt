@@ -42,6 +42,7 @@ else()
 endif()
 
 option(BUILD_TESTS "Build the unit tests" ${_build_tests_default})
+option(BUILD_OLD_TESTS "Build the legacy cppunit tests" OFF)
 
 if(BUILD_TESTS)
 	enable_testing()

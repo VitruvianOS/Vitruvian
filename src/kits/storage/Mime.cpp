@@ -339,16 +339,15 @@ get_device_icon(const char* device, uint8** _data, size_t* _size,
 		// string alone instead of failing outright.
 		return get_linux_stock_disk_icon(device, _data, _size, _type);
 	}
+	FileDescriptorCloser fdCloser(fd);
 
 	// Try to get the icon by name first
 
 	char name[B_FILE_NAME_LENGTH];
 	if (ioctl(fd, B_GET_ICON_NAME, name, sizeof(name)) >= 0) {
 		status_t status = get_named_icon(name, _data, _size, _type);
-		if (status == B_OK) {
-			close(fd);
+		if (status == B_OK)
 			return B_OK;
-		}
 	}
 
 	// Getting the named icon failed, try vector icon next
@@ -388,7 +387,6 @@ get_device_icon(const char* device, uint8** _data, size_t* _size,
 	}
 
 	// TODO: also support getting the old icon?
-	close(fd);
 
 	if (status != B_OK) {
 		// A real device node, but no Haiku disk driver behind it to

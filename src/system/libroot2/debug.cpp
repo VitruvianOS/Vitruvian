@@ -171,7 +171,7 @@ OpenTerminal()
 		const char* home = getenv("HOME");
 		if (home == NULL || !FindInPath("less", lessPath, sizeof(lessPath)))
 			return;
-		char dir[4096];
+		char dir[3072];
 		snprintf(dir, sizeof(dir), "%s/config", home);
 		mkdir(dir, 0755);
 		snprintf(dir, sizeof(dir), "%s/config/logs", home);
@@ -204,11 +204,13 @@ OpenTerminal()
 		_exit(1);
 	static const char kNotice[] = "gdb is not installed; install it to "
 		"debug crashes interactively.\n";
-	write(fd, kNotice, sizeof(kNotice) - 1);
+	ssize_t written = write(fd, kNotice, sizeof(kNotice) - 1);
+	(void)written;
 	char header[300];
 	int length = snprintf(header, sizeof(header), "%s (pid %s) crashed\n",
 		name, pidString);
-	write(fd, header, length);
+	written = write(fd, header, length);
+	(void)written;
 	fflush(stderr);
 	dup2(fd, STDERR_FILENO);
 	close(fd);

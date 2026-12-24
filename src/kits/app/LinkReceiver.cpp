@@ -64,7 +64,7 @@ LinkReceiver::LinkReceiver(port_id port)
 	fRecvBufferSize(0), fDataSize(0),
 	fReplySize(0), fReadError(B_OK),
 	fCapAware(true), fReceivedCaps(NULL), fReceivedCapCount(0),
-	fReceivedCapCapacity(0)
+	fReceivedCapCapacity(0), fSenderUid((uid_t)-1), fSenderTeam(-1)
 {
 }
 
@@ -304,6 +304,9 @@ LinkReceiver::ReadFromPort(bigtime_t timeout)
 	int32 code;
 	ssize_t bytesRead;
 
+	fSenderUid = (uid_t)-1;
+	fSenderTeam = -1;
+
 	STRACE(("info: LinkReceiver reading port %ld.\n", fReceivePort));
 	while (true) {
 		if (fCapAware) {
@@ -320,8 +323,17 @@ LinkReceiver::ReadFromPort(bigtime_t timeout)
 			for (;;) {
 				bufSz = fRecvBufferSize;
 				capCount = capsCapacity;
-				bytesRead = read_port_with_caps(fReceivePort, &code,
-					fRecvBuffer, &bufSz, caps, &capCount, flags, to);
+				port_message_info senderInfo;
+				memset(&senderInfo, 0, sizeof(senderInfo));
+				senderInfo.sender = (uid_t)-1;
+				senderInfo.sender_team = -1;
+				bytesRead = read_port_with_caps_etc(fReceivePort, &code,
+					fRecvBuffer, &bufSz, caps, &capCount, flags, to,
+					&senderInfo);
+				if (bytesRead >= 0) {
+					fSenderUid = senderInfo.sender;
+					fSenderTeam = senderInfo.sender_team;
+				}
 				if (bytesRead == B_INTERRUPTED)
 					continue;
 				if (bytesRead != B_BUFFER_OVERFLOW)

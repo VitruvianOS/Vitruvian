@@ -6,6 +6,8 @@
 
 #include "KeyStoreServer.h"
 
+#include <sys/stat.h>
+
 #include "AppAccessRequestWindow.h"
 #include "KeyRequestWindow.h"
 #include "Keyring.h"
@@ -84,6 +86,7 @@ KeyStoreServer::KeyStoreServer()
 
 	fKeyStoreFile.SetTo(path.Path(), B_READ_WRITE
 		| (settingsDir.Contains(path.Path()) ? 0 : B_CREATE_FILE));
+	chmod(path.Path(), S_IRUSR | S_IWUSR);
 
 	_ReadKeyStoreDatabase();
 
@@ -139,10 +142,17 @@ KeyStoreServer::MessageReceived(BMessage* message)
 		case KEY_STORE_REMOVE_KEYRING_FROM_MASTER:
 		case KEY_STORE_GET_NEXT_APPLICATION:
 		case KEY_STORE_REMOVE_APPLICATION:
+		case KEY_STORE_ADD_KEYRING:
+		case KEY_STORE_REMOVE_KEYRING:
+		case KEY_STORE_GET_NEXT_KEYRING:
 		{
 			BString keyringName;
 			if (message->FindString("keyring", &keyringName) != B_OK)
 				keyringName = "";
+			if (message->what == KEY_STORE_ADD_KEYRING
+				|| message->what == KEY_STORE_GET_NEXT_KEYRING) {
+				keyringName = "";
+			}
 
 			keyring = _FindKeyring(keyringName);
 			if (keyring == NULL) {
@@ -164,13 +174,16 @@ KeyStoreServer::MessageReceived(BMessage* message)
 				case KEY_STORE_REMOVE_APPLICATION:
 				{
 					// These need keyring access to do anything.
+					status_t unlockResult = B_OK;
 					while (!keyring->IsUnlocked()) {
-						status_t unlockResult = _UnlockKeyring(*keyring);
-						if (unlockResult != B_OK) {
-							result = unlockResult;
-							message->what = 0;
+						unlockResult = _UnlockKeyring(*keyring);
+						if (unlockResult != B_OK)
 							break;
-						}
+					}
+					if (unlockResult != B_OK) {
+						result = unlockResult;
+						message->what = 0;
+						break;
 					}
 
 					status_t validateResult = _ValidateAppAccess(*keyring,
@@ -178,7 +191,26 @@ KeyStoreServer::MessageReceived(BMessage* message)
 					if (validateResult != B_OK) {
 						result = validateResult;
 						message->what = 0;
-						break;
+					}
+
+					break;
+				}
+
+				default:
+				{
+					// Management commands are granted on the master keyring.
+					status_t unlockResult = B_OK;
+					while (!fMasterKeyring->IsUnlocked()) {
+						unlockResult = _UnlockKeyring(*fMasterKeyring);
+						if (unlockResult != B_OK)
+							break;
+					}
+					status_t validateResult = unlockResult != B_OK
+						? unlockResult : _ValidateAppAccess(*fMasterKeyring,
+							callingAppInfo, accessFlags);
+					if (validateResult != B_OK) {
+						result = validateResult;
+						message->what = 0;
 					}
 
 					break;

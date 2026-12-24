@@ -42,11 +42,37 @@ ETC="${VOS_NVIDIA_ENABLE_ETC:-/etc}"
 HOOK_SRC="${VOS_NVIDIA_HOOK_SRC:-/usr/libexec/vos-nvidia-dkms-hook}"
 [ -x "$DECIDE" ] || die "missing $DECIDE"
 
+# Debian's modprobe.d/nvidia.conf is a symlink (glx-alternatives) to
+# /etc/nvidia/current/nvidia-modprobe.conf, a package conffile that maps
+# nvidia-drm to the dkms module names and carries the PCI aliases. Earlier
+# versions of this script wrote their two lines through that symlink and
+# replaced the file, after which nothing loads the driver. When the file
+# still holds exactly what they wrote, take it out of the way and let dpkg
+# put the packaged one back (--force-confmiss: a plain reinstall keeps a
+# modified conffile when the package's own copy did not change).
+_old_conf="$(printf 'options nvidia-drm modeset=1\nblacklist nouveau\n')"
+_restore_packaged_modprobe() {
+	[ -L "$ETC/modprobe.d/nvidia.conf" ] || return 0
+	[ "$(cat "$ETC/modprobe.d/nvidia.conf" 2>/dev/null || true)" = "$_old_conf" ] || return 0
+	_target="$(readlink -f "$ETC/modprobe.d/nvidia.conf")"
+	mv "$_target" "$_target.vos-clobbered"
+	if apt-get install --reinstall -y -o Dpkg::Options::=--force-confmiss nvidia-kernel-support; then
+		rm -f "$_target.vos-clobbered"
+	else
+		mv "$_target.vos-clobbered" "$_target"
+		die "could not restore $_target from the nvidia-kernel-support package"
+	fi
+}
+
 # Packages go first so a failed removal leaves the lane consistently enabled.
 if [ "$DISABLE" -eq 1 ]; then
 	apt-get remove --purge -y $("$DECIDE" print-packages)
-	rm -f "$ETC/modprobe.d/nvidia.conf" "$ETC/kernel/postinst.d/vos-nvidia-dkms" \
+	rm -f "$ETC/modprobe.d/vos-nvidia.conf" "$ETC/kernel/postinst.d/vos-nvidia-dkms" \
 		"$ETC/apt/apt.conf.d/90vos-nvidia-dkms" "$ETC/vos/nvidia.conf"
+	# Older versions wrote modprobe.d/nvidia.conf. On Debian that name is a
+	# symlink owned by glx-alternatives, so only a plain file is ours to remove.
+	[ -L "$ETC/modprobe.d/nvidia.conf" ] || rm -f "$ETC/modprobe.d/nvidia.conf"
+	_restore_packaged_modprobe
 	update-initramfs -u
 	update-grub
 	echo "NVIDIA proprietary lane disabled. Reboot to load the open driver."
@@ -96,7 +122,11 @@ IGNORE_PREEMPT_RT_PRESENCE=1 dkms autoinstall -k "$(uname -r)"
 # The KMS drop lands only after the install and the dkms build succeeded:
 # with set -e an earlier write would blacklist nouveau on a failed install.
 mkdir -p "$ETC/modprobe.d" "$ETC/vos"
-printf 'options nvidia-drm modeset=1\nblacklist nouveau\n' > "$ETC/modprobe.d/nvidia.conf"
+
+# The options go into a file of our own: writing them to modprobe.d/nvidia.conf
+# would go through the Debian symlink (see _restore_packaged_modprobe above).
+_restore_packaged_modprobe
+printf 'options nvidia-drm modeset=1\nblacklist nouveau\n' > "$ETC/modprobe.d/vos-nvidia.conf"
 
 mkdir -p "$ETC/kernel/postinst.d"
 install -m 755 "$HOOK_SRC" "$ETC/kernel/postinst.d/vos-nvidia-dkms"

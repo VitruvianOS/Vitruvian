@@ -626,8 +626,9 @@ private:
 			void*				fVrefTickets;
 
 			uid_t				fSenderUid;
+			team_id				fSenderTeam;
 
-			uint32				fReserved[5];
+			uint32				fReserved[4];
 
 			enum				{ sNumReplyPorts = 3 };
 	static	port_id				sReplyPorts[sNumReplyPorts];

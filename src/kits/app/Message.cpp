@@ -775,6 +775,7 @@ BMessage::_InitCommon(bool initHeader)
 	fArchivingPointer = NULL;
 	fVrefTickets = NULL;
 	fSenderUid = (uid_t)-1;
+	fSenderTeam = -1;
 
 	if (initHeader)
 		return _InitHeader();

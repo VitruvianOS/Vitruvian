@@ -1212,8 +1212,10 @@ BLooper::ReadMessageFromPort(bigtime_t timeout)
 		&& BMessage::Private::IsFlatMessageComplete(buffer, actualBytes)) {
 		message = ConvertToMessage(buffer, msgCode);
 	}
-	if (message != NULL)
+	if (message != NULL) {
 		BMessage::Private(message).SetSenderUid(senderInfo.sender);
+		BMessage::Private(message).SetSenderTeam(senderInfo.sender_team);
+	}
 
 	if (actualCaps > 0) {
 		if (message != NULL) {

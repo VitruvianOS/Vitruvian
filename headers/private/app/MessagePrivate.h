@@ -169,6 +169,18 @@ class BMessage::Private {
 		}
 
 		void
+		SetSenderTeam(team_id team)
+		{
+			fMessage->fSenderTeam = team;
+		}
+
+		team_id
+		SenderTeam() const
+		{
+			return fMessage->fSenderTeam;
+		}
+
+		void
 		SetWasDropped(bool wasDropped)
 		{
 			if (wasDropped)

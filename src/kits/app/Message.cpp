@@ -592,11 +592,14 @@ BMessage::operator=(const BMessage& other)
 
 	_Clear();
 
+	what = other.what;
+	if (other.fHeader == NULL) {
+		_InitHeader();
+		return *this;
+	}
+
 	fHeader = (message_header*)malloc(sizeof(message_header));
 	if (fHeader == NULL)
-		return *this;
-
-	if (other.fHeader == NULL)
 		return *this;
 
 	memcpy(fHeader, other.fHeader, sizeof(message_header));

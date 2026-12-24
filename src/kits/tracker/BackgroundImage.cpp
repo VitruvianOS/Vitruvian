@@ -417,14 +417,14 @@ BackgroundImage::Show(BackgroundImageInfo* info, BView* view)
 
 
 float
-BackgroundImage::BRectRatio(BRect rect)
+BackgroundImage::BRectRatio(BRect rect) const
 {
 	return rect.Width() / rect.Height();
 }
 
 
 float
-BackgroundImage::BRectHorizontalOverlap(BRect hostRect, BRect resizedRect)
+BackgroundImage::BRectHorizontalOverlap(BRect hostRect, BRect resizedRect) const
 {
 	return ((hostRect.Height() / resizedRect.Height() * resizedRect.Width())
 		- hostRect.Width()) / 2;
@@ -432,7 +432,7 @@ BackgroundImage::BRectHorizontalOverlap(BRect hostRect, BRect resizedRect)
 
 
 float
-BackgroundImage::BRectVerticalOverlap(BRect hostRect, BRect resizedRect)
+BackgroundImage::BRectVerticalOverlap(BRect hostRect, BRect resizedRect) const
 {
 	return ((hostRect.Width() / resizedRect.Width() * resizedRect.Height())
 		- hostRect.Height()) / 2;

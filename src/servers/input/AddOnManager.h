@@ -81,7 +81,7 @@ private:
 									BMessage* reply);
 			// Control code to every device add-on with a NULL cookie,
 			// for add-on level work such as the resume rescan.
-			void				_ControlDeviceAddOns(BMessage* message);
+			void				_ControlDeviceAddOns(BMessage* message) const;
 			status_t			_HandleSystemShuttingDown(BMessage* message,
 									BMessage* reply);
 			status_t			_HandleMethodReplicant(BMessage* message,
@@ -92,8 +92,8 @@ private:
 									const char* watchedPath,
 									const char* path);
 
-			void				_LoadReplicant();
-			void				_UnloadReplicant();
+			void				_LoadReplicant() const;
+			void				_UnloadReplicant() const;
 			int32				_GetReplicantAt(BMessenger target,
 									int32 index) const;
 			status_t			_GetReplicantName(BMessenger target,

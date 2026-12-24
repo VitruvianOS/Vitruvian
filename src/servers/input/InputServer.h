@@ -100,7 +100,7 @@ class _BMethodAddOn_ {
 		status_t SetIcon(const uchar* icon);
 		status_t SetMenu(const BMenu* menu, const BMessenger& messenger);
 		status_t MethodActivated(bool activate);
-		status_t AddMethod();
+		status_t AddMethod() const;
 		int32 Cookie() { return fCookie; }
 
 	private:
@@ -133,11 +133,11 @@ class InputServer : public BApplication {
 		status_t HandleGetSetMouseType(BMessage* message, BMessage* reply);
 		status_t HandleGetSetMouseAcceleration(BMessage* message, BMessage* reply);
 		status_t HandleGetSetKeyRepeatDelay(BMessage* message, BMessage* reply);
-		status_t HandleGetKeyInfo(BMessage* message, BMessage* reply);
-		status_t HandleGetModifiers(BMessage* message, BMessage* reply);
-		status_t HandleGetModifierKey(BMessage* message, BMessage* reply);
+		status_t HandleGetKeyInfo(BMessage* message, BMessage* reply) const;
+		status_t HandleGetModifiers(BMessage* message, BMessage* reply) const;
+		status_t HandleGetModifierKey(BMessage* message, BMessage* reply) const;
 		status_t HandleSetModifierKey(BMessage* message, BMessage* reply);
-		status_t HandleSetKeyboardLocks(BMessage* message, BMessage* reply);
+		status_t HandleSetKeyboardLocks(BMessage* message, BMessage* reply) const;
 		status_t HandleGetSetMouseSpeed(BMessage* message, BMessage* reply);
 		status_t HandleSetMousePosition(BMessage* message, BMessage* reply);
 		status_t HandleGetSetMouseMap(BMessage* message, BMessage* reply);
@@ -153,7 +153,7 @@ class InputServer : public BApplication {
 		void SetActiveMethod(BInputServerMethod* method);
 		const BMessenger* MethodReplicant();
 		void SetMethodReplicant(const BMessenger *replicant);
-		bool EventLoopRunning();
+		bool EventLoopRunning() const;
 
 		status_t GetDeviceInfo(const char* name, input_device_type *_type,
 					bool *_isRunning = NULL);
@@ -168,7 +168,7 @@ class InputServer : public BApplication {
 		status_t ControlDevices(const char *name, input_device_type type,
 					uint32 code, BMessage* message);
 
-		bool SafeMode();
+		bool SafeMode() const;
 
 		::AddOnManager* AddOnManager() { return fAddOnManager; }
 
@@ -189,7 +189,7 @@ class InputServer : public BApplication {
 
 		status_t _LoadKeymap();
 		status_t _LoadSystemKeymap();
-		status_t _SaveKeymap(bool isDefault = false);
+		status_t _SaveKeymap(bool isDefault = false) const;
 		void _InitKeyboardMouseStates();
 
 		MouseSettings* _RunningMouseSettings();
@@ -197,14 +197,14 @@ class InputServer : public BApplication {
 		void _DeviceStarted(InputDeviceListItem& item);
 		void _DeviceStopping(InputDeviceListItem& item);
 		MouseSettings* _GetSettingsForMouse(BString mouseName);
-		status_t _PostMouseControlMessage(int32 code, const BString& mouseName);
+		status_t _PostMouseControlMessage(int32 code, const BString& mouseName) const;
 
 		status_t _StartEventLoop();
 		void _EventLoop();
 		static status_t _EventLooper(void *arg);
 
 		void _UpdateMouseAndKeys(EventList& events);
-		bool _SanitizeEvents(EventList& events);
+		bool _SanitizeEvents(EventList& events) const;
 		bool _MethodizeEvents(EventList& events);
 		bool _FilterEvents(EventList& events);
 		void _DispatchEvents(EventList& events);

@@ -139,7 +139,7 @@ AptCacheAdapter::SetCancelFlag(volatile bool* flag)
 
 
 bool
-AptCacheAdapter::ListsLookEmpty()
+AptCacheAdapter::ListsLookEmpty() const
 {
 	BDirectory dir("/var/lib/apt/lists");
 	if (dir.InitCheck() != B_OK)
@@ -437,7 +437,7 @@ AptCacheAdapter::GetPackageContents(const char* name,
 
 
 status_t
-AptCacheAdapter::GetAptLog(BString* text)
+AptCacheAdapter::GetAptLog(BString* text) const
 {
 	if (text == NULL)
 		return B_BAD_VALUE;
@@ -540,7 +540,7 @@ AptCacheAdapter::_ReadLocalChangelog(const char* name, BString* out)
 
 
 void
-AptCacheAdapter::_TruncateChangelog(BString* text)
+AptCacheAdapter::_TruncateChangelog(BString* text) const
 {
 	if (text->Length() <= kMaxChangelogBytes)
 		return;

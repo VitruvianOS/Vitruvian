@@ -174,7 +174,7 @@ DiskDeviceJobGenerator::GenerateJobs()
 
 // _AddJob
 status_t
-DiskDeviceJobGenerator::_AddJob(DiskDeviceJob* job)
+DiskDeviceJobGenerator::_AddJob(DiskDeviceJob* job) const
 {
 	if (!job)
 		return B_NO_MEMORY;
@@ -489,7 +489,7 @@ DiskDeviceJobGenerator::_GenerateRemainingJobs(BPartition* parent,
 
 // _GetMutablePartition
 BMutablePartition*
-DiskDeviceJobGenerator::_GetMutablePartition(BPartition* partition)
+DiskDeviceJobGenerator::_GetMutablePartition(BPartition* partition) const
 {
 	if (!partition)
 		return NULL;

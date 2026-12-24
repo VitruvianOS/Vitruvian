@@ -780,7 +780,7 @@ AuthenticationManager::_RequestThreadEntry(void* data)
 
 
 status_t
-AuthenticationManager::_RequestThread()
+AuthenticationManager::_RequestThread() const
 {
 	// read the DB files
 	_InitPasswdDB();
@@ -1242,7 +1242,7 @@ AuthenticationManager::_RequestThread()
 
 
 status_t
-AuthenticationManager::_InitPasswdDB()
+AuthenticationManager::_InitPasswdDB() const
 {
 	FileCloser file(fopen(kPasswdFile, "r"));
 	if (!file.IsSet()) {
@@ -1290,7 +1290,7 @@ AuthenticationManager::_InitPasswdDB()
 
 
 status_t
-AuthenticationManager::_InitGroupDB()
+AuthenticationManager::_InitGroupDB() const
 {
 	FileCloser file(fopen(kGroupFile, "r"));
 	if (!file.IsSet()) {
@@ -1337,7 +1337,7 @@ AuthenticationManager::_InitGroupDB()
 
 
 status_t
-AuthenticationManager::_InitShadowPwdDB()
+AuthenticationManager::_InitShadowPwdDB() const
 {
 	FileCloser file(fopen(kShadowPwdFile, "r"));
 	if (!file.IsSet()) {
@@ -1390,21 +1390,21 @@ AuthenticationManager::_InitShadowPwdDB()
 
 
 void
-AuthenticationManager::_InvalidatePasswdDBReply()
+AuthenticationManager::_InvalidatePasswdDBReply() const
 {
 	fPasswdDBReply->SetTo(1);
 }
 
 
 void
-AuthenticationManager::_InvalidateGroupDBReply()
+AuthenticationManager::_InvalidateGroupDBReply() const
 {
 	fGroupDBReply->SetTo(1);
 }
 
 
 void
-AuthenticationManager::_InvalidateShadowPwdDBReply()
+AuthenticationManager::_InvalidateShadowPwdDBReply() const
 {
 	fShadowPwdDBReply->SetTo(1);
 }

@@ -4517,7 +4517,7 @@ WellKnowEntryList::MatchEntry(const node_ref* node)
 
 
 const WellKnowEntryList::WellKnownEntry*
-WellKnowEntryList::MatchEntryCommon(const node_ref* node)
+WellKnowEntryList::MatchEntryCommon(const node_ref* node) const
 {
 	uint32 numItems = entries.size();
 	for (uint32 index = 0; index < numItems; index++) {

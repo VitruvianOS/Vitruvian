@@ -69,11 +69,11 @@ protected:
 	virtual void MouseUp(BPoint where);
 	virtual void MessageReceived(BMessage* message);
 
-	status_t BuildContextMenu(BMenu* parent);
+	status_t BuildContextMenu(BMenu* parent) const;
 	static filter_result TextViewFilter(BMessage*, BHandler**,
 		BMessageFilter*);
 
-	float CurrentFontHeight();
+	float CurrentFontHeight() const;
 
 private:
 	// States for tracking the mouse

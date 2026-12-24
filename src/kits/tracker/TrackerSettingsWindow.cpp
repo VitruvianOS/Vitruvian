@@ -202,7 +202,7 @@ TrackerSettingsWindow::Show()
 
 
 void
-TrackerSettingsWindow::ShowPage(SettingsPage page)
+TrackerSettingsWindow::ShowPage(SettingsPage page) const
 {
 	fSettingsTypeListView->Select(page);
 }
@@ -280,7 +280,7 @@ TrackerSettingsWindow::_HandlePressedRevertButton()
 
 
 void
-TrackerSettingsWindow::_HandleChangedSettingsView()
+TrackerSettingsWindow::_HandleChangedSettingsView() const
 {
 	int32 currentSelection = fSettingsTypeListView->CurrentSelection();
 	if (currentSelection < 0)

@@ -46,11 +46,11 @@ private:
 
 			void				_ValidateLayouter();
 			Layouter*			_CreateLayouter();
-			void				_DoCollapse();
+			void				_DoCollapse() const;
 			void				_AddConstraints();
 			void				_AddConstraints(int32 position,
 									const Constraint* c);
-			void				_SetWeights();
+			void				_SetWeights() const;
 
 			int32				fElementCount;
 			ElementInfo*		fElements;

@@ -26,7 +26,7 @@ public:
 	bool IsEmpty() const;
 
 private:
-	int32 _FindInsertionIndex(int32 priority);
+	int32 _FindInsertionIndex(int32 priority) const;
 
 private:
 	class MessageInfo;

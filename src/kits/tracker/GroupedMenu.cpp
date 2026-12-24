@@ -193,7 +193,7 @@ TMenuItemGroup::Separated(bool separated)
 
 
 bool
-TMenuItemGroup::HasSeparator()
+TMenuItemGroup::HasSeparator() const
 {
 	return fHasSeparator;
 }

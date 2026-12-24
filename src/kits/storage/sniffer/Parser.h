@@ -278,10 +278,10 @@ public:
 	~Parser();
 	status_t Parse(const char *rule, Rule *result, BString *parseError = NULL);	
 private:
-	std::string ErrorMessage(Err *err, const char *rule);
+	std::string ErrorMessage(Err *err, const char *rule) const;
 
 	// Things that get done a lot :-)
-	void ThrowEndOfStreamError();
+	void ThrowEndOfStreamError() const;
 	inline void ThrowOutOfMemError(ssize_t pos);
 	void ThrowUnexpectedTokenError(TokenType expected, const Token *found);
 	void ThrowUnexpectedTokenError(TokenType expected1, TokenType expected2, const Token *found);

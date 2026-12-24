@@ -52,12 +52,12 @@ class MethodReplicant : public BView {
 		BPopUpMenu fMenu;
 
 		void UpdateMethod(BMessage *);
-		void UpdateMethodIcon(BMessage *);
+		void UpdateMethodIcon(BMessage *) const;
 		void UpdateMethodMenu(BMessage *);
-		void UpdateMethodName(BMessage *);
+		void UpdateMethodName(BMessage *) const;
 		void AddMethod(BMessage *message);
 		void RemoveMethod(BMessage *message);
-		MethodMenuItem *FindItemByCookie(int32 cookie);
+		MethodMenuItem *FindItemByCookie(int32 cookie) const;
 };
 
 #endif

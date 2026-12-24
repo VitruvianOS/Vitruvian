@@ -113,7 +113,7 @@ PriorityMessageQueue::IsEmpty() const
 
 // _FindInsertionIndex
 int32
-PriorityMessageQueue::_FindInsertionIndex(int32 priority)
+PriorityMessageQueue::_FindInsertionIndex(int32 priority) const
 {
 	int32 lower = 0;
 	int32 upper = fMessages.CountItems();

@@ -51,7 +51,7 @@ public:
 
 	virtual thread_id Run();
 
-	bool CheckTrashDirs();
+	bool CheckTrashDirs() const;
 	bool IsTrashNode(const node_ref*) const;
 
 protected:
@@ -59,8 +59,8 @@ protected:
 
 private:
 	void WatchTrashDirs();
-	void UpdateTrashIcon();
-	void ReconcileTrashDirs();
+	void UpdateTrashIcon() const;
+	void ReconcileTrashDirs() const;
 
 	bool fTrashFull;
 	BObjectList<node_ref, true> fTrashNodeList;

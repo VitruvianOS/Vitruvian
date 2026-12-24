@@ -198,14 +198,14 @@ public:
 	BScrollBar* VScrollBar() const ;
 	BCountView* CountView() const;
 	BTitleView* TitleView() const;
-	void DisableScrollBars();
+	void DisableScrollBars() const;
 	void EnableScrollBars();
 
 	// sorting
 	virtual void SortPoses();
-	void SetPrimarySort(uint32 attrHash);
-	void SetSecondarySort(uint32 attrHash);
-	void SetReverseSort(bool reverse);
+	void SetPrimarySort(uint32 attrHash) const;
+	void SetSecondarySort(uint32 attrHash) const;
+	void SetReverseSort(bool reverse) const;
 	uint32 PrimarySort() const;
 	uint32 PrimarySortType() const;
 	uint32 SecondarySort() const;
@@ -235,7 +235,7 @@ public:
 		BPoint* offset) const;
 
 	int32 CountItems() const;
-	void UpdateCount();
+	void UpdateCount() const;
 
 	bool WidgetTextOutline() const { return fWidgetTextOutline; };
 	void SetWidgetTextOutline(bool);
@@ -287,14 +287,14 @@ public:
 	BPose* FirstVisiblePose(int32* _index = NULL) const;
 	BPose* LastVisiblePose(int32* _index = NULL) const;
 
-	void OpenInfoWindows();
-	void SetDefaultPrinter();
+	void OpenInfoWindows() const;
+	void SetDefaultPrinter() const;
 
-	void IdentifySelection(bool force = false);
+	void IdentifySelection(bool force = false) const;
 
 	// unmounting
-	bool CanUnmountSelection();
-	void UnmountSelectedVolumes();
+	bool CanUnmountSelection() const;
+	void UnmountSelectedVolumes() const;
 
 	virtual void OpenParent();
 	virtual bool CanOpenParent();
@@ -319,7 +319,7 @@ public:
 	void SelectAll();
 	void InvertSelection();
 	int32 SelectMatchingEntries(const BMessage*);
-	void ShowSelectionWindow();
+	void ShowSelectionWindow() const;
 	void ClearSelection();
 	void ShowSelection(bool);
 	void AddRemovePoseFromSelection(BPose* pose, int32 index,
@@ -352,7 +352,7 @@ public:
 	BPose* ActivePose() const;
 	void CommitActivePose(bool saveChanges = true);
 	static bool PoseVisible(const Model*, const PoseInfo*);
-	bool FrameForPose(BPose* targetPose, bool convert, BRect* poseRect);
+	bool FrameForPose(BPose* targetPose, bool convert, BRect* poseRect) const;
 	bool CreateSymlinkPoseTarget(Model* symlink);
 		// used to complete a symlink pose; returns true if
 		// target symlink should not be shown
@@ -414,8 +414,8 @@ public:
 
 	// show/hide barberpole while a background task is filling
 	// up the view, etc.
-	void ShowBarberPole();
-	void HideBarberPole();
+	void ShowBarberPole() const;
+	void HideBarberPole() const;
 
 	// drag & drop support
 	status_t DragStart(const BMessage*);
@@ -487,15 +487,15 @@ protected:
 		const char*, BMessage* reply);
 	bool ExecuteProperty(BMessage* specifier, int32, const char*,
 		BMessage* reply);
-	bool CountProperty(BMessage*, int32, const char*, BMessage*);
+	bool CountProperty(BMessage*, int32, const char*, BMessage*) const;
 	bool DeleteProperty(BMessage*, int32, const char*, BMessage*);
 
 	void ClearPoses();
 		// remove all the current poses from the view
 
 	// pose info read/write calls
-	void ReadPoseInfo(Model*, PoseInfo*);
-	ExtendedPoseInfo* ReadExtendedPoseInfo(Model*);
+	void ReadPoseInfo(Model*, PoseInfo*) const;
+	ExtendedPoseInfo* ReadExtendedPoseInfo(Model*) const;
 
 	void _CheckPoseSortOrder(PoseList* list, BPose*, int32 index);
 	bool _ShowsReadOnlyTint() const;
@@ -556,11 +556,11 @@ protected:
 	status_t GetDeskbarFrame(BRect* frame);
 	bool SlotOccupied(BRect poseRect, BRect viewBounds) const;
 	void NextSlot(BPose*, BRect&poseRect, BRect viewBounds);
-	void TrySettingPoseLocation(BNode* node, BPoint point);
+	void TrySettingPoseLocation(BNode* node, BPoint point) const;
 	BPoint PinToGrid(BPoint, BPoint grid, BPoint offset) const;
 
 	// zombie pose handling
-	Model* FindZombie(const node_ref*, int32* index = 0);
+	Model* FindZombie(const node_ref*, int32* index = 0) const;
 	BPose* ConvertZombieToPose(Model* zombie, int32 index);
 
 	// pose handling
@@ -577,11 +577,11 @@ protected:
 		// returns rectangle that needs invalidating
 	void CloseGapInList(BRect* invalidRect);
 	int32 FirstIndexAtOrBelow(int32 y, bool constrainIndex = true) const;
-	void AddToVSList(BPose*);
-	int32 RemoveFromVSList(const BPose*);
-	BPose* FindNearbyPose(char arrow, int32* index);
+	void AddToVSList(BPose*) const;
+	int32 RemoveFromVSList(const BPose*) const;
+	BPose* FindNearbyPose(char arrow, int32* index) const;
 	BPose* FindBestMatch(int32* index);
-	BPose* FindNextMatch(int32* index, bool reverse = false);
+	BPose* FindNextMatch(int32* index, bool reverse = false) const;
 
 	// node monitoring calls
 	virtual void StartWatching();
@@ -605,7 +605,7 @@ protected:
 		// iterates through each pose in current selectiond in the source
 		// window of the current drag message; locks the window
 		// add const version
-	BRect GetDragRect(int32 poseIndex);
+	BRect GetDragRect(int32 poseIndex) const;
 	BBitmap* MakeDragBitmap(BRect dragRect, BPoint clickedPoint, int32 poseIndex, BPoint& offset);
 	static bool FindDragNDropAction(const BMessage* dragMessage, bool& canCopy, bool& canMove,
 		bool& canLink, bool& canErase);
@@ -659,9 +659,9 @@ protected:
 	void TryUpdatingBrokenLinks();
 		// ran a little after a volume gets mounted
 
-	void MapToNewIconMode(BPose*, BPoint oldGrid, BPoint oldOffset);
+	void MapToNewIconMode(BPose*, BPoint oldGrid, BPoint oldOffset) const;
 	void ResetOrigin();
-	void PinPointToValidRange(BPoint&);
+	void PinPointToValidRange(BPoint&) const;
 		// used to ensure pose locations make sense after getting them
 		// in pose info from attributes, etc.
 
@@ -690,7 +690,7 @@ protected:
 	// misc
 	BList* GetDropPointList(BPoint dropPoint, BPoint startPoint,
 		const PoseList*, bool sourceInListMode, bool dropOnGrid) const;
-	void SendSelectionAsRefs(uint32 what, bool onlyQueries = false);
+	void SendSelectionAsRefs(uint32 what, bool onlyQueries = false) const;
 	void MoveListToTrash(BObjectList<entry_ref, true>*, bool selectNext,
 		bool deleteDirectly);
 	void Delete(BObjectList<entry_ref, true>*, bool selectNext, bool confirm);

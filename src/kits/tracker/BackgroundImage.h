@@ -119,9 +119,9 @@ private:
 
 	void Add(BackgroundImageInfo*);
 
-	float BRectRatio(BRect rect);
-	float BRectHorizontalOverlap(BRect hostRect, BRect resizedRect);
-	float BRectVerticalOverlap(BRect hostRect, BRect resizedRect);
+	float BRectRatio(BRect rect) const;
+	float BRectHorizontalOverlap(BRect hostRect, BRect resizedRect) const;
+	float BRectVerticalOverlap(BRect hostRect, BRect resizedRect) const;
 
 	bool fIsDesktop;
 	BNode fDefinedByNode;

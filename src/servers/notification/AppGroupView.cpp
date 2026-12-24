@@ -284,14 +284,14 @@ AppGroupView::SetGroup(const char* group)
 
 
 bool
-AppGroupView::HasChildren()
+AppGroupView::HasChildren() const
 {
 	return !fInfo.empty();
 }
 
 
 int32
-AppGroupView::ChildrenCount()
+AppGroupView::ChildrenCount() const
 {
 	return fInfo.size();
 }

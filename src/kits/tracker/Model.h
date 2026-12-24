@@ -167,8 +167,8 @@ public:
 		// fast, works only on symlinks
 	void SetLinkTo(Model*);
 
-	status_t GetLongVersionString(BString &, version_kind);
-	status_t GetVersionString(BString &, version_kind);
+	status_t GetLongVersionString(BString &, version_kind) const;
+	status_t GetVersionString(BString &, version_kind) const;
 	status_t AttrAsString(BString &, int64* value,
 		const char* attributeName, uint32 attributeType);
 
@@ -177,12 +177,12 @@ public:
 	bool AttrChanged(const char* attrName);
 		// returns true if pose needs to update its icon, etc.
 		// pass null to force full update
-	bool IconAttrChanged(const char* attrName);
+	bool IconAttrChanged(const char* attrName) const;
 		// returns true if pose needs to update its icon
 	bool StatChanged();
 		// returns true if pose needs to update its icon
 
-	status_t WatchVolumeAndMountPoint(uint32, BHandler*);
+	status_t WatchVolumeAndMountPoint(uint32, BHandler*) const;
 		// correctly handles boot volume name watching
 
 	bool IsDropTarget(const Model* forDocument = 0,
@@ -197,7 +197,7 @@ public:
 
 #if DEBUG
 	void PrintToStream(int32 level = 1, bool deep = false);
-	void TrackIconSource(icon_size);
+	void TrackIconSource(icon_size) const;
 #endif
 
 	bool IsSuperHandler() const;

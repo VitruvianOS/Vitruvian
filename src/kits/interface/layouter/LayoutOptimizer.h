@@ -36,7 +36,7 @@ private:
 			bool				_Solve(const double* desired, double* values);
 			bool				_SolveSubProblem(const double* d, int am,
 									double* p);
-			void				_SetResult(const double* x, double* values);
+			void				_SetResult(const double* x, double* values) const;
 
 
 			struct Constraint;

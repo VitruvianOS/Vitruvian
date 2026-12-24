@@ -576,7 +576,7 @@ Registrar::_CreateShutdownProcess(BMessage *request)
 	\param request The request to be handled.
 */
 void
-Registrar::_HandleIsShutDownInProgress(BMessage *request)
+Registrar::_HandleIsShutDownInProgress(BMessage *request) const
 {
 	BMessage reply(B_REG_SUCCESS);
 	reply.AddBool("in-progress", fShutdownProcess != NULL);
@@ -625,7 +625,7 @@ Registrar::_HandleRequestSleep(BMessage *request)
 	Replies with "available" for the requested sleep kind.
 */
 void
-Registrar::_HandleIsSleepAvailable(BMessage *request)
+Registrar::_HandleIsSleepAvailable(BMessage *request) const
 {
 	const char* which = NULL;
 	if (request->FindString("sleep", &which) != B_OK || which == NULL) {
@@ -831,7 +831,7 @@ notify_apps(void* data)
 
 
 void
-Registrar::_NotifySleep(bigtime_t deadline)
+Registrar::_NotifySleep(bigtime_t deadline) const
 {
 	SleepNotifier* notifier = new(std::nothrow) SleepNotifier;
 	if (notifier == NULL)
@@ -1124,7 +1124,7 @@ sleep_lock_thread(void* data)
 	forever on a reply that cannot come.
 */
 bool
-Registrar::_RequestScreenLockAsync(bool automatic, int32 cycle)
+Registrar::_RequestScreenLockAsync(bool automatic, int32 cycle) const
 {
 	SleepLockRequest* request = new(std::nothrow) SleepLockRequest;
 	if (request == NULL)
@@ -1148,7 +1148,7 @@ Registrar::_RequestScreenLockAsync(bool automatic, int32 cycle)
 	already locked.
 */
 void
-Registrar::_RequestScreenLockForSleep()
+Registrar::_RequestScreenLockForSleep() const
 {
 	if (!_RequestScreenLockAsync(true, fSleepCycle)
 		&& fLogindBridge != NULL) {
@@ -1159,7 +1159,7 @@ Registrar::_RequestScreenLockForSleep()
 
 
 void
-Registrar::_HandleLogindSessionLock(BMessage* /*message*/)
+Registrar::_HandleLogindSessionLock(BMessage* /*message*/) const
 {
 	// loginctl lock-session: not automatic, so autologin users lock too.
 	_RequestScreenLockAsync(false, -1);

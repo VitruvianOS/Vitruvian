@@ -395,7 +395,7 @@ CheckForDuplicates(BObjectList<entry_ref, true>* list, entry_ref* ref)
 
 
 void
-FindWindow::PopulateTemplatesMenu()
+FindWindow::PopulateTemplatesMenu() const
 {
 	fTemplatesMenu->RemoveItems(0, fTemplatesMenu->CountItems(), true);
 
@@ -440,7 +440,7 @@ FindWindow::PopulateTemplatesMenu()
 
 
 void
-FindWindow::SetOptions(bool searchInTrash)
+FindWindow::SetOptions(bool searchInTrash) const
 {
 	ASSERT(fSearchInTrash != NULL);
 	fSearchInTrash->SetMarked(searchInTrash);
@@ -487,7 +487,7 @@ FindWindow::IsQueryTemplate(BNode* file)
 
 
 void
-FindWindow::SwitchToTemplate(const entry_ref* ref)
+FindWindow::SwitchToTemplate(const entry_ref* ref) const
 {
 	try {
 		BEntry entry(ref, true);
@@ -543,7 +543,7 @@ MakeValidFilename(BString& string)
 
 
 void
-FindWindow::GetPredicateString(BString& predicate, bool& dynamicDate)
+FindWindow::GetPredicateString(BString& predicate, bool& dynamicDate) const
 {
 	BQuery query;
 	switch (fBackground->Mode()) {
@@ -570,7 +570,7 @@ FindWindow::GetPredicateString(BString& predicate, bool& dynamicDate)
 
 
 void
-FindWindow::GetDefaultName(BString& name)
+FindWindow::GetDefaultName(BString& name) const
 {
 	fBackground->GetDefaultName(name);
 
@@ -588,7 +588,7 @@ FindWindow::GetDefaultName(BString& name)
 
 
 void
-FindWindow::SaveQueryAttributes(BNode* file, bool queryTemplate)
+FindWindow::SaveQueryAttributes(BNode* file, bool queryTemplate) const
 {
 	ThrowOnError(BNodeInfo(file).SetType(
 		queryTemplate ? B_QUERY_TEMPLATE_MIMETYPE : B_QUERY_MIMETYPE));
@@ -1163,7 +1163,7 @@ FindPanel::~FindPanel()
 
 
 status_t
-FindPanel::AddDirectoryFiltersToMenu(BMenu* menu, BHandler* target)
+FindPanel::AddDirectoryFiltersToMenu(BMenu* menu, BHandler* target) const
 {
 	if (menu == NULL)
 		return B_BAD_VALUE;
@@ -1315,7 +1315,7 @@ FindPanel::RemoveDirectoryFilter(const entry_ref* ref)
 
 
 status_t
-FindPanel::SaveDirectoryFiltersToFile(BNode* node)
+FindPanel::SaveDirectoryFiltersToFile(BNode* node) const
 {
 	if (node->InitCheck() != B_OK)
 		return B_NO_INIT;
@@ -1419,7 +1419,7 @@ FindPanel::AttachedToWindow()
 
 
 void
-FindPanel::ResizeMenuField(BMenuField* menuField)
+FindPanel::ResizeMenuField(BMenuField* menuField) const
 {
 	ASSERT(menuField != NULL);
 	if (menuField == NULL)
@@ -1515,7 +1515,7 @@ PopUpMenuSetTitle(BMenu* menu, const char* title)
 
 
 void
-FindPanel::ShowVolumeMenuLabel()
+FindPanel::ShowVolumeMenuLabel() const
 {
 	// find out if more than one items are marked
 	int32 selectedVolumesCount = 0;
@@ -1553,7 +1553,7 @@ FindPanel::ShowVolumeMenuLabel()
 
 
 BString
-FindPanel::MultipleSelectionsTitle(int32 count)
+FindPanel::MultipleSelectionsTitle(int32 count) const
 {
 	static BStringFormat format(B_TRANSLATE_COMMENT(
 		"{0, plural, one{# selected} other{# selected}}",
@@ -1614,7 +1614,7 @@ FindPanel::Draw(BRect)
 
 
 void
-FindPanel::UnmarkDisks()
+FindPanel::UnmarkDisks() const
 {
 	for (int32 i = 0; i < fVolumeItemsCount; ++i)
 		fVolMenu->ItemAt(fFirstVolumeItem + i)->SetMarked(false);
@@ -2407,7 +2407,7 @@ FindPanel::AddOneMimeTypeToMenu(const ShortMimeInfo* info, void* castToMenu)
 
 
 void
-FindPanel::AddMimeTypesToMenu()
+FindPanel::AddMimeTypesToMenu() const
 {
 	TTracker* tracker = dynamic_cast<TTracker*>(be_app);
 	ASSERT(tracker != NULL);
@@ -2700,7 +2700,7 @@ FindPanel::AddRecentQueries(BMenu* menu, bool addSaveAsItem, const BMessenger* t
 
 
 void
-FindPanel::SetupAddRemoveButtons()
+FindPanel::SetupAddRemoveButtons() const
 {
 	BBox* box = dynamic_cast<BBox*>(FindView("Box"));
 
@@ -2736,7 +2736,7 @@ FindPanel::SetupAddRemoveButtons()
 
 
 void
-FindPanel::FillCurrentQueryName(BTextControl* queryName, FindWindow* window)
+FindPanel::FillCurrentQueryName(BTextControl* queryName, FindWindow* window) const
 {
 	ASSERT(window);
 	queryName->SetText(window->QueryName());
@@ -2781,7 +2781,7 @@ FindPanel::AddAttrRow()
 
 
 void
-FindPanel::RemoveAttrRow()
+FindPanel::RemoveAttrRow() const
 {
 	if (fAttrGrid->CountRows() < 2)
 		return;
@@ -3124,7 +3124,7 @@ FindPanel::AddByAttributeItems(const BNode* node)
 
 
 void
-FindPanel::AddByNameOrFormulaItems()
+FindPanel::AddByNameOrFormulaItems() const
 {
 	BBox* box = dynamic_cast<BBox*>(FindView("Box"));
 
@@ -3191,7 +3191,7 @@ FindPanel::RemoveByAttributeItems()
 
 
 void
-FindPanel::ShowOrHideMimeTypeMenu()
+FindPanel::ShowOrHideMimeTypeMenu() const
 {
 	BView* menuFieldSpacer = FindView("MimeTypeMenuSpacer");
 	BMenuField* menuField = dynamic_cast<BMenuField*>(FindView("MimeTypeMenu"));
@@ -3213,7 +3213,7 @@ FindPanel::ShowOrHideMimeTypeMenu()
 
 
 void
-FindPanel::AddAttributeControls(int32 gridRow)
+FindPanel::AddAttributeControls(int32 gridRow) const
 {
 	BPopUpMenu* menu = new BPopUpMenu("PopUp");
 
@@ -3314,7 +3314,7 @@ FindPanel::AddAttributeControls(int32 gridRow)
 
 
 void
-FindPanel::RestoreAttrState(const BMessage& message, int32 index)
+FindPanel::RestoreAttrState(const BMessage& message, int32 index) const
 {
 	BMenuField* menuField = dynamic_cast<BMenuField*>(FindAttrView("MenuField", index));
 	if (menuField != NULL) {
@@ -3374,7 +3374,7 @@ FindPanel::RestoreAttrState(const BMessage& message, int32 index)
 
 
 void
-FindPanel::SaveAttrState(BMessage* message, int32 index)
+FindPanel::SaveAttrState(BMessage* message, int32 index) const
 {
 	BMenu* menu = dynamic_cast<BMenuField*>(FindAttrView("MenuField", index))
 		->Menu();
@@ -3420,7 +3420,7 @@ FindPanel::SaveAttrState(BMessage* message, int32 index)
 
 
 void
-FindPanel::AddLogicMenu(int32 index, bool selectAnd)
+FindPanel::AddLogicMenu(int32 index, bool selectAnd) const
 {
 	// add "AND/OR" menu
 	BPopUpMenu* menu = new BPopUpMenu("");
@@ -3450,7 +3450,7 @@ FindPanel::AddLogicMenu(int32 index, bool selectAnd)
 
 
 void
-FindPanel::RemoveLogicMenu(int32 index)
+FindPanel::RemoveLogicMenu(int32 index) const
 {
 	BMenuField* menufield = dynamic_cast<BMenuField*>(FindAttrView("Logic", index));
 	if (menufield) {
@@ -3461,7 +3461,7 @@ FindPanel::RemoveLogicMenu(int32 index)
 
 
 void
-FindPanel::AddAttributes(BMenu* menu, const BMimeType& mimeType)
+FindPanel::AddAttributes(BMenu* menu, const BMimeType& mimeType) const
 {
 	// only add things to menu which have "user-visible" data
 	BMessage attributeMessage;
@@ -3568,7 +3568,7 @@ FindPanel::AddAttributes(BMenu* menu, const BMimeType& mimeType)
 
 
 void
-FindPanel::AddMimeTypeAttrs(BMenu* menu)
+FindPanel::AddMimeTypeAttrs(BMenu* menu) const
 {
 	const char* typeName;
 	if (CurrentMimeType(&typeName) == NULL)
@@ -3719,7 +3719,7 @@ DeleteTransientQueriesTask::QueryOldEnough(Model* model)
 
 
 bool
-DeleteTransientQueriesTask::ProcessOneRef(Model* model)
+DeleteTransientQueriesTask::ProcessOneRef(Model* model) const
 {
 	BModelOpener opener(model);
 

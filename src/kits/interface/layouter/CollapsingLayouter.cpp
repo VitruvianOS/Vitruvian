@@ -280,7 +280,7 @@ CollapsingLayouter::_CreateLayouter()
 
 
 void
-CollapsingLayouter::_DoCollapse()
+CollapsingLayouter::_DoCollapse() const
 {
 	int32 shift = 0;
 	for (int32 i = 0; i < fElementCount; i++) {
@@ -319,7 +319,7 @@ CollapsingLayouter::_AddConstraints(int32 position, const Constraint* c)
 
 
 void
-CollapsingLayouter::_SetWeights()
+CollapsingLayouter::_SetWeights() const
 {
 	if (!fLayouter)
 		return;

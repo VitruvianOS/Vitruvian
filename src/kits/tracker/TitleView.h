@@ -207,7 +207,7 @@ protected:
 	virtual bool ValueChanged(BPoint);
 
 	void DrawLine();
-	void UndrawLine();
+	void UndrawLine() const;
 
 private:
 	float fLastLineDrawPos;
@@ -228,9 +228,9 @@ protected:
 	virtual void Clicked(BPoint where);
 	virtual bool ValueChanged(BPoint);
 
-	void DrawOutline(float);
-	void UndrawOutline();
-	void DrawPressNoOutline();
+	void DrawOutline(float) const;
+	void UndrawOutline() const;
+	void DrawPressNoOutline() const;
 
 private:
 	float fInitialMouseTrackOffset;

@@ -42,7 +42,7 @@ private:
 	static int32		_ThreadEntry(void* self);
 	int32				_ThreadLoop();
 
-	void				_DeliverDeath(team_id team);
+	void				_DeliverDeath(team_id team) const;
 
 	BMessenger			fTarget;
 	int					fEpollFd;

@@ -31,7 +31,7 @@ PackageWatchingManager::~PackageWatchingManager()
 
 
 void
-PackageWatchingManager::HandleStartStopWatching(BMessage* request)
+PackageWatchingManager::HandleStartStopWatching(BMessage* request) const
 {
 	status_t error = request->what == B_REG_PACKAGE_START_WATCHING
 		? _AddWatcher(request) : _RemoveWatcher(request);
@@ -48,7 +48,7 @@ PackageWatchingManager::HandleStartStopWatching(BMessage* request)
 
 
 void
-PackageWatchingManager::NotifyWatchers(BMessage* message)
+PackageWatchingManager::NotifyWatchers(BMessage* message) const
 {
 	int32 event;
 	if (message->FindInt32("event", &event) != B_OK) {
@@ -72,7 +72,7 @@ PackageWatchingManager::NotifyWatchers(BMessage* message)
 
 
 status_t
-PackageWatchingManager::_AddWatcher(const BMessage* request)
+PackageWatchingManager::_AddWatcher(const BMessage* request) const
 {
 	BMessenger target;
 	uint32 eventMask;
@@ -93,7 +93,7 @@ PackageWatchingManager::_AddWatcher(const BMessage* request)
 
 
 status_t
-PackageWatchingManager::_RemoveWatcher(const BMessage* request)
+PackageWatchingManager::_RemoveWatcher(const BMessage* request) const
 {
 	BMessenger target;
 	status_t error;

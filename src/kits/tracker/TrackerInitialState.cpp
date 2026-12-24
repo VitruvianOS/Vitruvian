@@ -467,7 +467,7 @@ TTracker::InstallIndices(dev_t device)
 
 
 void
-TTracker::InstallDefaultTemplates()
+TTracker::InstallDefaultTemplates() const
 {
 	// the following templates are in big endian and we rely on the Tracker
 	// translation support to swap them on little endian machines
@@ -740,7 +740,7 @@ TTracker::InstallDefaultTemplates()
 
 
 void
-TTracker::InstallTemporaryBackgroundImages()
+TTracker::InstallTemporaryBackgroundImages() const
 {
 	// make the large Haiku Logo the default background
 

@@ -361,7 +361,7 @@ SimpleLayouter::_ValidateMinMax()
 
 // _LayoutMax
 void
-SimpleLayouter::_LayoutMax()
+SimpleLayouter::_LayoutMax() const
 {
 	ElementInfo* infos = fElements;
 	int32 count = fElementCount;
@@ -398,7 +398,7 @@ SimpleLayouter::_LayoutMax()
 
 // _LayoutStandard
 void
-SimpleLayouter::_LayoutStandard()
+SimpleLayouter::_LayoutStandard() const
 {
 	int32 space = fLayoutInfo->fSize - (fElementCount - 1) * fSpacing;
 

@@ -107,7 +107,7 @@ public:
 			status_t			ArchiveObject(BArchivable* archivable,
 									bool deep, int32& _token);
 
-			bool				IsArchived(BArchivable* archivable);
+			bool				IsArchived(BArchivable* archivable) const;
 
 			status_t			ArchiverLeaving(const BArchiver* archiver,
 									status_t err);
@@ -138,15 +138,15 @@ public:
 									BUnarchiver::ownership_policy owning, 
 									BArchivable*& _archivable);
 
-			bool				IsInstantiated(int32 token);
+			bool				IsInstantiated(int32 token) const;
 
-			void				RegisterArchivable(BArchivable* archivable);
+			void				RegisterArchivable(BArchivable* archivable) const;
 			status_t			UnarchiverLeaving(const BUnarchiver* archiver,
 									status_t err);
 			void				Acquire();
 
-			void				RelinquishOwnership(BArchivable* archivable);
-			void				AssumeOwnership(BArchivable* archivable);
+			void				RelinquishOwnership(BArchivable* archivable) const;
+			void				AssumeOwnership(BArchivable* archivable) const;
 private:
 								~BUnarchiveManager();
 

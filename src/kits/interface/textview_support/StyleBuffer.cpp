@@ -69,7 +69,7 @@ _BStyleRunDescBuffer_::OffsetToRun(int32 offset) const
 
 
 void
-_BStyleRunDescBuffer_::BumpOffset(int32 delta, int32 index)
+_BStyleRunDescBuffer_::BumpOffset(int32 delta, int32 index) const
 {
 	for (int32 i = index; i < fItemCount; i++)
 		fBuffer[i].offset += delta;
@@ -127,14 +127,14 @@ _BStyleRecordBuffer_::InsertRecord(const BFont* inFont,
 
 
 void
-_BStyleRecordBuffer_::CommitRecord(int32 index)
+_BStyleRecordBuffer_::CommitRecord(int32 index) const
 {
 	fBuffer[index].refs++;
 }
 
 
 void
-_BStyleRecordBuffer_::RemoveRecord(int32 index)
+_BStyleRecordBuffer_::RemoveRecord(int32 index) const
 {
 	fBuffer[index].refs--;
 }

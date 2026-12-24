@@ -657,7 +657,7 @@ BClipboardRefsWatcher::AddNode(const node_ref* node)
 
 
 void
-BClipboardRefsWatcher::RemoveNode(node_ref* node, bool removeFromClipboard)
+BClipboardRefsWatcher::RemoveNode(node_ref* node, bool removeFromClipboard) const
 {
 	watch_node(node, B_STOP_WATCHING, this);
 
@@ -681,7 +681,7 @@ BClipboardRefsWatcher::RemoveNode(node_ref* node, bool removeFromClipboard)
 
 
 void
-BClipboardRefsWatcher::RemoveNodesByDevice(dev_t device)
+BClipboardRefsWatcher::RemoveNodesByDevice(dev_t device) const
 {
 	if (!be_clipboard->Lock())
 		return;
@@ -719,7 +719,7 @@ BClipboardRefsWatcher::RemoveNodesByDevice(dev_t device)
 
 
 void
-BClipboardRefsWatcher::UpdateNode(node_ref* node, entry_ref* ref)
+BClipboardRefsWatcher::UpdateNode(node_ref* node, entry_ref* ref) const
 {
 	if (!be_clipboard->Lock())
 		return;

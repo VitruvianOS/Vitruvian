@@ -711,14 +711,14 @@ AddOnManager::_RegisterMethod(BInputServerMethod* method, const entry_ref& ref,
 
 
 void
-AddOnManager::_UnloadReplicant()
+AddOnManager::_UnloadReplicant() const
 {
 	BDeskbar().RemoveItem(REPLICANT_CTL_NAME);
 }
 
 
 void
-AddOnManager::_LoadReplicant()
+AddOnManager::_LoadReplicant() const
 {
 	CALLED();
 	app_info info;
@@ -1009,7 +1009,7 @@ AddOnManager::_HandleControlDevices(BMessage* message, BMessage* reply)
 
 
 void
-AddOnManager::_ControlDeviceAddOns(BMessage* message)
+AddOnManager::_ControlDeviceAddOns(BMessage* message) const
 {
 	uint32 code = 0;
 	if (message->FindInt32("code", (int32*)&code) != B_OK)

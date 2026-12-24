@@ -340,7 +340,7 @@ LogindBridge::_UpdateSleepAvailability()
 
 
 bool
-LogindBridge::_CanSleep(void* busHandle, const char* method)
+LogindBridge::_CanSleep(void* busHandle, const char* method) const
 {
 	sd_bus* bus = (sd_bus*)busHandle;
 	sd_bus_error err = SD_BUS_ERROR_NULL;

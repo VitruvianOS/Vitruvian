@@ -276,7 +276,7 @@ BNavigator::SendNavigationMessage(NavigationAction action, BEntry* entry,
 
 
 void
-BNavigator::GoTo()
+BNavigator::GoTo() const
 {
 	BString pathname = fLocation->Text();
 

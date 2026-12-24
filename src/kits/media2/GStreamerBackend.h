@@ -35,7 +35,7 @@ public:
 
 	void						SetPreferHardwareCodecs(bool prefer);
 
-	GstElement*					CreateDecodePipeline(const char* uri);
+	GstElement*					CreateDecodePipeline(const char* uri) const;
 
 	static bool					LinkEncodeSource(GstElement* pipeline);
 	GstElement*					CreateEncodePipeline(const char* path,
@@ -71,10 +71,10 @@ private:
 	static guint64				_ChannelPositionsToGstMask(
 									const media_channel_position* pos, int count);
 
-			void				_BoostHwEncoderRanks();
-			void				_RestoreEncoderRanks();
-			void				_BoostHwDecoderRanks();
-			void				_RestoreDecoderRanks();
+			void				_BoostHwEncoderRanks() const;
+			void				_RestoreEncoderRanks() const;
+			void				_BoostHwDecoderRanks() const;
+			void				_RestoreDecoderRanks() const;
 
 			bool				fPreferHwCodecs;
 };

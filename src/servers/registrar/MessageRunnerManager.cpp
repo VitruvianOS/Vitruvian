@@ -732,7 +732,7 @@ MessageRunnerManager::_DoEvent(RunnerInfo *info)
 			doesn't allow adding the event (e.g. due to insufficient memory).
 */
 bool
-MessageRunnerManager::_ScheduleEvent(RunnerInfo *info)
+MessageRunnerManager::_ScheduleEvent(RunnerInfo *info) const
 {
 	bool scheduled = false;
 	// calculate next event time

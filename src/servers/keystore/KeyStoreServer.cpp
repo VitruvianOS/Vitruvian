@@ -715,7 +715,7 @@ KeyStoreServer::_RequestAppAccess(const BString& keyringName,
 
 
 Keyring*
-KeyStoreServer::_FindKeyring(const BString& name)
+KeyStoreServer::_FindKeyring(const BString& name) const
 {
 	if (name.IsEmpty() || name == kMasterKeyringName)
 		return fMasterKeyring;

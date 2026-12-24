@@ -57,7 +57,7 @@ public:
 			status_t			GetPackageContents(const char* name,
 									BObjectList<BString, true>* paths);
 
-			status_t			GetAptLog(BString* text);
+			status_t			GetAptLog(BString* text) const;
 
 			// Tries the three /usr/share/doc/<name>/ changelog names; when
 			// none exist, *out explains and the call still succeeds.
@@ -74,7 +74,7 @@ public:
 			// NULL means never cancel.
 			void				SetCancelFlag(volatile bool* flag);
 
-			bool				ListsLookEmpty();
+			bool				ListsLookEmpty() const;
 
 private:
 			class CacheHandle;
@@ -92,7 +92,7 @@ private:
 
 			bool				_ReadLocalChangelog(const char* name,
 									BString* out);
-			void				_TruncateChangelog(BString* text);
+			void				_TruncateChangelog(BString* text) const;
 
 			// Kept for the adapter's lifetime; does not notice a
 			// concurrent "apt update"/"dpkg -i".

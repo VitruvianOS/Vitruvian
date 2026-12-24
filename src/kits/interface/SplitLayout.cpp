@@ -1433,7 +1433,7 @@ BSplitLayout::_AddInsets(float* minHeight, float* maxHeight,
 
 
 BSize
-BSplitLayout::_SubtractInsets(BSize size)
+BSplitLayout::_SubtractInsets(BSize size) const
 {
 	size.width = BLayoutUtils::SubtractDistances(size.width,
 		fLeftInset + fRightInset - 1);

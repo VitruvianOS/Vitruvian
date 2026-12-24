@@ -173,7 +173,7 @@ public:
 	void AddMimeTypesToMenu();
 	void AddMimeTypesToMenu(BMenu*);
 
-	BMenuItem* NewArrangeByMenu();
+	BMenuItem* NewArrangeByMenu() const;
 	virtual void SetupArrangeByMenu(BMenu*);
 	void MarkArrangeByMenu(BMenu*);
 
@@ -188,19 +188,19 @@ public:
 	virtual void NewAttributesMenu(BMenu*);
 	void MarkAttributesMenu();
 	virtual void MarkAttributesMenu(BMenu*);
-	void HideAttributesMenu();
-	void ShowAttributesMenu();
+	void HideAttributesMenu() const;
+	void ShowAttributesMenu() const;
 
 	PiggybackTaskLoop* DelayedTaskLoop();
 		// use for RunLater queueing
-	void PulseTaskLoop();
+	void PulseTaskLoop() const;
 		// called by some view that has pulse, either BackgroundView
 		// or BPoseView
 
 	static bool DefaultStateSourceNode(const char* name, BNode* result,
 		bool createNew = false, bool createFolder = true);
 
-	BMessage* AddOnMessage(int32);
+	BMessage* AddOnMessage(int32) const;
 	BPopUpMenu* ContextMenu();
 
 	void ShowSelectionWindow();
@@ -262,12 +262,12 @@ protected:
 	virtual void SetupEditQueryItem(BMenu*, const entry_ref* ref);
 	virtual void SetupDiskMenu(BMenu*);
 	virtual void SetupMountMenu(BMenu*, MenuContext context, const entry_ref* ref);
-	BMenuItem* DetachMountMenu();
+	BMenuItem* DetachMountMenu() const;
 
 	virtual void BuildAddOnMenus(BMenuBar*);
 	virtual void RebuildAddOnMenus(BMenuBar*);
 	virtual void BuildAddOnsMenu(BMenu*);
-	void BuildMimeTypeList(BStringList& mimeTypes);
+	void BuildMimeTypeList(BStringList& mimeTypes) const;
 
 	virtual void UpdateMenu(BMenu* menu, MenuContext context,
 		const entry_ref* ref = NULL);
@@ -362,10 +362,10 @@ private:
 	friend int32 show_context_menu(void*);
 	friend class BackgroundView;
 
-	void _UpdateSelectionMIMEInfo();
+	void _UpdateSelectionMIMEInfo() const;
 	void _AddFolderIcon();
-	void _PassMessageToAddOn(BMessage*);
-	void _NewTemplateSubmenu(entry_ref);
+	void _PassMessageToAddOn(BMessage*) const;
+	void _NewTemplateSubmenu(entry_ref) const;
 };
 
 

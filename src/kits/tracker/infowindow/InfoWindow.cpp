@@ -592,7 +592,7 @@ BInfoWindow::CalcSize(void* castToWindow)
 
 
 void
-BInfoWindow::SetSizeString(const char* sizeString)
+BInfoWindow::SetSizeString(const char* sizeString) const
 {
 	fGeneralInfoView->SetSizeString(sizeString);
 }

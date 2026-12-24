@@ -895,7 +895,7 @@ ComplexLayouter::_PropagateChangesBack(SumItem* sums, int32 changedIndex,
 
 // _BackupValues
 void
-ComplexLayouter::_BackupValues(int32 maxIndex)
+ComplexLayouter::_BackupValues(int32 maxIndex) const
 {
 	for (int32 i = 0; i <= maxIndex; i++) {
 		SumItem& sum = fSums[i + 1];
@@ -907,7 +907,7 @@ ComplexLayouter::_BackupValues(int32 maxIndex)
 
 // _RestoreValues
 void
-ComplexLayouter::_RestoreValues(int32 maxIndex)
+ComplexLayouter::_RestoreValues(int32 maxIndex) const
 {
 	for (int32 i = 0; i <= maxIndex; i++) {
 		SumItem& sum = fSums[i + 1];

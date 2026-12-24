@@ -369,7 +369,7 @@ DesktopSettingsView::Revert()
 
 
 void
-DesktopSettingsView::_SendNotices()
+DesktopSettingsView::_SendNotices() const
 {
 	TTracker* tracker = dynamic_cast<TTracker*>(be_app);
 	if (tracker == NULL)

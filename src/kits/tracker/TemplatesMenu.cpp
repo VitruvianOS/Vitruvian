@@ -187,7 +187,7 @@ TemplatesMenu::BuildMenu(bool addItems)
 
 
 BMenuItem*
-TemplatesMenu::NewSubmenuItem(BPath subdirPath)
+TemplatesMenu::NewSubmenuItem(BPath subdirPath) const
 {
 	// add item to create new submenu folder
 	BDirectory templatesDir(subdirPath.Path());

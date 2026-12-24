@@ -90,7 +90,7 @@ class MultipleMouseSettings: public BArchivable {
 
 		void Defaults();
 		void Dump();
-		status_t SaveSettings();
+		status_t SaveSettings() const;
 
 
 		MouseSettings* AddMouseSettings(BString mouse_name);

@@ -137,10 +137,10 @@ public:
 
 	// Live-writable global toggles -- simple atomic property writes,
 	// no Apply/profile transaction involved.
-	status_t SetNetworkingEnabled(bool enabled);
-	status_t SetWirelessEnabled(bool enabled);
-	bool IsNetworkingEnabled();
-	bool IsWirelessEnabled();
+	status_t SetNetworkingEnabled(bool enabled) const;
+	status_t SetWirelessEnabled(bool enabled) const;
+	bool IsNetworkingEnabled() const;
+	bool IsWirelessEnabled() const;
 
 	// Queues func(cookie, &reply) onto this backend's GMainContext dispatch
 	// thread and returns immediately; never blocks the caller. func must
@@ -186,7 +186,7 @@ public:
 		const char* password, const char* security);
 	// Deletes every saved NM connection profile whose 802-11-wireless SSID
 	// matches. Fire-and-forget for the same reason as ConnectToWiFi() above.
-	status_t ForgetWiFiNetwork(const char* ssid);
+	status_t ForgetWiFiNetwork(const char* ssid) const;
 
 	// Saved-network management: NM's stored 802-11-wireless connection
 	// profiles, independent of whether their AP is currently in range.
@@ -452,7 +452,7 @@ private:
 	void* fMainLoop;
 	thread_id fDispatchThread;
 	static int32 _DispatchThreadEntry(void* data);
-	void _DispatchThread();
+	void _DispatchThread() const;
 
 	// SecretAgent -- exported on the same GDBusConnection NMClient already
 	// uses (nm_client_get_dbus_connection()), at the fixed well-known path

@@ -1025,7 +1025,7 @@ Model::UpdateEntryRef(const node_ref* dirNode, const char* name)
 
 
 status_t
-Model::WatchVolumeAndMountPoint(uint32 , BHandler* target)
+Model::WatchVolumeAndMountPoint(uint32 , BHandler* target) const
 {
 	ASSERT(IsVolume());
 
@@ -1092,7 +1092,7 @@ Model::AttrChanged(const char* attrName)
 
 
 bool
-Model::IconAttrChanged(const char* attrName)
+Model::IconAttrChanged(const char* attrName) const
 {
 	// called on an icon attribute changed by node monitor
 	// return true if icon needs updating
@@ -1455,7 +1455,7 @@ Model::WriteAttrKillForeign(const char* attr, const char* foreignAttr,
 
 
 status_t
-Model::GetLongVersionString(BString &result, version_kind kind)
+Model::GetLongVersionString(BString &result, version_kind kind) const
 {
 	BFile file(EntryRef(), O_RDONLY);
 	status_t error = file.InitCheck();
@@ -1478,7 +1478,7 @@ Model::GetLongVersionString(BString &result, version_kind kind)
 
 
 status_t
-Model::GetVersionString(BString &result, version_kind kind)
+Model::GetVersionString(BString &result, version_kind kind) const
 {
 	BFile file(EntryRef(), O_RDONLY);
 	status_t error = file.InitCheck();
@@ -1638,7 +1638,7 @@ Model::PrintToStream(int32 level, bool deep)
 
 
 void
-Model::TrackIconSource(icon_size size)
+Model::TrackIconSource(icon_size size) const
 {
 	PRINT(("tracking %s icon\n", size == B_LARGE_ICON ? "large" : "small"));
 	BRect rect;

@@ -174,7 +174,7 @@ OpenWithContainerWindow::EntryList() const
 
 
 void
-OpenWithContainerWindow::OpenWithSelection()
+OpenWithContainerWindow::OpenWithSelection() const
 {
 	int32 count = PoseView()->CountSelected();
 	ASSERT(count == 1);
@@ -257,7 +257,7 @@ SetDefaultAppForOneType(const BString& element, void* castToEntryRef)
 
 
 void
-OpenWithContainerWindow::MakeDefaultAndOpen()
+OpenWithContainerWindow::MakeDefaultAndOpen() const
 {
 	int32 count = PoseView()->CountSelected();
 	ASSERT(count == 1);
@@ -511,14 +511,14 @@ OpenWithContainerWindow::IsShowing(const entry_ref*) const
 
 
 void
-OpenWithContainerWindow::SetCanSetAppAsDefault(bool on)
+OpenWithContainerWindow::SetCanSetAppAsDefault(bool on) const
 {
 	fLaunchAndMakeDefaultButton->SetEnabled(on);
 }
 
 
 void
-OpenWithContainerWindow::SetCanOpen(bool on)
+OpenWithContainerWindow::SetCanOpen(bool on) const
 {
 	fLaunchButton->SetEnabled(on);
 }

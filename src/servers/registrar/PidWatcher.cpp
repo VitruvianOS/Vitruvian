@@ -183,7 +183,7 @@ PidWatcher::Remove(team_id team)
 
 
 void
-PidWatcher::_DeliverDeath(team_id team)
+PidWatcher::_DeliverDeath(team_id team) const
 {
 	BMessage message(B_SYSTEM_OBJECT_UPDATE);
 	message.AddInt32("opcode", B_TEAM_DELETED);

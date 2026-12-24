@@ -650,7 +650,7 @@ FilterUnitCore::ParameterValue(int32 index) const
 
 // One group, one control per collected property; ids are the indexes.
 status_t
-FilterUnitCore::BuildParameterWeb(BParameterGroup* group)
+FilterUnitCore::BuildParameterWeb(BParameterGroup* group) const
 {
 	if (fImpl == NULL || group == NULL)
 		return B_NO_INIT;

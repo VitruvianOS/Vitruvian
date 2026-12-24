@@ -646,7 +646,7 @@ AutoMounter::_MountVolumes(mount_mode normal, mount_mode removable,
 
 
 void
-AutoMounter::_MountVolume(const BMessage* message)
+AutoMounter::_MountVolume(const BMessage* message) const
 {
 	// Kernel-attested uid, stamped by nexus on the originally-delivered
 	// message. (uid_t)-1 means it never crossed a port, so reject rather

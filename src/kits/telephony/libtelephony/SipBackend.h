@@ -175,10 +175,10 @@ public:
 	void					_AnswerCall(Call* call);
 	void					_HangupCall(Call* call);
 	void					_HoldCall(Call* call);
-	void					_SendDtmf(Call* call, const char* digits);
+	void					_SendDtmf(Call* call, const char* digits) const;
 	void					_DestroyCall(Call* call);
 	void					_IncomingCall(const void* sipMsg);
-	void					_SendOffer(Call* call);
+	void					_SendOffer(Call* call) const;
 	void					_SendAnswer(Call* call);
 	void					_GatherIce(Call* call, bool offer);
 	void					_StartStunGather(Call* call, bool offer);

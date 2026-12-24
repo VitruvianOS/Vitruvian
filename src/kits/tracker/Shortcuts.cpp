@@ -56,56 +56,56 @@ TShortcuts::TShortcuts(BContainerWindow* window)
 
 
 BMenuItem*
-TShortcuts::AddOnsItem()
+TShortcuts::AddOnsItem() const
 {
 	return new BMenuItem(AddOnsLabel(), NULL);
 }
 
 
 const char*
-TShortcuts::AddOnsLabel()
+TShortcuts::AddOnsLabel() const
 {
 	return B_TRANSLATE("Add-ons");
 }
 
 
 BMenuItem*
-TShortcuts::AddPrinterItem()
+TShortcuts::AddPrinterItem() const
 {
 	return new BMenuItem(AddPrinterLabel(), new BMessage(kAddPrinter));
 }
 
 
 const char*
-TShortcuts::AddPrinterLabel()
+TShortcuts::AddPrinterLabel() const
 {
 	return B_TRANSLATE("Add printer" B_UTF8_ELLIPSIS);
 }
 
 
 BMenuItem*
-TShortcuts::ArrangeByItem()
+TShortcuts::ArrangeByItem() const
 {
 	return new BMenuItem(ArrangeByLabel(), NULL);
 }
 
 
 const char*
-TShortcuts::ArrangeByLabel()
+TShortcuts::ArrangeByLabel() const
 {
 	return B_TRANSLATE("Arrange by");
 }
 
 
 BMenuItem*
-TShortcuts::CleanupItem()
+TShortcuts::CleanupItem() const
 {
 	return new BMenuItem(CleanupLabel(), new BMessage(kCleanup), 'K');
 }
 
 
 const char*
-TShortcuts::CleanupLabel()
+TShortcuts::CleanupLabel() const
 {
 	if ((modifiers() & B_SHIFT_KEY) != 0)
 		return B_TRANSLATE("Clean up all");
@@ -115,7 +115,7 @@ TShortcuts::CleanupLabel()
 
 
 int32
-TShortcuts::CleanupCommand()
+TShortcuts::CleanupCommand() const
 {
 	if ((modifiers() & B_SHIFT_KEY) != 0)
 		return kCleanupAll;
@@ -125,14 +125,14 @@ TShortcuts::CleanupCommand()
 
 
 BMenuItem*
-TShortcuts::CloseItem()
+TShortcuts::CloseItem() const
 {
 	return new BMenuItem(CloseLabel(), new BMessage(B_QUIT_REQUESTED), 'W');
 }
 
 
 const char*
-TShortcuts::CloseLabel()
+TShortcuts::CloseLabel() const
 {
 	if ((modifiers() & B_SHIFT_KEY) != 0)
 		return B_TRANSLATE("Close all");
@@ -142,7 +142,7 @@ TShortcuts::CloseLabel()
 
 
 int32
-TShortcuts::CloseCommand()
+TShortcuts::CloseCommand() const
 {
 	if ((modifiers() & B_SHIFT_KEY) != 0)
 		return kCloseAllWindows;
@@ -152,28 +152,28 @@ TShortcuts::CloseCommand()
 
 
 BMenuItem*
-TShortcuts::CloseAllInWorkspaceItem()
+TShortcuts::CloseAllInWorkspaceItem() const
 {
 	return new BMenuItem(CloseAllInWorkspaceLabel(), new BMessage(kCloseAllInWorkspace), 'Q');
 }
 
 
 const char*
-TShortcuts::CloseAllInWorkspaceLabel()
+TShortcuts::CloseAllInWorkspaceLabel() const
 {
 	return B_TRANSLATE("Close all in workspace");
 }
 
 
 BMenuItem*
-TShortcuts::CopyItem()
+TShortcuts::CopyItem() const
 {
 	return new BMenuItem(CopyLabel(), new BMessage(B_COPY), 'C');
 }
 
 
 const char*
-TShortcuts::CopyLabel()
+TShortcuts::CopyLabel() const
 {
 	if ((modifiers() & B_SHIFT_KEY) != 0)
 		return B_TRANSLATE("Copy more");
@@ -183,7 +183,7 @@ TShortcuts::CopyLabel()
 
 
 int32
-TShortcuts::CopyCommand()
+TShortcuts::CopyCommand() const
 {
 	if ((modifiers() & B_SHIFT_KEY) != 0)
 		return kCopyMoreSelectionToClipboard;
@@ -207,7 +207,7 @@ TShortcuts::CopyToItem(BMenu* menu)
 
 
 const char*
-TShortcuts::CopyToLabel()
+TShortcuts::CopyToLabel() const
 {
 	return B_TRANSLATE("Copy to");
 }
@@ -228,7 +228,7 @@ TShortcuts::CreateLinkItem(BMenu* menu)
 
 
 const char*
-TShortcuts::CreateLinkLabel()
+TShortcuts::CreateLinkLabel() const
 {
 	if ((modifiers() & B_SHIFT_KEY) != 0)
 		return B_TRANSLATE("Create relative link");
@@ -238,7 +238,7 @@ TShortcuts::CreateLinkLabel()
 
 
 int32
-TShortcuts::CreateLinkCommand()
+TShortcuts::CreateLinkCommand() const
 {
 	if ((modifiers() & B_SHIFT_KEY) != 0)
 		return kCreateRelativeLink;
@@ -248,14 +248,14 @@ TShortcuts::CreateLinkCommand()
 
 
 BMenuItem*
-TShortcuts::CreateLinkHereItem()
+TShortcuts::CreateLinkHereItem() const
 {
 	return new BMenuItem(CreateLinkHereLabel(), new BMessage(kCreateLink));
 }
 
 
 const char*
-TShortcuts::CreateLinkHereLabel()
+TShortcuts::CreateLinkHereLabel() const
 {
 	if ((modifiers() & B_SHIFT_KEY) != 0)
 		return B_TRANSLATE("Create relative link here");
@@ -265,7 +265,7 @@ TShortcuts::CreateLinkHereLabel()
 
 
 int32
-TShortcuts::CreateLinkHereCommand()
+TShortcuts::CreateLinkHereCommand() const
 {
 	if ((modifiers() & B_SHIFT_KEY) != 0)
 		return kCreateRelativeLink;
@@ -275,14 +275,14 @@ TShortcuts::CreateLinkHereCommand()
 
 
 BMenuItem*
-TShortcuts::CutItem()
+TShortcuts::CutItem() const
 {
 	return new BMenuItem(CutLabel(), new BMessage(B_CUT), 'X');
 }
 
 
 const char*
-TShortcuts::CutLabel()
+TShortcuts::CutLabel() const
 {
 	if ((modifiers() & B_SHIFT_KEY) != 0)
 		return B_TRANSLATE("Cut more");
@@ -292,7 +292,7 @@ TShortcuts::CutLabel()
 
 
 int32
-TShortcuts::CutCommand()
+TShortcuts::CutCommand() const
 {
 	if ((modifiers() & B_SHIFT_KEY) != 0)
 		return kCutMoreSelectionToClipboard;
@@ -309,63 +309,63 @@ TShortcuts::DeleteItem()
 
 
 const char*
-TShortcuts::DeleteLabel()
+TShortcuts::DeleteLabel() const
 {
 	return B_TRANSLATE("Delete");
 }
 
 
 BMenuItem*
-TShortcuts::DuplicateItem()
+TShortcuts::DuplicateItem() const
 {
 	return new BMenuItem(DuplicateLabel(), new BMessage(kDuplicateSelection), 'D');
 }
 
 
 const char*
-TShortcuts::DuplicateLabel()
+TShortcuts::DuplicateLabel() const
 {
 	return B_TRANSLATE("Duplicate");
 }
 
 
 BMenuItem*
-TShortcuts::EditNameItem()
+TShortcuts::EditNameItem() const
 {
 	return new BMenuItem(EditNameLabel(), new BMessage(kEditName), 'E');
 }
 
 
 const char*
-TShortcuts::EditNameLabel()
+TShortcuts::EditNameLabel() const
 {
 	return B_TRANSLATE("Edit name");
 }
 
 
 BMenuItem*
-TShortcuts::EditQueryItem()
+TShortcuts::EditQueryItem() const
 {
 	return new BMenuItem(EditQueryLabel(), new BMessage(kEditQuery), 'G');
 }
 
 
 const char*
-TShortcuts::EditQueryLabel()
+TShortcuts::EditQueryLabel() const
 {
 	return B_TRANSLATE("Edit query");
 }
 
 
 BMenuItem*
-TShortcuts::EmptyTrashItem()
+TShortcuts::EmptyTrashItem() const
 {
 	return new BMenuItem(EmptyTrashLabel(), new BMessage(kEmptyTrash));
 }
 
 
 const char*
-TShortcuts::EmptyTrashLabel()
+TShortcuts::EmptyTrashLabel() const
 {
 	return B_TRANSLATE("Empty Trash");
 }
@@ -379,28 +379,28 @@ TShortcuts::FindItem()
 
 
 const char*
-TShortcuts::FindLabel()
+TShortcuts::FindLabel() const
 {
 	return B_TRANSLATE("Find" B_UTF8_ELLIPSIS);
 }
 
 
 BMenuItem*
-TShortcuts::GetInfoItem()
+TShortcuts::GetInfoItem() const
 {
 	return new BMenuItem(GetInfoLabel(), new BMessage(kGetInfo), 'I');
 }
 
 
 const char*
-TShortcuts::GetInfoLabel()
+TShortcuts::GetInfoLabel() const
 {
 	return B_TRANSLATE("Get info");
 }
 
 
 BMenuItem*
-TShortcuts::IdentifyItem()
+TShortcuts::IdentifyItem() const
 {
 	BMessage* message = new BMessage(kIdentifyEntry);
 	BMenuItem* item = new BMenuItem(IdentifyLabel(), message);
@@ -414,7 +414,7 @@ TShortcuts::IdentifyItem()
 
 
 const char*
-TShortcuts::IdentifyLabel()
+TShortcuts::IdentifyLabel() const
 {
 	if ((modifiers() & B_SHIFT_KEY) != 0)
 		return B_TRANSLATE("Force identify");
@@ -424,28 +424,28 @@ TShortcuts::IdentifyLabel()
 
 
 BMenuItem*
-TShortcuts::InvertSelectionItem()
+TShortcuts::InvertSelectionItem() const
 {
 	return new BMenuItem(InvertSelectionLabel(), new BMessage(kInvertSelection), 'S');
 }
 
 
 const char*
-TShortcuts::InvertSelectionLabel()
+TShortcuts::InvertSelectionLabel() const
 {
 	return B_TRANSLATE("Invert selection");
 }
 
 
 BMenuItem*
-TShortcuts::MakeActivePrinterItem()
+TShortcuts::MakeActivePrinterItem() const
 {
 	return new BMenuItem(MakeActivePrinterLabel(), new BMessage(kMakeActivePrinter));
 }
 
 
 const char*
-TShortcuts::MakeActivePrinterLabel()
+TShortcuts::MakeActivePrinterLabel() const
 {
 	return B_TRANSLATE("Make active printer");
 }
@@ -466,7 +466,7 @@ TShortcuts::MountItem(BMenu* menu)
 
 
 const char*
-TShortcuts::MountLabel()
+TShortcuts::MountLabel() const
 {
 	return B_TRANSLATE("Mount");
 }
@@ -487,14 +487,14 @@ TShortcuts::MoveToItem(BMenu* menu)
 
 
 const char*
-TShortcuts::MoveToLabel()
+TShortcuts::MoveToLabel() const
 {
 	return B_TRANSLATE("Move to");
 }
 
 
 BMenuItem*
-TShortcuts::MoveToTrashItem()
+TShortcuts::MoveToTrashItem() const
 {
 	BMenuItem* item = new(std::nothrow) BMenuItem(MoveToTrashLabel(),
 		new BMessage(kMoveSelectionToTrash), B_DELETE, B_NO_COMMAND_KEY);
@@ -511,7 +511,7 @@ TShortcuts::MoveToTrashItem()
 
 
 const char*
-TShortcuts::MoveToTrashLabel()
+TShortcuts::MoveToTrashLabel() const
 {
 	if ((modifiers() & B_SHIFT_KEY) != 0)
 		return B_TRANSLATE("Delete");
@@ -521,7 +521,7 @@ TShortcuts::MoveToTrashLabel()
 
 
 int32
-TShortcuts::MoveToTrashCommand()
+TShortcuts::MoveToTrashCommand() const
 {
 	if ((modifiers() & B_SHIFT_KEY) != 0)
 		return kDeleteSelection;
@@ -531,14 +531,14 @@ TShortcuts::MoveToTrashCommand()
 
 
 BMenuItem*
-TShortcuts::NewFolderItem()
+TShortcuts::NewFolderItem() const
 {
 	return new BMenuItem(NewFolderLabel(), new BMessage(kNewFolder), 'N');
 }
 
 
 const char*
-TShortcuts::NewFolderLabel()
+TShortcuts::NewFolderLabel() const
 {
 	return B_TRANSLATE("New folder");
 }
@@ -559,35 +559,35 @@ TShortcuts::NewTemplatesItem(BMenu* menu)
 
 
 const char*
-TShortcuts::NewTemplatesLabel()
+TShortcuts::NewTemplatesLabel() const
 {
 	return B_TRANSLATE("New");
 }
 
 
 BMenuItem*
-TShortcuts::OpenItem()
+TShortcuts::OpenItem() const
 {
 	return new BMenuItem(OpenLabel(), new BMessage(kOpenSelection), 'O');
 }
 
 
 const char*
-TShortcuts::OpenLabel()
+TShortcuts::OpenLabel() const
 {
 	return B_TRANSLATE("Open");
 }
 
 
 BMenuItem*
-TShortcuts::OpenParentItem()
+TShortcuts::OpenParentItem() const
 {
 	return new BMenuItem(OpenParentLabel(), new BMessage(kOpenParentDir), B_UP_ARROW);
 }
 
 
 const char*
-TShortcuts::OpenParentLabel()
+TShortcuts::OpenParentLabel() const
 {
 	return B_TRANSLATE("Open parent");
 }
@@ -608,21 +608,21 @@ TShortcuts::OpenWithItem(BMenu* menu)
 
 
 const char*
-TShortcuts::OpenWithLabel()
+TShortcuts::OpenWithLabel() const
 {
 	return B_TRANSLATE("Open with" B_UTF8_ELLIPSIS);
 }
 
 
 BMenuItem*
-TShortcuts::PasteItem()
+TShortcuts::PasteItem() const
 {
 	return new BMenuItem(PasteLabel(), new BMessage(B_PASTE), 'V');
 }
 
 
 const char*
-TShortcuts::PasteLabel()
+TShortcuts::PasteLabel() const
 {
 	if ((modifiers() & B_SHIFT_KEY) != 0)
 		return B_TRANSLATE("Paste links");
@@ -632,7 +632,7 @@ TShortcuts::PasteLabel()
 
 
 int32
-TShortcuts::PasteCommand()
+TShortcuts::PasteCommand() const
 {
 	if ((modifiers() & B_SHIFT_KEY) != 0)
 		return kPasteLinksFromClipboard;
@@ -642,84 +642,84 @@ TShortcuts::PasteCommand()
 
 
 BMenuItem*
-TShortcuts::ResizeToFitItem()
+TShortcuts::ResizeToFitItem() const
 {
 	return new BMenuItem(ResizeToFitLabel(), new BMessage(kResizeToFit), 'Y');
 }
 
 
 const char*
-TShortcuts::ResizeToFitLabel()
+TShortcuts::ResizeToFitLabel() const
 {
 	return B_TRANSLATE("Resize to fit");
 }
 
 
 BMenuItem*
-TShortcuts::RestoreItem()
+TShortcuts::RestoreItem() const
 {
 	return new BMenuItem(RestoreLabel(), new BMessage(kRestoreSelectionFromTrash));
 }
 
 
 const char*
-TShortcuts::RestoreLabel()
+TShortcuts::RestoreLabel() const
 {
 	return B_TRANSLATE("Restore");
 }
 
 
 BMenuItem*
-TShortcuts::ReverseOrderItem()
+TShortcuts::ReverseOrderItem() const
 {
 	return new BMenuItem(ReverseOrderLabel(), new BMessage(kArrangeReverseOrder));
 }
 
 
 const char*
-TShortcuts::ReverseOrderLabel()
+TShortcuts::ReverseOrderLabel() const
 {
 	return B_TRANSLATE("Reverse order");
 }
 
 
 BMenuItem*
-TShortcuts::SelectItem()
+TShortcuts::SelectItem() const
 {
 	return new BMenuItem(SelectLabel(), new BMessage(kShowSelectionWindow), 'A', B_SHIFT_KEY);
 }
 
 
 const char*
-TShortcuts::SelectLabel()
+TShortcuts::SelectLabel() const
 {
 	return B_TRANSLATE("Select" B_UTF8_ELLIPSIS);
 }
 
 
 BMenuItem*
-TShortcuts::SelectAllItem()
+TShortcuts::SelectAllItem() const
 {
 	return new BMenuItem(SelectAllLabel(), new BMessage(B_SELECT_ALL), 'A');
 }
 
 
 const char*
-TShortcuts::SelectAllLabel()
+TShortcuts::SelectAllLabel() const
 {
 	return B_TRANSLATE("Select all");
 }
 
 
 BMenuItem*
-TShortcuts::UnmountItem()
+TShortcuts::UnmountItem() const
 {
 	return new BMenuItem(UnmountLabel(), new BMessage(kUnmountVolume), 'U');
 }
 
 
 const char*
-TShortcuts::UnmountLabel()
+TShortcuts::UnmountLabel() const
 {
 	return B_TRANSLATE("Unmount");
 }
@@ -883,7 +883,7 @@ TShortcuts::Update(BMenu* menu)
 
 
 void
-TShortcuts::UpdateAddOnsItem(BMenuItem* item)
+TShortcuts::UpdateAddOnsItem(BMenuItem* item) const
 {
 	if (item == NULL || item->Submenu() == NULL)
 		return;
@@ -896,7 +896,7 @@ TShortcuts::UpdateAddOnsItem(BMenuItem* item)
 
 
 void
-TShortcuts::UpdateAddPrinterItem(BMenuItem* item)
+TShortcuts::UpdateAddPrinterItem(BMenuItem* item) const
 {
 	if (item == NULL)
 		return;
@@ -907,7 +907,7 @@ TShortcuts::UpdateAddPrinterItem(BMenuItem* item)
 
 
 void
-TShortcuts::UpdateArrangeByItem(BMenuItem* item)
+TShortcuts::UpdateArrangeByItem(BMenuItem* item) const
 {
 	if (item == NULL || item->Submenu() == NULL)
 		return;
@@ -920,7 +920,7 @@ TShortcuts::UpdateArrangeByItem(BMenuItem* item)
 
 
 void
-TShortcuts::UpdateCleanupItem(BMenuItem* item)
+TShortcuts::UpdateCleanupItem(BMenuItem* item) const
 {
 	if (item == NULL)
 		return;
@@ -937,7 +937,7 @@ TShortcuts::UpdateCleanupItem(BMenuItem* item)
 
 
 void
-TShortcuts::UpdateCloseAllInWorkspaceItem(BMenuItem* item)
+TShortcuts::UpdateCloseAllInWorkspaceItem(BMenuItem* item) const
 {
 	if (item == NULL)
 		return;
@@ -948,7 +948,7 @@ TShortcuts::UpdateCloseAllInWorkspaceItem(BMenuItem* item)
 
 
 void
-TShortcuts::UpdateCloseItem(BMenuItem* item)
+TShortcuts::UpdateCloseItem(BMenuItem* item) const
 {
 	if (item == NULL)
 		return;
@@ -967,7 +967,7 @@ TShortcuts::UpdateCloseItem(BMenuItem* item)
 
 
 void
-TShortcuts::UpdateCopyItem(BMenuItem* item)
+TShortcuts::UpdateCopyItem(BMenuItem* item) const
 {
 	if (item == NULL)
 		return;
@@ -984,7 +984,7 @@ TShortcuts::UpdateCopyItem(BMenuItem* item)
 
 
 void
-TShortcuts::UpdateCopyToItem(BMenuItem* item)
+TShortcuts::UpdateCopyToItem(BMenuItem* item) const
 {
 	if (item == NULL)
 		return;
@@ -997,7 +997,7 @@ TShortcuts::UpdateCopyToItem(BMenuItem* item)
 
 
 void
-TShortcuts::UpdateCreateLinkItem(BMenuItem* item)
+TShortcuts::UpdateCreateLinkItem(BMenuItem* item) const
 {
 	if (item == NULL)
 		return;
@@ -1013,7 +1013,7 @@ TShortcuts::UpdateCreateLinkItem(BMenuItem* item)
 
 
 void
-TShortcuts::UpdateCreateLinkHereItem(BMenuItem* item)
+TShortcuts::UpdateCreateLinkHereItem(BMenuItem* item) const
 {
 	if (item == NULL)
 		return;
@@ -1029,7 +1029,7 @@ TShortcuts::UpdateCreateLinkHereItem(BMenuItem* item)
 
 
 void
-TShortcuts::UpdateCutItem(BMenuItem* item)
+TShortcuts::UpdateCutItem(BMenuItem* item) const
 {
 	if (item == NULL)
 		return;
@@ -1052,7 +1052,7 @@ TShortcuts::UpdateCutItem(BMenuItem* item)
 
 
 void
-TShortcuts::UpdateDeleteItem(BMenuItem* item)
+TShortcuts::UpdateDeleteItem(BMenuItem* item) const
 {
 	if (item == NULL)
 		return;
@@ -1070,7 +1070,7 @@ TShortcuts::UpdateDeleteItem(BMenuItem* item)
 
 
 void
-TShortcuts::UpdateDuplicateItem(BMenuItem* item)
+TShortcuts::UpdateDuplicateItem(BMenuItem* item) const
 {
 	if (item == NULL)
 		return;
@@ -1083,7 +1083,7 @@ TShortcuts::UpdateDuplicateItem(BMenuItem* item)
 
 
 void
-TShortcuts::UpdateEditNameItem(BMenuItem* item)
+TShortcuts::UpdateEditNameItem(BMenuItem* item) const
 {
 	if (item == NULL)
 		return;
@@ -1096,7 +1096,7 @@ TShortcuts::UpdateEditNameItem(BMenuItem* item)
 
 
 void
-TShortcuts::UpdateEditQueryItem(BMenuItem* item)
+TShortcuts::UpdateEditQueryItem(BMenuItem* item) const
 {
 	if (item == NULL)
 		return;
@@ -1109,7 +1109,7 @@ TShortcuts::UpdateEditQueryItem(BMenuItem* item)
 
 
 void
-TShortcuts::UpdateEmptyTrashItem(BMenuItem* item)
+TShortcuts::UpdateEmptyTrashItem(BMenuItem* item) const
 {
 	if (item == NULL)
 		return;
@@ -1124,7 +1124,7 @@ TShortcuts::UpdateEmptyTrashItem(BMenuItem* item)
 
 
 void
-TShortcuts::UpdateFindItem(BMenuItem* item)
+TShortcuts::UpdateFindItem(BMenuItem* item) const
 {
 	if (item == NULL)
 		return;
@@ -1137,7 +1137,7 @@ TShortcuts::UpdateFindItem(BMenuItem* item)
 
 
 void
-TShortcuts::UpdateGetInfoItem(BMenuItem* item)
+TShortcuts::UpdateGetInfoItem(BMenuItem* item) const
 {
 	if (item == NULL)
 		return;
@@ -1150,7 +1150,7 @@ TShortcuts::UpdateGetInfoItem(BMenuItem* item)
 
 
 void
-TShortcuts::UpdateIdentifyItem(BMenuItem* item)
+TShortcuts::UpdateIdentifyItem(BMenuItem* item) const
 {
 	if (item == NULL)
 		return;
@@ -1166,7 +1166,7 @@ TShortcuts::UpdateIdentifyItem(BMenuItem* item)
 
 
 void
-TShortcuts::UpdateInvertSelectionItem(BMenuItem* item)
+TShortcuts::UpdateInvertSelectionItem(BMenuItem* item) const
 {
 	if (item == NULL)
 		return;
@@ -1179,7 +1179,7 @@ TShortcuts::UpdateInvertSelectionItem(BMenuItem* item)
 
 
 void
-TShortcuts::UpdateMakeActivePrinterItem(BMenuItem* item)
+TShortcuts::UpdateMakeActivePrinterItem(BMenuItem* item) const
 {
 	if (item == NULL)
 		return;
@@ -1192,7 +1192,7 @@ TShortcuts::UpdateMakeActivePrinterItem(BMenuItem* item)
 
 
 void
-TShortcuts::UpdateMoveToItem(BMenuItem* item)
+TShortcuts::UpdateMoveToItem(BMenuItem* item) const
 {
 	if (item == NULL)
 		return;
@@ -1205,7 +1205,7 @@ TShortcuts::UpdateMoveToItem(BMenuItem* item)
 
 
 void
-TShortcuts::UpdateMoveToTrashItem(BMenuItem* item)
+TShortcuts::UpdateMoveToTrashItem(BMenuItem* item) const
 {
 	if (item == NULL)
 		return;
@@ -1228,7 +1228,7 @@ TShortcuts::UpdateMoveToTrashItem(BMenuItem* item)
 
 
 void
-TShortcuts::UpdateNewFolderItem(BMenuItem* item)
+TShortcuts::UpdateNewFolderItem(BMenuItem* item) const
 {
 	if (item == NULL)
 		return;
@@ -1241,7 +1241,7 @@ TShortcuts::UpdateNewFolderItem(BMenuItem* item)
 
 
 void
-TShortcuts::UpdateNewTemplatesItem(BMenuItem* item)
+TShortcuts::UpdateNewTemplatesItem(BMenuItem* item) const
 {
 	if (item == NULL)
 		return;
@@ -1254,7 +1254,7 @@ TShortcuts::UpdateNewTemplatesItem(BMenuItem* item)
 
 
 void
-TShortcuts::UpdateOpenItem(BMenuItem* item)
+TShortcuts::UpdateOpenItem(BMenuItem* item) const
 {
 	if (item == NULL)
 		return;
@@ -1267,7 +1267,7 @@ TShortcuts::UpdateOpenItem(BMenuItem* item)
 
 
 void
-TShortcuts::UpdateOpenParentItem(BMenuItem* item)
+TShortcuts::UpdateOpenParentItem(BMenuItem* item) const
 {
 	if (item == NULL)
 		return;
@@ -1280,7 +1280,7 @@ TShortcuts::UpdateOpenParentItem(BMenuItem* item)
 
 
 void
-TShortcuts::UpdateOpenWithItem(BMenuItem* item)
+TShortcuts::UpdateOpenWithItem(BMenuItem* item) const
 {
 	if (item == NULL)
 		return;
@@ -1295,7 +1295,7 @@ TShortcuts::UpdateOpenWithItem(BMenuItem* item)
 
 
 void
-TShortcuts::UpdatePasteItem(BMenuItem* item)
+TShortcuts::UpdatePasteItem(BMenuItem* item) const
 {
 	if (item == NULL)
 		return;
@@ -1315,7 +1315,7 @@ TShortcuts::UpdatePasteItem(BMenuItem* item)
 
 
 void
-TShortcuts::UpdateResizeToFitItem(BMenuItem* item)
+TShortcuts::UpdateResizeToFitItem(BMenuItem* item) const
 {
 	if (item == NULL)
 		return;
@@ -1328,7 +1328,7 @@ TShortcuts::UpdateResizeToFitItem(BMenuItem* item)
 
 
 void
-TShortcuts::UpdateRestoreItem(BMenuItem* item)
+TShortcuts::UpdateRestoreItem(BMenuItem* item) const
 {
 	if (item == NULL)
 		return;
@@ -1341,7 +1341,7 @@ TShortcuts::UpdateRestoreItem(BMenuItem* item)
 
 
 void
-TShortcuts::UpdateReverseOrderItem(BMenuItem* item)
+TShortcuts::UpdateReverseOrderItem(BMenuItem* item) const
 {
 	if (item == NULL)
 		return;
@@ -1354,7 +1354,7 @@ TShortcuts::UpdateReverseOrderItem(BMenuItem* item)
 
 
 void
-TShortcuts::UpdateSelectItem(BMenuItem* item)
+TShortcuts::UpdateSelectItem(BMenuItem* item) const
 {
 	if (item == NULL)
 		return;
@@ -1367,7 +1367,7 @@ TShortcuts::UpdateSelectItem(BMenuItem* item)
 
 
 void
-TShortcuts::UpdateSelectAllItem(BMenuItem* item)
+TShortcuts::UpdateSelectAllItem(BMenuItem* item) const
 {
 	if (item == NULL)
 		return;
@@ -1380,7 +1380,7 @@ TShortcuts::UpdateSelectAllItem(BMenuItem* item)
 
 
 void
-TShortcuts::UpdateUnmountItem(BMenuItem* item)
+TShortcuts::UpdateUnmountItem(BMenuItem* item) const
 {
 	if (item == NULL)
 		return;

@@ -46,7 +46,7 @@ HttpParser::SetNoContent() noexcept
 	\exception BNetworkRequestException The status does not conform to the HTTP spec.
 */
 bool
-HttpParser::ParseStatus(HttpBuffer& buffer, BHttpStatus& status)
+HttpParser::ParseStatus(HttpBuffer& buffer, BHttpStatus& status) const
 {
 	if (fStreamState != HttpInputStreamState::StatusLine)
 		debugger("The Status line has already been parsed");
@@ -96,7 +96,7 @@ HttpParser::ParseStatus(HttpBuffer& buffer, BHttpStatus& status)
 	\exception BNetworkRequestException The fields not conform to the HTTP spec.
 */
 bool
-HttpParser::ParseFields(HttpBuffer& buffer, BHttpFields& fields)
+HttpParser::ParseFields(HttpBuffer& buffer, BHttpFields& fields) const
 {
 	if (fStreamState != HttpInputStreamState::Fields)
 		debugger("The parser is not expecting header fields at this point");

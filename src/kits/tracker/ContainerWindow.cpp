@@ -2246,7 +2246,7 @@ BContainerWindow::SetupMountMenu(BMenu* parent, MenuContext context, const entry
 
 
 BMenuItem*
-BContainerWindow::DetachMountMenu()
+BContainerWindow::DetachMountMenu() const
 {
 	BMenu* menu = fMountItem->Menu();
 	int32 mountIndex = menu->IndexOf(fMountItem);
@@ -2762,7 +2762,7 @@ BContainerWindow::EachAddOn(void (*eachAddOn)(void* context,
 
 
 void
-BContainerWindow::BuildMimeTypeList(BStringList& mimeTypes)
+BContainerWindow::BuildMimeTypeList(BStringList& mimeTypes) const
 {
 	int32 selectCount = PoseView()->CountSelected();
 	if (selectCount <= 0) {
@@ -3042,7 +3042,7 @@ BContainerWindow::UpdateWindowMenuOrWindowContextMenu(BMenu* menu, MenuContext c
 
 
 BMessage*
-BContainerWindow::AddOnMessage(int32 what)
+BContainerWindow::AddOnMessage(int32 what) const
 {
 	BMessage* message = new BMessage(what);
 
@@ -3171,7 +3171,7 @@ BContainerWindow::ShouldHaveDraggableFolderIcon()
 
 
 void
-BContainerWindow::_UpdateSelectionMIMEInfo()
+BContainerWindow::_UpdateSelectionMIMEInfo() const
 {
 	BPose* pose;
 	int32 index = 0;
@@ -3219,7 +3219,7 @@ BContainerWindow::_AddFolderIcon()
 
 
 void
-BContainerWindow::_PassMessageToAddOn(BMessage* message)
+BContainerWindow::_PassMessageToAddOn(BMessage* message) const
 {
 	LaunchInNewThread("Add-on-Pass-Message", B_NORMAL_PRIORITY,
 		&RunAddOnMessageThread, new BMessage(*message), (void*)NULL);
@@ -3227,7 +3227,7 @@ BContainerWindow::_PassMessageToAddOn(BMessage* message)
 
 
 void
-BContainerWindow::_NewTemplateSubmenu(entry_ref dirRef)
+BContainerWindow::_NewTemplateSubmenu(entry_ref dirRef) const
 {
 	entry_ref submenuRef;
 	BPath path(&dirRef);
@@ -3364,7 +3364,7 @@ BContainerWindow::NewAttributesMenu(BMenu* menu)
 
 
 void
-BContainerWindow::ShowAttributesMenu()
+BContainerWindow::ShowAttributesMenu() const
 {
 	ASSERT(fAttrMenu != NULL);
 	fMenuBar->AddItem(fAttrMenu, 2);
@@ -3372,7 +3372,7 @@ BContainerWindow::ShowAttributesMenu()
 
 
 void
-BContainerWindow::HideAttributesMenu()
+BContainerWindow::HideAttributesMenu() const
 {
 	ASSERT(fAttrMenu != NULL);
 	fMenuBar->RemoveItem(fAttrMenu);
@@ -3520,7 +3520,7 @@ BContainerWindow::AddMimeMenu(const BMimeType& mimeType, bool isSuperType,
 
 
 BMenuItem*
-BContainerWindow::NewArrangeByMenu()
+BContainerWindow::NewArrangeByMenu() const
 {
 	// must have an Attributes menu for "Arrange by >"
 	ASSERT(fAttrMenu);
@@ -4216,7 +4216,7 @@ BContainerWindow::SetPathWatchingEnabled(bool enable)
 
 
 void
-BContainerWindow::PulseTaskLoop()
+BContainerWindow::PulseTaskLoop() const
 {
 	if (fTaskLoop)
 		fTaskLoop->PulseMe();

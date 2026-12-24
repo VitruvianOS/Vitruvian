@@ -92,7 +92,7 @@ private:
 			void			_AppAdded(RosterAppInfo* info);
 			void			_AppRemoved(RosterAppInfo* info);
 			void			_AppActivated(RosterAppInfo* info);
-			void			_AppDeactivated(RosterAppInfo* info);
+			void			_AppDeactivated(RosterAppInfo* info) const;
 
 	// helper functions
 	static	status_t		_AddMessageAppInfo(BMessage* message,

@@ -255,7 +255,7 @@ _BMethodAddOn_::MethodActivated(bool activate)
 
 
 status_t
-_BMethodAddOn_::AddMethod()
+_BMethodAddOn_::AddMethod() const
 {
 	PRINT(("%s cookie %" B_PRId32 "\n", __PRETTY_FUNCTION__, fCookie));
 	BMessage msg(IS_ADD_METHOD);

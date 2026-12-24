@@ -84,7 +84,7 @@ protected:
 	void GoUp(bool option);
 	void SendNavigationMessage(NavigationAction, BEntry*, bool option);
 
-	void GoTo();
+	void GoTo() const;
 
 private:
 	BPath fPath;

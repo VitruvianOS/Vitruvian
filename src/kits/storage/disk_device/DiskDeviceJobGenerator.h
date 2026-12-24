@@ -30,7 +30,7 @@ public:
 			status_t			GenerateJobs();
 
 private:
-			status_t			_AddJob(DiskDeviceJob* job);
+			status_t			_AddJob(DiskDeviceJob* job) const;
 
 			status_t			_GenerateCleanupJobs(BPartition* partition);
 			status_t			_GeneratePlacementJobs(BPartition* partition);
@@ -39,7 +39,7 @@ private:
 			status_t			_GenerateRemainingJobs(BPartition* parent,
 									BPartition* partition);
 
-			BMutablePartition*	_GetMutablePartition(BPartition* partition);
+			BMutablePartition*	_GetMutablePartition(BPartition* partition) const;
 
 			status_t			_GenerateInitializeJob(BPartition* partition);
 			status_t			_GenerateUninitializeJob(BPartition* partition);

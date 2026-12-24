@@ -44,7 +44,7 @@ HttpSerializer::SetTo(HttpBuffer& buffer, const BHttpRequest& request)
 	\returns The number of body bytes written during the call.
 */
 size_t
-HttpSerializer::Serialize(HttpBuffer& buffer, BDataIO* target)
+HttpSerializer::Serialize(HttpBuffer& buffer, BDataIO* target) const
 {
 	bool finishing = false;
 	size_t bodyBytesWritten = 0;

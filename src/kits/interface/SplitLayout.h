@@ -144,7 +144,7 @@ private:
 			BSize				_AddInsets(BSize size);
 			void				_AddInsets(float* minHeight, float* maxHeight,
 									float* preferredHeight);
-			BSize				_SubtractInsets(BSize size);
+			BSize				_SubtractInsets(BSize size) const;
 
 private:
 			orientation			fOrientation;

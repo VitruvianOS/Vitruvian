@@ -293,7 +293,7 @@ TTracker::ExecuteProperty(BMessage* message, int32 form, const char* property,
 
 
 bool
-TTracker::CountProperty(BMessage*, int32, const char*, BMessage*)
+TTracker::CountProperty(BMessage*, int32, const char*, BMessage*) const
 {
 	return false;
 }
@@ -330,7 +330,7 @@ TTracker::GetProperty(BMessage* message, int32 form, const char* property,
 
 
 bool
-TTracker::SetProperty(BMessage*, BMessage*, int32, const char*, BMessage*)
+TTracker::SetProperty(BMessage*, BMessage*, int32, const char*, BMessage*) const
 {
 	return false;
 }

@@ -85,9 +85,9 @@ public:
 	virtual void DispatchMessage(BMessage* message, BHandler* handler);
 
 	void SetClientObject(BFilePanel*);
-	void SetRefFilter(BRefFilter*);
+	void SetRefFilter(BRefFilter*) const;
 	void SetNodeFlavors(uint32 nodeFlavors) { fNodeFlavors = nodeFlavors; }
-	void SetSaveText(const char* text);
+	void SetSaveText(const char* text) const;
 	void SetButtonLabel(file_panel_button, const char* text);
 	virtual void SwitchDirectory(const entry_ref*);
 	virtual void SelectionChanged();
@@ -158,8 +158,8 @@ protected:
 		const char* button2 = NULL, const char* button3 = NULL);
 
 private:
-	bool SwitchDirToDesktopIfNeeded(entry_ref &ref);
-	void AdjustButton();
+	bool SwitchDirToDesktopIfNeeded(entry_ref &ref) const;
+	void AdjustButton() const;
 	bool SelectChildInParent(const entry_ref* parent, const node_ref* child);
 	void OpenSelectionCommon(BMessage*);
 

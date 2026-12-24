@@ -1021,7 +1021,7 @@ Parser::Parse(const char* rule, Rule* result, BString* parseError)
 
 
 std::string
-Parser::ErrorMessage(Err* err, const char* rule)
+Parser::ErrorMessage(Err* err, const char* rule) const
 {
 	const char* msg = (err && err->Msg())
 		? err->Msg()
@@ -1328,7 +1328,7 @@ Parser::ParsePattern(std::string& str, std::string& mask)
 
 
 void
-Parser::ThrowEndOfStreamError()
+Parser::ThrowEndOfStreamError() const
 {
 	throw new Err("Sniffer pattern error: unterminated rule", stream.EndPos());
 }

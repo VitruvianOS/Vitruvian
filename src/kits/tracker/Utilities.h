@@ -103,7 +103,7 @@ public:
 		PeriodicUpdateCallback callback, void* cookie);
 	bool RemovePose(BPose* pose, void** cookie);
 
-	void DoPeriodicUpdate(bool forceRedraw);
+	void DoPeriodicUpdate(bool forceRedraw) const;
 
 private:
 	struct periodic_pose {
@@ -203,7 +203,7 @@ class OffscreenBitmap {
 		~OffscreenBitmap();
 
 		BView* BeginUsing(BRect bounds);
-		void DoneUsing();
+		void DoneUsing() const;
 		BBitmap* Bitmap() const;
 			// blit this to your view when you are done rendering
 		BView* View() const;

@@ -333,7 +333,7 @@ private:
 	// D-Bus call from inside its own method-call callback (that would
 	// re-enter GDBus dispatch -- see the class-level warning below). Caller
 	// must hold fLock.
-	bool _IsDeviceCachedTrusted(const char* devicePath);
+	bool _IsDeviceCachedTrusted(const char* devicePath) const;
 
 	// GDBus marshalling helpers. These call g_dbus_connection_call_sync()
 	// directly on the caller's own thread rather than via
@@ -386,7 +386,7 @@ private:
 	thread_id fDispatchThread;
 	thread_id fInitThread;
 	static int32 _DispatchThreadEntry(void* data);
-	void _DispatchThread();
+	void _DispatchThread() const;
 
 	guint fAgentRegistrationId;
 	BPrivate::AuthPromptRouter fAgentRouter;

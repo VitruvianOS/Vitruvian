@@ -83,7 +83,7 @@ public:
 	void StartEdit(BPoseView*, BPose*, BColumn*);
 	void StopEdit(bool saveChanges, BPoint loc, BPoseView*, BPose*, int32 index);
 
-	void SelectAll(BPoseView* view);
+	void SelectAll(BPoseView* view) const;
 	void CheckAndUpdate(BPoint, const BColumn*, BPoseView*, bool visible);
 
 	uint32 AttrHash() const;

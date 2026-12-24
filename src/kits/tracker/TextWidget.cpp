@@ -626,7 +626,7 @@ BTextWidget::CheckAndUpdate(BPoint loc, const BColumn* column, BPoseView* view, 
 
 
 void
-BTextWidget::SelectAll(BPoseView* view)
+BTextWidget::SelectAll(BPoseView* view) const
 {
 	BTextView* text = dynamic_cast<BTextView*>(view->FindView("WidgetTextView"));
 	if (text != NULL)

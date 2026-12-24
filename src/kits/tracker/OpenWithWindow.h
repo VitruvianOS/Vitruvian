@@ -149,8 +149,8 @@ public:
 	const BMessage* EntryList() const;
 		// return the list of the entries we are supposed to open
 
-	void SetCanSetAppAsDefault(bool);
-	void SetCanOpen(bool);
+	void SetCanSetAppAsDefault(bool) const;
+	void SetCanOpen(bool) const;
 
 	virtual bool ShouldHaveDraggableFolderIcon() { return false; };
 
@@ -178,9 +178,9 @@ protected:
 
 	virtual void MessageReceived(BMessage*);
 
-	void OpenWithSelection();
+	void OpenWithSelection() const;
 		// open entries with the selected app
-	void MakeDefaultAndOpen();
+	void MakeDefaultAndOpen() const;
 		// open entries with the selected app and make it
 		// the default handler
 

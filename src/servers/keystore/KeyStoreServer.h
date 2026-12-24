@@ -46,7 +46,7 @@ private:
 										bool appWasUpdated, uint32 accessFlags,
 										bool& allowAlways);
 
-		Keyring*					_FindKeyring(const BString& name);
+		Keyring*					_FindKeyring(const BString& name) const;
 
 		status_t					_AddKeyring(const BString& name);
 		status_t					_RemoveKeyring(const BString& name);

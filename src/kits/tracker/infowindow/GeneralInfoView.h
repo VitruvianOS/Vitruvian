@@ -65,7 +65,7 @@ public:
 
 	void ModelChanged(Model*, BMessage*);
 	void ReLinkTargetModel(Model*);
-	float CurrentFontHeight();
+	float CurrentFontHeight() const;
 
 	off_t LastSize() const;
 	void SetLastSize(off_t);
@@ -86,8 +86,8 @@ protected:
 private:
 	void InitStrings(const Model*);
 	void CheckAndSetSize();
-	void OpenLinkSource();
-	void OpenLinkTarget();
+	void OpenLinkSource() const;
+	void OpenLinkTarget() const;
 
 	BString fPathStr;
 	BString fLinkToStr;

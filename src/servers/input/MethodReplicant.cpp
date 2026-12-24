@@ -226,7 +226,7 @@ MethodReplicant::UpdateMethod(BMessage* message)
 
 
 void
-MethodReplicant::UpdateMethodIcon(BMessage* message)
+MethodReplicant::UpdateMethodIcon(BMessage* message) const
 {
 	CALLED();
 	int32 cookie;
@@ -304,7 +304,7 @@ MethodReplicant::UpdateMethodMenu(BMessage* message)
 
 
 void
-MethodReplicant::UpdateMethodName(BMessage* message)
+MethodReplicant::UpdateMethodName(BMessage* message) const
 {
 	CALLED();
 	int32 cookie;
@@ -330,7 +330,7 @@ MethodReplicant::UpdateMethodName(BMessage* message)
 
 
 MethodMenuItem*
-MethodReplicant::FindItemByCookie(int32 cookie)
+MethodReplicant::FindItemByCookie(int32 cookie) const
 {
 	for (int32 i = 0; i < fMenu.CountItems(); i++) {
 		MethodMenuItem* item = (MethodMenuItem*)fMenu.ItemAt(i);

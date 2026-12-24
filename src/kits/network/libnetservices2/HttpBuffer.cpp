@@ -114,7 +114,7 @@ HttpBuffer::WriteTo(HttpTransferFunction func, std::optional<size_t> maxSize)
 	\retval BString The next line.
 */
 std::optional<BString>
-HttpBuffer::GetNextLine()
+HttpBuffer::GetNextLine() const
 {
 
 	auto offset = fBuffer.cbegin() + fCurrentOffset;

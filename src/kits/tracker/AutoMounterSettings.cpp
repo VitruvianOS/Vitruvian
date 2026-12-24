@@ -246,7 +246,7 @@ AutomountSettingsPanel::MessageReceived(BMessage* message)
 
 
 void
-AutomountSettingsPanel::_SendSettings(bool rescan)
+AutomountSettingsPanel::_SendSettings(bool rescan) const
 {
 	BMessage message(kSetAutomounterParams);
 
@@ -292,7 +292,7 @@ AutomountSettingsPanel::_GetSettings(BMessage* reply) const
 
 
 void
-AutomountSettingsPanel::_ParseSettings(const BMessage& settings)
+AutomountSettingsPanel::_ParseSettings(const BMessage& settings) const
 {
 	bool result;
 	if (settings.FindBool("autoMountAll", &result) == B_OK && result)

@@ -949,7 +949,7 @@ LayoutOptimizer::_SolveSubProblem(const double* d, int am, double* p)
 
 // _SetResult
 void
-LayoutOptimizer::_SetResult(const double* x, double* values)
+LayoutOptimizer::_SetResult(const double* x, double* values) const
 {
 	values[0] = x[0];
 	for (int i = 1; i < fVariableCount; i++)

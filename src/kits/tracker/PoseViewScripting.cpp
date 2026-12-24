@@ -471,7 +471,7 @@ BPoseView::DeleteProperty(BMessage* specifier, int32 form,
 
 bool
 BPoseView::CountProperty(BMessage*, int32, const char* property,
-	BMessage* reply)
+	BMessage* reply) const
 {
 	bool handled = false;
 	//PRINT(("BPoseView::CountProperty, %s\n", property));

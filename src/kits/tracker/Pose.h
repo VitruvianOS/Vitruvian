@@ -75,7 +75,7 @@ public:
 	void DrawBar(BPoint where, BView* view, BSize size);
 
 	void DrawIcon(BPoint where, BView* view, BSize size, bool drawUnselected = false);
-	void DrawToggleSwitch(BRect, BPoseView*);
+	void DrawToggleSwitch(BRect, BPoseView*) const;
 	void DoMouseUp(BPoseView*, BPoint poseLoc, BPoint where);
 	Model* TargetModel() const;
 	Model* ResolvedModel() const;
@@ -98,11 +98,11 @@ public:
 	void UpdateWidgetAndModel(const char* attrName, uint32 attrType, int32 poseIndex,
 		BPoint poseLoc, BPoseView* view, bool visible);
 	bool UpdateVolumeSpaceBar(BVolume* volume);
-	void UpdateIcon(BPoint poseLoc, BPoseView*);
+	void UpdateIcon(BPoint poseLoc, BPoseView*) const;
 
 	//void UpdateFixedSymlink(BPoint poseLoc, BPoseView*);
-	void UpdateBrokenSymLink(BPoint poseLoc, BPoseView*);
-	void UpdateWasBrokenSymlink(BPoint poseLoc, BPoseView* poseView);
+	void UpdateBrokenSymLink(BPoint poseLoc, BPoseView*) const;
+	void UpdateWasBrokenSymlink(BPoint poseLoc, BPoseView* poseView) const;
 
 	void Commit(bool saveChanges, BPoint loc, BPoseView*, int32 index);
 	void EditFirstWidget(BPoint poseLoc, BPoseView*);

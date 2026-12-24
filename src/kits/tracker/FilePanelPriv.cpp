@@ -556,7 +556,7 @@ TFilePanel::SetMessage(BMessage* message)
 
 
 void
-TFilePanel::SetRefFilter(BRefFilter* filter)
+TFilePanel::SetRefFilter(BRefFilter* filter) const
 {
 	ASSERT(filter != NULL);
 	if (filter == NULL)
@@ -628,7 +628,7 @@ TFilePanel::SetClientObject(BFilePanel* panel)
 
 
 void
-TFilePanel::AdjustButton()
+TFilePanel::AdjustButton() const
 {
 	// adjust button state
 	BButton* button = dynamic_cast<BButton*>(FindView("default button"));
@@ -1237,7 +1237,7 @@ TFilePanel::SetButtonLabel(file_panel_button selector, const char* text)
 
 
 void
-TFilePanel::SetSaveText(const char* text)
+TFilePanel::SetSaveText(const char* text) const
 {
 	if (text == NULL)
 		return;
@@ -1519,7 +1519,7 @@ TFilePanel::OpenParent()
 
 
 bool
-TFilePanel::SwitchDirToDesktopIfNeeded(entry_ref &ref)
+TFilePanel::SwitchDirToDesktopIfNeeded(entry_ref &ref) const
 {
 	// support showing Desktop as root of everything
 	// This call implements the worm hole that maps Desktop as

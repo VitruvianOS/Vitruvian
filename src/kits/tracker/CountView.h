@@ -61,7 +61,7 @@ public:
 	void StartBarberPole();
 	void EndBarberPole();
 
-	bool ShouldHaveDirectoryPopUpMenu();
+	bool ShouldHaveDirectoryPopUpMenu() const;
 
 	void SetTypeAhead(const char*);
 	const char* TypeAhead() const;

@@ -114,7 +114,7 @@ BlueZBackend::_DispatchThreadEntry(void* data)
 
 
 void
-BlueZBackend::_DispatchThread()
+BlueZBackend::_DispatchThread() const
 {
 	if (fMainLoop == NULL)
 		return;
@@ -1260,7 +1260,7 @@ BlueZBackend::_SetAdapterProperty(const char* adapterPath,
 
 
 bool
-BlueZBackend::_IsDeviceCachedTrusted(const char* devicePath)
+BlueZBackend::_IsDeviceCachedTrusted(const char* devicePath) const
 {
 	if (devicePath == NULL)
 		return false;

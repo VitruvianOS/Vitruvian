@@ -136,7 +136,7 @@ public:
 	bool QueryActiveForDevice(dev_t);
 	void CloseActiveQueryWindows(dev_t);
 
-	void SaveAllPoseLocations();
+	void SaveAllPoseLocations() const;
 
 	void CloseParent(node_ref closeThis);
 
@@ -165,9 +165,9 @@ protected:
 			BMessage*);
 	bool DeleteProperty(BMessage*, int32,
 			const char*, BMessage*);
-	bool CountProperty(BMessage*, int32, const char*, BMessage*);
+	bool CountProperty(BMessage*, int32, const char*, BMessage*) const;
 	bool GetProperty(BMessage*, int32, const char*, BMessage*);
-	bool SetProperty(BMessage*, BMessage*, int32, const char*, BMessage*);
+	bool SetProperty(BMessage*, BMessage*, int32, const char*, BMessage*) const;
 
 private:
 	class WatchingInterface;
@@ -181,7 +181,7 @@ private:
 	bool SelectChildInParent(const entry_ref* parent,
 			const node_ref* child);
 	void SelectPoseAtLocationInParent(node_ref parent, BPoint location);
-	bool CloseParentWindowCommon(BContainerWindow*);
+	bool CloseParentWindowCommon(BContainerWindow*) const;
 
 	void InitMimeTypes();
 	bool InstallMimeIfNeeded(const char* type, int32 bitsID,
@@ -194,8 +194,8 @@ private:
 		// returns true if anything had to be changed <forceMask> can be
 		// used to forcibly set a metamime attribute, even if it exists
 
-	void InstallDefaultTemplates();
-	void InstallTemporaryBackgroundImages();
+	void InstallDefaultTemplates() const;
+	void InstallTemporaryBackgroundImages() const;
 
 	void InstallIndices();
 	void InstallIndices(dev_t);
@@ -213,13 +213,13 @@ private:
 		// pass either a Model or a list of entries to open
 	void _OpenPreviouslyOpenedWindows(const char* pathFilter = NULL);
 
-	void SetDefaultPrinter(const BMessage*);
+	void SetDefaultPrinter(const BMessage*) const;
 	void EditQueries(const BMessage*);
 
 	void _UnmountVolume(BMessage* message);
 	void _HandleUnmountVolumeReply(const BMessage* message);
 	void _RemoveVolumePoses(dev_t device);
-	void _SendUnmountRequestLater(const BMessage& request);
+	void _SendUnmountRequestLater(const BMessage& request) const;
 
 	std::map<dev_t, std::pair<BMessage, int32> > fUnmountRetries;
 

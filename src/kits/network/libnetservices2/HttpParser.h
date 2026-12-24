@@ -49,8 +49,8 @@ public:
 			void				SetNoContent() noexcept;
 
 	// Parse data from response
-			bool				ParseStatus(HttpBuffer& buffer, BHttpStatus& status);
-			bool				ParseFields(HttpBuffer& buffer, BHttpFields& fields);
+			bool				ParseStatus(HttpBuffer& buffer, BHttpStatus& status) const;
+			bool				ParseFields(HttpBuffer& buffer, BHttpFields& fields) const;
 			size_t				ParseBody(HttpBuffer& buffer, HttpTransferFunction writeToBody,
 									bool readEnd);
 			HttpInputStreamState State() const noexcept { return fStreamState; }

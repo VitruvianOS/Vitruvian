@@ -64,7 +64,7 @@ class TMenuItemGroup {
 	private:
 		friend class TGroupedMenu;
 		void Separated(bool separated);
-		bool HasSeparator();
+		bool HasSeparator() const;
 
 	private:
 		const char*		fName;

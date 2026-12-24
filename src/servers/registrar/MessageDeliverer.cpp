@@ -701,7 +701,7 @@ MessageDeliverer::DeliverMessage(const void *messageData, int32 messageSize,
 
 
 MessageDeliverer::TargetPort *
-MessageDeliverer::_GetTargetPort(port_id portID, bool create)
+MessageDeliverer::_GetTargetPort(port_id portID, bool create) const
 {
 	// get the port from the map
 	TargetPortMap::iterator it = fTargetPorts->find(portID);
@@ -722,7 +722,7 @@ MessageDeliverer::_GetTargetPort(port_id portID, bool create)
 
 
 void
-MessageDeliverer::_PutTargetPort(TargetPort *port)
+MessageDeliverer::_PutTargetPort(TargetPort *port) const
 {
 	if (!port)
 		return;
@@ -735,7 +735,7 @@ MessageDeliverer::_PutTargetPort(TargetPort *port)
 
 
 status_t
-MessageDeliverer::_SendMessage(Message *message, port_id portID, int32 token)
+MessageDeliverer::_SendMessage(Message *message, port_id portID, int32 token) const
 {
 	status_t error = BMessage::Private::SendFlattenedMessage(message->Data(),
 		message->DataSize(), portID, token, 0);

@@ -277,21 +277,21 @@ TrackerSettings::TrackerSettings()
 
 
 void
-TrackerSettings::SaveSettings(bool onlyIfNonDefault)
+TrackerSettings::SaveSettings(bool onlyIfNonDefault) const
 {
 	gTrackerState.SaveSettings(onlyIfNonDefault);
 }
 
 
 bool
-TrackerSettings::ShowDisksIcon()
+TrackerSettings::ShowDisksIcon() const
 {
 	return gTrackerState.fShowDisksIcon->Value();
 }
 
 
 void
-TrackerSettings::SetShowDisksIcon(bool enabled)
+TrackerSettings::SetShowDisksIcon(bool enabled) const
 {
 	gTrackerState.fShowDisksIcon->SetValue(enabled);
 	gTrackerState.fMountVolumesOntoDesktop->SetValue(!enabled);
@@ -299,28 +299,28 @@ TrackerSettings::SetShowDisksIcon(bool enabled)
 
 
 bool
-TrackerSettings::DesktopFilePanelRoot()
+TrackerSettings::DesktopFilePanelRoot() const
 {
 	return gTrackerState.fDesktopFilePanelRoot->Value();
 }
 
 
 void
-TrackerSettings::SetDesktopFilePanelRoot(bool enabled)
+TrackerSettings::SetDesktopFilePanelRoot(bool enabled) const
 {
 	gTrackerState.fDesktopFilePanelRoot->SetValue(enabled);
 }
 
 
 bool
-TrackerSettings::MountVolumesOntoDesktop()
+TrackerSettings::MountVolumesOntoDesktop() const
 {
 	return gTrackerState.fMountVolumesOntoDesktop->Value();
 }
 
 
 void
-TrackerSettings::SetMountVolumesOntoDesktop(bool enabled)
+TrackerSettings::SetMountVolumesOntoDesktop(bool enabled) const
 {
 	gTrackerState.fShowDisksIcon->SetValue(!enabled);
 	gTrackerState.fMountVolumesOntoDesktop->SetValue(enabled);
@@ -328,126 +328,126 @@ TrackerSettings::SetMountVolumesOntoDesktop(bool enabled)
 
 
 bool
-TrackerSettings::MountSharedVolumesOntoDesktop()
+TrackerSettings::MountSharedVolumesOntoDesktop() const
 {
 	return gTrackerState.fMountSharedVolumesOntoDesktop->Value();
 }
 
 
 void
-TrackerSettings::SetMountSharedVolumesOntoDesktop(bool enabled)
+TrackerSettings::SetMountSharedVolumesOntoDesktop(bool enabled) const
 {
 	gTrackerState.fMountSharedVolumesOntoDesktop->SetValue(enabled);
 }
 
 
 bool
-TrackerSettings::SnapToGrid()
+TrackerSettings::SnapToGrid() const
 {
 	return gTrackerState.fSnapToGrid->Value();
 }
 
 
 void
-TrackerSettings::SetSnapToGrid(bool enabled)
+TrackerSettings::SetSnapToGrid(bool enabled) const
 {
 	gTrackerState.fSnapToGrid->SetValue(enabled);
 }
 
 
 bool
-TrackerSettings::EjectWhenUnmounting()
+TrackerSettings::EjectWhenUnmounting() const
 {
 	return gTrackerState.fEjectWhenUnmounting->Value();
 }
 
 
 void
-TrackerSettings::SetEjectWhenUnmounting(bool enabled)
+TrackerSettings::SetEjectWhenUnmounting(bool enabled) const
 {
 	gTrackerState.fEjectWhenUnmounting->SetValue(enabled);
 }
 
 
 bool
-TrackerSettings::ShowVolumeSpaceBar()
+TrackerSettings::ShowVolumeSpaceBar() const
 {
 	return gTrackerState.fShowVolumeSpaceBar->Value();
 }
 
 
 void
-TrackerSettings::SetShowVolumeSpaceBar(bool enabled)
+TrackerSettings::SetShowVolumeSpaceBar(bool enabled) const
 {
 	gTrackerState.fShowVolumeSpaceBar->SetValue(enabled);
 }
 
 
 rgb_color
-TrackerSettings::UsedSpaceColor()
+TrackerSettings::UsedSpaceColor() const
 {
 	return ValueToColor(gTrackerState.fUsedSpaceColor->Value());
 }
 
 
 void
-TrackerSettings::SetUsedSpaceColor(rgb_color color)
+TrackerSettings::SetUsedSpaceColor(rgb_color color) const
 {
 	gTrackerState.fUsedSpaceColor->ValueChanged(ColorToValue(color));
 }
 
 
 rgb_color
-TrackerSettings::FreeSpaceColor()
+TrackerSettings::FreeSpaceColor() const
 {
 	return ValueToColor(gTrackerState.fFreeSpaceColor->Value());
 }
 
 
 void
-TrackerSettings::SetFreeSpaceColor(rgb_color color)
+TrackerSettings::SetFreeSpaceColor(rgb_color color) const
 {
 	gTrackerState.fFreeSpaceColor->ValueChanged(ColorToValue(color));
 }
 
 
 rgb_color
-TrackerSettings::WarningSpaceColor()
+TrackerSettings::WarningSpaceColor() const
 {
 	return ValueToColor(gTrackerState.fWarningSpaceColor->Value());
 }
 
 
 void
-TrackerSettings::SetWarningSpaceColor(rgb_color color)
+TrackerSettings::SetWarningSpaceColor(rgb_color color) const
 {
 	gTrackerState.fWarningSpaceColor->ValueChanged(ColorToValue(color));
 }
 
 
 bool
-TrackerSettings::ShowFullPathInTitleBar()
+TrackerSettings::ShowFullPathInTitleBar() const
 {
 	return gTrackerState.fShowFullPathInTitleBar->Value();
 }
 
 
 void
-TrackerSettings::SetShowFullPathInTitleBar(bool enabled)
+TrackerSettings::SetShowFullPathInTitleBar(bool enabled) const
 {
 	gTrackerState.fShowFullPathInTitleBar->SetValue(enabled);
 }
 
 
 bool
-TrackerSettings::SortFolderNamesFirst()
+TrackerSettings::SortFolderNamesFirst() const
 {
 	return gTrackerState.fSortFolderNamesFirst->Value();
 }
 
 
 void
-TrackerSettings::SetSortFolderNamesFirst(bool enabled)
+TrackerSettings::SetSortFolderNamesFirst(bool enabled) const
 {
 	gTrackerState.fSortFolderNamesFirst->SetValue(enabled);
 	NameAttributeText::SetSortFolderNamesFirst(enabled);
@@ -456,98 +456,98 @@ TrackerSettings::SetSortFolderNamesFirst(bool enabled)
 
 
 bool
-TrackerSettings::HideDotFiles()
+TrackerSettings::HideDotFiles() const
 {
 	return gTrackerState.fHideDotFiles->Value();
 }
 
 
 void
-TrackerSettings::SetHideDotFiles(bool hide)
+TrackerSettings::SetHideDotFiles(bool hide) const
 {
 	gTrackerState.fHideDotFiles->SetValue(hide);
 }
 
 
 bool
-TrackerSettings::TypeAheadFiltering()
+TrackerSettings::TypeAheadFiltering() const
 {
 	return gTrackerState.fTypeAheadFiltering->Value();
 }
 
 
 void
-TrackerSettings::SetTypeAheadFiltering(bool enabled)
+TrackerSettings::SetTypeAheadFiltering(bool enabled) const
 {
 	gTrackerState.fTypeAheadFiltering->SetValue(enabled);
 }
 
 
 bool
-TrackerSettings::GenerateImageThumbnails()
+TrackerSettings::GenerateImageThumbnails() const
 {
 	return gTrackerState.fGenerateImageThumbnails->Value();
 }
 
 
 void
-TrackerSettings::SetGenerateImageThumbnails(bool enabled)
+TrackerSettings::SetGenerateImageThumbnails(bool enabled) const
 {
 	gTrackerState.fGenerateImageThumbnails->SetValue(enabled);
 }
 
 
 bool
-TrackerSettings::ShowSelectionWhenInactive()
+TrackerSettings::ShowSelectionWhenInactive() const
 {
 	return gTrackerState.fShowSelectionWhenInactive->Value();
 }
 
 
 void
-TrackerSettings::SetShowSelectionWhenInactive(bool enabled)
+TrackerSettings::SetShowSelectionWhenInactive(bool enabled) const
 {
 	gTrackerState.fShowSelectionWhenInactive->SetValue(enabled);
 }
 
 
 bool
-TrackerSettings::TransparentSelection()
+TrackerSettings::TransparentSelection() const
 {
 	return gTrackerState.fTransparentSelection->Value();
 }
 
 
 void
-TrackerSettings::SetTransparentSelection(bool enabled)
+TrackerSettings::SetTransparentSelection(bool enabled) const
 {
 	gTrackerState.fTransparentSelection->SetValue(enabled);
 }
 
 
 bool
-TrackerSettings::SingleWindowBrowse()
+TrackerSettings::SingleWindowBrowse() const
 {
 	return gTrackerState.fSingleWindowBrowse->Value();
 }
 
 
 void
-TrackerSettings::SetSingleWindowBrowse(bool enabled)
+TrackerSettings::SetSingleWindowBrowse(bool enabled) const
 {
 	gTrackerState.fSingleWindowBrowse->SetValue(enabled);
 }
 
 
 bool
-TrackerSettings::ShowNavigator()
+TrackerSettings::ShowNavigator() const
 {
 	return gTrackerState.fShowNavigator->Value();
 }
 
 
 void
-TrackerSettings::SetShowNavigator(bool enabled)
+TrackerSettings::SetShowNavigator(bool enabled) const
 {
 	gTrackerState.fShowNavigator->SetValue(enabled);
 }
@@ -569,21 +569,21 @@ TrackerSettings::RecentCounts(int32* applications, int32* documents,
 
 
 void
-TrackerSettings::SetRecentApplicationsCount(int32 count)
+TrackerSettings::SetRecentApplicationsCount(int32 count) const
 {
 	gTrackerState.fRecentApplicationsCount->ValueChanged(count);
 }
 
 
 void
-TrackerSettings::SetRecentDocumentsCount(int32 count)
+TrackerSettings::SetRecentDocumentsCount(int32 count) const
 {
 	gTrackerState.fRecentDocumentsCount->ValueChanged(count);
 }
 
 
 void
-TrackerSettings::SetRecentFoldersCount(int32 count)
+TrackerSettings::SetRecentFoldersCount(int32 count) const
 {
 	gTrackerState.fRecentFoldersCount->ValueChanged(count);
 }

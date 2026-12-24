@@ -335,8 +335,8 @@ private:
 			status_t				_Init();
 			void					_Teardown();
 
-			struct pw_node*			_BindNode(uint32 id);
-			struct pw_port*			_BindPort(uint32 id);
+			struct pw_node*			_BindNode(uint32 id) const;
+			struct pw_port*			_BindPort(uint32 id) const;
 
 			static void				_CoreDoneThunk(void* data, uint32 id, int seq);
 

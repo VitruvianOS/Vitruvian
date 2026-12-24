@@ -29,15 +29,15 @@ private:
 	class GroupDB;
 
 	static	status_t			_RequestThreadEntry(void* data);
-			status_t			_RequestThread();
+			status_t			_RequestThread() const;
 
-			status_t			_InitPasswdDB();
-			status_t			_InitGroupDB();
-			status_t			_InitShadowPwdDB();
+			status_t			_InitPasswdDB() const;
+			status_t			_InitGroupDB() const;
+			status_t			_InitShadowPwdDB() const;
 
-			void				_InvalidatePasswdDBReply();
-			void				_InvalidateGroupDBReply();
-			void				_InvalidateShadowPwdDBReply();
+			void				_InvalidatePasswdDBReply() const;
+			void				_InvalidateGroupDBReply() const;
+			void				_InvalidateShadowPwdDBReply() const;
 
 private:
 			port_id				fRequestPort;

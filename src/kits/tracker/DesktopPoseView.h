@@ -57,8 +57,8 @@ public:
 
 	static EntryListBase* InitDesktopDirentIterator(BPoseView*, const entry_ref*);
 
-	void StartSettingsWatch();
-	void StopSettingsWatch();
+	void StartSettingsWatch() const;
+	void StopSettingsWatch() const;
 
 protected:
 	virtual EntryListBase* InitDirentIterator(const entry_ref*);

@@ -401,7 +401,7 @@ BStatusWindow::CheckCanceledOrPaused(thread_id thread)
 
 
 bool
-BStatusWindow::AttemptToQuit()
+BStatusWindow::AttemptToQuit() const
 {
 	// called when tracker is quitting
 	// try to cancel all the move/copy/empty trash threads in a nice way
@@ -701,7 +701,7 @@ BStatusView::Draw(BRect updateRect)
 
 
 BString
-BStatusView::_DestinationString(float* _width)
+BStatusView::_DestinationString(float* _width) const
 {
 	if (fDestDir.Length() > 0) {
 		BString buffer(B_TRANSLATE("To: %dir"));
@@ -753,7 +753,7 @@ BStatusView::_SpeedStatusString(float availableSpace, float* _width)
 
 
 BString
-BStatusView::_FullSpeedString()
+BStatusView::_FullSpeedString() const
 {
 	BString buffer;
 	if (fBytesPerSecond != 0.0) {
@@ -775,7 +775,7 @@ BStatusView::_FullSpeedString()
 
 
 BString
-BStatusView::_ShortSpeedString()
+BStatusView::_ShortSpeedString() const
 {
 	BString buffer;
 	if (fBytesPerSecond != 0.0) {
@@ -829,7 +829,7 @@ BStatusView::_TimeStatusString(float availableSpace, float* _width)
 
 
 BString
-BStatusView::_ShortTimeRemainingString(const char* timeText)
+BStatusView::_ShortTimeRemainingString(const char* timeText) const
 {
 	BString buffer;
 

@@ -42,8 +42,8 @@ private:
 			void				_NegativeQuitRequestReply(thread_id thread);
 
 			void				_PrepareShutdownMessage(BMessage& message) const;
-			status_t			_ShutDown();
-			status_t			_LogOut();
+			status_t			_ShutDown() const;
+			status_t			_LogOut() const;
 
 			status_t			_PushEvent(uint32 eventType, team_id team,
 									int32 phase);
@@ -58,19 +58,19 @@ private:
 			void				_UnlockAppLists();
 
 			void				_InitShutdownWindow();
-			void				_SetShowShutdownWindow(bool show);
-			void				_AddShutdownWindowApps(AppInfoList& infos);
-			void				_RemoveShutdownWindowApp(team_id team);
-			void				_SetShutdownWindowCurrentApp(team_id team);
-			void				_SetShutdownWindowText(const char* text);
+			void				_SetShowShutdownWindow(bool show) const;
+			void				_AddShutdownWindowApps(AppInfoList& infos) const;
+			void				_RemoveShutdownWindowApp(team_id team) const;
+			void				_SetShutdownWindowCurrentApp(team_id team) const;
+			void				_SetShutdownWindowText(const char* text) const;
 			void				_SetShutdownWindowCancelButtonEnabled(
 									bool enabled);
 			void				_SetShutdownWindowKillButtonEnabled(
 									bool enabled);
 			void				_SetShutdownWindowWaitAnimationEnabled(
 									bool enabled);
-			void				_SetShutdownWindowWaitForShutdown();
-			void				_SetShutdownWindowWaitForAbortedOK();
+			void				_SetShutdownWindowWaitForShutdown() const;
+			void				_SetShutdownWindowWaitForAbortedOK() const;
 
 	static	status_t			_WorkerEntry(void* data);
 			status_t			_Worker();

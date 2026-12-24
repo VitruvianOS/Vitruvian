@@ -48,7 +48,7 @@ public:
 			void				SetPreviewModeOn(bool enabled);
 
 			const char*			MessageID() const;
-			int					ProgressPercent();
+			int					ProgressPercent() const;
 
 private:
 			void				_CalculateSize();

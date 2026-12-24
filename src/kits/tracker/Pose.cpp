@@ -330,7 +330,7 @@ BPose::UpdateVolumeSpaceBar(BVolume* volume)
 
 
 void
-BPose::UpdateIcon(BPoint poseLoc, BPoseView* poseView)
+BPose::UpdateIcon(BPoint poseLoc, BPoseView* poseView) const
 {
 	IconCache::sIconCache->IconChanged(ResolvedModel());
 
@@ -345,7 +345,7 @@ BPose::UpdateIcon(BPoint poseLoc, BPoseView* poseView)
 
 
 void
-BPose::UpdateBrokenSymLink(BPoint poseLoc, BPoseView* poseView)
+BPose::UpdateBrokenSymLink(BPoint poseLoc, BPoseView* poseView) const
 {
 	ASSERT(TargetModel()->IsSymLink());
 	ASSERT(TargetModel()->LinkTo() == NULL);
@@ -357,7 +357,7 @@ BPose::UpdateBrokenSymLink(BPoint poseLoc, BPoseView* poseView)
 
 
 void
-BPose::UpdateWasBrokenSymlink(BPoint poseLoc, BPoseView* poseView)
+BPose::UpdateWasBrokenSymlink(BPoint poseLoc, BPoseView* poseView) const
 {
 	if (!fModel->IsSymLink())
 		return;
@@ -857,7 +857,7 @@ BPose::DrawBar(BPoint where, BView* view, BSize size)
 
 
 void
-BPose::DrawToggleSwitch(BRect, BPoseView*)
+BPose::DrawToggleSwitch(BRect, BPoseView*) const
 {
 }
 

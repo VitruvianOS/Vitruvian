@@ -165,7 +165,7 @@ ModemManagerBackend::_DispatchThreadEntry(void* data)
 
 
 void
-ModemManagerBackend::_DispatchThread()
+ModemManagerBackend::_DispatchThread() const
 {
 	if (fMainLoop == NULL)
 		return;

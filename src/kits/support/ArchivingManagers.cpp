@@ -148,7 +148,7 @@ BArchiveManager::ArchiveObject(BArchivable* archivable,
 
 
 bool
-BArchiveManager::IsArchived(BArchivable* archivable)
+BArchiveManager::IsArchived(BArchivable* archivable) const
 {
 	if (!archivable)
 		return true;
@@ -311,7 +311,7 @@ BUnarchiveManager::GetArchivableForToken(int32 token,
 
 
 bool
-BUnarchiveManager::IsInstantiated(int32 token)
+BUnarchiveManager::IsInstantiated(int32 token) const
 {
 	if (token < 0 || token >= fObjectCount)
 		return false;
@@ -320,7 +320,7 @@ BUnarchiveManager::IsInstantiated(int32 token)
 
 
 void
-BUnarchiveManager::RegisterArchivable(BArchivable* archivable)
+BUnarchiveManager::RegisterArchivable(BArchivable* archivable) const
 {
 	if (!archivable)
 		debugger("Cannot register NULL pointer");
@@ -375,7 +375,7 @@ BUnarchiveManager::UnarchiverLeaving(const BUnarchiver* unarchiver,
 
 
 void
-BUnarchiveManager::RelinquishOwnership(BArchivable* archivable)
+BUnarchiveManager::RelinquishOwnership(BArchivable* archivable) const
 {
 	int32 token = NULL_TOKEN;
 	if (archivable)
@@ -390,7 +390,7 @@ BUnarchiveManager::RelinquishOwnership(BArchivable* archivable)
 
 
 void
-BUnarchiveManager::AssumeOwnership(BArchivable* archivable)
+BUnarchiveManager::AssumeOwnership(BArchivable* archivable) const
 {
 	int32 token = NULL_TOKEN;
 	if (archivable)

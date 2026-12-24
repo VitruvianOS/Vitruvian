@@ -69,7 +69,7 @@ class FavoritesMenu : public BSlowMenu {
 		virtual void DoneBuildingItemList();
 		virtual void ClearMenuBuildingState();
 
-		bool ShouldShowModel(const Model* model);
+		bool ShouldShowModel(const Model* model) const;
 
 		BMessage* fOpenFolderMessage;
 		BMessage* fOpenFileMessage;

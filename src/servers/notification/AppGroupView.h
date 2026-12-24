@@ -29,8 +29,8 @@ public:
 	virtual	void				MouseDown(BPoint point);
 	virtual	void				MessageReceived(BMessage* msg);
 
-			bool				HasChildren();
-			int32				ChildrenCount();
+			bool				HasChildren() const;
+			int32				ChildrenCount() const;
 
 			void				AddInfo(NotificationView* view);
 			void				SetPreviewModeOn(bool enabled);

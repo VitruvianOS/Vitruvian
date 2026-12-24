@@ -360,7 +360,7 @@ BCountView::AttachedToWindow()
 
 
 bool
-BCountView::ShouldHaveDirectoryPopUpMenu()
+BCountView::ShouldHaveDirectoryPopUpMenu() const
 {
 	return !(fPoseView->TargetModel()->IsRoot() || fPoseView->IsFilePanel()
 		|| fPoseView->IsOpenWithView());

@@ -62,19 +62,19 @@ private:
 	void _MessageReceived(BMessage *message);
 	void _HandleShutDown(BMessage *message);
 	status_t _CreateShutdownProcess(BMessage *request);
-	void _HandleIsShutDownInProgress(BMessage *message);
+	void _HandleIsShutDownInProgress(BMessage *message) const;
 	void _HandleRequestSleep(BMessage *message);
-	void _HandleIsSleepAvailable(BMessage *message);
+	void _HandleIsSleepAvailable(BMessage *message) const;
 	void _HandleLogindPrepareForShutdown(BMessage *message);
 	void _HandleLogindPrepareForSleep(BMessage *message);
 	void _HandleSleepTimer(BMessage *message);
-	void _NotifySleep(bigtime_t deadline);
+	void _NotifySleep(bigtime_t deadline) const;
 	void _ShowSleepWindow(bool hibernate);
 	void _ShowSleepFailure(bool hibernate, const char *reason);
 	void _CheckBattery();
-	void _HandleLogindSessionLock(BMessage *message);
-	bool _RequestScreenLockAsync(bool automatic, int32 cycle);
-	void _RequestScreenLockForSleep();
+	void _HandleLogindSessionLock(BMessage *message) const;
+	bool _RequestScreenLockAsync(bool automatic, int32 cycle) const;
+	void _RequestScreenLockForSleep() const;
 
 	TRoster					*fRoster;
 	ClipboardHandler		*fClipboardHandler;

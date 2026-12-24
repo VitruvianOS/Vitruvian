@@ -206,7 +206,7 @@ ClipboardHandler::MessageReceived(BMessage *message)
 	\return The clipboard with the respective name.
 */
 Clipboard*
-ClipboardHandler::_GetClipboard(const char *name)
+ClipboardHandler::_GetClipboard(const char *name) const
 {
 	if (!name)
 		name = "system";

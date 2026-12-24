@@ -328,7 +328,7 @@ FavoritesMenu::ClearMenuBuildingState()
 
 
 bool
-FavoritesMenu::ShouldShowModel(const Model* model)
+FavoritesMenu::ShouldShowModel(const Model* model) const
 {
 	if (fIsSavePanel && model->IsFile())
 		return false;

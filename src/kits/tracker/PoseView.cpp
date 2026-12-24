@@ -2387,7 +2387,7 @@ BPoseView::InsertPoseAfter(BPose* pose, int32* index, int32 orientation, BRect* 
 
 
 void
-BPoseView::DisableScrollBars()
+BPoseView::DisableScrollBars() const
 {
 	if (fHScrollBar != NULL)
 		fHScrollBar->SetTarget((BView*)NULL);
@@ -2417,7 +2417,7 @@ BPoseView::AddScrollBars()
 
 
 void
-BPoseView::UpdateCount()
+BPoseView::UpdateCount() const
 {
 	if (fCountView != NULL)
 		fCountView->CheckCount();
@@ -3189,7 +3189,7 @@ const int32 kSanePoseLocation = 50000;
 
 
 void
-BPoseView::ReadPoseInfo(Model* model, PoseInfo* poseInfo)
+BPoseView::ReadPoseInfo(Model* model, PoseInfo* poseInfo) const
 {
 	BModelOpener opener(model);
 	if (model->Node() == NULL)
@@ -3307,7 +3307,7 @@ BPoseView::ReadPoseInfo(Model* model, PoseInfo* poseInfo)
 
 
 ExtendedPoseInfo*
-BPoseView::ReadExtendedPoseInfo(Model* model)
+BPoseView::ReadExtendedPoseInfo(Model* model) const
 {
 	BModelOpener opener(model);
 	if (model->Node() == NULL)
@@ -3506,7 +3506,7 @@ BPoseView::SetViewMode(uint32 newMode)
 
 
 void
-BPoseView::MapToNewIconMode(BPose* pose, BPoint oldGrid, BPoint oldOffset)
+BPoseView::MapToNewIconMode(BPose* pose, BPoint oldGrid, BPoint oldOffset) const
 {
 	BPoint delta;
 	BPoint poseLoc;
@@ -4302,7 +4302,7 @@ BPoseView::FirstIndexAtOrBelow(int32 y, bool constrainIndex) const
 
 
 void
-BPoseView::AddToVSList(BPose* pose)
+BPoseView::AddToVSList(BPose* pose) const
 {
 	int32 index = FirstIndexAtOrBelow((int32)pose->Location(this).y, false);
 	fVSPoseList->AddItem(pose, index);
@@ -4310,7 +4310,7 @@ BPoseView::AddToVSList(BPose* pose)
 
 
 int32
-BPoseView::RemoveFromVSList(const BPose* pose)
+BPoseView::RemoveFromVSList(const BPose* pose) const
 {
 	//int32 index = FirstIndexAtOrBelow((int32)pose->Location(this).y);
 		// This optimisation is buggy and the index returned can be greater
@@ -4742,7 +4742,7 @@ BPoseView::CanHandleDragSelection(const Model* target,
 
 
 void
-BPoseView::TrySettingPoseLocation(BNode* node, BPoint point)
+BPoseView::TrySettingPoseLocation(BNode* node, BPoint point) const
 {
 	if (ViewMode() == kListMode)
 		return;
@@ -7134,7 +7134,7 @@ BPoseView::SelectMatchingEntries(const BMessage* message)
 
 
 void
-BPoseView::ShowSelectionWindow()
+BPoseView::ShowSelectionWindow() const
 {
 	Window()->PostMessage(kShowSelectionWindow);
 }
@@ -7385,7 +7385,7 @@ BPoseView::KeyDown(const char* bytes, int32 count)
 
 
 BPose*
-BPoseView::FindNextMatch(int32* matchingIndex, bool reverse)
+BPoseView::FindNextMatch(int32* matchingIndex, bool reverse) const
 {
 	char bestSoFar[B_FILE_NAME_LENGTH] = { 0 };
 	BPose* poseToSelect = NULL;
@@ -7479,7 +7479,7 @@ LinesIntersect(float s1, float e1, float s2, float e2)
 
 
 BPose*
-BPoseView::FindNearbyPose(char arrowKey, int32* poseIndex)
+BPoseView::FindNearbyPose(char arrowKey, int32* poseIndex) const
 {
 	int32 resultIndex = -1;
 	BPose* poseToSelect = NULL;
@@ -8293,7 +8293,7 @@ BPoseView::MakeDragBitmap(BRect dragRect, BPoint where, int32 poseIndex, BPoint&
 
 
 BRect
-BPoseView::GetDragRect(int32 poseIndex)
+BPoseView::GetDragRect(int32 poseIndex) const
 {
 	BRect dragRect;
 	BRect bounds(Bounds());
@@ -8648,7 +8648,7 @@ BPoseView::DeletePose(const node_ref* itemNode, BPose* pose, int32 index)
 
 
 Model*
-BPoseView::FindZombie(const node_ref* itemNode, int32* resultIndex)
+BPoseView::FindZombie(const node_ref* itemNode, int32* resultIndex) const
 {
 	int32 count = fZombieList->CountItems();
 	for (int32 index = 0; index < count; index++) {
@@ -8834,7 +8834,7 @@ BPoseView::DrawOpenAnimation(BRect rect)
 
 
 bool
-BPoseView::CanUnmountSelection()
+BPoseView::CanUnmountSelection() const
 {
 	int32 selectCount = CountSelected();
 	if (selectCount == 0)
@@ -8867,7 +8867,7 @@ BPoseView::CanUnmountSelection()
 
 
 void
-BPoseView::UnmountSelectedVolumes()
+BPoseView::UnmountSelectedVolumes() const
 {
 	BVolume boot;
 	BVolumeRoster().GetBootVolume(&boot);
@@ -9076,7 +9076,7 @@ BPoseView::EditQueries()
 
 
 void
-BPoseView::SendSelectionAsRefs(uint32 what, bool onlyQueries)
+BPoseView::SendSelectionAsRefs(uint32 what, bool onlyQueries) const
 {
 	// fix this by having a proper selection iterator
 
@@ -9115,7 +9115,7 @@ BPoseView::SendSelectionAsRefs(uint32 what, bool onlyQueries)
 
 
 void
-BPoseView::OpenInfoWindows()
+BPoseView::OpenInfoWindows() const
 {
 	BMessenger tracker(kTrackerSignature);
 	if (!tracker.IsValid()) {
@@ -9139,7 +9139,7 @@ BPoseView::OpenInfoWindows()
 
 
 void
-BPoseView::SetDefaultPrinter()
+BPoseView::SetDefaultPrinter() const
 {
 	BMessenger trackerMessenger(kTrackerSignature);
 	if (!trackerMessenger.IsValid()) {
@@ -9209,7 +9209,7 @@ BPoseView::CanOpenParent()
 
 
 void
-BPoseView::IdentifySelection(bool force)
+BPoseView::IdentifySelection(bool force) const
 {
 	int32 selectCount = CountSelected();
 	for (int32 index = 0; index < selectCount; index++) {
@@ -9591,7 +9591,7 @@ BPoseView::SetScrollBarsTo(BPoint point)
 
 
 void
-BPoseView::PinPointToValidRange(BPoint& origin)
+BPoseView::PinPointToValidRange(BPoint& origin) const
 {
 	// !NaN and valid range
 	// the following checks are not broken even they look like they are
@@ -10064,7 +10064,7 @@ BPoseView::BSearchList(PoseList* poseList, const BPose* pose, int32* resultIndex
 
 
 void
-BPoseView::SetPrimarySort(uint32 attrHash)
+BPoseView::SetPrimarySort(uint32 attrHash) const
 {
 	BColumn* column = ColumnFor(attrHash);
 	if (column != NULL) {
@@ -10075,7 +10075,7 @@ BPoseView::SetPrimarySort(uint32 attrHash)
 
 
 void
-BPoseView::SetSecondarySort(uint32 attrHash)
+BPoseView::SetSecondarySort(uint32 attrHash) const
 {
 	BColumn* column = ColumnFor(attrHash);
 	if (column != NULL) {
@@ -10089,7 +10089,7 @@ BPoseView::SetSecondarySort(uint32 attrHash)
 
 
 void
-BPoseView::SetReverseSort(bool reverse)
+BPoseView::SetReverseSort(bool reverse) const
 {
 	fViewState->SetReverseSort(reverse);
 }
@@ -10364,7 +10364,7 @@ BPoseView::UpdateDropTarget(BPoint mouseLoc, const BMessage* dragMessage,
 
 
 bool
-BPoseView::FrameForPose(BPose* targetPose, bool convert, BRect* poseRect)
+BPoseView::FrameForPose(BPose* targetPose, bool convert, BRect* poseRect) const
 {
 	bool frameIsValid = false;
 	BRect bounds(Bounds());
@@ -10770,7 +10770,7 @@ BPoseView::Represents(const entry_ref* ref) const
 
 
 void
-BPoseView::ShowBarberPole()
+BPoseView::ShowBarberPole() const
 {
 	if (fCountView) {
 		AutoLock<BWindow> lock(Window());
@@ -10782,7 +10782,7 @@ BPoseView::ShowBarberPole()
 
 
 void
-BPoseView::HideBarberPole()
+BPoseView::HideBarberPole() const
 {
 	if (fCountView != NULL) {
 		AutoLock<BWindow> lock(Window());

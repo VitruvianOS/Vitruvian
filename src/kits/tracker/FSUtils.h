@@ -346,7 +346,7 @@ class WellKnowEntryList {
 		static void Quit();
 
 	private:
-		const WellKnownEntry* MatchEntryCommon(const node_ref*);
+		const WellKnownEntry* MatchEntryCommon(const node_ref*) const;
 		WellKnowEntryList();
 		void AddOne(directory_which, const char* name);
 		void AddOne(directory_which, const char* path, const char* name);

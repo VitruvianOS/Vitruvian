@@ -69,7 +69,7 @@ private:
 	int32 _IndexOfToken(int32 token) const;
 
 	bool _DoEvent(RunnerInfo *info);
-	bool _ScheduleEvent(RunnerInfo *info);
+	bool _ScheduleEvent(RunnerInfo *info) const;
 
 	int32 _NextToken();
 

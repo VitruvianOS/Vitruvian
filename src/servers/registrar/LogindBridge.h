@@ -69,7 +69,7 @@ private:
 	status_t		_AcquireBlockSleepInhibit();
 	void			_ReleaseBlockSleepInhibit();
 	void			_UpdateSleepAvailability();
-	bool			_CanSleep(void* bus, const char* method);
+	bool			_CanSleep(void* bus, const char* method) const;
 	status_t		_RequestSleep(const char* method);
 	void			_ProcessPendingSleep();
 

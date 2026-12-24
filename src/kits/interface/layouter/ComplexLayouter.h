@@ -60,8 +60,8 @@ private:
 									int32 changedIndex,
 									Constraint* lastMaxConstraint);
 		
-			void				_BackupValues(int32 maxIndex);
-			void				_RestoreValues(int32 maxIndex);
+			void				_BackupValues(int32 maxIndex) const;
+			void				_RestoreValues(int32 maxIndex) const;
 
 private:
 			int32				fElementCount;

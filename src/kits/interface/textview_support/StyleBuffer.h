@@ -58,7 +58,7 @@ public:
 			void				RemoveDescs(int32 index, int32 count = 1);
 
 			int32				OffsetToRun(int32 offset) const;
-			void				BumpOffset(int32 delta, int32 index);
+			void				BumpOffset(int32 delta, int32 index) const;
 
 			STEStyleRunDesc*	operator[](int32 index) const;
 };
@@ -78,8 +78,8 @@ public:
 
 			int32				InsertRecord(const BFont* inFont,
 									const rgb_color* inColor);
-			void				CommitRecord(int32 index);
-			void				RemoveRecord(int32 index);
+			void				CommitRecord(int32 index) const;
+			void				RemoveRecord(int32 index) const;
 
 			bool				MatchRecord(const BFont* inFont,
 									const rgb_color* inColor,

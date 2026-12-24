@@ -49,7 +49,7 @@ public:
 			float				ParameterValue(int32 index) const;
 
 			// One control per collected property; ids are the indexes.
-			status_t			BuildParameterWeb(BParameterGroup* group);
+			status_t			BuildParameterWeb(BParameterGroup* group) const;
 
 private:
 			struct Parameter;

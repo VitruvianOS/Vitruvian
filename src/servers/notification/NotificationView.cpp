@@ -530,7 +530,7 @@ NotificationView::MessageID() const
 
 
 int
-NotificationView::ProgressPercent()
+NotificationView::ProgressPercent() const
 {
 	if (fNotification->Type() == B_PROGRESS_NOTIFICATION)
 		return (int)(fNotification->Progress() * 100.0);

@@ -691,7 +691,7 @@ ColumnResizeState::DrawLine()
 
 
 void
-ColumnResizeState::UndrawLine()
+ColumnResizeState::UndrawLine() const
 {
 	if (fLastLineDrawPos < 0)
 		return;
@@ -855,14 +855,14 @@ ColumnDragState::ValueChanged(BPoint)
 
 
 void
-ColumnDragState::DrawPressNoOutline()
+ColumnDragState::DrawPressNoOutline() const
 {
 	fTitleView->Draw(fTitleView->Bounds(), true, false, fTitle);
 }
 
 
 void
-ColumnDragState::DrawOutline(float pos)
+ColumnDragState::DrawOutline(float pos) const
 {
 	BRect outline(fTitle->Bounds());
 	outline.OffsetBy(pos, 0);
@@ -872,7 +872,7 @@ ColumnDragState::DrawOutline(float pos)
 
 
 void
-ColumnDragState::UndrawOutline()
+ColumnDragState::UndrawOutline() const
 {
 	fTitleView->Draw(fTitleView->Bounds(), true, false);
 }

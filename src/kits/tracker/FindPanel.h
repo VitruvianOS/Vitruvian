@@ -148,7 +148,7 @@ public:
 	const 	char* 				QueryName() const;
 
 	static 	bool 				IsQueryTemplate(BNode* file);
-			void				SetOptions(bool searchInTrash);
+			void				SetOptions(bool searchInTrash) const;
 			void				AddIconToMenuBar(BView*);
 
 protected:
@@ -157,26 +157,26 @@ protected:
 private:
 	static 	BFile* 				TryOpening(const entry_ref* ref);
 	static 	BPath 				GetQueriesDirectory();
-			void 				SaveQueryAttributes(BNode* file, bool templateQuery);
+			void 				SaveQueryAttributes(BNode* file, bool templateQuery) const;
 
 			// retrieve the results
 			void 				Find();
 			// save the contents of the find window into the query file
 			void 				Save();
 
-			void 				SwitchToTemplate(const entry_ref*);
+			void 				SwitchToTemplate(const entry_ref*) const;
 			bool 				FindSaveCommon(bool find);
 
 			status_t 			SaveQueryAsAttributes(BNode*, BEntry*, bool queryTemplate,
 									const BMessage* oldAttributes = 0,
 									const BPoint* oldLocation = 0, bool temporary = true);
 
-			void 				GetDefaultName(BString&);
+			void 				GetDefaultName(BString&) const;
 			// dynamic date is a date such as 'today'
-			void 				GetPredicateString(BString&, bool& dynamicDate);
+			void 				GetPredicateString(BString&, bool& dynamicDate) const;
 
 			void				BuildMenuBar();
-			void				PopulateTemplatesMenu();
+			void				PopulateTemplatesMenu() const;
 			void				UpdateFileReferences(const entry_ref*);
 			void				ClearHistoryOrTemplates(bool clearTemplates, bool temporaryOnly);
 			status_t			DeleteQueryOrTemplate(BEntry*);
@@ -246,22 +246,22 @@ public:
 									const BMessenger* target, uint32 what,
 									bool includeTemplates = true);
 
-			status_t			SaveDirectoryFiltersToFile(BNode*);
+			status_t			SaveDirectoryFiltersToFile(BNode*) const;
 			void				LoadDirectoryFiltersFromFile(const BNode*);
 
 private:
-	void 						AddMimeTypesToMenu();
+	void 						AddMimeTypesToMenu() const;
 	static 	bool 				AddOneMimeTypeToMenu(const ShortMimeInfo*, void* castToMenu);
 
 			void 				AddVolumes();
 
-			void 				ShowVolumeMenuLabel();
-			BString				MultipleSelectionsTitle(int32);
+			void 				ShowVolumeMenuLabel() const;
+			BString				MultipleSelectionsTitle(int32) const;
 
 			// add one more attribute item to the attr view
 			void 				AddAttrRow();
 			// remove the last attribute item
-			void 				RemoveAttrRow();
+			void 				RemoveAttrRow() const;
 			void 				AddFirstAttr();
 
 			// panel building/restoring calls
@@ -271,16 +271,16 @@ private:
 			void 				RemoveByAttributeItems();
 			void 				RemoveAttrViewItems(bool removeGrid = true);
 			// MimeTypeWindow is only shown in kByNameItem and kByAttributeItem modes
-			void 				ShowOrHideMimeTypeMenu();
+			void 				ShowOrHideMimeTypeMenu() const;
 
-			void 				AddAttributeControls(int32);
+			void 				AddAttributeControls(int32) const;
 
 			// fMode gets set by this and the call relies on it being up-to-date
 			void 				ShowOrHideMoreOptions(bool show);
 	static 	int32 				InitialAttrCount(const BNode*);
-			void 				FillCurrentQueryName(BTextControl*, FindWindow*);
-			void 				AddByNameOrFormulaItems();
-			void 				SetupAddRemoveButtons();
+			void 				FillCurrentQueryName(BTextControl*, FindWindow*) const;
+			void 				AddByNameOrFormulaItems() const;
+			void 				SetupAddRemoveButtons() const;
 
 			// go from search by name to search by attribute, etc.
 			void 				SwitchMode(uint32);
@@ -292,21 +292,21 @@ private:
 
 			BView* 				FindAttrView(const char*, int row) const;
 
-			void 				AddAttributes(BMenu* menu, const BMimeType& type);
-			void 				AddMimeTypeAttrs(BMenu* menu);
-			void 				RestoreAttrState(const BMessage&, int32);
-			void 				SaveAttrState(BMessage*, int32);
-			void 				AddLogicMenu(int32, bool selectAnd = true);
-			void 				RemoveLogicMenu(int32);
+			void 				AddAttributes(BMenu* menu, const BMimeType& type) const;
+			void 				AddMimeTypeAttrs(BMenu* menu) const;
+			void 				RestoreAttrState(const BMessage&, int32) const;
+			void 				SaveAttrState(BMessage*, int32) const;
+			void 				AddLogicMenu(int32, bool selectAnd = true) const;
+			void 				RemoveLogicMenu(int32) const;
 
-			void 				ResizeMenuField(BMenuField*);
+			void 				ResizeMenuField(BMenuField*) const;
 
-			status_t			AddDirectoryFiltersToMenu(BMenu*, BHandler* target);
+			status_t			AddDirectoryFiltersToMenu(BMenu*, BHandler* target) const;
 			status_t			AddDirectoryFilter(const entry_ref* ref, bool addToMenu = true);
 			void				RemoveDirectoryFilter(const entry_ref* ref);
 	static	status_t			AddDirectoryFilterItemToMenu(BMenu*, const entry_ref* ref,
 									BHandler* target, int32 index = -1);
-			void				UnmarkDisks();
+			void				UnmarkDisks() const;
 			void				MarkDiskAccordingToDirectoryFilter(entry_ref*);
 
 public:
@@ -356,7 +356,7 @@ protected:
 			void 				Initialize();
 			bool 				GetSome();
 
-			bool 				ProcessOneRef(Model*);
+			bool 				ProcessOneRef(Model*) const;
 
 protected:
 			enum State {

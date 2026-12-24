@@ -318,7 +318,7 @@ InputServer::_LoadSystemKeymap()
 
 
 status_t
-InputServer::_SaveKeymap(bool isDefault)
+InputServer::_SaveKeymap(bool isDefault) const
 {
 	// we save this keymap to file
 	BPath path;
@@ -799,21 +799,21 @@ InputServer::HandleGetSetKeyRepeatDelay(BMessage* message, BMessage* reply)
 
 
 status_t
-InputServer::HandleGetKeyInfo(BMessage* message, BMessage* reply)
+InputServer::HandleGetKeyInfo(BMessage* message, BMessage* reply) const
 {
 	return reply->AddData("key_info", B_ANY_TYPE, &fKeyInfo, sizeof(fKeyInfo));
 }
 
 
 status_t
-InputServer::HandleGetModifiers(BMessage* message, BMessage* reply)
+InputServer::HandleGetModifiers(BMessage* message, BMessage* reply) const
 {
 	return reply->AddInt32("modifiers", fKeyInfo.modifiers);
 }
 
 
 status_t
-InputServer::HandleGetModifierKey(BMessage* message, BMessage* reply)
+InputServer::HandleGetModifierKey(BMessage* message, BMessage* reply) const
 {
 	int32 modifier;
 
@@ -911,7 +911,7 @@ InputServer::HandleSetModifierKey(BMessage* message, BMessage* reply)
 
 
 status_t
-InputServer::HandleSetKeyboardLocks(BMessage* message, BMessage* reply)
+InputServer::HandleSetKeyboardLocks(BMessage* message, BMessage* reply) const
 {
 	if (message->FindInt32("locks", (int32*)&fKeys.lock_settings) == B_OK) {
 		be_app_messenger.SendMessage(IS_SAVE_KEYMAP);
@@ -930,7 +930,7 @@ InputServer::HandleSetKeyboardLocks(BMessage* message, BMessage* reply)
 
 
 status_t
-InputServer::_PostMouseControlMessage(int32 code, const BString& mouseName)
+InputServer::_PostMouseControlMessage(int32 code, const BString& mouseName) const
 {
 	BMessage message(IS_CONTROL_DEVICES);
 	message.AddInt32("code", code);
@@ -1384,7 +1384,7 @@ InputServer::SetMethodReplicant(const BMessenger* messenger)
 
 
 bool
-InputServer::EventLoopRunning()
+InputServer::EventLoopRunning() const
 {
 	return fEventLooperPort >= B_OK;
 }
@@ -1653,7 +1653,7 @@ InputServer::ControlDevices(const char* name, input_device_type type,
 
 
 bool
-InputServer::SafeMode()
+InputServer::SafeMode() const
 {
 	char parameter[32];
 	size_t parameterLength = sizeof(parameter);
@@ -1843,7 +1843,7 @@ InputServer::_UpdateMouseAndKeys(EventList& events)
 	unwanted events altogether.
 */
 bool
-InputServer::_SanitizeEvents(EventList& events)
+InputServer::_SanitizeEvents(EventList& events) const
 {
 	CALLED();
 

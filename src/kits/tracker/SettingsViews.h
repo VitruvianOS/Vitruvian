@@ -85,7 +85,7 @@ public:
 	virtual bool IsRevertable() const;
 
 private:
-	void _SendNotices();
+	void _SendNotices() const;
 
 	BRadioButton*	fShowDisksIconRadioButton;
 	BRadioButton*	fMountVolumesOntoDesktopRadioButton;
@@ -186,9 +186,9 @@ protected:
 	virtual	void				AttachedToWindow();
 
 private:
-			void				_SendSettings(bool rescan);
+			void				_SendSettings(bool rescan) const;
 			void				_GetSettings(BMessage* reply) const;
-			void				_ParseSettings(const BMessage& settings);
+			void				_ParseSettings(const BMessage& settings) const;
 
 			BRadioButton*		fInitialDontMountCheck;
 			BRadioButton*		fInitialMountAllBFSCheck;

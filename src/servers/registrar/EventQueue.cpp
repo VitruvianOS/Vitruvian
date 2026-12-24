@@ -378,7 +378,7 @@ EventQueue::_EventLooper()
 	\note The object must be locked when this method is invoked.
 */
 void
-EventQueue::_Reschedule()
+EventQueue::_Reschedule() const
 {
 	if (fStatus == B_OK) {
 		if (!fEvents.IsEmpty() && _EventAt(0)->Time() < fNextEventTime)

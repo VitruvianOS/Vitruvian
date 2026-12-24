@@ -62,7 +62,7 @@ public:
 
 	virtual bool IsShowing(const node_ref*) const;
 	Model* TargetModel() const;
-	void SetSizeString(const char*);
+	void SetSizeString(const char*) const;
 	bool StopCalc();
 	void OpenFilePanel(const entry_ref*);
 

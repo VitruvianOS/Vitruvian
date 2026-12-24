@@ -82,10 +82,10 @@ private:
 	class TargetPort;
 	struct TargetPortMap;
 
-	TargetPort *_GetTargetPort(port_id portID, bool create = false);
-	void _PutTargetPort(TargetPort *port);
+	TargetPort *_GetTargetPort(port_id portID, bool create = false) const;
+	void _PutTargetPort(TargetPort *port) const;
 
-	status_t _SendMessage(Message *message, port_id portID, int32 token);
+	status_t _SendMessage(Message *message, port_id portID, int32 token) const;
 
 	static int32 _DelivererThreadEntry(void *data);
 	int32 _DelivererThread();

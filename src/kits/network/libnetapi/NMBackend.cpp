@@ -161,7 +161,7 @@ NMBackend::_DispatchThreadEntry(void* data)
 
 
 void
-NMBackend::_DispatchThread()
+NMBackend::_DispatchThread() const
 {
 	if (fMainLoop == NULL)
 		return;
@@ -1730,7 +1730,7 @@ _RunForgetWiFiNetwork(gpointer data)
 
 
 status_t
-NMBackend::ForgetWiFiNetwork(const char* ssid)
+NMBackend::ForgetWiFiNetwork(const char* ssid) const
 {
 	if (ssid == NULL)
 		return B_BAD_VALUE;
@@ -3020,7 +3020,7 @@ _RunSetEnabled(gpointer data)
 
 
 status_t
-NMBackend::SetNetworkingEnabled(bool enabled)
+NMBackend::SetNetworkingEnabled(bool enabled) const
 {
 	if (fNMClient == NULL || fMainContext == NULL)
 		return B_ERROR;
@@ -3035,7 +3035,7 @@ NMBackend::SetNetworkingEnabled(bool enabled)
 
 
 status_t
-NMBackend::SetWirelessEnabled(bool enabled)
+NMBackend::SetWirelessEnabled(bool enabled) const
 {
 	if (fNMClient == NULL || fMainContext == NULL)
 		return B_ERROR;
@@ -3050,7 +3050,7 @@ NMBackend::SetWirelessEnabled(bool enabled)
 
 
 bool
-NMBackend::IsNetworkingEnabled()
+NMBackend::IsNetworkingEnabled() const
 {
 	// NMClient caches these booleans locally (no D-Bus round trip), so a
 	// direct read off whatever thread is calling is safe -- unlike the
@@ -3063,7 +3063,7 @@ NMBackend::IsNetworkingEnabled()
 
 
 bool
-NMBackend::IsWirelessEnabled()
+NMBackend::IsWirelessEnabled() const
 {
 	if (fNMClient == NULL)
 		return false;

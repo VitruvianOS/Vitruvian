@@ -43,8 +43,8 @@ private:
 	static	long				_CalculateSumWeight(BList& elementInfos);
 	
 			void				_ValidateMinMax();
-			void				_LayoutMax();
-			void				_LayoutStandard();
+			void				_LayoutMax() const;
+			void				_LayoutStandard() const;
 
 private:
 			class ElementLayoutInfo;

@@ -642,14 +642,14 @@ GeneralInfoView::MouseMoved(BPoint where, uint32, const BMessage* dragMessage)
 
 
 void
-GeneralInfoView::OpenLinkSource()
+GeneralInfoView::OpenLinkSource() const
 {
 	OpenParentAndSelectOriginal(fModel->EntryRef());
 }
 
 
 void
-GeneralInfoView::OpenLinkTarget()
+GeneralInfoView::OpenLinkTarget() const
 {
 	Model resolvedModel(fModel->EntryRef(), true, true);
 	BEntry entry;
@@ -1036,7 +1036,7 @@ GeneralInfoView::WindowActivated(bool active)
 
 
 float
-GeneralInfoView::CurrentFontHeight()
+GeneralInfoView::CurrentFontHeight() const
 {
 	BFont font;
 	GetFont(&font);

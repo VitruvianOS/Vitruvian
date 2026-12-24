@@ -57,7 +57,7 @@ public:
 
 	static	int32 _EventLooperEntry(void *data);
 	int32 _EventLooper();
-	void _Reschedule();
+	void _Reschedule() const;
 
 	BList				fEvents;
 	thread_id			fEventLooper;

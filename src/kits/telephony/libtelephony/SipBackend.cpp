@@ -2125,7 +2125,7 @@ SipBackend::_GatherIce(Call* call, bool offer)
 
 
 void
-SipBackend::_SendOffer(Call* call)
+SipBackend::_SendOffer(Call* call) const
 {
 	if (_BuildAudioSession(call, call->account->video) != 0) {
 		call->state = kMMCallStateTerminated;
@@ -2399,7 +2399,7 @@ SipBackend::_HoldCall(Call* call)
 
 
 void
-SipBackend::_SendDtmf(Call* call, const char* digits)
+SipBackend::_SendDtmf(Call* call, const char* digits) const
 {
 	if (call->telev == NULL)
 		return;

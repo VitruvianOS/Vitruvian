@@ -472,7 +472,7 @@ namespace {
 
 
 void
-GStreamerBackend::_BoostHwEncoderRanks()
+GStreamerBackend::_BoostHwEncoderRanks() const
 {
 	GstRegistry* reg = gst_registry_get();
 	for (size_t i = 0; i < sizeof(kHwEncoders) / sizeof(kHwEncoders[0]); i++) {
@@ -490,7 +490,7 @@ GStreamerBackend::_BoostHwEncoderRanks()
 
 
 void
-GStreamerBackend::_RestoreEncoderRanks()
+GStreamerBackend::_RestoreEncoderRanks() const
 {
 	GstRegistry* reg = gst_registry_get();
 	for (size_t i = 0; i < sizeof(kHwEncoders) / sizeof(kHwEncoders[0]); i++) {
@@ -508,7 +508,7 @@ GStreamerBackend::_RestoreEncoderRanks()
 
 
 void
-GStreamerBackend::_BoostHwDecoderRanks()
+GStreamerBackend::_BoostHwDecoderRanks() const
 {
 	GstRegistry* reg = gst_registry_get();
 	for (size_t i = 0; i < sizeof(kHwDecoders) / sizeof(kHwDecoders[0]); i++) {
@@ -526,7 +526,7 @@ GStreamerBackend::_BoostHwDecoderRanks()
 
 
 void
-GStreamerBackend::_RestoreDecoderRanks()
+GStreamerBackend::_RestoreDecoderRanks() const
 {
 	GstRegistry* reg = gst_registry_get();
 	for (size_t i = 0; i < sizeof(kHwDecoders) / sizeof(kHwDecoders[0]); i++) {
@@ -871,7 +871,7 @@ GStreamerBackend::CreateAVEncodePipeline(const char* path,
 
 
 GstElement*
-GStreamerBackend::CreateDecodePipeline(const char* uri)
+GStreamerBackend::CreateDecodePipeline(const char* uri) const
 {
 
 

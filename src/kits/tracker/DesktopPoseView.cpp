@@ -238,7 +238,7 @@ DesktopPoseView::Represents(const entry_ref* ref) const
 
 
 void
-DesktopPoseView::StartSettingsWatch()
+DesktopPoseView::StartSettingsWatch() const
 {
 	TTracker* tracker = dynamic_cast<TTracker*>(be_app);
 	if (tracker != NULL && tracker->LockLooper()) {
@@ -252,7 +252,7 @@ DesktopPoseView::StartSettingsWatch()
 
 
 void
-DesktopPoseView::StopSettingsWatch()
+DesktopPoseView::StopSettingsWatch() const
 {
 	TTracker* tracker = dynamic_cast<TTracker*>(be_app);
 	if (tracker != NULL && tracker->LockLooper()) {

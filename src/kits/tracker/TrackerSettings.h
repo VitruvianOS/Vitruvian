@@ -64,56 +64,56 @@ public:
 	TrackerSettings();
 
 	//TTrackerState* Settings() const { return fSettings; }
-	void SaveSettings(bool onlyIfNonDefault = true);
+	void SaveSettings(bool onlyIfNonDefault = true) const;
 
-	bool ShowDisksIcon();
-	void SetShowDisksIcon(bool);
-	bool DesktopFilePanelRoot();
-	void SetDesktopFilePanelRoot(bool);
-	bool MountVolumesOntoDesktop();
-	void SetMountVolumesOntoDesktop(bool);
-	bool MountSharedVolumesOntoDesktop();
-	void SetMountSharedVolumesOntoDesktop(bool);
-	bool SnapToGrid();
-	void SetSnapToGrid(bool);
-	bool EjectWhenUnmounting();
-	void SetEjectWhenUnmounting(bool);
+	bool ShowDisksIcon() const;
+	void SetShowDisksIcon(bool) const;
+	bool DesktopFilePanelRoot() const;
+	void SetDesktopFilePanelRoot(bool) const;
+	bool MountVolumesOntoDesktop() const;
+	void SetMountVolumesOntoDesktop(bool) const;
+	bool MountSharedVolumesOntoDesktop() const;
+	void SetMountSharedVolumesOntoDesktop(bool) const;
+	bool SnapToGrid() const;
+	void SetSnapToGrid(bool) const;
+	bool EjectWhenUnmounting() const;
+	void SetEjectWhenUnmounting(bool) const;
 
-	bool ShowVolumeSpaceBar();
-	void SetShowVolumeSpaceBar(bool);
-	rgb_color UsedSpaceColor();
-	void SetUsedSpaceColor(rgb_color color);
-	rgb_color FreeSpaceColor();
-	void SetFreeSpaceColor(rgb_color color);
-	rgb_color WarningSpaceColor();
-	void SetWarningSpaceColor(rgb_color color);
+	bool ShowVolumeSpaceBar() const;
+	void SetShowVolumeSpaceBar(bool) const;
+	rgb_color UsedSpaceColor() const;
+	void SetUsedSpaceColor(rgb_color color) const;
+	rgb_color FreeSpaceColor() const;
+	void SetFreeSpaceColor(rgb_color color) const;
+	rgb_color WarningSpaceColor() const;
+	void SetWarningSpaceColor(rgb_color color) const;
 
-	bool ShowFullPathInTitleBar();
-	void SetShowFullPathInTitleBar(bool);
-	bool SortFolderNamesFirst();
-	void SetSortFolderNamesFirst(bool);
-	bool HideDotFiles();
-	void SetHideDotFiles(bool hide);
-	bool TypeAheadFiltering();
-	void SetTypeAheadFiltering(bool enabled);
-	bool GenerateImageThumbnails();
-	void SetGenerateImageThumbnails(bool enabled);
+	bool ShowFullPathInTitleBar() const;
+	void SetShowFullPathInTitleBar(bool) const;
+	bool SortFolderNamesFirst() const;
+	void SetSortFolderNamesFirst(bool) const;
+	bool HideDotFiles() const;
+	void SetHideDotFiles(bool hide) const;
+	bool TypeAheadFiltering() const;
+	void SetTypeAheadFiltering(bool enabled) const;
+	bool GenerateImageThumbnails() const;
+	void SetGenerateImageThumbnails(bool enabled) const;
 
-	bool ShowSelectionWhenInactive();
-	void SetShowSelectionWhenInactive(bool);
-	bool TransparentSelection();
-	void SetTransparentSelection(bool);
+	bool ShowSelectionWhenInactive() const;
+	void SetShowSelectionWhenInactive(bool) const;
+	bool TransparentSelection() const;
+	void SetTransparentSelection(bool) const;
 
-	bool SingleWindowBrowse();
-	void SetSingleWindowBrowse(bool);
-	bool ShowNavigator();
-	void SetShowNavigator(bool);
+	bool SingleWindowBrowse() const;
+	void SetSingleWindowBrowse(bool) const;
+	bool ShowNavigator() const;
+	void SetShowNavigator(bool) const;
 
 	void RecentCounts(int32* applications, int32* documents,
 		int32* folders);
-	void SetRecentApplicationsCount(int32);
-	void SetRecentDocumentsCount(int32);
-	void SetRecentFoldersCount(int32);
+	void SetRecentApplicationsCount(int32) const;
+	void SetRecentDocumentsCount(int32) const;
+	void SetRecentFoldersCount(int32) const;
 
 	FormatSeparator TimeFormatSeparator();
 	void SetTimeFormatSeparator(FormatSeparator);

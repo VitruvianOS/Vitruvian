@@ -74,7 +74,7 @@ BMidiSchedule::IsEmpty() const
 
 
 void
-BMidiSchedule::Kick()
+BMidiSchedule::Kick() const
 {
 	if (fWake >= 0)
 		release_sem(fWake);

@@ -16,7 +16,7 @@ public:
 	virtual void MessageReceived(BMessage *message);
 
 private:
-	Clipboard *_GetClipboard(const char *name);
+	Clipboard *_GetClipboard(const char *name) const;
 
 	struct ClipboardMap;
 

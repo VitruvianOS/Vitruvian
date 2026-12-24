@@ -35,7 +35,7 @@ public:
 			void				SetTo(HttpBuffer& buffer, const BHttpRequest& request);
 			bool				IsInitialized() const noexcept;
 
-			size_t				Serialize(HttpBuffer& buffer, BDataIO* target);
+			size_t				Serialize(HttpBuffer& buffer, BDataIO* target) const;
 
 			std::optional<off_t> BodyBytesTotal() const noexcept;
 			off_t				BodyBytesTransferred() const noexcept;

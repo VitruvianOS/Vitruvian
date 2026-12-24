@@ -998,7 +998,7 @@ ShutdownProcess::_ScheduleTimeoutEvent(bigtime_t timeout, team_id team)
 
 
 void
-ShutdownProcess::_SetShowShutdownWindow(bool show)
+ShutdownProcess::_SetShowShutdownWindow(bool show) const
 {
 	if (fHasGUI) {
 		BAutolock _(fWindow);
@@ -1043,7 +1043,7 @@ ShutdownProcess::_InitShutdownWindow()
 
 
 void
-ShutdownProcess::_AddShutdownWindowApps(AppInfoList& infos)
+ShutdownProcess::_AddShutdownWindowApps(AppInfoList& infos) const
 {
 	if (!fHasGUI)
 		return;
@@ -1096,7 +1096,7 @@ ShutdownProcess::_AddShutdownWindowApps(AppInfoList& infos)
 
 
 void
-ShutdownProcess::_RemoveShutdownWindowApp(team_id team)
+ShutdownProcess::_RemoveShutdownWindowApp(team_id team) const
 {
 	if (fHasGUI) {
 		BAutolock _(fWindow);
@@ -1107,7 +1107,7 @@ ShutdownProcess::_RemoveShutdownWindowApp(team_id team)
 
 
 void
-ShutdownProcess::_SetShutdownWindowCurrentApp(team_id team)
+ShutdownProcess::_SetShutdownWindowCurrentApp(team_id team) const
 {
 	if (fHasGUI) {
 		BAutolock _(fWindow);
@@ -1118,7 +1118,7 @@ ShutdownProcess::_SetShutdownWindowCurrentApp(team_id team)
 
 
 void
-ShutdownProcess::_SetShutdownWindowText(const char* text)
+ShutdownProcess::_SetShutdownWindowText(const char* text) const
 {
 	if (fHasGUI) {
 		BAutolock _(fWindow);
@@ -1162,7 +1162,7 @@ ShutdownProcess::_SetShutdownWindowWaitAnimationEnabled(bool enabled)
 
 
 void
-ShutdownProcess::_SetShutdownWindowWaitForShutdown()
+ShutdownProcess::_SetShutdownWindowWaitForShutdown() const
 {
 	if (fHasGUI) {
 		BAutolock _(fWindow);
@@ -1173,7 +1173,7 @@ ShutdownProcess::_SetShutdownWindowWaitForShutdown()
 
 
 void
-ShutdownProcess::_SetShutdownWindowWaitForAbortedOK()
+ShutdownProcess::_SetShutdownWindowWaitForAbortedOK() const
 {
 	if (fHasGUI) {
 		BAutolock _(fWindow);
@@ -1210,7 +1210,7 @@ ShutdownProcess::_PrepareShutdownMessage(BMessage& message) const
 
 
 status_t
-ShutdownProcess::_ShutDown()
+ShutdownProcess::_ShutDown() const
 {
 	PRINT("ShutdownProcess::_ShutDown(): handing off to janus, reboot=%d\n",
 		fReboot);
@@ -1236,7 +1236,7 @@ ShutdownProcess::_ShutDown()
 
 
 status_t
-ShutdownProcess::_LogOut()
+ShutdownProcess::_LogOut() const
 {
 	PRINT("ShutdownProcess::_LogOut(): handing off to janus\n");
 

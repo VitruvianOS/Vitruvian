@@ -265,7 +265,7 @@ PeriodicUpdatePoses::RemovePose(BPose* pose, void** cookie)
 
 
 void
-PeriodicUpdatePoses::DoPeriodicUpdate(bool forceRedraw)
+PeriodicUpdatePoses::DoPeriodicUpdate(bool forceRedraw) const
 {
 	if (!fLock->Lock())
 		return;
@@ -497,7 +497,7 @@ OffscreenBitmap::BeginUsing(BRect frame)
 
 
 void
-OffscreenBitmap::DoneUsing()
+OffscreenBitmap::DoneUsing() const
 {
 	fBitmap->Unlock();
 }

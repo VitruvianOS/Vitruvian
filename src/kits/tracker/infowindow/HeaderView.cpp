@@ -541,7 +541,7 @@ HeaderView::MessageReceived(BMessage* message)
 
 
 status_t
-HeaderView::BuildContextMenu(BMenu* parent)
+HeaderView::BuildContextMenu(BMenu* parent) const
 {
 	if (parent == NULL)
 		return B_BAD_VALUE;
@@ -669,7 +669,7 @@ HeaderView::TextViewFilter(BMessage* message, BHandler**,
 
 
 float
-HeaderView::CurrentFontHeight()
+HeaderView::CurrentFontHeight() const
 {
 	BFont font;
 	GetFont(&font);

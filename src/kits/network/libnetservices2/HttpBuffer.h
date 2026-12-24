@@ -33,7 +33,7 @@ public:
 									std::optional<size_t> maxSize = std::nullopt);
 			void				WriteExactlyTo(HttpTransferFunction func,
 									std::optional<size_t> maxSize = std::nullopt);
-			std::optional<BString> GetNextLine();
+			std::optional<BString> GetNextLine() const;
 
 			size_t				RemainingBytes() const noexcept;
 

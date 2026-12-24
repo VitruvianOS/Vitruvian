@@ -197,7 +197,7 @@ BTrashWatcher::MessageReceived(BMessage* message)
 
 
 void
-BTrashWatcher::UpdateTrashIcon()
+BTrashWatcher::UpdateTrashIcon() const
 {
 	// only update Trash icon attributes on boot volume
 	BPath path;
@@ -263,7 +263,7 @@ BTrashWatcher::WatchTrashDirs()
 
 
 void
-BTrashWatcher::ReconcileTrashDirs()
+BTrashWatcher::ReconcileTrashDirs() const
 {
 	// Prune orphan .trashinfo entries (a .trashinfo whose paired entry
 	// under files/ has gone away — typically because someone deleted
@@ -309,7 +309,7 @@ BTrashWatcher::ReconcileTrashDirs()
 
 
 bool
-BTrashWatcher::CheckTrashDirs()
+BTrashWatcher::CheckTrashDirs() const
 {
 	BVolumeRoster volRoster;
 	volRoster.Rewind();

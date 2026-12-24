@@ -185,7 +185,7 @@ private:
 	void* fMainLoop;
 	thread_id fDispatchThread;
 	static int32 _DispatchThreadEntry(void* data);
-	void _DispatchThread();
+	void _DispatchThread() const;
 
 	// ObjectManager signals
 	static void _PropertiesChangedCallback(GDBusConnection* connection,

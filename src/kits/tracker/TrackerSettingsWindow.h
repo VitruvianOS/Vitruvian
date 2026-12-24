@@ -61,7 +61,7 @@ public:
 		kAutomountSettings
 	};
 
-	void ShowPage(SettingsPage page);
+	void ShowPage(SettingsPage page) const;
 
 private:
 	SettingsView* _ViewAt(int32 i);
@@ -69,7 +69,7 @@ private:
 	void _HandleChangedContents();
 	void _HandlePressedDefaultsButton();
 	void _HandlePressedRevertButton();
-	void _HandleChangedSettingsView();
+	void _HandleChangedSettingsView() const;
 	void _UpdateButtons();
 
 	BListView*	fSettingsTypeListView;

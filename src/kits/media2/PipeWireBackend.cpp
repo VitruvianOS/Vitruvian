@@ -1524,7 +1524,7 @@ PipeWireBackend::_OnNodeRemove(uint32 id)
 
 
 struct pw_node*
-PipeWireBackend::_BindNode(uint32 id)
+PipeWireBackend::_BindNode(uint32 id) const
 {
 	if (fRegistry == NULL)
 		return NULL;
@@ -1534,7 +1534,7 @@ PipeWireBackend::_BindNode(uint32 id)
 
 
 struct pw_port*
-PipeWireBackend::_BindPort(uint32 id)
+PipeWireBackend::_BindPort(uint32 id) const
 {
 	if (fRegistry == NULL)
 		return NULL;

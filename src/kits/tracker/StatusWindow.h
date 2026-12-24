@@ -79,7 +79,7 @@ public:
 
 			bool				CheckCanceledOrPaused(thread_id);
 
-			bool				AttemptToQuit();
+			bool				AttemptToQuit() const;
 									// Called by the tracker app during quit
 									// time, before inherited QuitRequested;
 									// kills all the copy/move/empty trash
@@ -128,18 +128,18 @@ public:
 									// called by AboutToQuit
 
 private:
-			BString				_DestinationString(float* _width);
+			BString				_DestinationString(float* _width) const;
 			BString				_StatusString(float availableSpace,
 									float fontSize, float* _width);
 
 			BString				_SpeedStatusString(float availableSpace,
 									float* _width);
-			BString				_FullSpeedString();
-			BString				_ShortSpeedString();
+			BString				_FullSpeedString() const;
+			BString				_ShortSpeedString() const;
 
 			BString				_TimeStatusString(float availableSpace,
 									float* _width);
-			BString				_ShortTimeRemainingString(const char* timeText);
+			BString				_ShortTimeRemainingString(const char* timeText) const;
 			BString				_FullTimeRemainingString(time_t now,
 									time_t finishTime, const char* timeText);
 

@@ -38,7 +38,7 @@ public:
 			void				Drain();
 
 			// Wake the scheduler thread (destructor, Stop, etc.).
-			void				Kick();
+			void				Kick() const;
 
 			bool				IsEmpty() const;
 

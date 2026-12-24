@@ -1609,7 +1609,7 @@ TRoster::_AppActivated(RosterAppInfo* info)
 	\param info The RosterAppInfo of the deactivated application.
 */
 void
-TRoster::_AppDeactivated(RosterAppInfo* info)
+TRoster::_AppDeactivated(RosterAppInfo* info) const
 {
 	if (info != NULL && info->state == APP_STATE_REGISTERED) {
 		// send B_APP_ACTIVATED to the app

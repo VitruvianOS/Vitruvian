@@ -40,7 +40,7 @@ private:
 									mount_mode removable,
 									bool initialRescan = false,
 									partition_id deviceID = B_INVALID_DEV);
-			void				_MountVolume(const BMessage* message);
+			void				_MountVolume(const BMessage* message) const;
 	static	void				_NotifyMountError(const char* volumeName,
 									status_t status);
 			status_t			_UnmountAndEjectVolume(BPartition* partition,

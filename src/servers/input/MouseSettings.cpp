@@ -330,7 +330,7 @@ MultipleMouseSettings::Archive(BMessage* into, bool deep) const
 
 
 status_t
-MultipleMouseSettings::SaveSettings()
+MultipleMouseSettings::SaveSettings() const
 {
 	BPath path;
 	status_t status = GetSettingsPath(path);

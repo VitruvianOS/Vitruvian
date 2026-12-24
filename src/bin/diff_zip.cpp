@@ -44,8 +44,9 @@ public:
 
 	void Write(const char* entry)
 	{
-		write(fFD, entry, strlen(entry));
-		write(fFD, "\n", 1);
+		ssize_t written = write(fFD, entry, strlen(entry));
+		written = write(fFD, "\n", 1);
+		(void)written;
 	}
 
 private:
@@ -344,7 +345,8 @@ main(int argc, const char* const* argv)
 		printf("Waiting for changes. Press RETURN to continue...");
 		fflush(stdout);
 		char buffer[32];
-		fgets(buffer, sizeof(buffer), stdin);
+		if (fgets(buffer, sizeof(buffer), stdin) == NULL)
+			buffer[0] = '\0';
 	}
 
 	EntryWriter tmpFile(tmpFileFD);

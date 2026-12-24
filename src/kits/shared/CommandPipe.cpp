@@ -115,7 +115,9 @@ BCommandPipe::PipeAll(int* stdOutAndErr) const
 	// (stdOut)
 	int oldStdOut;
 	int oldStdErr;
-	pipe(stdOutAndErr);
+	if (pipe(stdOutAndErr) != 0)
+		return -errno;
+
 	oldStdOut = dup(STDOUT_FILENO);
 	oldStdErr = dup(STDERR_FILENO);
 	close(STDOUT_FILENO);
@@ -148,8 +150,15 @@ BCommandPipe::Pipe(int* stdOut, int* stdErr) const
 {
 	int oldStdOut;
 	int oldStdErr;
-	pipe(stdOut);
-	pipe(stdErr);
+	if (pipe(stdOut) != 0)
+		return -errno;
+	if (pipe(stdErr) != 0) {
+		int error = errno;
+		close(stdOut[0]);
+		close(stdOut[1]);
+		return -error;
+	}
+
 	oldStdOut = dup(STDOUT_FILENO);
 	oldStdErr = dup(STDERR_FILENO);
 	close(STDOUT_FILENO);

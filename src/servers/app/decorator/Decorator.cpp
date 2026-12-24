@@ -115,6 +115,8 @@ Decorator::Decorator(DesktopSettings& settings, BRect frame,
 */
 Decorator::~Decorator()
 {
+	while (Decorator::Tab* tab = fTabList.RemoveItemAt(0))
+		delete tab;
 }
 
 

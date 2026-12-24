@@ -3,8 +3,8 @@
  * Copyright 2026, Dario Casalinuovo <b.vitruvio@gmail.com>.
  * Distributed under the terms of the MIT License.
  *
- * Fills a BKeymap from a live xkb_keymap. key_map/key_states are Haiku-
- * indexed; xkbcommon itself is queried with the xkb code (evdev + 8).
+ * Fills a BKeymap from a live xkb_keymap. key_map/key_states are indexed
+ * by legacy keycode; xkbcommon itself is queried with the xkb code (evdev + 8).
  */
 
 
@@ -162,7 +162,7 @@ xkb_layout_name_is_known(const char* keymapName)
 }
 
 
-// The Haiku name for an xkb pair, or NULL. Multiple names can share a
+// The legacy name for an xkb pair, or NULL. Multiple names can share a
 // pair (e.g. "by"); the shortest wins, since first-match-in-table order
 // would return "ISO-9995" for "us" instead of "US".
 const char*
@@ -442,7 +442,7 @@ look_up_xkb_modifier_options(const key_map& map)
 }
 
 
-// Haiku byte for a keysym xkb_keysym_to_utf32() has no value for; 0 if none.
+// Legacy byte for a keysym xkb_keysym_to_utf32() has no value for; 0 if none.
 static uint32
 haiku_byte_for_keysym(xkb_keysym_t sym)
 {
@@ -641,7 +641,7 @@ BKeymap::PopulateFromXkb(struct xkb_keymap* xkbKeymap)
 	memset(&fKeys, 0, sizeof(fKeys));
 	fKeys.version = 3;
 
-	// Haiku legacy keycodes; menu_key has no legacy slot so it stays raw evdev.
+	// Legacy keycodes; menu_key has no legacy slot so it stays raw evdev.
 	fKeys.caps_key         = linux_to_haiku_keycode(58);	/* KEY_CAPSLOCK */
 	fKeys.scroll_key       = linux_to_haiku_keycode(70);	/* KEY_SCROLLLOCK */
 	fKeys.num_key          = linux_to_haiku_keycode(69);	/* KEY_NUMLOCK */
@@ -797,7 +797,7 @@ BKeymap::PopulateFromXkb(struct xkb_keymap* xkbKeymap)
 			uint32_t ucs4 = xkb_keysym_to_utf32(syms[0]);
 			if (ucs4 == 0)
 				ucs4 = haiku_byte_for_keysym(syms[0]);
-			// Haiku's Return is LF; xkb reports CR. Must agree with
+			// Legacy Return is LF; xkb reports CR. Must agree with
 			// KeyboardInputDevice.cpp.
 			if (ucs4 == 0x0d)
 				ucs4 = B_RETURN;

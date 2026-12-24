@@ -1,12 +1,10 @@
 /*
- * Vitruvian — BStreamingGameSound
+ * BStreamingGameSound
  * Distributed under the terms of the MIT License.
  *
- * Reworked for media2: the legacy buffer-thread + ring-buffer machinery is
- * gone. The device-level BSoundPlayer mixer pulls from each active
- * StreamingSoundBuffer; the buffer's FillBuffer calls back into
- * BStreamingGameSound::FillBuffer on the realtime thread, which either
- * forwards to a user hook (SetStreamHook) or zero-fills.
+ * The device-level BSoundPlayer mixer pulls from each active
+ * StreamingSoundBuffer, which calls BStreamingGameSound::FillBuffer on the
+ * realtime thread. That forwards to the user hook or zero-fills.
  */
 
 #include <StreamingGameSound.h>

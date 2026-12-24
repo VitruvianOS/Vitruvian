@@ -1,5 +1,5 @@
 /*
- * Vitruvian — GameSoundBuffer
+ * GameSoundBuffer
  * Distributed under the terms of the MIT License.
  *
  * Reworked for media2: no legacy BMediaNode/BBufferProducer machinery.
@@ -85,7 +85,7 @@ private:
 };
 
 
-// Streaming buffer — owner is a BStreamingGameSound* whose virtual
+// Streaming buffer, owner is a BStreamingGameSound* whose virtual
 // FillBuffer is called every callback. The owner pointer is kept opaque
 // (void*) to avoid pulling StreamingGameSound.h into the buffer header.
 class StreamingSoundBuffer : public GameSoundBuffer {

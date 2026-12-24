@@ -1,11 +1,10 @@
 /*
- * Vitruvian — BGameSoundDevice
+ * BGameSoundDevice
  * Distributed under the terms of the MIT License.
  *
- * Reworked for media2: backed by a single BSoundPlayer. The PlayBuffer
- * callback zeros the output buffer and then walks fSounds, calling Play()
- * on each — every active SimpleSoundBuffer mixes its data in additively
- * (F32 fast path). Legacy GameProducer + Connection + media_node are gone.
+ * Backed by a single BSoundPlayer. The PlayBuffer callback zeros the output
+ * buffer and calls Play() on each of fSounds, which mix in additively
+ * (F32 fast path).
  */
 
 #include "GameSoundDevice.h"

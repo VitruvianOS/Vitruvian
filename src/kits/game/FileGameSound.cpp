@@ -1,11 +1,8 @@
 /*
- * Vitruvian — BFileGameSound
+ * BFileGameSound
  * Distributed under the terms of the MIT License.
  *
- * Reworked for media2: BMediaFile/BMediaTrack pull replaces the legacy
- * media-tracker + ring-buffer. The streaming hook plumbing is inherited
- * from BStreamingGameSound; we override FillBuffer to read decoded PCM
- * straight from the track.
+ * Overrides FillBuffer to read decoded PCM straight from the BMediaTrack.
  */
 
 #include <FileGameSound.h>
@@ -159,7 +156,7 @@ BFileGameSound::BFileGameSound(const entry_ref* file, bool looping,
 	media_to_gs_format(&s->format, &mfmt.format.u.raw_audio);
 	s->frameStride = get_sample_size(s->format.format) * s->format.channel_count;
 
-	// Wire ourselves as the streaming hook target — base ctor (no-format
+	// Wire ourselves as the streaming hook target. The base ctor (no-format
 	// variant) didn't create a device buffer; we do it now.
 	gs_id sound = 0;
 	status_t err = Device()->CreateBuffer(&sound, this, &s->format);

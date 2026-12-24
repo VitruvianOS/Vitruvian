@@ -1,11 +1,10 @@
 /*
- * Vitruvian — GameSoundBuffer
+ * GameSoundBuffer
  * Distributed under the terms of the MIT License.
  *
- * Reworked from haiku-latest: the node/Producer machinery is gone. Mixing is
- * driven by BGameSoundDevice's BSoundPlayer callback, which calls Play() on
- * each active buffer to additively mix into the output (F32 only — the
- * mixer fast-path; non-F32 formats overwrite without gain).
+ * Mixing is driven by BGameSoundDevice's BSoundPlayer callback, which calls
+ * Play() on each active buffer to additively mix into the output (F32 only,
+ * non-F32 formats overwrite without gain).
  */
 
 #include "GameSoundBuffer.h"

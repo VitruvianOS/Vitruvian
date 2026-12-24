@@ -35,6 +35,11 @@
 static BObjectList<BPicture> sPictureList;
 static BLocker sPictureListLock("BPicture list");
 
+static const int32 kMaxSubPictures = 64;
+static const int32 kMaxPictureDepth = 8;
+static const int32 kMaxPictureSize = 256 * 1024 * 1024;
+static thread_local int32 sUnflattenDepth = 0;
+
 
 void
 reconnect_pictures_to_app_server()
@@ -515,8 +520,9 @@ BPicture::Usurp(BPicture* lameDuck)
 {
 	_DisposeData();
 
-	// Reinitializes the BPicture
-	_InitData();
+	// Reinitializes the BPicture; it is still in sPictureList
+	fToken = -1;
+	fExtent = new (std::nothrow) _BPictureExtent_;
 
 	// Do the Usurping
 	fUsurped = lameDuck;
@@ -593,9 +599,16 @@ _BPictureExtent_::Unflatten(BDataIO* stream)
 	if (bytesRead != (ssize_t)sizeof(count))
 		return B_BAD_DATA;
 
+	if (count < 0 || count > kMaxSubPictures)
+		return B_BAD_DATA;
+	if (sUnflattenDepth >= kMaxPictureDepth)
+		return B_BAD_DATA;
+
 	for (int32 i = 0; i < count; i++) {
 		BPicture* picture = new BPicture;
+		sUnflattenDepth++;
 		status_t status = picture->Unflatten(stream);
+		sUnflattenDepth--;
 		if (status < B_OK) {
 			delete picture;
 			return status;
@@ -611,6 +624,9 @@ _BPictureExtent_::Unflatten(BDataIO* stream)
 
 	if (bytesRead != (ssize_t)sizeof(size))
 		return B_IO_ERROR;
+
+	if (size < 0 || size > kMaxPictureSize)
+		return B_BAD_DATA;
 
 	status_t status = B_OK;
 	if (Size() != size)

@@ -23,6 +23,9 @@
 #include <string.h>
 
 
+static const int32 kMaxArchivedItems = 16 * 1024 * 1024;
+
+
 //	#pragma mark - BShapeIterator
 
 
@@ -41,23 +44,30 @@ BShapeIterator::Iterate(BShape* shape)
 {
 	shape_data* data = (shape_data*)shape->fPrivateData;
 	BPoint* points = data->ptList;
+	BPoint* end = data->ptList + data->ptCount;
 
 	for (int32 i = 0; i < data->opCount; i++) {
 		int32 op = data->opList[i] & 0xFF000000;
 
 		if ((op & OP_MOVETO) != 0) {
+			if (points + 1 > end)
+				return B_BAD_DATA;
 			IterateMoveTo(points);
 			points++;
 		}
 
 		if ((op & OP_LINETO) != 0) {
 			int32 count = data->opList[i] & 0x00FFFFFF;
+			if (count > end - points)
+				return B_BAD_DATA;
 			IterateLineTo(count, points);
 			points += count;
 		}
 
 		if ((op & OP_BEZIERTO) != 0) {
 			int32 count = data->opList[i] & 0x00FFFFFF;
+			if (count > end - points)
+				return B_BAD_DATA;
 			IterateBezierTo(count / 3, points);
 			points += count;
 		}
@@ -66,6 +76,8 @@ BShapeIterator::Iterate(BShape* shape)
 			|| (op & OP_SMALL_ARC_TO_CW) != 0
 			|| (op & OP_SMALL_ARC_TO_CCW) != 0) {
 			int32 count = data->opList[i] & 0x00FFFFFF;
+			if (count / 3 * 3 > end - points)
+				return B_BAD_DATA;
 			for (int32 i = 0; i < count / 3; i++) {
 				IterateArcTo(points[0].x, points[0].y, points[1].x,
 					op & (OP_LARGE_ARC_TO_CW | OP_LARGE_ARC_TO_CCW),
@@ -163,29 +175,55 @@ BShape::BShape(BMessage* archive)
 	ssize_t size = 0;
 	int32 count = 0;
 	type_code type = 0;
-	archive->GetInfo("ops", &type, &count);
-	if (!AllocateOps(count))
+	if (archive->GetInfo("ops", &type, &count) != B_OK || count < 0
+		|| count > kMaxArchivedItems || !AllocateOps(count))
 		return;
 
 	int32 i = 0;
 	const uint32* opPtr;
-	while (archive->FindData("ops", B_INT32_TYPE, i++,
-			(const void**)&opPtr, &size) == B_OK) {
+	while (data->opCount < count && archive->FindData("ops", B_INT32_TYPE,
+			i++, (const void**)&opPtr, &size) == B_OK) {
+		if (size != (ssize_t)sizeof(uint32)) {
+			Clear();
+			return;
+		}
 		data->opList[data->opCount++] = *opPtr;
 	}
 
+	count = 0;
 	archive->GetInfo("pts", &type, &count);
-	if (!AllocatePts(count)) {
+	if (count < 0 || count > kMaxArchivedItems || !AllocatePts(count)) {
 		Clear();
 		return;
 	}
 
 	i = 0;
 	const BPoint* ptPtr;
-	while (archive->FindData("pts", B_POINT_TYPE, i++,
-			(const void**)&ptPtr, &size) == B_OK) {
+	while (data->ptCount < count && archive->FindData("pts", B_POINT_TYPE,
+			i++, (const void**)&ptPtr, &size) == B_OK) {
+		if (size != (ssize_t)sizeof(BPoint)) {
+			Clear();
+			return;
+		}
 		data->ptList[data->ptCount++] = *ptPtr;
 	}
+
+	// The ops must consume exactly the points that were archived.
+	int64 needed = 0;
+	for (int32 j = 0; j < data->opCount; j++) {
+		uint32 opWord = data->opList[j];
+		uint32 op = opWord & 0xFF000000;
+		int32 n = opWord & 0x00FFFFFF;
+		if ((op & OP_MOVETO) != 0)
+			needed++;
+		if ((op & OP_LINETO) != 0 || (op & OP_BEZIERTO) != 0)
+			needed += n;
+		if ((op & (OP_LARGE_ARC_TO_CW | OP_LARGE_ARC_TO_CCW
+				| OP_SMALL_ARC_TO_CW | OP_SMALL_ARC_TO_CCW)) != 0)
+			needed += n / 3 * 3;
+	}
+	if (needed != data->ptCount)
+		Clear();
 }
 
 

@@ -155,6 +155,9 @@ BRegion::Set(clipping_rect clipping)
 void
 BRegion::MoveFrom(BRegion& other)
 {
+	if (&other == this)
+		return;
+
 	if (other.CountRects() <= 0) {
 		MakeEmpty();
 		return;
@@ -164,6 +167,9 @@ BRegion::MoveFrom(BRegion& other)
 		other.MakeEmpty();
 		return;
 	}
+	if (fData != &fBounds)
+		free(fData);
+
 	fCount = other.fCount;
 	fDataSize = other.fDataSize;
 	fBounds = other.fBounds;
@@ -502,7 +508,8 @@ BRegion::_SetSize(int32 newSize)
 	if (newSize > 0) {
 		if (fData == &fBounds) {
 			fData = (clipping_rect*)malloc(newSize * sizeof(clipping_rect));
-			fData[0] = fBounds;
+			if (fData != NULL)
+				fData[0] = fBounds;
 		} else if (fData) {
 			clipping_rect* resizedData = (clipping_rect*)realloc(fData,
 				newSize * sizeof(clipping_rect));

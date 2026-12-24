@@ -47,7 +47,7 @@ set_icon(BNode& node, const char* file, int size)
 			: "META:L:STD_ICON",
 		size == 16 ? B_MINI_ICON_TYPE : B_LARGE_ICON_TYPE, 0, cmap.Bits(),
 		cmap.BitsLength());
-	return written == cmap.BitsLength() ? B_OK : B_ERROR;
+	return written == (ssize_t)cmap.BitsLength() ? B_OK : B_ERROR;
 }
 
 

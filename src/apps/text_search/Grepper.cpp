@@ -206,8 +206,9 @@ Grepper::_WriterThread()
 		count++;
 
 		// file exists, send it to xargs
-		write(fXargsInput, fileName, strlen(fileName));
-		write(fXargsInput, "\n", 1);
+		if (write(fXargsInput, fileName, strlen(fileName)) < 0
+			|| write(fXargsInput, "\n", 1) < 0)
+			break;
 
 		now = system_time();
 		// to avoid message flood,
@@ -221,8 +222,10 @@ Grepper::_WriterThread()
 		}
 	}
 
-	write(fXargsInput, kEOFTag, strlen(kEOFTag));
-	write(fXargsInput, "\n", 1);
+	if (write(fXargsInput, kEOFTag, strlen(kEOFTag)) >= 0) {
+		if (write(fXargsInput, "\n", 1) < 0)
+			fprintf(stderr, "paths_writer: cannot terminate input\n");
+	}
 	close(fXargsInput);
 
 	printf("paths_writer stopped (%d paths).\n", count);
@@ -345,14 +348,11 @@ Grepper::_RunnerThread()
 	// xargsThread is suspended after loading
 
 	// restore our previous stdin, stdout and stderr
-	close(STDIN_FILENO);
-	dup(oldStdIn);
+	dup2(oldStdIn, STDIN_FILENO);
 	close(oldStdIn);
-	close(STDOUT_FILENO);
-	dup(oldStdOut);
+	dup2(oldStdOut, STDOUT_FILENO);
 	close(oldStdOut);
-	close(STDERR_FILENO);
-	dup(oldStdErr);
+	dup2(oldStdErr, STDERR_FILENO);
 	close(oldStdErr);
 
 	if (xargsThread < B_OK) {

@@ -76,6 +76,24 @@ TermParse::_NextParseChar()
 }
 
 
+static status_t
+write_all(int fd, const void* data, size_t length)
+{
+	const char* bytes = (const char*)data;
+	while (length > 0) {
+		ssize_t written = write(fd, bytes, length);
+		if (written < 0) {
+			if (errno == EINTR)
+				continue;
+			return errno;
+		}
+		bytes += written;
+		length -= written;
+	}
+	return B_OK;
+}
+
+
 TermParse::TermParse(int fd)
 	:
 	fCurrentGL(0),
@@ -247,7 +265,7 @@ TermParse::_StopPtyReader()
 		// SIGHUP to the shell does not guarantee; wake the reader's poll.
 		if (fQuitPipe[1] >= 0) {
 			char byte = 0;
-			write(fQuitPipe[1], &byte, 1);
+			write_all(fQuitPipe[1], &byte, 1);
 		}
 
 		status_t status;
@@ -1047,7 +1065,7 @@ TermParse::EscParse()
 				// DA - report device attributes
 				if (param[0] < 1) {
 					// claim to be a VT102
-					write(fFd, "\033[?6c", 5);
+					write_all(fFd, "\033[?6c", 5);
 				}
 				parsestate = groundtable;
 				break;
@@ -1553,7 +1571,7 @@ TermParse::_DeviceStatusReport(int n)
 				// Device status report requested
 				// reply with "no malfunction detected"
 				const char* toWrite = "\033[0n";
-				write(fFd, toWrite, strlen(toWrite));
+				write_all(fFd, toWrite, strlen(toWrite));
 				break ;
 			}
 		case 6:
@@ -1562,7 +1580,7 @@ TermParse::_DeviceStatusReport(int n)
 				fBuffer->Cursor().y - (fBuffer->IsOriginMode() ? fBuffer->GetScrollRegionTop() : 0)
 					+ 1,
 				fBuffer->Cursor().x + 1);
-			write(fFd, sbuf, len);
+			write_all(fFd, sbuf, len);
 			break ;
 		default:
 			return;
@@ -1590,7 +1608,7 @@ TermParse::_DecReqTermParms(int value)
 	else
 		return;
 
-	write(fFd, parms, strlen(parms));
+	write_all(fFd, parms, strlen(parms));
 }
 
 
@@ -1991,5 +2009,5 @@ TermParse::_ProcessOperatingSystemControls(uchar* params)
 void
 TermParse::_WriteReply(BString &reply)
 {
-	write(fFd, reply.String(), reply.Length());
+	write_all(fFd, reply.String(), reply.Length());
 }

@@ -17,7 +17,7 @@ int main(int argc, char **argv)
 	cloned = clone_area("cloned for catarea", (void **)&ptr, B_ANY_ADDRESS, B_READ_AREA, area);
 	get_area_info(cloned, &ai);
 	//fprintf(stderr, "copy of bios: size=0x%08lx\n", ai.size);
-	write(1, ptr, ai.size);
+	ssize_t written = write(1, ptr, ai.size);
 	delete_area(cloned);
-	return 0;
+	return written == (ssize_t)ai.size ? 0 : 1;
 }

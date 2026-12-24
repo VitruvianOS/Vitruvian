@@ -21,13 +21,13 @@ class ConversationView;
 
 enum {
 	M_OPEN_FOLDER		= 'COpF',
-	M_FOLDER_SELECTED	= 'CFoRs',
-	M_SEND_PROMPT		= 'CSend',
+	M_FOLDER_SELECTED	= 'CFoR',
+	M_SEND_PROMPT		= 'CSnd',
 	M_ASK_PROMPT		= 'CAsk',
-	M_STOP			= 'CStop',
-	M_SHOW_SESSIONS		= 'CSsLs',
-	M_SESSION_PICK		= 'CSsPk',
-	M_DETACH_SESSION	= 'CDtch'
+	M_STOP			= 'CStp',
+	M_SHOW_SESSIONS		= 'CSsL',
+	M_SESSION_PICK		= 'CSsP',
+	M_DETACH_SESSION	= 'CDtc'
 };
 
 

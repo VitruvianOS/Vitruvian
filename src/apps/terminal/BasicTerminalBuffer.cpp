@@ -1974,8 +1974,12 @@ BasicTerminalBuffer::StartStopDebugCapture()
 void
 BasicTerminalBuffer::CaptureChar(char ch)
 {
-	if (fCaptureFile >= 0)
-		write(fCaptureFile, &ch, 1);
+	if (fCaptureFile >= 0) {
+		if (write(fCaptureFile, &ch, 1) != 1) {
+			close(fCaptureFile);
+			fCaptureFile = -1;
+		}
+	}
 }
 
 

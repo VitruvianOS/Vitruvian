@@ -274,7 +274,8 @@ ServicesWorker::_Disconnect()
 	// so the poll never holds a dangling fd.
 	if (fWakePipe[1] >= 0) {
 		char c = 'q';
-		write(fWakePipe[1], &c, 1);
+		if (write(fWakePipe[1], &c, 1) != 1)
+			fprintf(stderr, "ServicesWorker: cannot wake the bus loop\n");
 	}
 
 	if (fThread >= 0) {

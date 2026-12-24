@@ -493,7 +493,8 @@ KeyboardDevice::_ControlThread()
 		FILE* f = fopen("/sys/class/dmi/id/sys_vendor", "r");
 		if (f != NULL) {
 			char vendor[64] = {0};
-			fgets(vendor, sizeof(vendor), f);
+			if (fgets(vendor, sizeof(vendor), f) == NULL)
+				vendor[0] = '\0';
 			fclose(f);
 			isVM = (strstr(vendor, "QEMU") != NULL
 				|| strstr(vendor, "VirtualBox") != NULL
@@ -1490,7 +1491,10 @@ KeyboardDevice::_UpdateLEDs()
 	leds[1].value = (fModifiers & B_CAPS_LOCK)   ? 1 : 0;
 	leds[2].type = EV_LED; leds[2].code = LED_SCROLLL;
 	leds[2].value = (fModifiers & B_SCROLL_LOCK) ? 1 : 0;
-	write(fFD, leds, sizeof(leds));
+	if (write(fFD, leds, sizeof(leds)) < 0) {
+		fprintf(stderr, "KeyboardInputDevice: LED update failed: %s\n",
+			strerror(errno));
+	}
 }
 
 

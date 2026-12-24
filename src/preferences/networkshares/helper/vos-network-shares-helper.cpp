@@ -34,7 +34,6 @@ extern char** environ;
 
 static const char* kShareDir = "/etc/vos/network-shares";
 static const char* kUnitDir = "/etc/systemd/system";
-static const char* kHelperPath = "/usr/libexec/vos-network-shares-helper";
 
 
 static void

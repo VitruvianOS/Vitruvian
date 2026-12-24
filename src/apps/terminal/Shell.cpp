@@ -532,8 +532,11 @@ Shell::_Spawn(int row, int col, const ShellParameters& parameters)
 		setenv("TTYPE", fShellInfo.EncodingName(), true);
 
 		// set the current working directory, if one is given
-		if (parameters.CurrentDirectory().Length() > 0)
-			chdir(parameters.CurrentDirectory().String());
+		if (parameters.CurrentDirectory().Length() > 0
+			&& chdir(parameters.CurrentDirectory().String()) != 0) {
+			fprintf(stderr, "cannot change to \"%s\": %s\n",
+				parameters.CurrentDirectory().String(), strerror(errno));
+		}
 
 		execve(argv[0], (char * const *)argv, environ);
 

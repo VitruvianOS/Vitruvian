@@ -619,7 +619,8 @@ TWindow::GetPrefs(int32 overridePixelCount)
 			if (strcmp(name, kAppName) != 0)
 				goto ALMOST_DONE;
 
-			read(ref, &version, sizeof(float));
+			if (read(ref, &version, sizeof(float)) != sizeof(float))
+				goto ALMOST_DONE;
 
 			if (read(ref, &loc, sizeof(BPoint)) != sizeof(BPoint))
 				goto ALMOST_DONE;
@@ -697,24 +698,24 @@ TWindow::SetPrefs()
 			float version = kCurrentVersion;
 
 			lseek (ref, 0, SEEK_SET);
-			write(ref, kAppName, 7);
-			write(ref, &version, sizeof(float));
-
 			BPoint loc = Frame().LeftTop();
-			write(ref, &loc, sizeof(BPoint));
-
-			write(ref, &fShowGrid, sizeof(bool));
-			write(ref, &fShowInfo, sizeof(bool));
 			bool ch1, ch2;
 			CrossHairsShowing(&ch1, &ch2);
-			write(ref, &ch1, sizeof(bool));
-			write(ref, &ch2, sizeof(bool));
 
-			write(ref, &fHPixelCount, sizeof(int32));
-			write(ref, &fVPixelCount, sizeof(int32));
-			write(ref, &fPixelSize, sizeof(int32));
+			bool saved = write(ref, kAppName, 7) == 7
+				&& write(ref, &version, sizeof(float)) == sizeof(float)
+				&& write(ref, &loc, sizeof(BPoint)) == sizeof(BPoint)
+				&& write(ref, &fShowGrid, sizeof(bool)) == sizeof(bool)
+				&& write(ref, &fShowInfo, sizeof(bool)) == sizeof(bool)
+				&& write(ref, &ch1, sizeof(bool)) == sizeof(bool)
+				&& write(ref, &ch2, sizeof(bool)) == sizeof(bool)
+				&& write(ref, &fHPixelCount, sizeof(int32)) == sizeof(int32)
+				&& write(ref, &fVPixelCount, sizeof(int32)) == sizeof(int32)
+				&& write(ref, &fPixelSize, sizeof(int32)) == sizeof(int32);
 
 			close(ref);
+			if (!saved)
+				unlink(path.Path());
 		}
 	}
 }

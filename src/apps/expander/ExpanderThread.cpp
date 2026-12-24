@@ -9,6 +9,8 @@
 #include <errno.h>
 #include <image.h>
 #include <signal.h>
+#include <stdio.h>
+#include <string.h>
 #include <termios.h>
 #include <unistd.h>
 
@@ -59,7 +61,8 @@ ExpanderThread::ThreadStartup()
 
 	if (GetDataStore()->FindRef("destRef", &destRef) == B_OK) {
 		BPath path(&destRef);
-		chdir(path.Path());
+		if (chdir(path.Path()) != 0)
+			return B_ERROR;
 	}
 
 	ReplacePlaceHolders(cmd, srcRef, destRef);
@@ -140,7 +143,10 @@ void
 ExpanderThread::PushInput(BString text)
 {
 	text += "\n";
-	write(fStdIn, text.String(), text.Length());
+	if (write(fStdIn, text.String(), text.Length()) < 0) {
+		fprintf(stderr, "Expander: cannot write to the command: %s\n",
+			strerror(errno));
+	}
 }
 
 
@@ -210,9 +216,16 @@ ExpanderThread::PipeCommand(int argc, const char** argv, int& in, int& out,
 	int filedes[2];
 
 	// create new pipe FDs as stdout, stderr
-	pipe(filedes);  dup2(filedes[1], 1); close(filedes[1]);
+	if (pipe(filedes) != 0)
+		return -1;
+	dup2(filedes[1], 1); close(filedes[1]);
 	out = filedes[0]; // Read from out, taken from cmd's stdout
-	pipe(filedes);  dup2(filedes[1], 2); close(filedes[1]);
+	if (pipe(filedes) != 0) {
+		dup2(old_out, 1);
+		close(out);
+		return -1;
+	}
+	dup2(filedes[1], 2); close(filedes[1]);
 	err = filedes[0]; // Read from err, taken from cmd's stderr
 
 	// taken from pty.cpp
@@ -262,8 +275,8 @@ ExpanderThread::PipeCommand(int argc, const char** argv, int& in, int& out,
 	in = master;
 
 	// Restore old FDs
-	close(1); dup(old_out); close(old_out);
-	close(2); dup(old_err); close(old_err);
+	dup2(old_out, 1); close(old_out);
+	dup2(old_err, 2); close(old_err);
 
 	// Theoretically I should do loads of error checking, but
 	// the calls aren't very likely to fail, and that would

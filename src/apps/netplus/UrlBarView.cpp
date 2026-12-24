@@ -43,23 +43,6 @@ static const float kIconInset = 20.0f;
 static const float kPi = 3.14159265f;
 
 
-static BBitmap*
-_LoadIcon(const uint8* hvif, size_t size)
-{
-	BSize iconSize = be_control_look->ComposeIconSize(16);
-	BBitmap* bitmap = new BBitmap(BRect(BPoint(0, 0), iconSize),
-		B_BITMAP_NO_SERVER_LINK, B_RGBA32);
-	if (bitmap == NULL)
-		return NULL;
-	if (bitmap->InitCheck() != B_OK
-		|| BIconUtils::GetVectorIcon(hvif, size, bitmap) != B_OK) {
-		delete bitmap;
-		return NULL;
-	}
-	return bitmap;
-}
-
-
 // Per-channel linear mix between two colours.
 static rgb_color
 _Blend(rgb_color from, rgb_color to, float amount)

@@ -95,21 +95,28 @@ ZipperThread::ThreadStartup()
 			gotDirRef = true;
 	}
 
+	bool changedDir = true;
 	if (gotDirRef) {
 		BEntry entry(&dirRef);
 		BPath path;
 		entry.GetPath(&path);
-		chdir(path.Path());
+		changedDir = chdir(path.Path()) == 0;
 	} else if (sameFolder) {
 		BEntry entry(&lastRef);
 		BPath path;
 		entry.GetParent(&entry);
 		entry.GetPath(&path);
-		chdir(path.Path());
+		changedDir = chdir(path.Path()) == 0;
 	} else {
 		BPath path;
 		if (find_directory(B_DESKTOP_DIRECTORY, &path) == B_OK)
-			chdir(path.Path());
+			changedDir = chdir(path.Path()) == 0;
+	}
+
+	if (!changedDir) {
+		_SendMessageToWindow(ZIPPO_THREAD_EXIT_ERROR);
+		Quit();
+		return B_ERROR;
 	}
 
 	BString archiveName;

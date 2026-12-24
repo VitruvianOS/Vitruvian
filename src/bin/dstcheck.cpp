@@ -131,7 +131,10 @@ main(int argc, char **argv)
 		}
 
 		char dst_byte;
-		read(fd, &dst_byte, 1);
+		if (read(fd, &dst_byte, 1) != 1) {
+			perror("couldn't read dst status settings file");
+			exit(1);
+		}
 
 		dst = dst_byte == '1';
 	} else {
@@ -156,7 +159,8 @@ main(int argc, char **argv)
 
 	lseek(fd, 0, SEEK_SET);
 	char dst_byte = tm.tm_isdst ? '1' : '0';
-	write(fd, &dst_byte, 1);
+	if (write(fd, &dst_byte, 1) != 1)
+		perror("couldn't write dst status settings file");
 	close(fd);
 
 	return 0;

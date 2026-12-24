@@ -40,12 +40,17 @@ TClockWindow::QuitRequested()
 		int ref = creat(path.Path(), 0777);
 		if (ref >= 0) {
 			BPoint lefttop = Frame().LeftTop();
-			write(ref, (char *)&lefttop, sizeof(BPoint));
 			short face = fOnScreenView->ReturnFace();
-			write(ref, (char *)&face, sizeof(short));
 			bool seconds = fOnScreenView->ReturnSeconds();
-			write(ref, (char *)&seconds, sizeof(bool));
+			bool saved = write(ref, (char *)&lefttop, sizeof(BPoint))
+					== (ssize_t)sizeof(BPoint)
+				&& write(ref, (char *)&face, sizeof(short))
+					== (ssize_t)sizeof(short)
+				&& write(ref, (char *)&seconds, sizeof(bool))
+					== (ssize_t)sizeof(bool);
 			close(ref);
+			if (!saved)
+				unlink(path.Path());
 		}
 	}
 	be_app->PostMessage(B_QUIT_REQUESTED);
@@ -69,17 +74,20 @@ TClockWindow::_InitWindow()
 		ref = open(path.Path(), O_RDONLY);
 		if (ref >= 0) {
 			BPoint leftTop;
-			read(ref, (char*)&leftTop, sizeof(leftTop));
-
 			short face;
-			read(ref, (char *)&face, sizeof(short));
-			fOnScreenView->UseFace(face);
-
 			bool secs;
-			read(ref, (char *)&secs, sizeof(bool));
-			fOnScreenView->ShowSecs(secs);
-
+			bool loaded = read(ref, (char*)&leftTop, sizeof(leftTop))
+					== (ssize_t)sizeof(leftTop)
+				&& read(ref, (char *)&face, sizeof(short))
+					== (ssize_t)sizeof(short)
+				&& read(ref, (char *)&secs, sizeof(bool))
+					== (ssize_t)sizeof(bool);
 			close(ref);
+			if (!loaded)
+				return;
+
+			fOnScreenView->UseFace(face);
+			fOnScreenView->ShowSecs(secs);
 			
 			MoveTo(leftTop);
  

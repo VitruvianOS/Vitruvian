@@ -31,7 +31,7 @@ static const int32 kBrightnessUpKey = 225;   // KEY_BRIGHTNESSUP
 
 static const float kBrightnessStep = 0.05f;
 static const float kBrightnessMin = 0.05f;
-static const uint32 kMsgAdjust = 'bradj';
+static const uint32 kMsgAdjust = 'brAd';
 
 
 namespace {

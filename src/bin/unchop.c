@@ -22,7 +22,7 @@
 #include <sys/stat.h>
 
 
-void  append_file (int, int);
+bool  append_file (int, int);
 void  do_unchop   (char *, char *);
 void  replace     (char *, char *);
 char *temp_file   (void);
@@ -100,7 +100,11 @@ do_unchop(char *outfile, char *basename)
 					fprintf(stderr, "can't open '%s': %s\n", fnameN, strerror(errno));
 					++Errors;
 				} else {
-					append_file(fdin, fdout);
+					if (!append_file(fdin, fdout)) {
+						fprintf(stderr, "can't append '%s': %s\n", fnameN,
+							strerror(errno));
+						++Errors;
+					}
 					close(fdin);
 				}
 			} else {
@@ -114,7 +118,7 @@ do_unchop(char *outfile, char *basename)
 }
 
 
-void
+bool
 append_file(int fdin, int fdout)
 {
 	// appends the entire contents of the input file
@@ -124,11 +128,15 @@ append_file(int fdin, int fdout)
 	
 	for (;;) {
 		got = read(fdin, Block, BLOCKSIZE);
-		if (got <= 0)
+		if (got < 0)
+			return false;
+		if (got == 0)
 			break;
 		
-		write(fdout, Block, got);
+		if (write(fdout, Block, got) != got)
+			return false;
 	}
+	return true;
 }
 
 
@@ -163,7 +171,10 @@ replace(char *origfile, char *newfile)
 	
 	// rename the new file to the original file name
 	sprintf(buf, "mv \"%s\" \"%s\"", newfile, origfile);
-	system(buf);
+	if (system(buf) != 0) {
+		fprintf(stderr, "can't replace '%s'\n", origfile);
+		++Errors;
+	}
 }
 
 

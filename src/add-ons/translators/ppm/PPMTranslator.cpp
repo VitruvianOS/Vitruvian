@@ -135,7 +135,8 @@ public:
 			char* ptr;
 			while (true) {
 				line[0] = 0;
-				fgets(line, 1024, f);
+				if (fgets(line, 1024, f) == NULL)
+					line[0] = 0;
 				if (!line[0])
 					break;
 				/* remember: line ends with \n, so printf()s don't have to */

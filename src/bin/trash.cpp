@@ -92,10 +92,13 @@ status_t trash(const char *f)
 	for (nr = 0; ; nr++) {
 		if (nr > INT_MAX - 1)
 			return B_ERROR;
+		int length;
 		if (nr)
-			snprintf(trashed_file, B_PATH_NAME_LENGTH-1, "%s/%s %d", trash_dir, er.name, nr);
+			length = snprintf(trashed_file, B_PATH_NAME_LENGTH - 1, "%s/%s %d", trash_dir, er.name, nr);
 		else
-			snprintf(trashed_file, B_PATH_NAME_LENGTH-1, "%s/%s", trash_dir, er.name);
+			length = snprintf(trashed_file, B_PATH_NAME_LENGTH - 1, "%s/%s", trash_dir, er.name);
+		if (length >= B_PATH_NAME_LENGTH - 1)
+			return B_NAME_TOO_LONG;
 		if (!trashDir.Contains(trashed_file))
 			break;
 	}
@@ -218,7 +221,11 @@ int main(int argc, char **argv)
 				fprintf(stderr, "%s: %s\n", argv[i], strerror(errno));
 				return 1;
 			}
-			snprintf(absolute, sizeof(absolute), "%s/%s", cwd, target);
+			if (snprintf(absolute, sizeof(absolute), "%s/%s", cwd, target)
+					>= (int)sizeof(absolute)) {
+				fprintf(stderr, "%s: %s\n", argv[i], strerror(ENAMETOOLONG));
+				return 1;
+			}
 			target = absolute;
 		}
 		err = trash(target);

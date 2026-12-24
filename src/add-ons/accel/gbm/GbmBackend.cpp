@@ -35,20 +35,6 @@ _gbm_format_for_fourcc(uint32 fourcc)
 }
 
 
-static uint32
-_fourcc_for_gbm_format(uint32 format)
-{
-	switch (format) {
-		case GBM_FORMAT_ARGB8888:
-			return B_BUFFER_FOURCC_AR24;
-		case GBM_FORMAT_XRGB8888:
-			return B_BUFFER_FOURCC_XR24;
-		default:
-			return 0;
-	}
-}
-
-
 GbmBuffer::GbmBuffer(BBufferBackend* backend, struct gbm_bo* bo, int fd,
 	area_id area)
 	:

@@ -2631,8 +2631,8 @@ void
 BMessage::_StaticCacheCleanup()
 {
 	DEBUG_FUNCTION_ENTER2;
-	delete sMsgCache;
-	sMsgCache = NULL;
+	// Loopers may still free messages while the process exits, so the
+	// cache stays alive until the address space goes away.
 }
 
 

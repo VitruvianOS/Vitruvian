@@ -10,6 +10,7 @@
 #include "BottomlineWindow.h"
 #include "MethodReplicant.h"
 
+#include <unistd.h>
 #include <driver_settings.h>
 #include <keyboard_mouse_driver.h>
 #include <safemode_defs.h>
@@ -499,6 +500,17 @@ void
 InputServer::MessageReceived(BMessage* message)
 {
 	CALLED();
+
+	// Only root and the user this server runs as may drive it; a message
+	// that never crossed a port has no attested sender.
+	uid_t sender = message->SenderUid();
+	if (sender != (uid_t)-1 && sender != 0 && sender != geteuid()) {
+		if (message->IsSourceWaiting()) {
+			BMessage denied(B_NOT_ALLOWED);
+			message->SendReply(&denied);
+		}
+		return;
+	}
 
 	BMessage reply;
 	status_t status = B_OK;

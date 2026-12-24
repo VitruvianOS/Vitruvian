@@ -226,8 +226,7 @@ BNetworkDevice::Scan(bool wait, bool forceRescan)
 status_t
 BNetworkDevice::GetNetworks(wireless_network*& networks, uint32& count)
 {
-	// TODO: translate NMBackend::ScanWiFiNetworks()'s BMessage result into
-	// wireless_network entries once the wifi scan path is fleshed out.
+	// The wifi scan result is not translated; no networks are reported.
 	networks = NULL;
 	count = 0;
 	return B_OK;

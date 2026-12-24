@@ -42,14 +42,14 @@ BCharacterSetRoster::RewindCharacterSets()
 status_t
 BCharacterSetRoster::StartWatching(BMessenger target)
 {
-	// TODO: implement it
+	// Watching is not supported.
 	return B_ERROR;
 }
 
 status_t
 BCharacterSetRoster::StopWatching(BMessenger target)
 {
-	// TODO: implement it
+	// Watching is not supported.
 	return B_ERROR;
 }
 

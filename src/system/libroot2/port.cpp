@@ -608,9 +608,7 @@ set_port_owner(port_id id, team_id team)
 {
 	CALLED();
 
-	// TODO: we want to deprecate this function
-	// and introduce a mechanism that requires
-	// the target process approval.
+	// The target process does not approve the transfer.
 
 	if (unlikely(id < 0))
 		return B_BAD_PORT_ID;

@@ -188,8 +188,7 @@ create_area(const char* name, void** startAddr, uint32 addrSpec,
 	if (nexus < 0)
 		return B_ERROR;
 
-	// TODO if pageSize != B_PAGE_SIZE emit warning
-	// See also #130
+	// A page size other than B_PAGE_SIZE is not reported.
 	size_t pageSize = sysconf(_SC_PAGESIZE);
 	size = (size + pageSize - 1) & ~(pageSize - 1);
 
@@ -265,8 +264,7 @@ _kern_create_gbm_area(const char* name, void** startAddr, uint32 addrSpec,
 		return B_NO_MEMORY;
 	FileDescriptorCloser areaFdCloser(areaFd);
 
-	// TODO if pageSize != B_PAGE_SIZE emit warning
-	// See also #130
+	// A page size other than B_PAGE_SIZE is not reported.
 	size_t pageSize = sysconf(_SC_PAGESIZE);
 	size = (size + pageSize - 1) & ~(pageSize - 1);
 
@@ -452,7 +450,6 @@ find_area(const char* name)
 	if (unlikely(name == NULL || name[0] == '\0'))
 		return B_BAD_VALUE;
 
-	// TODO
 	area_id local = BKernelPrivate::AreaPool::Get().FindByName(name);
 	if (local >= 0)
 		return local;

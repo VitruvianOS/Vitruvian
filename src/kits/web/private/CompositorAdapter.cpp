@@ -28,8 +28,7 @@
 
 #include <algorithm>
 
-// 30 Hz leaves llvmpipe CPU for video decoding.
-// TODO: 60 Hz on GPU renderers; choose at runtime.
+// 30 Hz leaves llvmpipe CPU for video decoding. Not adjusted for GPU renderers.
 static const unsigned int kActiveTickMs = 33;
 static const unsigned int kIdleTickMs = 200;
 static const unsigned int kFallbackMs = 50;

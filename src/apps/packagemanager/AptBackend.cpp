@@ -344,7 +344,7 @@ AptBackend::SourceSetEnabled(const char* path, int32 index, bool enabled)
 status_t
 AptBackend::SetChannel(package_channel channel)
 {
-	// TODO: rewrite the sources entry and keyring for the target channel.
+	// Channel switching does not rewrite the sources entry or the keyring.
 	return B_UNSUPPORTED;
 }
 

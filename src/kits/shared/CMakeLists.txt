@@ -5,7 +5,7 @@ AddOn(
 	AboutMenuItem.cpp
 	ArgumentVector.cpp
 	AttributeUtilities.cpp
-	# TODO: this should be a separate lib
+	# ExpressionParser is not built as part of this library.
 	#ExpressionParser.cpp
 	BarberPole.cpp
 	BitmapButton.cpp

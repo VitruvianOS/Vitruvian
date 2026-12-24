@@ -16,13 +16,10 @@
 
 #define __VOS__ 1
 
-#define __HAIKU_PRIMARY_PACKAGING_ARCH "x86_64"
-
 #define _IMPEXP_BE
 
 #define UNIMPLEMENTED() printf("UNIMPLEMENTED %s\n",__PRETTY_FUNCTION__)
 
-#define ULONGLONG_MAX   (0xffffffffffffffffULL)
 #define LONGLONG_MAX	(9223372036854775807LL)
 #define LONGLONG_MIN    (-9223372036854775807LL - 1)  /* these are Be specific */
 

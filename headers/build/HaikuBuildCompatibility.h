@@ -11,8 +11,6 @@
 */
 
 #ifdef HAIKU_TARGET_PLATFORM_LIBBE_TEST
-#	define _BE_ERRNO_H_
-		// this is what Dano/Zeta is using
 #	include <Errors.h>
 #endif
 
@@ -83,27 +81,19 @@ typedef int socklen_t;
 // BeOS version of BeBuild.h defines this
 #	define _IMPEXP_ROOT			__declspec(dllimport)
 #	define _IMPEXP_BE			__declspec(dllimport)
-#	define _IMPEXP_MEDIA		__declspec(dllimport)
 #	define _IMPEXP_TRACKER		__declspec(dllimport)
-#	define _IMPEXP_TRANSLATION	__declspec(dllimport)
-#	define _IMPEXP_DEVICE		__declspec(dllimport)
-#	define _IMPEXP_NET			__declspec(dllimport)
 #endif
 #endif
 
 #if defined(__cplusplus) && !defined(HAIKU_HOST_PLATFORM_HAIKU)
 class BBuffer;
-class BBufferConsumer;
-class BBufferGroup;
 class BContinuousParameter;
 class BControllable;
-class BFileInterface;
 class BMimeType;
 class BParameterWeb;
 class BRegion;
 class BTextView;
 class BTranslator;
-class BTimeSource;
 struct entry_ref;
 struct media_node;
 #endif
@@ -138,7 +128,6 @@ extern float	roundf(float value);
 #		define B_MINI_ICON_TYPE			'MICN'
 #		define B_VECTOR_ICON_TYPE		'VICN'
 #		define B_BITMAP_NO_SERVER_LINK	0
-#		define B_BITMAP_SCALE_BILINEAR	0
 #	endif
 #endif	// HAIKU_TARGET_PLATFORM_LIBBE_TEST
 
@@ -159,17 +148,6 @@ extern float	roundf(float value);
 
 #ifndef INT64_MAX
 #	define INT64_MAX LONGLONG_MAX
-#endif
-
-#if !defined(HAIKU_TARGET_PLATFORM_LIBBE_TEST) \
-	&& !defined(HAIKU_HOST_PLATFORM_HAIKU)
-#	define	B_MPEG_2_AUDIO_LAYER_1 (enum mpeg_id)0x201
-#	define	B_MPEG_2_AUDIO_LAYER_2 (enum mpeg_id)0x202
-#	define	B_MPEG_2_AUDIO_LAYER_3 (enum mpeg_id)0x203
-#	define	B_MPEG_2_VIDEO (enum mpeg_id)0x211
-#	define	B_MPEG_2_5_AUDIO_LAYER_1 (enum mpeg_id)0x301
-#	define	B_MPEG_2_5_AUDIO_LAYER_2 (enum mpeg_id)0x302
-#	define	B_MPEG_2_5_AUDIO_LAYER_3 (enum mpeg_id)0x303
 #endif
 
 // TODO: experimental API (keep in sync with Accelerant.h)

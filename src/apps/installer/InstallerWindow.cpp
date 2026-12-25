@@ -475,9 +475,6 @@ InstallerWindow::InstallerWindow(bool setupMode)
 		B_TRANSLATE("Register a firmware boot entry"), NULL);
 	fNvramCheck->SetEnabled(false);
 
-	fKeepSshCheck = new BCheckBox("keepSsh",
-		B_TRANSLATE("Keep SSH enabled"), NULL);
-
 	// Other operating systems on the disks: offered after ours, and
 	// only while this is ticked. The note always occupies its row, so
 	// the count arriving later never resizes the window.
@@ -520,10 +517,8 @@ InstallerWindow::InstallerWindow(bool setupMode)
 		.Add(BSpaceLayoutItem::CreateVerticalStrut(itemGap), 0, 11)
 		.Add(fSudoCheck, 0, 12, 2)
 		.Add(BSpaceLayoutItem::CreateVerticalStrut(smallGap), 0, 13)
-		.Add(fKeepSshCheck, 0, 14, 2)
-		.Add(BSpaceLayoutItem::CreateVerticalStrut(smallGap), 0, 15)
-		.Add(fAutologinCheck, 0, 16, 2)
-		.AddGlue(0, 17, 2);
+		.Add(fAutologinCheck, 0, 14, 2)
+		.AddGlue(0, 15, 2);
 
 	BStringView* bootHeading = make_heading("bootHeading",
 		B_TRANSLATE("Boot & storage"));
@@ -938,7 +933,6 @@ InstallerWindow::MessageReceived(BMessage* message)
 				}
 			}
 
-			spec.keepSsh = fKeepSshCheck->Value() == B_CONTROL_ON;
 			// An upgrade keeps the target's own record, so only a
 			// fresh install carries the choice the checkbox made.
 			if (!spec.upgrade) {
@@ -971,7 +965,6 @@ InstallerWindow::MessageReceived(BMessage* message)
 			fSwapSizeField->SetEnabled(false);
 			fBootloaderField->SetEnabled(false);
 			fNvramCheck->SetEnabled(false);
-			fKeepSshCheck->SetEnabled(false);
 			fOtherOsCheck->SetEnabled(false);
 			fHostnameField->SetEnabled(false);
 			fFullNameField->SetEnabled(false);

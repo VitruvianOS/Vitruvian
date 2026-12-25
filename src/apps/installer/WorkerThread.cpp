@@ -52,7 +52,6 @@ InstallSpec::InstallSpec()
 	allowReformatEsp(false),
 	allowClobberEfi(false),
 	nvram(false),
-	keepSsh(false),
 	upgrade(false),
 	swapSizeMiB(0)
 {
@@ -598,8 +597,6 @@ WorkerThread::_RunFullInstall(const char* devicePath, const InstallSpec& spec,
 		argv[argc++] = "--allow-clobber-efi";
 	if (spec.nvram)
 		argv[argc++] = "--nvram";
-	if (spec.keepSsh)
-		argv[argc++] = "--keep-ssh";
 	// An upgrade keeps the target's own record, so only a fresh
 	// install carries the choice the checkbox made.
 	if (!spec.upgrade && !spec.otherOs.IsEmpty()) {
@@ -879,10 +876,6 @@ WorkerThread::_CommitSetup(const char* target)
 		dup2(pipefd[0], STDIN_FILENO);
 		close(pipefd[0]);
 		close(pipefd[1]);
-		if (fInstallSpec.keepSsh) {
-			execl("/usr/bin/pkexec", "pkexec", kInstallHelper,
-				"--commit-setup", "--keep-ssh", target, (char*)NULL);
-		}
 		execl("/usr/bin/pkexec", "pkexec", kInstallHelper,
 			"--commit-setup", target, (char*)NULL);
 		_exit(127);

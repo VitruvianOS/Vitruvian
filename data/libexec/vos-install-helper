@@ -529,11 +529,9 @@ _do_commit_setup() {
     rm -f "$TARGET/etc/polkit-1/rules.d/49-vos-live.rules" \
         "$TARGET/usr/share/polkit-1/rules.d/49-vitruvian-installer.rules" || {
         log "cannot remove live polkit rule"; return 3; }
-    if [ "${_VOS_KEEP_SSH:-0}" -ne 1 ]; then
-        $_in systemctl disable ssh.service 2>/dev/null || true
-        $_in systemctl disable sshd.service 2>/dev/null || true
-        $_in systemctl disable ssh.socket 2>/dev/null || true
-    fi
+    $_in systemctl disable ssh.service 2>/dev/null || true
+    $_in systemctl disable sshd.service 2>/dev/null || true
+    $_in systemctl disable ssh.socket 2>/dev/null || true
 
     # janus's VOS_DEFAULT_USER must name the account this install created;
     # the unit ships vos-live for the live ISO.
@@ -2759,7 +2757,6 @@ if [ "${1:-}" = "--full-install" ]; then
                 FI_BIOS="$2"; shift 2 ;;
             --removable) FI_EFI_MODE="removable"; shift ;;
             --nvram) FI_NVRAM=1; shift ;;
-            --keep-ssh) _VOS_KEEP_SSH=1; shift ;;
             --swap)
                 [ $# -ge 2 ] || { log "--swap needs a value"; exit 2; }
                 case "$2" in
@@ -2820,7 +2817,7 @@ if [ "${1:-}" = "--full-install" ]; then
         echo "usage: vos-install-helper --full-install [/dev/DEVICE] [--plan <file>]" >&2
         echo "       [--upgrade] (existing root device, no plan, keeps /home and local /etc)" >&2
         echo "       [--esp <devnode>|none] [--bios disk|<devnode>|none] [--removable]" >&2
-        echo "       [--nvram] [--allow-clobber-efi] [--allow-reformat-esp] [--keep-ssh]" >&2
+        echo "       [--nvram] [--allow-clobber-efi] [--allow-reformat-esp]" >&2
         echo "       [--other-os on|off] (record whether other systems join the boot menu)" >&2
         echo "       [--swap partition:<devnode>|partition:plan|file|none] [--swap-size <MiB>]" >&2
         echo "       [--home <devnode>]" >&2
@@ -3138,15 +3135,11 @@ MODE="config"
 if [ "${1:-}" = "--commit-setup" ]; then
     MODE="commit-setup"
     shift
-    if [ "${1:-}" = "--keep-ssh" ]; then
-        _VOS_KEEP_SSH=1
-        shift
-    fi
 fi
 
 _arg="${1:-}"
 if [ -z "$_arg" ]; then
-    echo "usage: vos-install-helper [--commit-setup [--keep-ssh]] /path/to/target" >&2
+    echo "usage: vos-install-helper [--commit-setup] /path/to/target" >&2
     echo "       vos-install-helper configure <target-dir> <source-devnode> [<fstype>]" >&2
     echo "       vos-install-helper --full-install [/dev/DEVICE] [--plan <file>] [bootloader options]" >&2
     echo "       (full-install also takes [--home <devnode>] for a separate /home)" >&2

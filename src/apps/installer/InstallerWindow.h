@@ -85,7 +85,6 @@ private:
 			BMenuField*			fHomeField;
 			BTextControl*		fSwapSizeField;
 			BCheckBox*			fNvramCheck;
-			BCheckBox*			fKeepSshCheck;
 			BCheckBox*			fOtherOsCheck;
 			BStringView*		fOtherOsNote;
 			BButton*			fLaunchDriveSetupButton;

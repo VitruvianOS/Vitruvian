@@ -14,6 +14,7 @@
 #include <poll.h>
 #include <pthread.h>
 #include <pwd.h>
+#include <locale.h>
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -580,6 +581,18 @@ launch_reply(port_id replyPort, int32 replyToken, status_t error)
 }
 
 
+// Exporting a locale the system lacks makes every shell warn about it.
+static bool
+locale_installed(const char* name)
+{
+	locale_t locale = newlocale(LC_ALL_MASK, name, (locale_t)0);
+	if (locale == (locale_t)0)
+		return false;
+	freelocale(locale);
+	return true;
+}
+
+
 // The user's V\\OS language and formatting choice, as glibc/gettext env.
 // It wins over what PAM or /etc/default/locale set; without settings
 // those stay. Runs in a forked child, so the euid switch is safe.
@@ -640,13 +653,16 @@ apply_user_locale()
 		pos = end + 1;
 	}
 
-	setenv("LANG", lang.c_str(), 1);
+	if (locale_installed(lang.c_str()))
+		setenv("LANG", lang.c_str(), 1);
 	setenv("LANGUAGE", gettext.c_str(), 1);
 
 	const char* conventions;
 	if (settings.FindString("conventions", &conventions) == B_OK
 		&& conventions[0] != '\0' && strcmp(conventions, "root") != 0) {
 		std::string format = BPrivate::linux_locale_for_language(conventions);
+		if (!locale_installed(format.c_str()))
+			return;
 		static const char* const kFormatVars[] = { "LC_TIME", "LC_NUMERIC",
 			"LC_MONETARY", "LC_MEASUREMENT", "LC_PAPER" };
 		for (size_t i = 0; i < sizeof(kFormatVars) / sizeof(kFormatVars[0]); i++)

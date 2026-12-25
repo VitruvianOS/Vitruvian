@@ -14,6 +14,8 @@
 #include <fcntl.h>
 #include <sys/prctl.h>
 #include <sys/stat.h>
+#include <sys/syscall.h>
+#include <sys/wait.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -181,11 +183,18 @@ OpenTerminal()
 		snprintf(file, sizeof(file), "%s/%s-%s.txt", dir, name, pidString);
 	}
 
-	pid_t child = fork();
+	// The atfork handlers could deadlock in a crashed process.
+	pid_t child = syscall(SYS_clone, SIGCHLD, 0, NULL, NULL, 0);
 	if (child < 0)
 		return;
 	if (child > 0) {
-		pause();
+		// gdb needs this process to stay until its window closes; the trace
+		// file does not.
+		if (gdb) {
+			int status;
+			while (waitpid(child, &status, 0) < 0 && errno == EINTR)
+				;
+		}
 		return;
 	}
 
@@ -262,7 +271,9 @@ debugger(const char* message)
 			execlp("gdb", "gdb", "-p", pid_str, NULL);
 			_exit(1);
 		} else if (child > 0) {
-			pause();
+			int status;
+			while (waitpid(child, &status, 0) < 0 && errno == EINTR)
+				;
 		}
 	} else if (action && strcmp(action, "wait") == 0) {
 		fprintf(stderr, "Waiting for debugger. Attach with:\n");

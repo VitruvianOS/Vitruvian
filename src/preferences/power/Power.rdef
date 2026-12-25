@@ -13,6 +13,8 @@ resource app_version {
 
 resource app_signature "application/x-vnd.vos-Power";
 
+resource app_flags B_SINGLE_LAUNCH;
+
 resource vector_icon {
 	$"6E6369660A01000100710315161502000604BC00000000000000003C00004940"
 	$"004B0000001AB1222B026B09D205F423FF06AA1302000604BC00000000000000"

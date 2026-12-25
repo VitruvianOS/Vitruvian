@@ -13,6 +13,8 @@ resource app_version {
 
 resource app_signature "application/x-vnd.vos-Accessibility";
 
+resource app_flags B_SINGLE_LAUNCH;
+
 resource vector_icon {
 	$"6E6369660904005403020712020006023BF30E382DD2BB75033F220A49642A46"
 	$"D5CC00237AFEFF0012CC020006023A56A43629D9BB9B013FE5A94A9B3E32FBB5"

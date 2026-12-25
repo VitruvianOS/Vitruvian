@@ -5,6 +5,8 @@
 
 resource app_signature "application/x-vnd.vos-Bluetooth";
 
+resource app_flags B_SINGLE_LAUNCH;
+
 resource app_version {
 	major  = 1,
 	middle  = 0,

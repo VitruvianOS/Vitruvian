@@ -36,7 +36,9 @@ sub has_resources {
 	my ($path, $probe) = @_;
 	open(my $fh, '>', $probe) or error("cannot create $probe: $!");
 	close($fh);
-	return 0 if system($resattr, '-O', '-o', $probe, $path) != 0;
+	# The metadata only, as the vos trigger copies it; bundled images can
+	# exceed the build filesystem's attribute space.
+	return 0 if system($resattr, '-m', '-O', '-o', $probe, $path) != 0;
 	my $attrs = `getfattr --absolute-names -d -m '^user\\.beos\\.' '$probe' 2>/dev/null`;
 	return $attrs =~ /^user\.beos\./m;
 }

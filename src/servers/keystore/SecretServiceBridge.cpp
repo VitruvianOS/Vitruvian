@@ -289,7 +289,7 @@ void
 SecretServiceBridge::Impl::_ReplyOpenSession(GDBusMethodInvocation* invocation,
 	GVariant* parameters)
 {
-	gchar* algorithm = NULL;
+	const gchar* algorithm = NULL;
 	GVariant* input = NULL;
 	g_variant_get(parameters, "(&s@ay)", &algorithm, &input);
 
@@ -297,7 +297,6 @@ SecretServiceBridge::Impl::_ReplyOpenSession(GDBusMethodInvocation* invocation,
 		g_dbus_method_invocation_return_error(invocation,
 			G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED,
 			"Only the plain session algorithm is supported");
-		g_free(algorithm);
 		g_variant_unref(input);
 		return;
 	}
@@ -305,7 +304,6 @@ SecretServiceBridge::Impl::_ReplyOpenSession(GDBusMethodInvocation* invocation,
 	GVariant* output = g_variant_ref_sink(g_variant_new_array(
 		G_VARIANT_TYPE_BYTE, NULL, 0));
 	g_variant_unref(input);
-	g_free(algorithm);
 
 	g_dbus_method_invocation_return_value(invocation,
 		g_variant_new("(vo)", output, kSecretServicePath));
@@ -487,9 +485,10 @@ void
 SecretServiceBridge::Impl::_ReplyGetSecrets(
 	GDBusMethodInvocation* invocation, GVariant* parameters)
 {
-	GVariantIter* iter = NULL;
+	GVariant* paths = NULL;
 	const gchar* session = NULL;
-	g_variant_get(parameters, "(^ao&o)", &iter, &session);
+	g_variant_get(parameters, "(@ao&o)", &paths, &session);
+	GVariantIter* iter = g_variant_iter_new(paths);
 
 	GVariantBuilder secrets;
 	g_variant_builder_init(&secrets, G_VARIANT_TYPE("a{o(oayays)}"));
@@ -529,6 +528,7 @@ SecretServiceBridge::Impl::_ReplyGetSecrets(
 		itemPath = NULL;
 	}
 	g_variant_iter_free(iter);
+	g_variant_unref(paths);
 
 	g_dbus_method_invocation_return_value(invocation,
 		g_variant_new("(@a{o(oayays)})", g_variant_builder_end(&secrets)));
@@ -539,8 +539,9 @@ void
 SecretServiceBridge::Impl::_ReplyUnlock(GDBusMethodInvocation* invocation,
 	GVariant* parameters)
 {
-	GVariantIter* iter = NULL;
-	g_variant_get(parameters, "(^ao)", &iter);
+	GVariant* paths = NULL;
+	g_variant_get(parameters, "(@ao)", &paths);
+	GVariantIter* iter = g_variant_iter_new(paths);
 
 	GVariantBuilder unlocked;
 	GVariantBuilder prompts;
@@ -560,6 +561,7 @@ SecretServiceBridge::Impl::_ReplyUnlock(GDBusMethodInvocation* invocation,
 		path = NULL;
 	}
 	g_variant_iter_free(iter);
+	g_variant_unref(paths);
 
 	g_dbus_method_invocation_return_value(invocation,
 		g_variant_new("(@ao@ao)",

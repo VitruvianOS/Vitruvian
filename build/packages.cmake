@@ -316,7 +316,7 @@ message(STATUS "VOS nexus dependency: ${_vos_nexus_dep}")
 
 set(CPACK_DEBIAN_RUNTIME_PACKAGE_PROVIDES "vos-abi-${VOS_ABI_TOKEN}")
 set(CPACK_DEBIAN_RUNTIME_PACKAGE_DEPENDS
-	"${CORE_DEPS}, vos-data (= ${_vos_runtime_version}), vos-archive (>= ${_vos_runtime_version}), ${_vos_nexus_dep}, unzip, ${_vos_kernel_dep}")
+	"${CORE_DEPS}, vos-data (= ${_vos_runtime_version}), vos-archive (>= ${_vos_runtime_version}), ${_vos_nexus_dep}, unzip, zip, ${_vos_kernel_dep}")
 
 set(CPACK_DEBIAN_DEV_PACKAGE_NAME "vos-dev")
 set(CPACK_DEBIAN_DEV_PACKAGE_DEPENDS "vos (= ${_vos_runtime_version})")

@@ -47,6 +47,7 @@ extern "C" {
 #include <LaunchDaemonDefs.h>
 #include <NexusNamespace.h>
 #include <RegistrarDefs.h>
+#include <SupervisionRules.h>
 #include <syscalls.h>
 
 
@@ -198,6 +199,38 @@ find_app_by_sig(const char* sig)
 		if (strcmp(sApps[i].signature, sig) == 0)
 			return i;
 	return -1;
+}
+
+
+static bool
+app_is_mount_server(pid_t pid)
+{
+	sAppsLock.Lock();
+	bool match = false;
+	for (int i = 0; i < sAppCount; i++) {
+		if (sApps[i].pid == pid) {
+			match = strcmp(sApps[i].name, "mount_server") == 0;
+			break;
+		}
+	}
+	sAppsLock.Unlock();
+	return match;
+}
+
+
+static bool
+mount_server_running()
+{
+	sAppsLock.Lock();
+	bool running = false;
+	for (int i = 0; i < sAppCount; i++) {
+		if (strcmp(sApps[i].name, "mount_server") == 0 && sApps[i].pid > 0) {
+			running = true;
+			break;
+		}
+	}
+	sAppsLock.Unlock();
+	return running;
 }
 
 
@@ -2112,6 +2145,46 @@ drop_stale_mount_server()
 }
 
 
+// Burst limit shared by the units janus supervises: five restarts in 30 s,
+// the wait before each doubling up to 8 s.
+static const RestartPolicy kSupervisedPolicy = { 5, 30 * 1000000LL,
+	8 * 1000000LL };
+
+struct RestartState {
+	bigtime_t windowStart;
+	int       attempts;
+	bigtime_t due;
+};
+
+static RestartState sMountRestart;
+static RestartState sGreeterRestart;
+
+
+// Charges one restart against the policy; false once the budget is spent.
+static bool
+schedule_supervised_restart(RestartState& state, const char* what)
+{
+	bigtime_t now = system_time();
+	if (restart_window_expired(now, state.windowStart,
+			kSupervisedPolicy.windowUsec)) {
+		state.windowStart = now;
+		state.attempts = 0;
+	}
+	if (!restart_within_budget(state.attempts, &kSupervisedPolicy)) {
+		fprintf(stderr, "janus: %s keeps dying; not restarting it again "
+			"for now\n", what);
+		return false;
+	}
+	state.attempts++;
+	bigtime_t delay = restart_delay_usec(state.attempts,
+		kSupervisedPolicy.maxDelayUsec);
+	state.due = now + delay;
+	fprintf(stderr, "janus: %s died; restart %d/%d in %" B_PRId64 " s\n", what,
+		state.attempts, kSupervisedPolicy.budget, delay / 1000000);
+	return true;
+}
+
+
 static void
 sig_handler(int /*sig*/)
 {
@@ -2136,21 +2209,49 @@ daemon_loop()
 			lastPing = system_time();
 		}
 
+		if (!sShuttingDown && sMountRestart.due != 0
+				&& system_time() >= sMountRestart.due) {
+			sMountRestart.due = 0;
+			if (!mount_server_running())
+				drop_stale_mount_server();
+		}
+		if (!sShuttingDown && sGreeterRestart.due != 0
+				&& system_time() >= sGreeterRestart.due) {
+			sGreeterRestart.due = 0;
+			if (!sTransitionActive)
+				spawn_session_transition("vos_login", true);
+		}
+
 		pid_t reaped;
-		while (!sShuttingDown && (reaped = waitpid(-1, NULL, WNOHANG)) > 0) {
+		int status = 0;
+		while (!sShuttingDown
+				&& (reaped = waitpid(-1, &status, WNOHANG)) > 0) {
+			bool mountServer = app_is_mount_server(reaped);
 			invalidate_app_by_pid(reaped);
+
+			// SIGTERM is systemd stopping the unit, not a crash.
+			bool stopped = WIFSIGNALED(status) && WTERMSIG(status) == SIGTERM;
+			if (mountServer && !stopped && exit_warrants_restart(status)) {
+				schedule_supervised_restart(sMountRestart, "mount_server");
+				continue;
+			}
 
 			// A user session that ended on its own (its window server
 			// went away) returns to the greeter.
 			if (sTransitionActive)
 				continue;
 			sSessionLock.Lock();
-			bool ended = reaped == sSession.pid && !sSession.greeter;
+			bool isSession = reaped == sSession.pid;
+			bool greeter = sSession.greeter;
 			sSessionLock.Unlock();
-			if (ended) {
+			if (isSession && !greeter) {
 				fprintf(stderr, "janus: session pid=%d ended; "
 					"returning to greeter\n", (int)reaped);
 				spawn_session_transition("vos_login", true);
+			} else if (isSession && exit_warrants_restart(status)) {
+				// A greeter that died leaves the seat without a login
+				// screen.
+				schedule_supervised_restart(sGreeterRestart, "greeter");
 			}
 		}
 	}

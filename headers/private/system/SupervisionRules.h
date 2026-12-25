@@ -3,11 +3,11 @@
  * Distributed under the terms of the MIT License.
  */
 
-// Pure predicates of the fan-out restart policy; kept out of
-// janus_session.cpp so the host test can exercise them.
+// Pure predicates of the server restart policy, shared by janus and
+// janus_session and the host test.
 
-#ifndef _JANUS_SESSION_SUPERVISION_RULES_H
-#define _JANUS_SESSION_SUPERVISION_RULES_H
+#ifndef _SUPERVISION_RULES_H
+#define _SUPERVISION_RULES_H
 
 #include <stdint.h>
 #include <string.h>
@@ -26,7 +26,7 @@ struct RestartPolicy {
 
 // comm is capped at 15 chars; a longer fan-out name still matches its
 // truncated form.
-static bool
+static inline bool
 comm_matches(const char* comm, const char* name)
 {
 	size_t len = strlen(name);
@@ -40,7 +40,7 @@ comm_matches(const char* comm, const char* name)
 
 // A cgroup is in the session when it is the session's own or nested
 // below it; a bare uid cannot tell two logins of one user apart.
-static bool
+static inline bool
 cgroup_in_session(const char* cgroup, const char* session)
 {
 	if (cgroup == NULL || session == NULL || session[0] == '\0')
@@ -59,7 +59,7 @@ cgroup_in_session(const char* cgroup, const char* session)
 
 // A zero exit is the logout quit dance; only deaths and error exits
 // earn a supervised restart.
-static bool
+static inline bool
 exit_warrants_restart(int status)
 {
 	return WIFSIGNALED(status)
@@ -68,7 +68,7 @@ exit_warrants_restart(int status)
 
 
 // A zero windowStart means the window has not been opened yet.
-static bool
+static inline bool
 restart_window_expired(int64_t now, int64_t windowStart, int64_t windowUsec)
 {
 	return windowStart == 0 || now - windowStart > windowUsec;
@@ -78,7 +78,7 @@ restart_window_expired(int64_t now, int64_t windowStart, int64_t windowUsec)
 // attempt is the 1-based count of restarts the window has granted, so the
 // first wait is a second and each one after doubles: a server that dies
 // at once settles into the cap instead of spinning at a fixed interval.
-static int64_t
+static inline int64_t
 restart_delay_usec(int attempt, int64_t maxDelayUsec)
 {
 	int64_t delay = 1000000;
@@ -91,11 +91,11 @@ restart_delay_usec(int attempt, int64_t maxDelayUsec)
 }
 
 
-static bool
+static inline bool
 restart_within_budget(int attempt, const RestartPolicy* policy)
 {
 	return attempt < policy->budget;
 }
 
 
-#endif // _JANUS_SESSION_SUPERVISION_RULES_H
+#endif // _SUPERVISION_RULES_H

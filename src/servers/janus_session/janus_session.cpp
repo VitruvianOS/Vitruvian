@@ -59,7 +59,7 @@ extern "C" {
 #include <RegistrarDefs.h>
 #include <syscalls.h>
 
-#include "supervision_rules.h"
+#include <SupervisionRules.h>
 
 
 // The login's own fan-out, direct children of this process. Excludes

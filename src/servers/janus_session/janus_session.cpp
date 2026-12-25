@@ -1851,11 +1851,14 @@ run_user_bootscript()
 static void*
 _first_login_thread(void*)
 {
-	if (!wait_for_server_ready("Deskbar", 15000)) {
-		fprintf(stderr, "janus_session: first_login: Deskbar not ready in 15s; "
-			"running anyway (replicants may not install)\n");
+	// The first-login scripts install the Deskbar replicants; without a
+	// Deskbar they would be lost, so they wait for the next login.
+	if (wait_for_server_ready("Deskbar", 15000))
+		run_first_login_for_user();
+	else {
+		fprintf(stderr, "janus_session: first_login: Deskbar not ready in "
+			"15s; deferred to the next login\n");
 	}
-	run_first_login_for_user();
 	// Every login, so apps installed since the last one are registered.
 	run_user_script("/system/boot/RegisterAppTypes");
 	run_user_bootscript();

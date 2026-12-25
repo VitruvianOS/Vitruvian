@@ -364,6 +364,7 @@ private:
 			void				_FlushPendingColors();
 
 			void				_LaunchInputServer();
+			void				_ScheduleInputServerRetry();
 			void				_GetLooperName(char* name, size_t size);
 			void				_RegisterDecorListeners();
 			void				_UnregisterDecorListeners();

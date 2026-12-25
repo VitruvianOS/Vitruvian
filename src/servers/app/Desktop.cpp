@@ -774,6 +774,7 @@ Desktop::Init()
 		syslog(LOG_WARNING, "app_server: no event stream yet, waiting for "
 			"input_server\n");
 		_LaunchInputServer();
+		_ScheduleInputServerRetry();
 	}
 
 	fEventDispatcher.SetHWInterface(fVirtualScreen.HWInterface());
@@ -3796,6 +3797,20 @@ Desktop::WriteApplicationOrder(int32 workspace, BPrivate::LinkSender& sender)
 }
 
 
+//!	Relaunches input_server every 2 s until a stream is registered.
+void
+Desktop::_ScheduleInputServerRetry()
+{
+	if (fEventDispatcher.InitCheck() == B_OK)
+		return;
+
+	DelayedMessage delayed(AS_EVENT_STREAM_CLOSED, 2 * DM_ONE_SECOND_DELAY);
+	delayed.AddTarget(MessagePort());
+	delayed.SetMerge(DM_MERGE_CANCEL);
+	delayed.Flush();
+}
+
+
 void
 Desktop::_LaunchInputServer()
 {
@@ -4057,6 +4072,7 @@ Desktop::_DispatchMessage(int32 code, BPrivate::LinkReceiver& link)
 
 		case AS_EVENT_STREAM_CLOSED:
 			_LaunchInputServer();
+			_ScheduleInputServerRetry();
 			break;
 
 		case B_QUIT_REQUESTED:

@@ -33,7 +33,6 @@ AddOn(
 	KeymapXkb.cpp
 	LongAndDragTrackingFilter.cpp
 	MemoryRingIO.cpp
-	MessageBuilder.cpp
 	NaturalCompare.cpp
 	PromptWindow.cpp
 	#QueryFile.cpp

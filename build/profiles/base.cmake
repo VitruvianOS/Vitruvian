@@ -281,6 +281,12 @@ foreach(_translator ${SYSTEM_TRANSLATORS})
     )
 endforeach()
 
+# The Screenshot app finds its command line helper by signature.
+list(APPEND _ARRANGE_CMDS
+    COMMAND ${CMAKE_COMMAND} -E make_directory "${_FINAL}/usr/bin"
+    COMMAND cp -a "${_FLAT}/screenshot_cli" "${_FINAL}/usr/bin/screenshot"
+)
+
 # The welcome page shows the book icon (also on its Desktop link).
 # BEOS:ICON is the 'VICN' type code followed by the HVIF data.
 file(READ "${CMAKE_SOURCE_DIR}/data/artwork/icons/Misc_Book.hvif" _WELCOME_ICON HEX)
@@ -321,7 +327,7 @@ list(APPEND _ARRANGE_CMDS
 
 add_custom_target(apps_attrs ALL
     ${_ARRANGE_CMDS}
-    DEPENDS ${SYSTEM_APPS} ${SYSTEM_APPS_UNLISTED} ${SYSTEM_APPS_PREFS} ${DESKBAR_DEMOS_TARGETS} ${DESKBAR_APPLETS} ${CORE_APPLICATIONS} ${SYSTEM_SERVERS} ${SYSTEM_PREFERENCES_TARGETS} ${TRACKER_ADDONS} ${SYSTEM_TRANSLATORS} web
+    DEPENDS ${SYSTEM_APPS} ${SYSTEM_APPS_UNLISTED} ${SYSTEM_APPS_PREFS} ${DESKBAR_DEMOS_TARGETS} ${DESKBAR_APPLETS} ${CORE_APPLICATIONS} ${SYSTEM_SERVERS} ${SYSTEM_PREFERENCES_TARGETS} ${TRACKER_ADDONS} ${SYSTEM_TRANSLATORS} screenshot_cli web
     COMMENT "Packaging app attrs"
     VERBATIM
 )

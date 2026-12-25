@@ -206,7 +206,13 @@ create_raw() {
     _raw_kver="$(ls -1 "$_root_dir/lib/modules" | sort -V | tail -1)"
     sudo chroot "$_root_dir" /usr/bin/env $CHROOT_PROXY DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8 /bin/bash -c "set -e
 apt-get install -y --download-only --no-install-recommends $_raw_pkgs \
-    dkms build-essential linux-headers-$_raw_kver /localdeb/*.deb" \
+    dkms build-essential linux-headers-$_raw_kver /localdeb/*.deb
+# The offline step below removes vos with nexus-dkms and autoremoves, then reinstalls
+# /localdeb: fetch the whole dependency closure of the local debs, installed or not.
+: > /tmp/vos-empty-status
+apt-get install -y --download-only --no-install-recommends \
+    -o Dir::State::status=/tmp/vos-empty-status /localdeb/*.deb
+rm -f /tmp/vos-empty-status" \
         || die "raw package download failed"
     chroot_isolated "$_root_dir" /usr/bin/env $CHROOT_PROXY DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8 /bin/bash -c "set -e
 

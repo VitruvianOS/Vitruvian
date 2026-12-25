@@ -287,6 +287,9 @@ static struct libseat_seat_listener seat_listener = {
 };
 
 
+static DrmHWInterface* sFlipOwner = NULL;
+
+
 DrmHWInterface::DrmHWInterface()
 	:
 	HWInterface(),
@@ -456,6 +459,7 @@ DrmHWInterface::DrmHWInterface()
 	}
 
 	fRunning = true;
+	sFlipOwner = this;
 	fEventThread = spawn_thread(_EventThreadEntry, "drm event thread",
 		B_NORMAL_PRIORITY, this);
 	if (fEventThread >= 0) {
@@ -2939,21 +2943,32 @@ DrmHWInterface::_PageFlipHandler(int fd, unsigned int frame,
 	// fFlipMutex and stamped with the flip generation; SetMode() bumps the
 	// generation before deleting, and a completion for an older generation
 	// is discarded instead of swapping the replacement buffers.
+	// A flip that was pending when a previous app_server died completes on
+	// the shared card descriptor: its token is a pointer of that process, so
+	// it is only trusted once found among our own.
 	FlipToken* token = static_cast<FlipToken*>(data);
-	DrmHWInterface* hw = token->hw;
+	DrmHWInterface* hw = sFlipOwner;
+	if (hw == NULL)
+		return;
+
+	pthread_mutex_lock(&hw->fFlipMutex);
+	bool known = false;
+	for (size_t i = 0; i < hw->fFlipTokens.size(); i++) {
+		if (hw->fFlipTokens[i] == token) {
+			hw->fFlipTokens.erase(hw->fFlipTokens.begin() + i);
+			known = true;
+			break;
+		}
+	}
+	if (!known) {
+		pthread_mutex_unlock(&hw->fFlipMutex);
+		return;
+	}
 	const uint64_t generation = token->generation;
 	const uint32_t output = token->output;
 
 	const bigtime_t when = sec != 0 || usec != 0
 		? (bigtime_t)sec * 1000000 + usec : system_time();
-
-	pthread_mutex_lock(&hw->fFlipMutex);
-	for (size_t i = 0; i < hw->fFlipTokens.size(); i++) {
-		if (hw->fFlipTokens[i] == token) {
-			hw->fFlipTokens.erase(hw->fFlipTokens.begin() + i);
-			break;
-		}
-	}
 	if (token->cursorOnly) {
 		delete token;
 		hw->fCursorInFlightAt = 0;
@@ -4016,6 +4031,7 @@ DrmHWInterface::~DrmHWInterface()
 		status_t exitValue;
 		wait_for_thread(fEventThread, &exitValue);
 	}
+	sFlipOwner = NULL;
 
 	if (fWakeFd >= 0) {
 		close(fWakeFd);

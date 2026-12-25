@@ -176,6 +176,7 @@ private:
 #ifdef DB_ADDONS
 				BList*				fItemList;
 				BMessage			fAddOnSettings;
+				bool				fKeepAddOnSettings;
 #endif
 
 };

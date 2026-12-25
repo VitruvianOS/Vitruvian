@@ -484,6 +484,7 @@ TReplicantTray::InitAddOnSupport()
 {
 	// list to maintain refs to each rep added/deleted
 	fItemList = new BList();
+	fKeepAddOnSettings = false;
 	BPath path;
 
 	if (GetDeskbarSettingsDirectory(path, true) == B_OK) {
@@ -503,7 +504,9 @@ TReplicantTray::InitAddOnSupport()
 					} else
 						result = B_ENTRY_NOT_FOUND;
 
-					if (result != B_OK) {
+					// A load can fail for a while, during an upgrade say;
+					// only a missing file drops the entry.
+					if (result == B_ENTRY_NOT_FOUND) {
 						fAddOnSettings.RemoveData(kReplicantPathField, i);
 						--i;
 					}
@@ -613,6 +616,18 @@ TReplicantTray::HandleEntryUpdate(BMessage* message)
 				// we don't want to remove the icon yet.
 				if (be_roster->IsRunning(&item->entryRef))
 					break;
+
+				// An upgrade renames a new file over the add-on: reload it
+				// and keep it in the settings.
+				BEntry entry(&item->entryRef);
+				if (entry.Exists()) {
+					fKeepAddOnSettings = true;
+					UnloadAddOn(&nodeRef, NULL, true, false);
+					fKeepAddOnSettings = false;
+					int32 id;
+					LoadAddOn(&entry, &id, false);
+					break;
+				}
 
 				UnloadAddOn(&nodeRef, NULL, true, false);
 			}
@@ -756,19 +771,20 @@ TReplicantTray::RemoveItem(int32 id)
 
 	// attribute was added via Deskbar API (AddItem(entry_ref*, int32*)
 	if (item->isAddOn) {
-		BPath path(&item->entryRef);
-		BString storedPath;
-		for (int32 i = 0;
-			fAddOnSettings.FindString(kReplicantPathField, i, &storedPath)
-				== B_OK; i++) {
-			if (storedPath == path.Path()) {
-				fAddOnSettings.RemoveData(kReplicantPathField, i);
-				break;
+		if (!fKeepAddOnSettings) {
+			BPath path(&item->entryRef);
+			BString storedPath;
+			for (int32 i = 0;
+				fAddOnSettings.FindString(kReplicantPathField, i, &storedPath)
+					== B_OK; i++) {
+				if (storedPath == path.Path()) {
+					fAddOnSettings.RemoveData(kReplicantPathField, i);
+					break;
+				}
 			}
+			_SaveSettings();
 		}
-		_SaveSettings();
 
-		BNode node(&item->entryRef);
 		watch_node(&item->nodeRef, B_STOP_WATCHING, this, Window());
 	}
 

@@ -524,6 +524,12 @@ handle_launch_job(BPrivate::KMessage& kmsg, uid_t sender_uid)
 		snprintf(buf, sizeof(buf), "%d", fds[1]);
 		setenv("JANUS_READY_FD", buf, 1);
 
+		// A crash of a server janus restarts leaves a record, not a Terminal.
+		if (strcmp(name, "mount_server") == 0) {
+			snprintf(buf, sizeof(buf), "%d", (int)getpid());
+			setenv("VOS_SUPERVISED", buf, 1);
+		}
+
 		setenv("XDG_SESSION_TYPE",    "vos",       1);
 		setenv("XDG_DATA_DIRS",   "/system/data:/usr/local/share:/usr/share", 0);
 		setenv("XDG_CONFIG_DIRS", "/system/settings:/etc/xdg",                0);

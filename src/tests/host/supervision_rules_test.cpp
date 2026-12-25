@@ -47,6 +47,9 @@ main()
 	CHECK(exit_warrants_restart(1 << 8));
 	CHECK(exit_warrants_restart(SIGSEGV));
 	CHECK(exit_warrants_restart(SIGKILL));
+	CHECK(session_exit_warrants_restart(0, false));
+	CHECK(!session_exit_warrants_restart(0, true));
+	CHECK(session_exit_warrants_restart(SIGSEGV, true));
 
 	// window
 	CHECK(restart_window_expired(100, 0, 30));

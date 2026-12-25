@@ -67,6 +67,15 @@ exit_warrants_restart(int status)
 }
 
 
+// Inside a session a clean exit restarts too, unless the registrar has
+// announced a logout or shutdown.
+static inline bool
+session_exit_warrants_restart(int status, bool sessionEnding)
+{
+	return exit_warrants_restart(status) || !sessionEnding;
+}
+
+
 // A zero windowStart means the window has not been opened yet.
 static inline bool
 restart_window_expired(int64_t now, int64_t windowStart, int64_t windowUsec)

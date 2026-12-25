@@ -66,6 +66,9 @@ enum {
 	// input_server asks janus to switch VT ("vt" int32); relayed to the
 	// current janus_session's control port, since that owns the seat.
 	B_JANUS_SWITCH_VT			= 'jnvt',
+	// registrar -> janus_session ("ending" bool): a logout or shutdown
+	// started or was cancelled; clean exits are not restarted meanwhile.
+	B_JANUS_SESSION_ENDING		= 'jnsE',
 
 	// janus_session -> supervisor at startup ("port" string, "uid" int32,
 	// "greeter" bool): registers this login's local control port.

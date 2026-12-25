@@ -15,6 +15,7 @@
 #include <string.h>
 
 #include <signal.h>
+#include <stdlib.h>
 #include <unistd.h>
 
 #include <Alert.h>
@@ -697,8 +698,10 @@ ShutdownProcess::~ShutdownProcess()
 
 	// If an error occurred (e.g. the shutdown process was cancelled), the
 	// roster should accept applications again.
-	if (fShutdownError != B_OK)
+	if (fShutdownError != B_OK) {
 		fRoster->SetShuttingDown(false);
+		_NotifySessionEnding(false);
+	}
 
 	// delete the internal event semaphore
 	if (fInternalEventSemaphore >= 0)
@@ -976,6 +979,23 @@ ShutdownProcess::_SetPhase(int32 phase)
 
 	// remove the timeout event scheduled for the previous phase
 	fEventQueue->RemoveEvent(fTimeoutEvent);
+}
+
+
+//!	Tells janus_session whether the apps' clean exits are expected.
+void
+ShutdownProcess::_NotifySessionEnding(bool ending)
+{
+	const char* name = getenv("JANUS_LAUNCH_PORT_NAME");
+	if (name == NULL)
+		return;
+	port_id port = find_port(name);
+	if (port < 0)
+		return;
+
+	BPrivate::KMessage message(BPrivate::B_JANUS_SESSION_ENDING);
+	message.AddBool("ending", ending);
+	message.SendTo(port, -1, -1, -1, 1000000LL);
 }
 
 
@@ -1437,6 +1457,7 @@ ShutdownProcess::_WorkerDoShutdown()
 	sync();
 
 	// phase 1: terminate the user apps
+	_NotifySessionEnding(true);
 	_SetPhase(USER_APP_TERMINATION_PHASE);
 
 	// since, new apps can still be launched, loop until all are gone

@@ -372,6 +372,7 @@ static volatile bool    sDrmReady      = false;
 static volatile bool    sSessionActive = false;
 static volatile bool    sRunning       = true;
 static volatile bool    sShuttingDown  = false;
+static volatile bool    sSessionEnding = false;
 
 static int              sSeatWakeFd  = -1;
 static pthread_mutex_t  sSeatReqLock = PTHREAD_MUTEX_INITIALIZER;
@@ -1220,6 +1221,11 @@ launch_port_dispatch()
 		} else if (kmsg.What() == BPrivate::B_JANUS_SWITCH_VT) {
 			if (!sShuttingDown)
 				handle_switch_vt(kmsg, mi.sender);
+		} else if (kmsg.What() == BPrivate::B_JANUS_SESSION_ENDING) {
+			bool ending = true;
+			kmsg.FindBool("ending", &ending);
+			if (mi.sender == 0 || mi.sender == sUserUid)
+				sSessionEnding = ending;
 		}
 	} else {
 		BMessage* msg = new BMessage();
@@ -2742,12 +2748,14 @@ daemon_loop()
 				sXAlertPid = -1;
 				continue;
 			}
-			// A zero exit is the registrar's logout quit dance; only
-			// deaths earn a supervised restart.
+			// A zero exit during the registrar's logout quit dance is
+			// expected; any other exit earns a supervised restart.
 			if (invalidate_app_by_pid(reaped, name, sizeof(name))) {
-				if (exit_warrants_restart(status))
+				bool appServer = strcmp(name, "app_server") == 0;
+				bool ending = sSessionEnding || sShuttingDown || appServer;
+				if (session_exit_warrants_restart(status, ending))
 					schedule_restart(name);
-				else if (!sShuttingDown && strcmp(name, "app_server") == 0) {
+				else if (!sShuttingDown && appServer) {
 					// Nobody asked for this exit (SIGTERM, say); the
 					// session has no window server, so end it.
 					fprintf(stderr, "janus_session: app_server exited "

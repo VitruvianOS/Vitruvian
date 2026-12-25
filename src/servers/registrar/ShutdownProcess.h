@@ -51,6 +51,7 @@ private:
 									int32& phase, bool block);
 
 			void				_SetPhase(int32 phase);
+			void				_NotifySessionEnding(bool ending);
 			void				_ScheduleTimeoutEvent(bigtime_t timeout,
 									team_id team = -1);
 

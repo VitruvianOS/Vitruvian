@@ -827,6 +827,11 @@ launch_fanout_server(const KnownServer* ks, port_id replyPort, int32 replyToken,
 		snprintf(buf, sizeof(buf), "%d", fds[1]);
 		setenv("JANUS_READY_FD", buf, 1);
 
+		// The crash handler then writes a record and leaves the restart to
+		// this supervisor instead of opening a Terminal.
+		snprintf(buf, sizeof(buf), "%d", (int)getpid());
+		setenv("VOS_SUPERVISED", buf, 1);
+
 		if (ks->needs_drm && sDrmFd >= 0) {
 			int ifd = dup(sDrmFd);
 			if (ifd >= 0) {

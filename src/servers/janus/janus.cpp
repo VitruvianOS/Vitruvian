@@ -843,6 +843,10 @@ launch_unlock_app()
 		if (setgroups(count, groups) != 0 || setgid(gid) != 0
 				|| setuid(uid) != 0)
 			_exit(127);
+		// A crashed locker leaves through the crash handler, not a Terminal.
+		char self[16];
+		snprintf(self, sizeof(self), "%d", (int)getpid());
+		setenv("VOS_SUPERVISED", self, 1);
 		execl(path, "vitruvian-login", "--unlock", NULL);
 		_exit(127);
 	}

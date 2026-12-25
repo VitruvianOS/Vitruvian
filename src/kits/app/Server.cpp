@@ -10,12 +10,16 @@
 
 #include <Server.h>
 
+#include <DebuggerPrivate.h>
+
 
 BServer::BServer(const char* signature, bool initGUI, status_t *error)
 	:
 	BApplication(signature, NULL, -1, initGUI, error),
 	fGUIContextInitialized(false)
 {
+	// Servers never open a crash Terminal.
+	__set_gui_app(false);
 	fGUIContextInitialized = initGUI && (error == NULL || *error == B_OK);
 }
 
@@ -26,6 +30,8 @@ BServer::BServer(const char* signature, const char* looperName, port_id port,
 	BApplication(signature, looperName, port, initGUI, error),
 	fGUIContextInitialized(false)
 {
+	// Servers never open a crash Terminal.
+	__set_gui_app(false);
 	fGUIContextInitialized = initGUI && (error == NULL || *error == B_OK);
 }
 

@@ -233,7 +233,7 @@ WriteCrashRecord(const char* message)
 // Opens a Terminal showing gdb attached to us, or a saved trace when gdb is
 // missing. Only fork/exec/open/write here.
 static void
-OpenTerminal()
+OpenTerminal(bool restartsOnClose = false)
 {
 	const char* name = program_invocation_short_name;
 	if (name == NULL || *name == '\0')
@@ -245,6 +245,10 @@ OpenTerminal()
 	snprintf(title, sizeof(title), "%s crashed", name);
 
 	prctl(PR_SET_PTRACER, PR_SET_PTRACER_ANY, 0, 0, 0);
+
+	char banner[300];
+	snprintf(banner, sizeof(banner), "echo %s crashed. It restarts when you "
+		"close this window.\\n\\n", name);
 
 	char gdbPath[4096];
 	char lessPath[4096];
@@ -267,7 +271,7 @@ OpenTerminal()
 	if (child > 0) {
 		// gdb needs this process to stay until its window closes; the trace
 		// file does not.
-		if (gdb) {
+		if (gdb || restartsOnClose) {
 			int status;
 			while (waitpid(child, &status, 0) < 0 && errno == EINTR)
 				;
@@ -280,6 +284,11 @@ OpenTerminal()
 	sigprocmask(SIG_SETMASK, &none, NULL);
 
 	if (gdb) {
+		if (restartsOnClose) {
+			execl("/system/apps/Terminal", "Terminal", "-t", title, gdbPath,
+				"-p", pidString, "-ex", banner, "-ex", "thread apply all bt",
+				(char*)NULL);
+		}
 		execl("/system/apps/Terminal", "Terminal", "-t", title, gdbPath, "-p",
 			pidString, "-ex", "thread apply all bt", (char*)NULL);
 		_exit(1);
@@ -297,6 +306,12 @@ OpenTerminal()
 		name, pidString);
 	written = write(fd, header, length);
 	(void)written;
+	if (restartsOnClose) {
+		static const char kRestart[] = "It restarts when you close this "
+			"window.\n";
+		written = write(fd, kRestart, sizeof(kRestart) - 1);
+		(void)written;
+	}
 	fflush(stderr);
 	dup2(fd, STDERR_FILENO);
 	close(fd);
@@ -331,6 +346,9 @@ debugger(const char* message)
 
 	if (BKernelPrivate::IsSupervised()) {
 		BKernelPrivate::WriteCrashRecord(message);
+		// A user server shows the crash and restarts once it is closed.
+		if (getenv("VOS_CRASH_WINDOW") != NULL)
+			BKernelPrivate::OpenTerminal(true);
 		_exit(-1);
 	}
 

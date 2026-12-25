@@ -69,6 +69,8 @@ struct KnownServer {
 	const char* signature;
 	bool        needs_drm;
 	bool        essential;
+	// A crash shows a Terminal and the restart waits for it to close.
+	bool        crash_window;
 	// NULL takes the default burst limit below.
 	const RestartPolicy* restart;
 };
@@ -83,19 +85,19 @@ static const RestartPolicy kDisplayRestartPolicy = { 5, 30 * 1000000LL, 4 * 1000
 static const KnownServer kFanOutServers[] = {
 	// A relaunched registrar keeps no roster: live apps never re-register
 	// with it, so only future launches show up until they restart.
-	{ "registrar",           B_REGISTRAR_SIGNATURE,                     false, true,  NULL },
-	{ "app_server",          "application/x-vnd.vos-app_server",      true,  true,  &kDisplayRestartPolicy },
+	{ "registrar",           B_REGISTRAR_SIGNATURE,                     false, true,  false, NULL },
+	{ "app_server",          "application/x-vnd.vos-app_server",      true,  true,  false, &kDisplayRestartPolicy },
 	// Relaunching input_server mid-session strands the pointer: it cannot
 	// re-attach the cursor channel it inherited from app_server at login.
-	{ "input_server",        "application/x-vnd.Be-input_server",       false, false, NULL },
-	{ "notification_server", "application/x-vnd.vos-notification_server", false, true, NULL },
-	{ "keystore_server",     "application/x-vnd.vos-keystore_server", false, true,  NULL },
-	{ "vos-polkit-agent",    "application/x-vnd.vos-polkit-agent", false, true,  NULL },
-	{ "Deskbar",             "application/x-vnd.Be-TSKB",               false, true,  NULL },
-	{ "Tracker",             "application/x-vnd.Be-TRAK",               false, true,  NULL },
-	{ "vitruvian-login",     "application/x-vnd.vos-login",       false, false, NULL },
-	{ "FirstBootPrompt",     "application/x-vnd.vos-FirstBootPrompt", false, false, NULL },
-	{ NULL, NULL, false, false, NULL }
+	{ "input_server",        "application/x-vnd.Be-input_server",       false, false, false, NULL },
+	{ "notification_server", "application/x-vnd.vos-notification_server", false, true, true, NULL },
+	{ "keystore_server",     "application/x-vnd.vos-keystore_server", false, true,  true, NULL },
+	{ "vos-polkit-agent",    "application/x-vnd.vos-polkit-agent", false, true,  true, NULL },
+	{ "Deskbar",             "application/x-vnd.Be-TSKB",               false, true,  true, NULL },
+	{ "Tracker",             "application/x-vnd.Be-TRAK",               false, true,  true, NULL },
+	{ "vitruvian-login",     "application/x-vnd.vos-login",       false, false, false, NULL },
+	{ "FirstBootPrompt",     "application/x-vnd.vos-FirstBootPrompt", false, false, false, NULL },
+	{ NULL, NULL, false, false, false, NULL }
 };
 
 #define JANUS_FANOUT_COUNT \
@@ -831,6 +833,8 @@ launch_fanout_server(const KnownServer* ks, port_id replyPort, int32 replyToken,
 		// this supervisor instead of opening a Terminal.
 		snprintf(buf, sizeof(buf), "%d", (int)getpid());
 		setenv("VOS_SUPERVISED", buf, 1);
+		if (ks->crash_window && !sGreeterMode)
+			setenv("VOS_CRASH_WINDOW", "1", 1);
 
 		if (ks->needs_drm && sDrmFd >= 0) {
 			int ifd = dup(sDrmFd);

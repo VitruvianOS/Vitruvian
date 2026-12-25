@@ -180,16 +180,16 @@ PrintersWindow::PrintersWindow()
 	fScannerDefaultMenu = new BPopUpMenu("defaultScanner");
 	fScannerDefaultField = new BMenuField("defaultScannerField",
 		B_TRANSLATE("Default scanner:"), fScannerDefaultMenu);
-	fScanButton = new BButton("scan", B_TRANSLATE("Scan..."),
+	fScanButton = new BButton("scan", B_TRANSLATE("Scan…"),
 		new BMessage(kMsgScanScanner));
 
-	fAddButton = new BButton("add", B_TRANSLATE("Add Printer..."),
+	fAddButton = new BButton("add", B_TRANSLATE("Add Printer…"),
 		new BMessage(kMsgAddPrinter));
 	fRemoveButton = new BButton("remove", B_TRANSLATE("Remove"),
 		new BMessage(kMsgRemovePrinter));
 	fDefaultButton = new BButton("default", B_TRANSLATE("Set Default"),
 		new BMessage(kMsgMakeDefaultPrinter));
-	fRenameButton = new BButton("rename", B_TRANSLATE("Rename..."),
+	fRenameButton = new BButton("rename", B_TRANSLATE("Rename…"),
 		new BMessage(kMsgRenamePrinter));
 	fEnableButton = new BButton("enable", B_TRANSLATE("Enable"),
 		new BMessage(kMsgEnablePrinter));
@@ -197,7 +197,7 @@ PrintersWindow::PrintersWindow()
 		new BMessage(kMsgDisablePrinter));
 	fTestPageButton = new BButton("test", B_TRANSLATE("Test Page"),
 		new BMessage(kMsgPrintTestPage));
-	fOptionsButton = new BButton("options", B_TRANSLATE("Options..."),
+	fOptionsButton = new BButton("options", B_TRANSLATE("Options…"),
 		new BMessage(kMsgPrinterOptions));
 	fRefreshButton = new BButton("refresh", B_TRANSLATE("Refresh"),
 		new BMessage(kMsgRefresh));
@@ -777,7 +777,7 @@ PrintersWindow::_LoadQueues()
 {
 	fBusy = true;
 	_UpdateButtons();
-	_SetStatus(B_TRANSLATE("Loading printers..."));
+	_SetStatus(B_TRANSLATE("Loading printers…"));
 	PrinterWorker::Post(kWorkerOpListQueues, BMessenger(this));
 }
 
@@ -876,7 +876,7 @@ PrintersWindow::_DoTestPage()
 		return;
 	fBusy = true;
 	_UpdateButtons();
-	_SetStatus(B_TRANSLATE("Sending a test page..."));
+	_SetStatus(B_TRANSLATE("Sending a test page…"));
 	PrinterWorker::Post(kWorkerOpTestPage, BMessenger(this), queue);
 }
 

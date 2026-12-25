@@ -219,7 +219,7 @@ AccessibilityView::AccessibilityView()
 		new BMessage(kMsgTempNightKelvin));
 
 	fOpenAppearance = new BButton("open_appearance",
-		B_TRANSLATE("Open Appearance..."), new BMessage(kMsgOpenAppearance));
+		B_TRANSLATE("Open Appearance…"), new BMessage(kMsgOpenAppearance));
 
 	BStringView* fontsHint = new BStringView("fonts_hint",
 		B_TRANSLATE("Font size stays in Appearance, Fonts."));

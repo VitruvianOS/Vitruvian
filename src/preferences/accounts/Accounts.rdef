@@ -15,7 +15,7 @@ resource app_version {
 	variety = B_APPV_DEVELOPMENT,
 	internal = 0,
 
-	short_info = "Accounts Preferences",
+	short_info = "Accounts",
 	long_info = "Online accounts preferences"
 };
 

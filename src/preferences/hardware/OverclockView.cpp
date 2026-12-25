@@ -643,9 +643,6 @@ OverclockView::_PopulateMemory()
 void
 OverclockView::_Tick()
 {
-	static int ticks = 0;
-	fprintf(stderr, "HWDBG tick %d govHidden=%d\n", ++ticks,
-		(int)fGovernorMenu->IsHidden());
 	CpufreqState cpu;
 	if (fBackend != NULL && !fBackend->IsBootConfig()
 		&& fBackend->GetCpu(cpu) && cpu.curKHz > 0) {
@@ -715,7 +712,7 @@ OverclockView::_StartHelper(const char* subcommand, bool spdOnly)
 
 	if (!spdOnly)
 		fStatusString->SetText(B_TRANSLATE(
-			"Waiting for authentication..."));
+			"Waiting for authentication…"));
 }
 
 
@@ -807,7 +804,7 @@ OverclockView::_Apply(bool persist)
 
 	fBusy = true;
 	_SetControlsEnabled(false);
-	fStatusString->SetText(B_TRANSLATE("Waiting for authentication..."));
+	fStatusString->SetText(B_TRANSLATE("Waiting for authentication…"));
 
 	thread_id thread = spawn_thread(_HelperThread, "overclock helper",
 		B_NORMAL_PRIORITY, job);

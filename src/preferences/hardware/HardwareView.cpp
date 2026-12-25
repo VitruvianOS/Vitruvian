@@ -75,11 +75,11 @@ HardwareView::HardwareView()
 	fCopyButton = new BButton("copy", B_TRANSLATE("Copy info"),
 		new BMessage(kMsgCopy));
 	fExportButton = new BButton("export",
-		B_TRANSLATE("Export full report..."), new BMessage(kMsgExport));
+		B_TRANSLATE("Export full report…"), new BMessage(kMsgExport));
 	fRefreshButton = new BButton("refresh", B_TRANSLATE("Refresh"),
 		new BMessage(kMsgRefresh));
 	fDetailsButton = new BButton("details",
-		B_TRANSLATE("Show full details..."), new BMessage(kMsgDetails));
+		B_TRANSLATE("Show full details…"), new BMessage(kMsgDetails));
 
 	fCopyButton->SetEnabled(false);
 	fDetailsButton->SetEnabled(false);

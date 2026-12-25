@@ -259,14 +259,14 @@ DesktopPoseView::StartSettingsWatch() const
 void
 DesktopPoseView::_RegisterSettingsWatch()
 {
-	TTracker* tracker = dynamic_cast<TTracker*>(be_app);
-	if (tracker != NULL && tracker->LockLooper()) {
-		tracker->StartWatching(this, kShowDisksIconChanged);
-		tracker->StartWatching(this, kVolumesOnDesktopChanged);
-		tracker->StartWatching(this, kDesktopIntegrationChanged);
-		tracker->StartWatching(this, kSnapToGridChanged);
-		tracker->UnlockLooper();
-	}
+	// The application is locked while its constructor waits for this
+	// window; the application thread registers the observer itself.
+	if (be_app == NULL)
+		return;
+
+	BMessage request(kWatchDesktopSettings);
+	request.AddMessenger("target", BMessenger(this));
+	be_app->PostMessage(&request);
 }
 
 

@@ -31,8 +31,8 @@ static const gchar kServiceXml[] =
 	"  <interface name='org.freedesktop.secrets.Service'>"
 	"    <method name='OpenSession'>"
 	"      <arg name='algorithm' type='s' direction='in'/>"
-	"      <arg name='input' type='ay' direction='in'/>"
-	"      <arg name='output' type='ay' direction='out'/>"
+	"      <arg name='input' type='v' direction='in'/>"
+	"      <arg name='output' type='v' direction='out'/>"
 	"      <arg name='result' type='o' direction='out'/>"
 	"    </method>"
 	"    <method name='SearchItems'>"
@@ -291,7 +291,7 @@ SecretServiceBridge::Impl::_ReplyOpenSession(GDBusMethodInvocation* invocation,
 {
 	const gchar* algorithm = NULL;
 	GVariant* input = NULL;
-	g_variant_get(parameters, "(&s@ay)", &algorithm, &input);
+	g_variant_get(parameters, "(&s@v)", &algorithm, &input);
 
 	if (strcmp(algorithm, "plain") != 0) {
 		g_dbus_method_invocation_return_error(invocation,

@@ -30,7 +30,9 @@ ScreenshotApp::ScreenshotApp()
 	fUtility(new Utility),
 	fSilent(false),
 	fClipboard(false),
-	fLaunchWithAreaSelect(false)
+	fLaunchWithAreaSelect(false),
+	fWaitForData(false),
+	fReady(false)
 {
 }
 
@@ -89,6 +91,8 @@ ScreenshotApp::MessageReceived(BMessage* message)
 			if (status != B_OK)
 				break;
 
+			if (fReady && fWaitForData && fScreenshotWindow == NULL)
+				_Start();
 			break;
 		}
 
@@ -141,12 +145,27 @@ ScreenshotApp::ArgvReceived(int32 argc, char** argv)
 		else if (strcmp(argv[i], "-c") == 0
 			|| strcmp(argv[i], "--clipboard") == 0)
 			fClipboard = true;
+		else if (strcmp(argv[i], "--from-helper") == 0)
+			fWaitForData = true;
 	}
 }
 
 
+// The helper starts us first and sends the screen data afterwards, so the
+// window waits for it.
 void
 ScreenshotApp::ReadyToRun()
+{
+	fReady = true;
+	if (fWaitForData && fUtility->wholeScreen == NULL)
+		return;
+
+	_Start();
+}
+
+
+void
+ScreenshotApp::_Start()
 {
 	if (fLaunchWithAreaSelect)
 		be_app->PostMessage(new BMessage(SS_LAUNCH_AREA_SELECTOR));

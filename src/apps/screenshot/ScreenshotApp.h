@@ -26,12 +26,16 @@ public:
 			void		ReadyToRun();
 
 private:
+			void		_Start();
+
 			ScreenshotWindow*
 						fScreenshotWindow;
 			Utility*	fUtility;
 			bool		fSilent;
 			bool		fClipboard;
 			bool		fLaunchWithAreaSelect;
+			bool		fWaitForData;
+			bool		fReady;
 };
 
 

@@ -159,7 +159,23 @@ Screenshot::ReadyToRun()
 
 		message.AddBool("selectArea", fSelectArea);
 
-		be_roster->Launch("application/x-vnd.vos-screenshot",	&message);
+		static const char* const kArgs[] = { "--from-helper" };
+		static const char* const kGuiSignature
+			= "application/x-vnd.vos-screenshot";
+		team_id team;
+		if (be_roster->Launch(kGuiSignature, 1, kArgs, &team) == B_OK) {
+			// The roster lists the new team a moment after the launch.
+			BMessenger messenger;
+			for (int32 i = 0; i < 50 && !messenger.IsValid(); i++) {
+				messenger = BMessenger(kGuiSignature, team);
+				if (!messenger.IsValid())
+					snooze(100000);
+			}
+			if (messenger.IsValid())
+				messenger.SendMessage(&message);
+			else
+				fprintf(stderr, "screenshot: cannot reach the window\n");
+		}
 	}
 
 	be_app->PostMessage(B_QUIT_REQUESTED);

@@ -365,6 +365,7 @@ private:
 
 			void				_LaunchInputServer();
 			void				_ScheduleInputServerRetry();
+			void				_ScheduleStoreScreenConfiguration();
 			void				_GetLooperName(char* name, size_t size);
 			void				_RegisterDecorListeners();
 			void				_UnregisterDecorListeners();

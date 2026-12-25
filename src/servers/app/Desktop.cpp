@@ -197,13 +197,16 @@ KeyboardFilter::_UpdateFocus(int32 key, uint32 modifiers, EventTarget** _target)
 }
 
 
-// Legacy Haiku keycodes (hybrid space, key <= 0x7f); not evdev codes.
+// Legacy keycodes (hybrid space, key <= 0x7f); not evdev codes.
 static const int32 kEscapeKey = 0x01;
 static const int32 kBacktickKey = 0x11;
 
 // Lock/unlock requests posted from AppServer onto this Desktop's looper.
 static const int32 kMsgLockScreen = 'lksS';
 static const int32 kMsgUnlockScreen = 'ulks';
+// Saves the screen configuration once a brightness or temperature burst
+// settles.
+static const int32 kMsgStoreScreenConfiguration = 'sscf';
 
 
 filter_result
@@ -1131,7 +1134,7 @@ Desktop::SetBrightness(int32 id, float brightness)
 				current->mode);
 			fWorkspaces[0].StoredScreenConfiguration().SetBrightness(id,
 				brightness);
-			StoreWorkspaceConfiguration(0);
+			_ScheduleStoreScreenConfiguration();
 		}
 	}
 
@@ -1586,7 +1589,7 @@ Desktop::SetTemperature(int32 id, float kelvin)
 				current->frame, current->mode);
 		}
 		stored.SetTemperature(id, kelvin);
-		StoreWorkspaceConfiguration(0);
+		_ScheduleStoreScreenConfiguration();
 	}
 
 	return result;
@@ -1997,6 +2000,18 @@ Desktop::StoreWorkspaceConfiguration(int32 index)
 
 	fSettings->SetWorkspacesMessage(index, settings);
 	fSettings->Save(kWorkspacesSettings);
+}
+
+
+//!	Coalesces the saves of a slider drag into one every half second.
+void
+Desktop::_ScheduleStoreScreenConfiguration()
+{
+	DelayedMessage delayed(kMsgStoreScreenConfiguration,
+		DM_HALF_SECOND_DELAY);
+	delayed.AddTarget(MessagePort());
+	delayed.SetMerge(DM_MERGE_CANCEL);
+	delayed.Flush();
 }
 
 
@@ -3881,6 +3896,10 @@ void
 Desktop::_DispatchMessage(int32 code, BPrivate::LinkReceiver& link)
 {
 	switch (code) {
+		case kMsgStoreScreenConfiguration:
+			StoreWorkspaceConfiguration(0);
+			break;
+
 		case kMsgLockScreen:
 		case kMsgUnlockScreen:
 		{

@@ -14,6 +14,7 @@
 	chop
 	driveinfo
 	finddir
+	findpaths
 	get_driver_settings
 	fortune_vos
 	listarea

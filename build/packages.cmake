@@ -461,6 +461,11 @@ foreach(_hdir IN LISTS PUBLIC_HEADERS)
 endforeach()
 list(REMOVE_DUPLICATES _vos_cflags)
 
+# Legacy apps include private headers (AboutWindow.h, ColumnListView.h, ...) by bare
+# name or as private/...; vos-dev ships them under /system/develop/headers/private.
+file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/data/develop/vos.specs" _vos_specs REGEX "/private")
+list(APPEND _vos_cflags "-I/system/develop/headers" ${_vos_specs})
+
 # In-tree builds get LinuxBuildCompatibility.h (status_t, int32, ...) via
 # -include; external builds need it from pkg-config Cflags instead.
 list(APPEND _vos_cflags

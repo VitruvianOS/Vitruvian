@@ -148,6 +148,88 @@ FindInPath(const char* tool, char* candidate, size_t size)
 }
 
 
+// Creates the directory the crash records go to: the user's log directory,
+// or /run/vos/crashes for root and for processes without a home.
+static bool
+CrashDirectory(char* dir, size_t size)
+{
+	if (geteuid() == 0) {
+		mkdir("/run/vos", 0755);
+		snprintf(dir, size, "/run/vos/crashes");
+		mkdir(dir, 0755);
+		return true;
+	}
+
+	const char* home = getenv("HOME");
+	if (home == NULL || *home == '\0')
+		return false;
+
+	snprintf(dir, size, "%s/config", home);
+	mkdir(dir, 0755);
+	snprintf(dir, size, "%s/config/logs", home);
+	mkdir(dir, 0755);
+	snprintf(dir, size, "%s/config/logs/crashes", home);
+	mkdir(dir, 0755);
+	return true;
+}
+
+
+// A supervisor starts its servers with their own pid in VOS_SUPERVISED: such
+// a process restarts through the supervisor and never opens a Terminal. The
+// pid check keeps the variable from meaning anything to the programs the
+// server starts.
+static bool
+IsSupervised()
+{
+	const char* value = getenv("VOS_SUPERVISED");
+	return value != NULL && atoi(value) == (int)getpid();
+}
+
+
+// Saves the trace for the crash report; the supervisor restarts us.
+static void
+WriteCrashRecord(const char* message)
+{
+	const char* name = program_invocation_short_name;
+	if (name == NULL || *name == '\0')
+		name = "app";
+
+	char dir[3072];
+	if (!CrashDirectory(dir, sizeof(dir)))
+		return;
+	const int pid = (int)getpid();
+	char file[4096];
+	snprintf(file, sizeof(file), "%s/%s-%d.txt", dir, name, pid);
+
+	// The atfork handlers could deadlock in a crashed process.
+	pid_t child = syscall(SYS_clone, SIGCHLD, 0, NULL, NULL, 0);
+	if (child < 0)
+		return;
+	if (child > 0) {
+		int status;
+		while (waitpid(child, &status, 0) < 0 && errno == EINTR)
+			;
+		return;
+	}
+
+	int fd = open(file, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+	if (fd < 0)
+		_exit(1);
+	char header[512];
+	int length = snprintf(header, sizeof(header), "%s (pid %d) crashed: %s\n",
+		name, pid, message != NULL ? message : "unknown");
+	if (length > 0) {
+		ssize_t written = write(fd, header, length);
+		(void)written;
+	}
+	dup2(fd, STDERR_FILENO);
+	close(fd);
+	BKernelPrivate::PrintStackTrace();
+	fflush(stderr);
+	_exit(0);
+}
+
+
 // Opens a Terminal showing gdb attached to us, or a saved trace when gdb is
 // missing. Only fork/exec/open/write here.
 static void
@@ -170,16 +252,11 @@ OpenTerminal()
 	char file[4096];
 	file[0] = '\0';
 	if (!gdb) {
-		const char* home = getenv("HOME");
-		if (home == NULL || !FindInPath("less", lessPath, sizeof(lessPath)))
-			return;
 		char dir[3072];
-		snprintf(dir, sizeof(dir), "%s/config", home);
-		mkdir(dir, 0755);
-		snprintf(dir, sizeof(dir), "%s/config/logs", home);
-		mkdir(dir, 0755);
-		snprintf(dir, sizeof(dir), "%s/config/logs/crashes", home);
-		mkdir(dir, 0755);
+		if (!CrashDirectory(dir, sizeof(dir))
+			|| !FindInPath("less", lessPath, sizeof(lessPath))) {
+			return;
+		}
 		snprintf(file, sizeof(file), "%s/%s-%s.txt", dir, name, pidString);
 	}
 
@@ -251,6 +328,11 @@ debugger(const char* message)
 	fprintf(stderr, "=========================================\n");
 	BKernelPrivate::PrintStackTrace();
 	fprintf(stderr, "=========================================\n");
+
+	if (BKernelPrivate::IsSupervised()) {
+		BKernelPrivate::WriteCrashRecord(message);
+		_exit(-1);
+	}
 
 	const char* action = getenv("VOS_DEBUGGER_ACTION");
 

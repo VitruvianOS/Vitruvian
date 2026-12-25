@@ -121,6 +121,9 @@ class BMessage::Private {
 
 			message_header header;
 			memcpy(&header, buffer, sizeof(header));
+			if ((header.flags & MESSAGE_FLAG_PASS_BY_AREA) != 0)
+				return true;
+
 			uint64 total = (uint64)sizeof(message_header)
 				+ (uint64)header.field_count * sizeof(field_header)
 				+ (uint64)header.data_size;

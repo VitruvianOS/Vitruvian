@@ -186,10 +186,12 @@ IsSupervised()
 }
 
 
-// Saves the trace for the crash report; the supervisor restarts us.
+// Saves the trace for the crash report; the supervisor restarts us. Leaves
+// the path of the record in path, empty when it could not be written.
 static void
-WriteCrashRecord(const char* message)
+WriteCrashRecord(const char* message, char* path, size_t pathSize)
 {
+	path[0] = '\0';
 	const char* name = program_invocation_short_name;
 	if (name == NULL || *name == '\0')
 		name = "app";
@@ -200,6 +202,8 @@ WriteCrashRecord(const char* message)
 	const int pid = (int)getpid();
 	char file[4096];
 	snprintf(file, sizeof(file), "%s/%s-%d.txt", dir, name, pid);
+	if (strlen(file) >= pathSize)
+		return;
 
 	// The atfork handlers could deadlock in a crashed process.
 	pid_t child = syscall(SYS_clone, SIGCHLD, 0, NULL, NULL, 0);
@@ -209,6 +213,8 @@ WriteCrashRecord(const char* message)
 		int status;
 		while (waitpid(child, &status, 0) < 0 && errno == EINTR)
 			;
+		if (WIFEXITED(status) && WEXITSTATUS(status) == 0)
+			strcpy(path, file);
 		return;
 	}
 
@@ -233,7 +239,7 @@ WriteCrashRecord(const char* message)
 // Opens a Terminal showing gdb attached to us, or a saved trace when gdb is
 // missing. Only fork/exec/open/write here.
 static void
-OpenTerminal(bool restartsOnClose = false)
+OpenTerminal(bool restartsOnClose = false, const char* record = NULL)
 {
 	const char* name = program_invocation_short_name;
 	if (name == NULL || *name == '\0')
@@ -249,6 +255,11 @@ OpenTerminal(bool restartsOnClose = false)
 	char banner[300];
 	snprintf(banner, sizeof(banner), "echo %s crashed. It restarts when you "
 		"close this window.\\n\\n", name);
+
+	char showRecord[4200];
+	showRecord[0] = '\0';
+	if (record != NULL && *record != '\0')
+		snprintf(showRecord, sizeof(showRecord), "shell cat '%s'", record);
 
 	char gdbPath[4096];
 	char lessPath[4096];
@@ -284,6 +295,11 @@ OpenTerminal(bool restartsOnClose = false)
 	sigprocmask(SIG_SETMASK, &none, NULL);
 
 	if (gdb) {
+		if (restartsOnClose && showRecord[0] != '\0') {
+			execl("/system/apps/Terminal", "Terminal", "-t", title, gdbPath,
+				"-p", pidString, "-ex", banner, "-ex", showRecord, "-ex",
+				"thread apply all bt", (char*)NULL);
+		}
 		if (restartsOnClose) {
 			execl("/system/apps/Terminal", "Terminal", "-t", title, gdbPath,
 				"-p", pidString, "-ex", banner, "-ex", "thread apply all bt",
@@ -345,10 +361,11 @@ debugger(const char* message)
 	fprintf(stderr, "=========================================\n");
 
 	if (BKernelPrivate::IsSupervised()) {
-		BKernelPrivate::WriteCrashRecord(message);
+		char record[4096];
+		BKernelPrivate::WriteCrashRecord(message, record, sizeof(record));
 		// A user server shows the crash and restarts once it is closed.
 		if (getenv("VOS_CRASH_WINDOW") != NULL)
-			BKernelPrivate::OpenTerminal(true);
+			BKernelPrivate::OpenTerminal(true, record);
 		_exit(-1);
 	}
 

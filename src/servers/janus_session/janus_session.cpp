@@ -89,10 +89,10 @@ static const KnownServer kFanOutServers[] = {
 	// re-attach the cursor channel it inherited from app_server at login.
 	{ "input_server",        "application/x-vnd.Be-input_server",       false, false, NULL },
 	{ "notification_server", "application/x-vnd.vos-notification_server", false, true, NULL },
-	{ "keystore_server",     "application/x-vnd.vos-keystore_server", false, false, NULL },
-	{ "vos-polkit-agent",    "application/x-vnd.vos-polkit-agent", false, false, NULL },
+	{ "keystore_server",     "application/x-vnd.vos-keystore_server", false, true,  NULL },
+	{ "vos-polkit-agent",    "application/x-vnd.vos-polkit-agent", false, true,  NULL },
 	{ "Deskbar",             "application/x-vnd.Be-TSKB",               false, true,  NULL },
-	{ "Tracker",             "application/x-vnd.Be-TRAK",               false, false, NULL },
+	{ "Tracker",             "application/x-vnd.Be-TRAK",               false, true,  NULL },
 	{ "vitruvian-login",     "application/x-vnd.vos-login",       false, false, NULL },
 	{ "FirstBootPrompt",     "application/x-vnd.vos-FirstBootPrompt", false, false, NULL },
 	{ NULL, NULL, false, false, NULL }

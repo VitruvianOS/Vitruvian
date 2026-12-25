@@ -205,7 +205,7 @@ void
 FileTypes::ReadyToRun()
 {
 	// are there already windows open?
-	if (CountWindows() != 1)
+	if (CountWindows() != 0)
 		return;
 
 	// if not, open the FileTypes window

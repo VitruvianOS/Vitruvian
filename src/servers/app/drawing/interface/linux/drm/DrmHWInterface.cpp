@@ -3464,7 +3464,9 @@ DrmHWInterface::_EventThreadMain()
 			ExpirePublishes();
 			UnlockParallelAccess();
 		}
-		int timeout = 500;
+		// Idle waits for an fd or the wake eventfd; the cap only bounds
+		// how late _CheckResume() notices a resume.
+		int timeout = 5000;
 		int why = -1;
 		if (fPageFlipPending) {
 			timeout = 16;

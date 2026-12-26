@@ -104,3 +104,23 @@ _kern_port_set_visible(port_id port, uint32 depth)
 		return B_ERROR;
 	return exchange.ret;
 }
+
+
+status_t
+_kern_area_set_visible(area_id area, uint32 depth)
+{
+	if (area < 0)
+		return B_BAD_VALUE;
+
+	int nexus = BKernelPrivate::Team::GetAreaDescriptor();
+	if (unlikely(nexus < 0))
+		return B_ERROR;
+
+	struct nexus_area_set_visible exchange;
+	memset(&exchange, 0, sizeof(exchange));
+	exchange.area = area;
+	exchange.depth = depth;
+	if (nexus_io(nexus, NEXUS_AREA_SET_VISIBLE, &exchange) < 0)
+		return B_ERROR;
+	return exchange.ret;
+}

@@ -47,6 +47,9 @@ extern status_t	_kern_ns_team_info(team_id team, nexus_ns_info* info);
 // elevated team across the edge.
 extern status_t	_kern_port_set_visible(port_id port, uint32 depth);
 
+// Same for an area; owning team only.
+extern status_t	_kern_area_set_visible(area_id area, uint32 depth);
+
 #ifdef __cplusplus
 }
 #endif

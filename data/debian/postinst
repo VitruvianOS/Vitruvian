@@ -177,6 +177,7 @@ systemctl enable cups.service 2>/dev/null || true
 systemctl enable vos-pdf-printer.service 2>/dev/null || true
 systemctl enable vos-attrs-sync.service 2>/dev/null || true
 systemctl enable vos-desktop-sync.service 2>/dev/null || true
+systemctl enable --now vos-desktop-watch.path 2>/dev/null || true
 # Menu entries for everything already installed.
 /usr/libexec/vos-desktop-sync || true
 

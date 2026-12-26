@@ -16,6 +16,8 @@ set(SYSTEMD_SERVICES
   data/systemd/vos-overclock-ok.service
   data/systemd/vos-attrs-sync.service
   data/systemd/vos-desktop-sync.service
+  data/systemd/vos-desktop-refresh.service
+  data/systemd/vos-desktop-watch.path
 )
 
 install(FILES data/tmpfiles.d/vos.conf

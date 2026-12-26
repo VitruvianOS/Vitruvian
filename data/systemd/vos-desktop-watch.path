@@ -1,0 +1,11 @@
+[Unit]
+Description=V\OS: watch the applications directories for the Deskbar menu
+
+[Path]
+PathChanged=/usr/share/applications
+PathChanged=/usr/local/share/applications
+PathChanged=/var/lib/flatpak/exports/share/applications
+Unit=vos-desktop-refresh.service
+
+[Install]
+WantedBy=multi-user.target

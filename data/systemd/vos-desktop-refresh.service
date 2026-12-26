@@ -1,0 +1,6 @@
+[Unit]
+Description=V\OS: refresh the Deskbar launchers of .desktop entries
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/vos-desktop-sync

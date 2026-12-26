@@ -1900,7 +1900,8 @@ InputServer::_SanitizeEvents(EventList& events) const
 				if (!event->HasInt64("when"))
 					event->AddInt64("when", system_time());
 
-				event->AddInt32("modifiers", fKeyInfo.modifiers);
+				if (event->ReplaceInt32("modifiers", fKeyInfo.modifiers) != B_OK)
+					event->AddInt32("modifiers", fKeyInfo.modifiers);
 				break;
 	   		}
 			case B_KEY_DOWN:

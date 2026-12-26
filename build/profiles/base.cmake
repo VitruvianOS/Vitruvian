@@ -86,6 +86,7 @@ set(SYSTEM_LIBS
 	be
 	web
 	game
+	glut
 	hwaccel
 	media2
 	opengl

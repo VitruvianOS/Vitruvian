@@ -314,7 +314,11 @@ else()
 endif()
 message(STATUS "VOS nexus dependency: ${_vos_nexus_dep}")
 
-set(CPACK_DEBIAN_RUNTIME_PACKAGE_PROVIDES "vos-abi-${VOS_ABI_TOKEN}")
+# The system GLUT (libglut.so.3) takes the place of freeglut's.
+set(CPACK_DEBIAN_RUNTIME_PACKAGE_PROVIDES
+	"vos-abi-${VOS_ABI_TOKEN}, freeglut3, libglut3.12")
+set(CPACK_DEBIAN_RUNTIME_PACKAGE_CONFLICTS "freeglut3, libglut3.12")
+set(CPACK_DEBIAN_RUNTIME_PACKAGE_REPLACES "freeglut3, libglut3.12")
 set(CPACK_DEBIAN_RUNTIME_PACKAGE_DEPENDS
 	"${CORE_DEPS}, vos-data (= ${_vos_runtime_version}), vos-archive (>= ${_vos_runtime_version}), ${_vos_nexus_dep}, unzip, zip, ${_vos_kernel_dep}")
 

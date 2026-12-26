@@ -55,6 +55,13 @@ static struct backtrace_state* sBacktraceState = NULL;
 #endif
 
 
+static long
+RawFork()
+{
+	return syscall(SYS_clone, SIGCHLD, 0, 0, 0, 0);
+}
+
+
 static void
 PrintStackTrace()
 {
@@ -533,7 +540,7 @@ __fault_launch(int sig, void* address)
 
 	if (sFaultLaunch.action == sFaultLaunch.kGdb && sFaultLaunch.ready) {
 		prctl(PR_SET_PTRACER, PR_SET_PTRACER_ANY, 0, 0, 0);
-		long child = syscall(SYS_fork);
+		long child = RawFork();
 		if (child == 0) {
 			execve(sFaultLaunch.gdbPath, sFaultLaunch.gdbArgv, environ);
 			_exit(127);
@@ -547,7 +554,7 @@ __fault_launch(int sig, void* address)
 			&& (sFaultLaunch.terminalMode || sGUIApp)) {
 		prctl(PR_SET_PTRACER, PR_SET_PTRACER_ANY, 0, 0, 0);
 		// A raw fork skips the atfork handlers, which could deadlock here.
-		long child = syscall(SYS_fork);
+		long child = RawFork();
 		if (child == 0) {
 			sigset_t none;
 			sigemptyset(&none);

@@ -353,8 +353,8 @@ static const bigtime_t kLaunchReadinessTimeoutUsec = 10 * 1000000LL;
 
 static port_id sLaunchPort = -1;
 
-// JANUS_SESSION_NS=1 runs session apps in a child port namespace of this
-// one, created at login. Off by default.
+// Session apps run in a keyed child port namespace of this one, created at
+// login. JANUS_SESSION_NS=0 opts out.
 static bool sSessionNs = false;
 static nexus_ns_token sSessionNsToken;
 static char    sLaunchPortName[64] = "";
@@ -2945,7 +2945,7 @@ main(int argc, char** argv)
 	x_session_setup();
 
 	const char* nsOption = getenv("JANUS_SESSION_NS");
-	if (nsOption != NULL && nsOption[0] == '1') {
+	if (nsOption == NULL || nsOption[0] != '0') {
 		if (_kern_ns_create(&sSessionNsToken, NULL) == B_OK)
 			sSessionNs = true;
 		else

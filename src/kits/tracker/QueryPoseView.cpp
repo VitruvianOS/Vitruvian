@@ -40,6 +40,7 @@ All rights reserved.
 #include <Catalog.h>
 #include <Debug.h>
 #include <Locale.h>
+#include <QueryPrivate.h>
 #include <NodeMonitor.h>
 #include <Query.h>
 #include <Volume.h>
@@ -176,6 +177,18 @@ BQueryPoseView::SetViewMode(uint32)
 void
 BQueryPoseView::OpenParent()
 {
+}
+
+
+bool
+BQueryPoseView::FSNotification(const BMessage* message)
+{
+	if (message->what == B_QUERY_UPDATE
+		&& message->GetInt32("opcode", 0) == B_QUERY_INVALIDATED) {
+		Refresh();
+		return true;
+	}
+	return _inherited::FSNotification(message);
 }
 
 

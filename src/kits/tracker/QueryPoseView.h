@@ -62,6 +62,8 @@ public:
 	BQueryContainerWindow* ContainerWindow() const;
 	bool ActiveOnDevice(dev_t) const;
 
+	virtual bool FSNotification(const BMessage*);
+
 	void Refresh();
 		// makes queries that are static but need to appear dynamic
 		// live - for instance for a query that contains a

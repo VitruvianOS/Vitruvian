@@ -3,7 +3,6 @@ list (APPEND SERVICES_LIST "${_SYSTEMD_SERVICES}")
 set(SYSTEMD_SERVICES
   data/systemd/janus.service
   data/systemd/registrar.service
-  data/systemd/mount_server.service
   data/systemd/app_server.service
   data/systemd/input_server.service
   data/systemd/notification_server.service

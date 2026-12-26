@@ -169,7 +169,10 @@ if [ -f /usr/share/vos/apps_attrs.tar ]; then
     rm -rf "$_tmp"
 fi
 
-systemctl enable janus.service registrar.service app_server.service input_server.service mount_server.service notification_server.service deskbar.service tracker.service
+systemctl enable janus.service registrar.service app_server.service input_server.service notification_server.service deskbar.service tracker.service
+# mount_server is part of janus_session's fan-out now.
+systemctl disable mount_server.service 2>/dev/null || true
+rm -f /etc/systemd/system/*.wants/mount_server.service
 # UserBootscript runs from janus_session at login now.
 rm -f /etc/systemd/system/*.wants/userbootscript@*.service
 # Printing goes straight to cupsd, with no legacy print server on V\OS.

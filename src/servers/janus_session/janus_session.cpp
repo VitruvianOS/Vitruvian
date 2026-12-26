@@ -362,6 +362,18 @@ static bool sSessionNs = false;
 static nexus_ns_token sSessionNsToken;
 static char    sLaunchPortName[64] = "";
 
+
+// In a forked child: join the session namespace. nexus drops a team with
+// its last /dev/nexus fd and libroot's is close-on-exec, so one fd stays
+// open across exec to carry the team into the new image.
+static bool
+join_session_ns()
+{
+	if (open("/dev/nexus", O_RDWR) < 0)
+		return false;
+	return _kern_ns_join(&sSessionNsToken) == B_OK;
+}
+
 // libseat's logind backend drives an sd_bus connection that is not
 // thread-safe, so the seat belongs to daemon_loop()'s thread alone.
 static struct libseat* sSeat        = NULL;
@@ -902,7 +914,7 @@ launch_fanout_server(const KnownServer* ks, port_id replyPort, int32 replyToken,
 			}
 		}
 
-		if (sSessionNs && _kern_ns_join(&sSessionNsToken) != B_OK) {
+		if (sSessionNs && !join_session_ns()) {
 			fprintf(stderr, "janus_session: ns join for %s failed\n", name);
 			_exit(126);
 		}
@@ -1306,7 +1318,7 @@ start_unlocker()
 		setenv("LOGNAME", sUserName, 1);
 		if (!drop_to_user(groups, ngroups))
 			_exit(127);
-		if (sSessionNs && _kern_ns_join(&sSessionNsToken) != B_OK)
+		if (sSessionNs && !join_session_ns())
 			_exit(127);
 		// A crashed locker leaves through the crash handler, not a Terminal.
 		char self[16];

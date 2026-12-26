@@ -82,6 +82,17 @@ enum {
 	// janus_session -> supervisor after a supervised app_server relaunch
 	// became ready: replay the screen lock if one is active.
 	B_JANUS_APP_SERVER_RESTARTED	= 'jnar',
+
+	// supervisor -> janus_session control port, uid 0 only: the lookups that
+	// reach into the session namespace. APP_SERVER relays a screen lock or
+	// unlock to app_server ("what" int32, "team" int32 optional); LOCK_NOTIFY
+	// writes B_JANUS_SESSION_LOCKED to the polkit agent's port;
+	// UNLOCKER_START forks the locker as the user and replies its "pid"
+	// int32; UNLOCKER_STOP ends it. Replies carry the status in what.
+	B_JANUS_SESSION_APP_SERVER	= 'jnsA',
+	B_JANUS_SESSION_LOCK_NOTIFY	= 'jnsN',
+	B_JANUS_SESSION_UNLOCKER_START	= 'jnsU',
+	B_JANUS_SESSION_UNLOCKER_STOP	= 'jnsS',
 };
 
 

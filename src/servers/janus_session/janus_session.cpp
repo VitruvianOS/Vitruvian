@@ -1212,6 +1212,198 @@ handle_switch_vt(BPrivate::KMessage& kmsg, uid_t sender_uid)
 }
 
 
+// --- Relays for the supervisor's screen lock ---------------------------
+//
+// janus sits outside the session namespace, so the lookups that reach
+// app_server, the polkit agent and the locker happen here.
+
+static pid_t sUnlockAppPid = -1;
+
+
+static status_t
+relay_to_app_server(int32 what, int32 team)
+{
+	port_id port = -1;
+	pid_t pid = -1;
+
+	sAppsLock.Lock();
+	for (int i = 0; i < sAppCount; i++) {
+		if (strcmp(sApps[i].signature,
+				"application/x-vnd.vos-app_server") == 0
+				&& sApps[i].port >= 0) {
+			port_info info;
+			if (get_port_info(sApps[i].port, &info) == B_OK) {
+				port = sApps[i].port;
+				pid = sApps[i].pid;
+			} else {
+				sApps[i].port = -1;
+				sApps[i].pid = -1;
+			}
+			break;
+		}
+	}
+	sAppsLock.Unlock();
+
+	if (port < 0)
+		port = find_port("picasso");
+	if (port < 0)
+		return B_NAME_NOT_FOUND;
+
+	BMessenger app;
+	if (pid > 0)
+		BMessenger::Private(app).SetTo(pid, port, B_PREFERRED_TOKEN);
+	else {
+		port_info info;
+		if (get_port_info(port, &info) != B_OK)
+			return B_NAME_NOT_FOUND;
+		BMessenger::Private(app).SetTo(info.team, port, B_PREFERRED_TOKEN);
+	}
+
+	BMessage msg(what);
+	if (team >= 0)
+		msg.AddInt32("team", team);
+	BMessage reply;
+	if (app.SendMessage(&msg, &reply, 2000000LL, 2000000LL) != B_OK)
+		return B_ERROR;
+	return reply.what == B_REPLY || reply.what == B_OK ? B_OK : B_ERROR;
+}
+
+
+static pid_t
+start_unlocker()
+{
+	if (sGreeterMode || sUserUid == (uid_t)-1)
+		return -1;
+
+	if (sUnlockAppPid > 0) {
+		int status = 0;
+		if (waitpid(sUnlockAppPid, &status, WNOHANG) == 0)
+			return sUnlockAppPid;
+		sUnlockAppPid = -1;
+	}
+
+	const char* path = "/system/servers/vitruvian-login";
+	if (access(path, X_OK) != 0) {
+		path = "/system/apps/vitruvian-login";
+		if (access(path, X_OK) != 0)
+			return -1;
+	}
+
+	gid_t* groups = NULL;
+	int ngroups = 0;
+	if (!resolve_user_groups(&groups, &ngroups))
+		return -1;
+
+	pid_t pid = fork();
+	if (pid < 0) {
+		free(groups);
+		return -1;
+	}
+	if (pid == 0) {
+		apply_session_env("vitruvian-login");
+		setenv("HOME", sUserHome[0] != '\0' ? sUserHome : "/", 1);
+		setenv("USER", sUserName, 1);
+		setenv("LOGNAME", sUserName, 1);
+		if (!drop_to_user(groups, ngroups))
+			_exit(127);
+		if (sSessionNs && _kern_ns_join(&sSessionNsToken) != B_OK)
+			_exit(127);
+		// A crashed locker leaves through the crash handler, not a Terminal.
+		char self[16];
+		snprintf(self, sizeof(self), "%d", (int)getpid());
+		setenv("VOS_SUPERVISED", self, 1);
+		execl(path, "vitruvian-login", "--unlock", NULL);
+		_exit(127);
+	}
+	free(groups);
+	sUnlockAppPid = pid;
+	printf("janus_session: unlock app pid=%d for %s\n", (int)pid, sUserName);
+	return pid;
+}
+
+
+// SIGTERM, short grace, SIGKILL, so a wedged process can't block the login.
+static void
+stop_unlocker()
+{
+	pid_t pid = sUnlockAppPid;
+	sUnlockAppPid = -1;
+	if (pid <= 0)
+		return;
+
+	kill(pid, SIGTERM);
+	for (int i = 0; i < 10; i++) {
+		int status = 0;
+		if (waitpid(pid, &status, WNOHANG) == pid)
+			return;
+		usleep(10000);
+	}
+	kill(pid, SIGKILL);
+	waitpid(pid, NULL, WNOHANG);
+}
+
+
+static void
+handle_lock_relay(BPrivate::KMessage& kmsg, uid_t sender_uid)
+{
+	if (sender_uid != 0) {
+		fprintf(stderr, "janus_session: lock relay 0x%x rejected from "
+			"uid=%u\n", (unsigned)kmsg.What(), (unsigned)sender_uid);
+		BPrivate::KMessage reply(B_NOT_ALLOWED);
+		kmsg.SendReply(&reply);
+		return;
+	}
+
+	switch (kmsg.What()) {
+		case BPrivate::B_JANUS_SESSION_APP_SERVER:
+		{
+			int32 what = 0;
+			int32 team = -1;
+			kmsg.FindInt32("what", &what);
+			kmsg.FindInt32("team", &team);
+			if (what != B_SESSION_LOCK && what != B_SESSION_UNLOCK) {
+				BPrivate::KMessage reply(B_BAD_VALUE);
+				kmsg.SendReply(&reply);
+				return;
+			}
+			BPrivate::KMessage reply(relay_to_app_server(what, team));
+			kmsg.SendReply(&reply);
+			break;
+		}
+
+		case BPrivate::B_JANUS_SESSION_LOCK_NOTIFY:
+		{
+			port_id watchers = find_port("vos-polkit-agent:session-lock");
+			if (watchers >= 0) {
+				write_port(watchers, BPrivate::B_JANUS_SESSION_LOCKED, NULL,
+					0);
+			}
+			BPrivate::KMessage reply(B_OK);
+			kmsg.SendReply(&reply);
+			break;
+		}
+
+		case BPrivate::B_JANUS_SESSION_UNLOCKER_START:
+		{
+			pid_t pid = start_unlocker();
+			BPrivate::KMessage reply(pid > 0 ? B_OK : B_ERROR);
+			if (pid > 0)
+				reply.AddInt32("pid", (int32)pid);
+			kmsg.SendReply(&reply);
+			break;
+		}
+
+		case BPrivate::B_JANUS_SESSION_UNLOCKER_STOP:
+		{
+			stop_unlocker();
+			BPrivate::KMessage reply(B_OK);
+			kmsg.SendReply(&reply);
+			break;
+		}
+	}
+}
+
+
 static void
 launch_port_dispatch()
 {
@@ -1246,6 +1438,12 @@ launch_port_dispatch()
 		} else if (kmsg.What() == BPrivate::B_JANUS_SWITCH_VT) {
 			if (!sShuttingDown)
 				handle_switch_vt(kmsg, mi.sender);
+		} else if (kmsg.What() == BPrivate::B_JANUS_SESSION_APP_SERVER
+				|| kmsg.What() == BPrivate::B_JANUS_SESSION_LOCK_NOTIFY
+				|| kmsg.What() == BPrivate::B_JANUS_SESSION_UNLOCKER_START
+				|| kmsg.What() == BPrivate::B_JANUS_SESSION_UNLOCKER_STOP) {
+			if (!sShuttingDown)
+				handle_lock_relay(kmsg, mi.sender);
 		} else if (kmsg.What() == BPrivate::B_JANUS_SESSION_ENDING) {
 			bool ending = true;
 			kmsg.FindBool("ending", &ending);

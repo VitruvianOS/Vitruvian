@@ -544,52 +544,39 @@ user_has_usable_password(const char* username)
 }
 
 
-static bool
-send_to_app_server(int32 what, bigtime_t timeout, int32 unlockTeam = -1)
+// janus sits outside the session namespace: the lookups that reach the
+// session's app_server, polkit agent and locker go through the control port
+// of the current janus_session. The reply is allowed a little longer than
+// the session's own two second sends.
+static status_t
+relay_to_session(BPrivate::KMessage& request, BPrivate::KMessage& answer)
 {
-	sAppsLock.Lock();
-	port_id port = -1;
-	pid_t pid = -1;
-	for (int i = 0; i < sAppCount; i++) {
-		if (strcmp(sApps[i].signature,
-				"application/x-vnd.vos-app_server") == 0
-				&& sApps[i].port >= 0) {
-			port_info info;
-			if (get_port_info(sApps[i].port, &info) == B_OK) {
-				port = sApps[i].port;
-				pid = sApps[i].pid;
-			} else {
-				sApps[i].port = -1;
-				sApps[i].pid = -1;
-			}
-			break;
-		}
-	}
-	sAppsLock.Unlock();
+	sSessionLock.Lock();
+	char control[64];
+	strlcpy(control, sSession.controlPort, sizeof(control));
+	sSessionLock.Unlock();
 
+	port_id port = control[0] != '\0' ? find_port(control) : -1;
 	if (port < 0)
-		port = find_port("picasso");
-	if (port < 0)
-		return false;
+		return B_NO_INIT;
 
-	BMessenger app;
-	if (pid > 0)
-		BMessenger::Private(app).SetTo(pid, port, B_PREFERRED_TOKEN);
-	else {
-		port_info info;
-		if (get_port_info(port, &info) == B_OK)
-			BMessenger::Private(app).SetTo(info.team, port, B_PREFERRED_TOKEN);
-		else
-			return false;
-	}
+	status_t err = request.SendTo(port, -1, &answer, 3000000LL, 3000000LL,
+		getpid());
+	if (err != B_OK)
+		return err;
+	return (status_t)answer.What();
+}
 
-	BMessage msg(what);
+
+static bool
+send_to_app_server(int32 what, bigtime_t /*timeout*/, int32 unlockTeam = -1)
+{
+	BPrivate::KMessage request(BPrivate::B_JANUS_SESSION_APP_SERVER);
+	request.AddInt32("what", what);
 	if (unlockTeam >= 0)
-		msg.AddInt32("team", unlockTeam);
-	BMessage reply;
-	if (app.SendMessage(&msg, &reply, timeout, timeout) != B_OK)
-		return false;
-	return reply.what == B_REPLY || reply.what == B_OK;
+		request.AddInt32("team", unlockTeam);
+	BPrivate::KMessage reply;
+	return relay_to_session(request, reply) == B_OK;
 }
 
 
@@ -597,114 +584,44 @@ static bool
 launch_unlock_app()
 {
 	sSessionLock.Lock();
-	char user[64];
-	char home[PATH_MAX];
 	uid_t uid = sSession.uid;
-	gid_t gid = sSession.gid;
 	bool greeter = sSession.greeter;
+	char user[64];
 	strlcpy(user, sSession.user, sizeof(user));
-	strlcpy(home, sSession.home, sizeof(home));
 	sSessionLock.Unlock();
 
 	if (greeter || uid == (uid_t)-1 || user[0] == '\0')
 		return false;
 
-	if (sUnlockAppPid > 0) {
-		int status = 0;
-		pid_t r = waitpid(sUnlockAppPid, &status, WNOHANG);
-		if (r == 0)
-			return true;
-		sUnlockAppPid = -1;
-	}
-
-	// Resolve groups in the parent: NSS may block in a forked child of a
-	// multithreaded process.
-	int count = 32;
-	gid_t* groups = (gid_t*)malloc(count * sizeof(gid_t));
-	if (groups == NULL)
+	BPrivate::KMessage request(BPrivate::B_JANUS_SESSION_UNLOCKER_START);
+	BPrivate::KMessage reply;
+	int32 pid = -1;
+	if (relay_to_session(request, reply) != B_OK
+			|| reply.FindInt32("pid", &pid) != B_OK || pid <= 0)
 		return false;
-	if (getgrouplist(user, gid, groups, &count) < 0) {
-		gid_t* resized = (gid_t*)realloc(groups, count * sizeof(gid_t));
-		if (resized != NULL) {
-			groups = resized;
-			if (getgrouplist(user, gid, groups, &count) < 0) {
-				groups[0] = gid;
-				count = 1;
-			}
-		} else {
-			groups[0] = gid;
-			count = 1;
-		}
-	}
 
-	const char* path = "/system/servers/vitruvian-login";
-	if (access(path, X_OK) != 0) {
-		path = "/system/apps/vitruvian-login";
-		if (access(path, X_OK) != 0) {
-			free(groups);
-			return false;
-		}
-	}
-
-	pid_t pid = fork();
-	if (pid < 0) {
-		free(groups);
-		return false;
-	}
-	if (pid == 0) {
-		setenv("HOME", home[0] != '\0' ? home : "/", 1);
-		setenv("USER", user, 1);
-		setenv("LOGNAME", user, 1);
-		if (setgroups(count, groups) != 0 || setgid(gid) != 0
-				|| setuid(uid) != 0)
-			_exit(127);
-		// A crashed locker leaves through the crash handler, not a Terminal.
-		char self[16];
-		snprintf(self, sizeof(self), "%d", (int)getpid());
-		setenv("VOS_SUPERVISED", self, 1);
-		execl(path, "vitruvian-login", "--unlock", NULL);
-		_exit(127);
-	}
-	free(groups);
-	sUnlockAppPid = pid;
-	printf("janus: unlock app pid=%d for %s\n", (int)pid, user);
+	sUnlockAppPid = (pid_t)pid;
 	return true;
 }
 
 
-// Stop the locker when the lock didn't take: SIGTERM, short grace, SIGKILL,
-// so a wedged process can't block janus.
+// Stop the locker when the lock didn't take.
 static void
 stop_unlock_app()
 {
-	sSessionLock.Lock();
-	pid_t pid = sUnlockAppPid;
 	sUnlockAppPid = -1;
-	sSessionLock.Unlock();
-
-	if (pid <= 0)
-		return;
-
-	kill(pid, SIGTERM);
-	for (int i = 0; i < 10; i++) {
-		int status = 0;
-		if (waitpid(pid, &status, WNOHANG) == pid)
-			return;
-		usleep(10000);
-	}
-	kill(pid, SIGKILL);
-	waitpid(pid, NULL, WNOHANG);
+	BPrivate::KMessage request(BPrivate::B_JANUS_SESSION_UNLOCKER_STOP);
+	BPrivate::KMessage reply;
+	relay_to_session(request, reply);
 }
 
 
 static void
 notify_session_lock_watchers()
 {
-	port_id watchers = find_port("vos-polkit-agent:session-lock");
-	if (watchers < 0)
-		return;
-
-	write_port(watchers, BPrivate::B_JANUS_SESSION_LOCKED, NULL, 0);
+	BPrivate::KMessage request(BPrivate::B_JANUS_SESSION_LOCK_NOTIFY);
+	BPrivate::KMessage reply;
+	relay_to_session(request, reply);
 }
 
 

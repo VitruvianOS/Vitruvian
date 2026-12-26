@@ -1,3 +1,4 @@
+add_subdirectory(glut)
 add_subdirectory(testharness)
 
 Application(testinput SOURCES testinput.cpp)

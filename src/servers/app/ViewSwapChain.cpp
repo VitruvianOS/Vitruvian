@@ -32,6 +32,7 @@
 
 #include <BufferAllocator.h>
 #include <PortFds.h>
+#include <NexusNamespace.h>
 
 #include "BitmapManager.h"
 #include "Desktop.h"
@@ -1080,6 +1081,7 @@ ViewSwapChain::Allocate(int32 width, int32 height, int32 count, bool resize)
 		if (generation->stateArea < 0)
 			status = generation->stateArea;
 		else {
+			_kern_area_set_visible(generation->stateArea, 1);
 			generation->state = (swap_chain_state*)address;
 			memset(generation->state, 0, sizeof(swap_chain_state));
 		}

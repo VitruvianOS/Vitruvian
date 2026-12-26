@@ -31,6 +31,7 @@
 #endif
 
 #include <BufferAllocator.h>
+#include <NexusNamespace.h>
 
 #include "ServerApp.h"
 #include "ServerMemoryAllocator.h"
@@ -277,6 +278,7 @@ ClientMemoryAllocator::_AllocateChunk(size_t size)
 			free(chunk);
 			return NULL;
 		}
+		_kern_area_set_visible(area, 1);
 
 		// add chunk to list
 

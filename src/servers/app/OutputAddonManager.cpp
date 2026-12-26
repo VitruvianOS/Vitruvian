@@ -14,6 +14,7 @@
 
 #include <AppMisc.h>
 #include <MessengerPrivate.h>
+#include <NexusNamespace.h>
 #include <system_info.h>
 
 #include <Autolock.h>
@@ -468,6 +469,7 @@ OutputAddonManager::_HandleAttach(BMessage* message)
 		_SendReply(message, status);
 		return;
 	}
+	_kern_area_set_visible(sub->area, 1);
 
 	sub->header = (output_addon_fb_header*)base;
 	memset(sub->header, 0, sizeof(output_addon_fb_header));

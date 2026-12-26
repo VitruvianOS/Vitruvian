@@ -15,6 +15,7 @@
 #include <syslog.h>
 
 #include <Autolock.h>
+#include <NexusNamespace.h>
 #include <stdint.h>
 
 // V's app_server has no upstream <kernel.h>. User-space addresses have the
@@ -39,6 +40,7 @@ DirectWindowInfo::DirectWindowInfo()
 	fBufferArea = create_area("direct area", (void**)&fBufferInfo,
 		B_ANY_ADDRESS, DIRECT_BUFFER_INFO_AREA_SIZE,
 		B_NO_LOCK, B_READ_AREA | B_WRITE_AREA | B_CLONEABLE_AREA);
+	_kern_area_set_visible(fBufferArea, 1);
 
 	memset(fBufferInfo, 0, DIRECT_BUFFER_INFO_AREA_SIZE);
 	fBufferInfo->buffer_state = B_DIRECT_STOP;

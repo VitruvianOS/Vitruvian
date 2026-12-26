@@ -16,6 +16,7 @@
 
 #include <AppMisc.h>
 #include <AutoDeleter.h>
+#include <NexusNamespace.h>
 
 #include <new>
 #include <stdio.h>
@@ -67,6 +68,7 @@ InputServerStream::InputServerStream(BMessenger& messenger)
 	fCursorArea = create_area("shared cursor", (void **)&fCursorBuffer, B_ANY_ADDRESS,
 		B_PAGE_SIZE, B_LAZY_LOCK, B_READ_AREA | B_WRITE_AREA | B_CLONEABLE_AREA);
 	if (fCursorArea >= B_OK) {
+		_kern_area_set_visible(fCursorArea, 1);
 		// The wake word lives at the end of the shared area.
 		fCursorEvent.SetTo(&fCursorBuffer->event);
 		if (shared_liveness_init(&fCursorBuffer->liveness) == B_OK)

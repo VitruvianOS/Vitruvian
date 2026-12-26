@@ -72,6 +72,130 @@ data_bytes_for(uint8 status)
 }
 
 
+// PipeWire's MIDI ports, hardware included, carry UMP (Universal MIDI Packets). The kit hands
+// MIDI 1.0 bytes to its users, so the two are converted here.
+
+// One packet to MIDI 1.0 bytes. Returns the number of bytes, at most 8.
+static size_t
+ump_to_midi(const uint32* ump, size_t words, uint8* midi)
+{
+	const uint8 status = (ump[0] >> 16) & 0xff;
+	size_t length = 0;
+
+	switch (ump[0] >> 28) {
+		case 0x1:	// system common and real time
+		case 0x2:	// MIDI 1.0 channel voice
+			midi[length++] = status;
+			if (data_bytes_for(status) >= 1)
+				midi[length++] = (ump[0] >> 8) & 0x7f;
+			if (data_bytes_for(status) >= 2)
+				midi[length++] = ump[0] & 0x7f;
+			break;
+
+		case 0x3:	// system exclusive, up to 6 bytes a packet
+		{
+			if (words < 2)
+				return 0;
+			const uint32 position = (ump[0] >> 20) & 0x0f;
+				// 0: complete, 1: start, 2: continue, 3: end
+			uint32 count = (ump[0] >> 16) & 0x0f;
+			if (count > 6)
+				count = 6;
+			const uint8 data[6] = {
+				(uint8)(ump[0] >> 8), (uint8)ump[0],
+				(uint8)(ump[1] >> 24), (uint8)(ump[1] >> 16),
+				(uint8)(ump[1] >> 8), (uint8)ump[1]
+			};
+			if (position <= 1)
+				midi[length++] = kStatusSystemExclusive;
+			for (uint32 i = 0; i < count; i++)
+				midi[length++] = data[i] & 0x7f;
+			if (position == 0 || position == 3)
+				midi[length++] = 0xf7;
+			break;
+		}
+
+		case 0x4:	// MIDI 2.0 channel voice, scaled down
+		{
+			if (words < 2)
+				return 0;
+			const uint8 kind = status & 0xf0;
+			if (kind < kStatusNoteOff || kind == 0xf0)
+				break;
+			midi[length++] = status;
+			if (kind == kStatusProgramChange) {
+				midi[length++] = (ump[1] >> 24) & 0x7f;
+			} else if (kind == kStatusChannelPressure) {
+				midi[length++] = ump[1] >> 25;
+			} else if (kind == kStatusPitchBend) {
+				midi[length++] = (ump[1] >> 18) & 0x7f;
+				midi[length++] = ump[1] >> 25;
+			} else {
+				midi[length++] = (ump[0] >> 8) & 0x7f;
+				midi[length++] = ump[1] >> 25;
+				// A MIDI 2.0 note on may have velocity 0; in MIDI 1.0 that
+				// would mean note off.
+				if (kind == kStatusNoteOn && midi[2] == 0)
+					midi[2] = 1;
+			}
+			break;
+		}
+	}
+	return length;
+}
+
+
+static size_t
+ump_packet_words(uint32 type)
+{
+	static const uint8 kWords[16] = { 1, 1, 1, 2, 2, 4, 1, 1, 2, 2, 2, 3, 3, 4, 4, 4 };
+	return kWords[type & 0x0f];
+}
+
+
+static bool
+add_ump(struct spa_pod_builder* b, uint32 offset, const uint32* ump, size_t words)
+{
+	return spa_pod_builder_control(b, offset, SPA_CONTROL_UMP) >= 0
+		&& spa_pod_builder_bytes(b, ump, words * sizeof(uint32)) >= 0;
+}
+
+
+// A piece of the system exclusive ring: framed F0 ... F7 messages, one of which
+// may have started in an earlier piece or go on in the next one.
+static void
+add_sysex_ump(struct spa_pod_builder* b, const uint8* data, size_t length)
+{
+	bool started = length > 0 && data[0] != kStatusSystemExclusive;
+	size_t i = 0;
+	while (i < length) {
+		if (!started && data[i] == kStatusSystemExclusive)
+			i++;
+
+		uint8 chunk[6] = {};
+		uint32 count = 0;
+		while (i < length && count < 6 && data[i] < 0x80)
+			chunk[count++] = data[i++];
+
+		bool ends = i < length && data[i] == 0xf7;
+		// Skips the terminator, or a stray status byte so that we move on.
+		if (i < length && data[i] >= 0x80)
+			i++;
+
+		const uint32 position = ends ? (started ? 3 : 0) : (started ? 2 : 1);
+		const uint32 ump[2] = {
+			(0x3u << 28) | (position << 20) | (count << 16)
+				| ((uint32)chunk[0] << 8) | chunk[1],
+			((uint32)chunk[2] << 24) | ((uint32)chunk[3] << 16)
+				| ((uint32)chunk[4] << 8) | chunk[5]
+		};
+		if (!add_ump(b, 0, ump, 2))
+			return;
+		started = !ends;
+	}
+}
+
+
 // #pragma mark - BMediaConnection
 
 
@@ -540,7 +664,7 @@ BMidiInput::HandleBuffer(void* buffer, size_t size, const BMediaFormat&)
 
 	struct spa_pod_control* control;
 	SPA_POD_SEQUENCE_FOREACH(seq, control) {
-		if (control->type != SPA_CONTROL_Midi)
+		if (control->type != SPA_CONTROL_Midi && control->type != SPA_CONTROL_UMP)
 			continue;
 
 		struct spa_pod_bytes* bytes = (struct spa_pod_bytes*)&control->value;
@@ -558,8 +682,24 @@ BMidiInput::HandleBuffer(void* buffer, size_t size, const BMediaFormat&)
 			time = system_time();
 		}
 
-		for (size_t i = 0; i < dataSize; i++)
-			_ProcessByte(data[i], time);
+		if (control->type == SPA_CONTROL_Midi) {
+			for (size_t i = 0; i < dataSize; i++)
+				_ProcessByte(data[i], time);
+			continue;
+		}
+
+		const uint32* ump = (const uint32*)data;
+		const size_t words = dataSize / sizeof(uint32);
+		for (size_t word = 0; word < words;) {
+			const size_t packet = ump_packet_words(ump[word] >> 28);
+			if (word + packet > words)
+				break;
+			uint8 midi[8];
+			const size_t length = ump_to_midi(ump + word, packet, midi);
+			for (size_t i = 0; i < length; i++)
+				_ProcessByte(midi[i], time);
+			word += packet;
+		}
 	}
 }
 
@@ -574,6 +714,7 @@ BMidiInput::_ProcessByte(uint8 byte, bigtime_t time)
 				SystemExclusive((void*)fSysExBuffer->Buffer(),
 					fSysExBuffer->BufferLength(), time);
 				fSysExBuffer->SetSize(0);
+				fSysExBuffer->Seek(0, SEEK_SET);
 			}
 			return;
 		}
@@ -587,8 +728,10 @@ BMidiInput::_ProcessByte(uint8 byte, bigtime_t time)
 			return;
 		}
 		fInSystemExclusive = false;
-		if (fSysExBuffer != NULL)
+		if (fSysExBuffer != NULL) {
 			fSysExBuffer->SetSize(0);
+			fSysExBuffer->Seek(0, SEEK_SET);
+		}
 	}
 
 	if (byte >= kStatusSystemRealMin) {
@@ -597,8 +740,10 @@ BMidiInput::_ProcessByte(uint8 byte, bigtime_t time)
 	}
 	if (byte == kStatusSystemExclusive) {
 		fInSystemExclusive = true;
-		if (fSysExBuffer != NULL)
+		if (fSysExBuffer != NULL) {
 			fSysExBuffer->SetSize(0);
+			fSysExBuffer->Seek(0, SEEK_SET);
+		}
 		return;
 	}
 	if (byte & 0x80) {
@@ -1045,7 +1190,7 @@ BMidiOutput::FillBuffer(void* buffer, size_t maxSize)
 	}
 
 	struct spa_pod_builder b;
-	uint8 builderData[2048];
+	uint8 builderData[4096];
 	spa_pod_builder_init(&b, builderData, sizeof(builderData));
 
 	struct spa_pod_frame f;
@@ -1054,7 +1199,7 @@ BMidiOutput::FillBuffer(void* buffer, size_t maxSize)
 	size_t written = 0;
 
 	queued_event event;
-	while (written < (maxSize - 128) && _PopEvent(&event)) {
+	while (written < 2048 && written < (maxSize - 128) && _PopEvent(&event)) {
 		if (event.length == 0 || event.length > 3)
 			continue;
 
@@ -1064,20 +1209,22 @@ BMidiOutput::FillBuffer(void* buffer, size_t maxSize)
 			offset = (uint32)(timeDiff * sampleRate / 1000000LL);
 		}
 
-		if (spa_pod_builder_control(&b, offset, SPA_CONTROL_Midi) < 0)
-			continue;
-		if (spa_pod_builder_bytes(&b, event.data, event.length) < 0)
+		const uint32 type = event.data[0] < kStatusSystemExclusive ? 0x2 : 0x1;
+		const uint32 ump = (type << 28) | ((uint32)event.data[0] << 16)
+			| (event.length > 1 ? (uint32)event.data[1] << 8 : 0)
+			| (event.length > 2 ? (uint32)event.data[2] : 0);
+		if (!add_ump(&b, offset, &ump, 1))
 			continue;
 		written = b.state.offset;
 	}
 
-	uint8 sysExChunk[256];
-	size_t sysExLength = _PopSysEx(sysExChunk, sizeof(sysExChunk));
-	if (sysExLength > 0 && written < (maxSize - 128)) {
-		if (spa_pod_builder_control(&b, 0, SPA_CONTROL_Midi) >= 0
-				&& spa_pod_builder_bytes(&b, sysExChunk, sysExLength) >= 0) {
-			written = b.state.offset;
-		}
+	// 192 bytes make at most 33 packets, under 1 KB. Without room for that, the
+	// bytes stay queued for the next cycle.
+	if (written + 1024 < maxSize) {
+		uint8 sysExChunk[192];
+		size_t sysExLength = _PopSysEx(sysExChunk, sizeof(sysExChunk));
+		if (sysExLength > 0)
+			add_sysex_ump(&b, sysExChunk, sysExLength);
 	}
 
 	spa_pod_builder_pop(&b, &f);

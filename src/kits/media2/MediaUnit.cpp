@@ -410,7 +410,7 @@ BMediaUnit::_CreatePortFor(BMediaConnection* connection)
 	if (connection->AcceptedTypes() & B_MEDIA_TYPE_BIT(B_MEDIA_RAW_AUDIO))
 		formatDSP = "32 bit float mono audio";
 	else if (connection->AcceptedTypes() & B_MEDIA_TYPE_BIT(B_MEDIA_MIDI))
-		formatDSP = "8 bit raw midi";
+		formatDSP = "32 bit raw UMP";
 
 	// Video ports pass raw buffers through; a DSP format would force
 	// audio conversion on them.

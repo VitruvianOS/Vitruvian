@@ -234,9 +234,8 @@ struct ModesetGuard {
 }
 
 
-// Whether the card's driver is NVIDIA's.
 static bool
-dpms_is_nvidia_drm(int fd)
+is_nvidia_drm(int fd)
 {
 	drmVersionPtr version = drmGetVersion(fd);
 	const bool nvidia = version != NULL && version->name != NULL
@@ -331,12 +330,7 @@ dpms_set_crtc_active(int fd, uint32_t crtc, uint32_t activeProp, bool active,
 static bool
 overlay_planes_usable(int fd)
 {
-	drmVersionPtr version = drmGetVersion(fd);
-	const bool nvidia = version != NULL && version->name != NULL
-		&& strcmp(version->name, "nvidia-drm") == 0;
-	if (version != NULL)
-		drmFreeVersion(version);
-	return !nvidia;
+	return !is_nvidia_drm(fd);
 }
 
 
@@ -437,6 +431,7 @@ DrmHWInterface::DrmHWInterface()
 	fTemperature(6500.0f),
 	fTemperatureSupported(true),
 	fAtomicSupported(false),
+	fNvidiaDrm(false),
 	fPrimaryPlaneId(0),
 	fCursorPlaneId(0),
 	fCursorUsesAtomic(false),
@@ -3494,16 +3489,18 @@ DrmHWInterface::_EventThreadMain()
 				fWakeQueued = false;
 			fDirtyMutex.Unlock();
 
-			// Wanted a frame for seconds and none reached the screen.
+			// Wanted a frame for seconds and none reached the screen. With
+			// the screens off none is issued.
+			const bool waiting = dirty && fDpmsState == B_DPMS_ON;
 			static bigtime_t sDirtySince = 0;
 			static bigtime_t sSeenDone = 0;
 			static bigtime_t sStallReport = 0;
 			const bigtime_t at = system_time();
 			const bigtime_t done = fLastFlipDone.load();
-			if (!dirty || done != sSeenDone)
-				sDirtySince = dirty ? at : 0;
+			if (!waiting || done != sSeenDone)
+				sDirtySince = waiting ? at : 0;
 			sSeenDone = done;
-			if (dirty && sDirtySince != 0 && at - sDirtySince > 2000000
+			if (waiting && sDirtySince != 0 && at - sDirtySince > 2000000
 					&& at - sStallReport > 5000000) {
 				sStallReport = at;
 				fprintf(stderr, "[drm] no frame completed for %lld ms while "
@@ -5079,7 +5076,7 @@ DrmHWInterface::SetDPMSMode(uint32 state)
 	// So stop the flips and let the one in flight finish first.
 	const uint32 previous = fDpmsState.load();
 	const bool leavingOn = previous == B_DPMS_ON && state != B_DPMS_ON;
-	std::vector<uint32> savedOutputs;
+	std::vector<std::pair<uint32, uint32> > savedOutputs;
 	if (leavingOn)
 		_QuiesceForDPMS(state, &savedOutputs);
 
@@ -5094,7 +5091,8 @@ DrmHWInterface::SetDPMSMode(uint32 state)
 // Leaving B_DPMS_ON: no new flip from here on, and none left in flight.
 // Called without fModesetMutex and without the exclusive lock.
 void
-DrmHWInterface::_QuiesceForDPMS(uint32 state, std::vector<uint32>* savedOutputs)
+DrmHWInterface::_QuiesceForDPMS(uint32 state,
+	std::vector<std::pair<uint32, uint32> >* savedOutputs)
 {
 	// The event thread checks this under fFlipMutex before it issues a flip.
 	fDpmsState = state;
@@ -5103,7 +5101,8 @@ DrmHWInterface::_QuiesceForDPMS(uint32 state, std::vector<uint32>* savedOutputs)
 	// holds it until a completion that never comes. _SetOutputDPMS() also
 	// writes this field without it.
 	for (size_t i = 0; i < fOutputs.size(); i++) {
-		savedOutputs->push_back(fOutputs[i]->dpms);
+		savedOutputs->push_back(std::make_pair(fOutputs[i]->rawConnector,
+			fOutputs[i]->dpms));
 		fOutputs[i]->dpms = state;
 	}
 
@@ -5134,10 +5133,17 @@ DrmHWInterface::_QuiesceForDPMS(uint32 state, std::vector<uint32>* savedOutputs)
 // must go on.
 void
 DrmHWInterface::_RestoreAfterDPMSFailure(uint32 previous,
-	const std::vector<uint32>& savedOutputs)
+	const std::vector<std::pair<uint32, uint32> >& savedOutputs)
 {
-	for (size_t i = 0; i < fOutputs.size() && i < savedOutputs.size(); i++)
-		fOutputs[i]->dpms = savedOutputs[i];
+	// Matched by connector: a hotplug may have changed the list meanwhile.
+	for (size_t i = 0; i < fOutputs.size(); i++) {
+		for (size_t j = 0; j < savedOutputs.size(); j++) {
+			if (savedOutputs[j].first == fOutputs[i]->rawConnector) {
+				fOutputs[i]->dpms = savedOutputs[j].second;
+				break;
+			}
+		}
+	}
 	fDpmsState = previous;
 	_RepaintAfterDPMS();
 }
@@ -5165,7 +5171,7 @@ DrmHWInterface::_WriteDPMS(uint32 state)
 	// dark head never sends. Only on nvidia-drm, whose legacy DPMS property
 	// is the blocking commit; other drivers keep the connector property below.
 	// Whatever does not work falls back to the connector property too.
-	if (fAtomicSupported && fCrtcProps.active != 0 && dpms_is_nvidia_drm(fFd)
+	if (fAtomicSupported && fCrtcProps.active != 0 && fNvidiaDrm
 			&& _SetDPMSAtomic(state))
 		return B_OK;
 
@@ -5224,8 +5230,10 @@ DrmHWInterface::_SetDPMSAtomic(uint32 state)
 			on ? "on" : "off", strerror(errno));
 		return false;
 	}
-	fprintf(stderr, "[drm] dpms %s: crtc %u %lld us\n", on ? "on" : "off",
-		dev->crtc, (long long)took);
+	if (miss_enabled()) {
+		fprintf(stderr, "[drm] dpms %s: crtc %u %lld us\n",
+			on ? "on" : "off", dev->crtc, (long long)took);
+	}
 
 	for (size_t i = 0; i < fOutputs.size(); i++) {
 		Output* output = fOutputs[i];
@@ -5238,8 +5246,10 @@ DrmHWInterface::_SetDPMSAtomic(uint32 state)
 			done = true;
 		} else if (dpms_set_crtc_active(output->fd, crtc, activeProp, on,
 				&took)) {
-			fprintf(stderr, "[drm] dpms %s: crtc %u %lld us\n",
-				on ? "on" : "off", crtc, (long long)took);
+			if (miss_enabled()) {
+				fprintf(stderr, "[drm] dpms %s: crtc %u %lld us\n",
+					on ? "on" : "off", crtc, (long long)took);
+			}
 			done = true;
 		}
 		if (done) {
@@ -6907,6 +6917,7 @@ void
 DrmHWInterface::_ProbeAtomic()
 {
 	fAtomicSupported = false;
+	fNvidiaDrm = is_nvidia_drm(fFd);
 #ifdef HAVE_DRM_ATOMIC
 	drmSetClientCap(fFd, DRM_CLIENT_CAP_UNIVERSAL_PLANES, 1);
 	fAtomicSupported = (drmSetClientCap(fFd, DRM_CLIENT_CAP_ATOMIC, 1) == 0);

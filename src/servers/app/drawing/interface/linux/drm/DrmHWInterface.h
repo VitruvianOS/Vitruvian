@@ -581,9 +581,11 @@ private:
 			status_t			_WriteDPMS(uint32 state);
 			bool				_SetDPMSAtomic(uint32 state);
 			void				_QuiesceForDPMS(uint32 state,
-									std::vector<uint32>* savedOutputs);
+									std::vector<std::pair<uint32, uint32> >*
+									savedOutputs);
 			void				_RestoreAfterDPMSFailure(uint32 previous,
-									const std::vector<uint32>& savedOutputs);
+									const std::vector<std::pair<uint32,
+										uint32> >& savedOutputs);
 			void				_HandleHotplug();
 			bool				_RescanConnectors();
 			bool				_CheckResume();
@@ -903,6 +905,7 @@ private:
 			bool				fTemperatureSupported;
 
 			bool				fAtomicSupported;
+			bool				fNvidiaDrm;
 			uint32_t			fPrimaryPlaneId;
 			uint32_t			fCursorPlaneId;
 			// Which API armed the cursor plane; set once by _ProbeCursor().

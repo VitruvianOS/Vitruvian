@@ -108,7 +108,8 @@ BMidiEndpoint::IsPersistent() const
 bool
 BMidiEndpoint::IsValid() const
 {
-	return fIsAlive && fUnit != NULL;
+	// Remote endpoints have no unit of their own.
+	return fIsAlive && (fUnit != NULL || !fIsLocal);
 }
 
 
@@ -162,6 +163,13 @@ BMidiEndpoint::Register()
 {
 	if (fUnit == NULL)
 		return B_NO_INIT;
+	// The unit's ports exist in the graph only once it has started. Without this
+	// other programs and patch bays cannot see a registered endpoint.
+	if (!fUnit->IsStarted()) {
+		status_t status = fUnit->Start();
+		if (status != B_OK)
+			return status;
+	}
 	fIsRegistered = true;
 	BMidiRoster::Register(this);
 	return B_OK;

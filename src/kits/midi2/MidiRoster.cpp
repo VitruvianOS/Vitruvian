@@ -7,14 +7,19 @@
 #include <midi2/MidiConsumer.h>
 #include <midi2/MidiProducer.h>
 
+#include <map>
 #include <new>
 #include <string.h>
+#include <vector>
 
 #include <Autolock.h>
 #include <List.h>
 #include <Locker.h>
+#include <ObjectList.h>
 
 #include <media2/MediaGraph.h>
+
+#include "MidiForeign.h"
 
 
 static BMidiRoster* sRoster = NULL;
@@ -22,6 +27,25 @@ static BLocker sRosterLock("midi2 roster");
 static BList sLocalEndpoints;
 static BMessenger sGraphWatcher;
 static bool sWatchingGraph = false;
+static int32 sNextId = 1;
+// Never erased: applications may hold an endpoint after its port is gone.
+static std::map<const BMidiEndpoint*, BMediaGraph::ForeignPort> sForeignPorts;
+
+
+const BMediaGraph::ForeignPort*
+midi2_foreign_port(const BMidiEndpoint* endpoint)
+{
+	BAutolock lock(sRosterLock);
+	auto found = sForeignPorts.find(endpoint);
+	return found != sForeignPorts.end() ? &found->second : NULL;
+}
+
+
+static bool
+same_port(const BMediaGraph::ForeignPort& a, const BMediaGraph::ForeignPort& b)
+{
+	return a.id == b.id && a.nodeId == b.nodeId && a.name == b.name;
+}
 
 
 static void
@@ -67,9 +91,67 @@ BMidiRoster::~BMidiRoster()
 void
 BMidiRoster::_RefreshFromGraph()
 {
-	// Remote MIDI endpoints: wrap foreign graph nodes that expose MIDI ports.
-	// Local endpoints live in sLocalEndpoints and need no graph scan.
+	// Remote endpoints: one for every port of the graph's MIDI nodes, which is
+	// where hardware is. Local endpoints are already in sLocalEndpoints.
 	fGraphDirty = false;
+
+	std::vector<BMediaGraph::ForeignPort> found;
+	BObjectList<BMediaGraph::MidiNode, true> nodes;
+	if (MediaGraph()->GetMidiNodes(&nodes) != B_OK)
+		return;
+	for (int32 i = 0; i < nodes.CountItems(); i++) {
+		BMediaGraph::MidiNode* node = nodes.ItemAt(i);
+		// The Bluetooth MIDI server is not a device.
+		if (node->name.StartsWith("bluez_midi.server"))
+			continue;
+		BObjectList<BMediaGraph::ForeignPort, true> ports;
+		if (MediaGraph()->GetMidiPorts(node->id, &ports) != B_OK)
+			continue;
+		for (int32 j = 0; j < ports.CountItems(); j++)
+			found.push_back(*ports.ItemAt(j));
+	}
+
+	BAutolock lock(sRosterLock);
+
+	std::vector<bool> known(found.size(), false);
+	for (int32 i = sLocalEndpoints.CountItems() - 1; i >= 0; i--) {
+		BMidiEndpoint* endp = (BMidiEndpoint*)sLocalEndpoints.ItemAt(i);
+		auto remote = sForeignPorts.find(endp);
+		if (remote == sForeignPorts.end())
+			continue;
+		bool present = false;
+		for (size_t j = 0; j < found.size(); j++) {
+			if (same_port(remote->second, found[j])) {
+				known[j] = present = true;
+				break;
+			}
+		}
+		if (!present) {
+			endp->fIsAlive = false;
+			sLocalEndpoints.RemoveItem(i);
+		}
+	}
+
+	for (size_t j = 0; j < found.size(); j++) {
+		if (known[j])
+			continue;
+		BString name(found[j].name);
+		name.RemoveLast(" (capture)");
+		name.RemoveLast(" (playback)");
+
+		BMidiEndpoint* endp;
+		if (found[j].direction == "out")
+			endp = new(std::nothrow) BMidiProducer(name.String());
+		else
+			endp = new(std::nothrow) BMidiConsumer(name.String());
+		if (endp == NULL)
+			continue;
+		endp->fIsLocal = false;
+		endp->fIsRegistered = true;
+		endp->fId = sNextId++;
+		sForeignPorts[endp] = found[j];
+		sLocalEndpoints.AddItem(endp);
+	}
 }
 
 
@@ -110,6 +192,11 @@ BMidiRoster::Register(BMidiEndpoint* endp)
 {
 	if (endp == NULL)
 		return B_BAD_VALUE;
+	{
+		BAutolock lock(sRosterLock);
+		if (endp->fId == 0)
+			endp->fId = sNextId++;
+	}
 	_add_local(endp);
 	return B_OK;
 }
@@ -125,23 +212,38 @@ BMidiRoster::Unregister(BMidiEndpoint* endp)
 }
 
 
+// The registered endpoint with the smallest ID above after. Call with the
+// roster locked.
+static BMidiEndpoint*
+next_endpoint(int32 after, bool producers, bool consumers)
+{
+	BMidiEndpoint* next = NULL;
+	for (int32 i = 0; i < sLocalEndpoints.CountItems(); i++) {
+		BMidiEndpoint* endp = (BMidiEndpoint*)sLocalEndpoints.ItemAt(i);
+		if (endp == NULL || endp->ID() <= after)
+			continue;
+		if (endp->IsProducer() ? !producers : !consumers)
+			continue;
+		if (next == NULL || endp->ID() < next->ID())
+			next = endp;
+	}
+	return next;
+}
+
+
 BMidiEndpoint*
 BMidiRoster::NextEndpoint(int32* id)
 {
 	if (id == NULL)
 		return NULL;
+	if (*id <= 0)
+		MidiRoster()->_RefreshFromGraph();
 
 	BAutolock lock(sRosterLock);
-	int32 count = sLocalEndpoints.CountItems();
-	if (*id < 0)
-		*id = 0;
-	if (*id >= count)
-		return NULL;
-
-	BMidiEndpoint* endp = (BMidiEndpoint*)sLocalEndpoints.ItemAt(*id);
+	BMidiEndpoint* endp = next_endpoint(*id, true, true);
 	if (endp == NULL)
 		return NULL;
-	*id = *id + 1;
+	*id = endp->ID();
 	// NextEndpoint/FindEndpoint increment Acquire() on every return.
 	endp->Acquire();
 	return endp;
@@ -153,20 +255,16 @@ BMidiRoster::NextProducer(int32* id)
 {
 	if (id == NULL)
 		return NULL;
+	if (*id <= 0)
+		MidiRoster()->_RefreshFromGraph();
 
 	BAutolock lock(sRosterLock);
-	int32 count = sLocalEndpoints.CountItems();
-	if (*id < 0)
-		*id = 0;
-	while (*id < count) {
-		BMidiEndpoint* endp = (BMidiEndpoint*)sLocalEndpoints.ItemAt(*id);
-		*id = *id + 1;
-		if (endp != NULL && endp->IsProducer() && endp->IsLocal()) {
-			endp->Acquire();
-			return dynamic_cast<BMidiProducer*>(endp);
-		}
-	}
-	return NULL;
+	BMidiEndpoint* endp = next_endpoint(*id, true, false);
+	if (endp == NULL)
+		return NULL;
+	*id = endp->ID();
+	endp->Acquire();
+	return dynamic_cast<BMidiProducer*>(endp);
 }
 
 
@@ -175,26 +273,24 @@ BMidiRoster::NextConsumer(int32* id)
 {
 	if (id == NULL)
 		return NULL;
+	if (*id <= 0)
+		MidiRoster()->_RefreshFromGraph();
 
 	BAutolock lock(sRosterLock);
-	int32 count = sLocalEndpoints.CountItems();
-	if (*id < 0)
-		*id = 0;
-	while (*id < count) {
-		BMidiEndpoint* endp = (BMidiEndpoint*)sLocalEndpoints.ItemAt(*id);
-		*id = *id + 1;
-		if (endp != NULL && endp->IsConsumer() && endp->IsLocal()) {
-			endp->Acquire();
-			return dynamic_cast<BMidiConsumer*>(endp);
-		}
-	}
-	return NULL;
+	BMidiEndpoint* endp = next_endpoint(*id, false, true);
+	if (endp == NULL)
+		return NULL;
+	*id = endp->ID();
+	endp->Acquire();
+	return dynamic_cast<BMidiConsumer*>(endp);
 }
 
 
 BMidiEndpoint*
 BMidiRoster::FindEndpoint(int32 id, bool localOnly)
 {
+	MidiRoster()->_RefreshFromGraph();
+
 	BAutolock lock(sRosterLock);
 	for (int32 i = 0; i < sLocalEndpoints.CountItems(); i++) {
 		BMidiEndpoint* endp = (BMidiEndpoint*)sLocalEndpoints.ItemAt(i);

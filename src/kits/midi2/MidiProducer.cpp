@@ -18,6 +18,7 @@
 #include <media2/MediaUnit.h>
 #include <media2/MidiUnit.h>
 
+#include "MidiForeign.h"
 #include "MidiSchedule.h"
 
 
@@ -58,14 +59,26 @@ BMidiProducer::Connect(BMidiConsumer *cons)
 	if (cons->Unit() != NULL && !cons->Unit()->IsStarted())
 		cons->Unit()->Start();
 
-	// Real PipeWire link through the graph (W7/W8).
-	status_t status = B_OK;
-	BMidiOutput* output = fOutput;
-	if (output != NULL && cons->Input() != NULL)
-		status = MediaGraph()->Connect(output, cons->Input());
-	else if (output != NULL) {
-		// Remote consumer: connect via foreign ports.
-		status = B_BAD_VALUE;
+	// Real PipeWire link through the graph (W7/W8). Either end may be a port of
+	// another program or of hardware, which has no connection object here.
+	const BMediaGraph::ForeignPort* from = midi2_foreign_port(this);
+	const BMediaGraph::ForeignPort* to = midi2_foreign_port(cons);
+
+	status_t status = B_BAD_VALUE;
+	// A unit that has just started gets its ports a moment later.
+	const bigtime_t deadline = system_time() + 2000000;
+	while (true) {
+		if (from != NULL && to != NULL)
+			status = MediaGraph()->Connect(from, to);
+		else if (from != NULL && cons->Input() != NULL)
+			status = MediaGraph()->Connect(from, cons->Input());
+		else if (to != NULL && fOutput != NULL)
+			status = MediaGraph()->Connect(fOutput, to);
+		else if (fOutput != NULL && cons->Input() != NULL)
+			status = MediaGraph()->Connect(fOutput, cons->Input());
+		if (status != B_ERROR || system_time() > deadline)
+			break;
+		snooze(50000);
 	}
 
 	if (status != B_OK)
@@ -92,9 +105,16 @@ BMidiProducer::Disconnect(BMidiConsumer *cons)
 			return B_OK;
 	}
 
-	BMidiOutput* output = fOutput;
-	if (output != NULL && cons->Input() != NULL)
-		MediaGraph()->Disconnect(output, cons->Input());
+	const BMediaGraph::ForeignPort* from = midi2_foreign_port(this);
+	const BMediaGraph::ForeignPort* to = midi2_foreign_port(cons);
+	if (from != NULL && to != NULL)
+		MediaGraph()->Disconnect(from, to);
+	else if (from != NULL && cons->Input() != NULL)
+		MediaGraph()->Disconnect(from, cons->Input());
+	else if (to != NULL && fOutput != NULL)
+		MediaGraph()->Disconnect(fOutput, to);
+	else if (fOutput != NULL && cons->Input() != NULL)
+		MediaGraph()->Disconnect(fOutput, cons->Input());
 
 	{
 		BAutolock lock(fLocker);

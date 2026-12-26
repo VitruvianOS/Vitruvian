@@ -13,6 +13,11 @@
 
 #include <Alert.h>
 #include <Beep.h>
+#include <Bitmap.h>
+#include <MessagePrivate.h>
+#include <NodeInfo.h>
+#include <OS.h>
+#include <Path.h>
 #include <Notification.h>
 #include <Notifications.h>
 #include <PropertyInfo.h>
@@ -23,6 +28,48 @@
 
 
 static const uint32 kMsgSyncSettings = 'a11y';
+
+
+// Replace the sender identity claimed inside the message with the one of
+// the team that really sent it.
+static void
+stamp_sender(BMessage* message)
+{
+	team_id team = BMessage::Private(message).SenderTeam();
+
+	// The D-Bus bridge sends from this team for its clients.
+	if (team == be_app->Team())
+		return;
+
+	message->RemoveName("_signature");
+	message->RemoveName("_appname");
+
+	app_info info;
+	if (team >= 0 && be_roster->GetRunningAppInfo(team, &info) == B_OK) {
+		message->AddString("_signature", info.signature);
+		BPath path(&info.ref);
+		if (path.InitCheck() == B_OK)
+			message->AddString("_appname", path.Leaf());
+
+		if (!message->HasMessage("_icon")) {
+			BBitmap bitmap(BRect(0, 0, B_LARGE_ICON - 1, B_LARGE_ICON - 1),
+				0, B_RGBA32);
+			BMessage archive;
+			if (BNodeInfo::GetTrackerIcon(&info.ref, &bitmap, B_LARGE_ICON)
+					== B_OK && bitmap.Archive(&archive) == B_OK)
+				message->AddMessage("_icon", &archive);
+		}
+		return;
+	}
+
+	// Not a registered app: identify by executable name, no signature.
+	team_info teamInfo;
+	if (team >= 0 && get_team_info(team, &teamInfo) == B_OK) {
+		BPath path(teamInfo.args);
+		message->AddString("_appname",
+			path.InitCheck() == B_OK ? path.Leaf() : teamInfo.args);
+	}
+}
 
 
 const char* kSoundNames[] = {
@@ -99,6 +146,8 @@ NotificationServer::MessageReceived(BMessage* message)
 			// Skip this message if we don't have the window
 			if (!fWindow)
 				return;
+
+			stamp_sender(message);
 
 			// Emit a sound unless accessibility visual alerts replace it.
 			// Progress notifications only emit a sound if the visible percentage changed

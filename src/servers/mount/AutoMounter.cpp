@@ -23,6 +23,7 @@
 #include <string.h>
 #include <unistd.h>
 
+#include <NexusNamespace.h>
 #include <syscalls.h>
 #include <driver_settings.h>
 
@@ -45,6 +46,8 @@
 #include <LaunchRoster.h>
 #include <Locale.h>
 #include <Message.h>
+#include <Messenger.h>
+#include <MessengerPrivate.h>
 #include <Node.h>
 #include <NodeMonitor.h>
 #include <Notification.h>
@@ -459,6 +462,10 @@ AutoMounter::AutoMounter()
 	fEjectWhenUnmounting(true)
 {
 	set_thread_priority(Thread(), B_LOW_PRIORITY);
+
+	// Reachable from every session namespace.
+	BMessenger self(this);
+	_kern_port_set_visible(BMessenger::Private(self).Port(), 1);
 
 	if (!BootedInSafeMode()) {
 		_ReadSettings();

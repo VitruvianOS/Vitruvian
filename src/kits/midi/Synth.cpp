@@ -162,10 +162,8 @@ BSynth::SetSamplingRate(int32 sample_rate)
 {
 	if (fSynth == NULL || sample_rate <= 0)
 		return B_BAD_VALUE;
-	// Rate is fixed at engine build; a change rebuilds via SynthReset.
-	fSynth->Stop();
-	// BSoundFontSynth rebuilds on Start with the graph rate. Record the
-	// request; the graph clock wins if they disagree.
+	// The synth runs at the graph's rate, so there is nothing to change. Do
+	// not stop it here: nothing would start it again, and it would be silent.
 	return B_OK;
 }
 

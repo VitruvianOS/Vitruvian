@@ -49,13 +49,8 @@ typedef pid_t thread_id;
 typedef int32 vref_id;
 typedef uint64 vref_key;
 
-#if defined(__cplusplus) && __cplusplus >= 201103L
+#ifdef __cplusplus
   #define TYPE_ASSERT(expr, msg) static_assert((expr), msg)
-#elif defined(__cplusplus)
-  #define TYPE_ASSERT_JOIN_(a, b) TYPE_ASSERT_JOIN2_(a, b)
-  #define TYPE_ASSERT_JOIN2_(a, b) a##b
-  #define TYPE_ASSERT(expr, msg) \
-	typedef char TYPE_ASSERT_JOIN_(type_assert_, __LINE__)[(expr) ? 1 : -1]
 #else
   #define TYPE_ASSERT(expr, msg) _Static_assert((expr), msg)
 #endif

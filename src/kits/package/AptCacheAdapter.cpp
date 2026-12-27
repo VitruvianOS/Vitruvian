@@ -5,8 +5,10 @@
 
 #include "AptCacheAdapter.h"
 
+#include <Autolock.h>
 #include <Directory.h>
 #include <Entry.h>
+#include <Locker.h>
 
 #include <errno.h>
 #include <fcntl.h>
@@ -30,6 +32,9 @@
 #include <apt-pkg/pkgsystem.h>
 #include <apt-pkg/policy.h>
 
+
+// libapt keeps process-global state: one cache user at a time per team.
+static BLocker sAptLock("apt cache");
 
 static const char* kDpkg = "/usr/bin/dpkg";
 static const char* kAptGet = "/usr/bin/apt-get";
@@ -110,6 +115,7 @@ AptCacheAdapter::AptCacheAdapter()
 
 AptCacheAdapter::~AptCacheAdapter()
 {
+	BAutolock lock(sAptLock);
 	delete fCache;
 }
 
@@ -126,6 +132,7 @@ AptCacheAdapter::_EnsureCacheOpen()
 void
 AptCacheAdapter::InvalidateCache()
 {
+	BAutolock lock(sAptLock);
 	delete fCache;
 	fCache = NULL;
 }
@@ -286,6 +293,7 @@ resolve_channel(pkgCache::VerIterator ver)
 status_t
 AptCacheAdapter::GetPackageList(BObjectList<apt_raw_package, true>* packages)
 {
+	BAutolock lock(sAptLock);
 	if (packages == NULL)
 		return B_BAD_VALUE;
 	if (!_EnsureCacheOpen())
@@ -363,6 +371,7 @@ AptCacheAdapter::GetPackageList(BObjectList<apt_raw_package, true>* packages)
 status_t
 AptCacheAdapter::GetPackageDetails(const char* name, apt_raw_package* out)
 {
+	BAutolock lock(sAptLock);
 	if (name == NULL || out == NULL)
 		return B_BAD_VALUE;
 	if (!_EnsureCacheOpen())
@@ -502,6 +511,7 @@ AptCacheAdapter::GetChangelog(const char* name, BString* out)
 bool
 AptCacheAdapter::_ReadLocalChangelog(const char* name, BString* out)
 {
+	BAutolock lock(sAptLock);
 	// No arch just means that filename candidate is skipped, not a failure.
 	BString arch;
 	if (_EnsureCacheOpen()) {

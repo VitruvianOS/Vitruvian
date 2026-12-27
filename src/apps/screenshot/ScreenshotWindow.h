@@ -25,6 +25,7 @@ class BBitmap;
 class BCheckBox;
 class BFilePanel;
 class BMenu;
+class BMenuField;
 class BPath;
 class BTextControl;
 class BTextView;
@@ -46,6 +47,8 @@ private:
 								bool ignoreDelay = false,
 								bool selectArea = false);
 			void			_UpdatePreviewPanel();
+			BBitmap*		_MakeScreenshot() const;
+			BMenu*			_BuildMonitorMenu();
 			void			_DisallowChar(BTextView* textView);
 			void			_SetupOutputPathMenu(const BMessage& settings);
 			void			_AddItemToPathMenu(const char* path,
@@ -73,6 +76,7 @@ private:
 			BTextControl*	fNameControl;
 			BMenu*			fTranslatorMenu;
 			BMenu*			fOutputPathMenu;
+			BMenuField*		fMonitorField;
 			BBitmap*		fScreenshot;
 			BFilePanel*		fOutputPathPanel;
 			BMenuItem*		fLastSelectedPath;
@@ -87,6 +91,8 @@ private:
 			BString			fExtension;
 			int32			fImageFileType;
 			BRect			fSelectedArea;
+			int32			fMonitor;
+				// the screen a whole screen shot shows, -1 for all
 };
 
 

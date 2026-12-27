@@ -19,7 +19,7 @@ janus.service
 registrar.service
 app_server.service
 input_server.service
-mount_server.service
+janus_mount.service
 notification_server.service
 deskbar.service
 tracker.service

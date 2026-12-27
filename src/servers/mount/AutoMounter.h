@@ -43,22 +43,14 @@ private:
 									bool askFlags = false);
 			void				_MountVolume(const BMessage* message);
 			void				_MountPartition(BPartition* partition,
-									uid_t owner, bool notify);
+									bool notify);
 			void				_MountFlagsReply(BMessage* message);
 			void				_DoMount(BPartition* partition,
-									uint32 mountFlags, uid_t owner,
-									bool notify);
+									uint32 mountFlags, bool notify);
 	static	void				_NotifyMountError(const char* volumeName,
 									status_t status);
-			status_t			_UnmountAndEjectVolume(BPartition* partition,
-									BPath& mountPoint, uint32 unmountFlags);
-			void				_UnmountAndEjectVolume(BMessage* message);
-	static	void				_SendUnmountReply(BMessage* request,
-									status_t error, const char* name,
-									const char* mountPoint);
-	static	void				_AppendBusyProcesses(const char* mountPoint,
-									BMessage* reply);
-
+			void				_UnmountVolume(BMessage* message);
+	static	status_t			_UnmountThread(void* data);
 			void				_FromMode(mount_mode mode, bool& all,
 									bool& bfs, bool& restore);
 			mount_mode			_ToMode(bool all, bool bfs,

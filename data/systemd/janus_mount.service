@@ -1,0 +1,15 @@
+[Unit]
+Description=V\OS root mount service
+After=janus.service
+
+[Service]
+Type=simple
+ExecStart=/system/servers/janus_mount
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=janus_mount
+Restart=on-failure
+RestartSec=1s
+
+[Install]
+WantedBy=graphical.target

@@ -20,5 +20,9 @@ const uint32 kUnmountVolumeReply		= 'umnr';
 
 #define kMountServerSignature "application/x-vnd.vos-mount_server"
 
+// The root mount daemon's port. It takes kMountVolume ("id",
+// "mountFlags"; replies "error") and kUnmountVolume (plus "eject").
+#define kMountServerPortName "system:janus_mount"
+
 
 #endif // _MOUNT_SERVER_H

@@ -13,11 +13,7 @@
 
 #include <new>
 
-#include <ctype.h>
-#include <dirent.h>
 #include <errno.h>
-#include <fcntl.h>
-#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -46,6 +42,7 @@
 #include <LaunchRoster.h>
 #include <Locale.h>
 #include <Message.h>
+#include <MessagePrivate.h>
 #include <Messenger.h>
 #include <MessengerPrivate.h>
 #include <Node.h>
@@ -67,7 +64,6 @@
 
 static const uint32 kMountFlagsReply = 'mflr';
 
-static const char* kAutoCreatedMarker = "_HaikuAutoCreated";
 static const char* kMountServerSettings = "mount_server";
 static const char* kMountFlagsKeyExtension = " mount flags";
 
@@ -76,34 +72,55 @@ static const char* kInitialMountEvent = "initial_volumes_mounted";
 #endif
 
 
-static uid_t
-session_owner()
+// The root mount daemon, or an invalid messenger when it is not running.
+static BMessenger
+mount_daemon()
 {
-	static uid_t sOwner = (uid_t)-2;
-	if (sOwner != (uid_t)-2)
-		return sOwner;
-
-	sOwner = (uid_t)-1;
-	const char* sudoUid = getenv("SUDO_UID");
-	if (sudoUid != NULL && isdigit((unsigned char)*sudoUid)) {
-		char* end;
-		unsigned long value = strtoul(sudoUid, &end, 10);
-		if (*end == '\0' && value != (unsigned long)(uid_t)-1)
-			sOwner = (uid_t)value;
-	}
-
-	return sOwner;
+	BMessenger daemon;
+	port_id port = find_port(kMountServerPortName);
+	port_info info;
+	if (port >= 0 && get_port_info(port, &info) == B_OK)
+		BMessenger::Private(daemon).SetTo(info.team, port, B_PREFERRED_TOKEN);
+	return daemon;
 }
 
 
-// Root and the session owner may change or read the automounter settings.
+// Asks the root mount daemon to mount a partition for this session's user.
+static status_t
+request_mount(partition_id id, uint32 mountFlags)
+{
+	BMessenger daemon = mount_daemon();
+	if (!daemon.IsValid())
+		return B_NAME_NOT_FOUND;
+
+	BMessage request(kMountVolume);
+	request.AddInt64("id", id);
+	request.AddUInt32("mountFlags", mountFlags);
+	BMessage reply;
+	status_t status = daemon.SendMessage(&request, &reply);
+	if (status == B_OK)
+		status = reply.GetInt32("error", B_ERROR);
+	return status;
+}
+
+
+// Root and the session user, from this session's own namespace: a cell
+// below it runs as the same user but must not reach the root daemon
+// through here.
 static bool
 sender_is_privileged(BMessage* message)
 {
 	uid_t sender = message->SenderUid();
-	if (sender == (uid_t)-1)
+	if (sender != 0 && sender != getuid())
 		return false;
-	return sender == 0 || sender == session_owner();
+
+	nexus_ns_info self;
+	nexus_ns_info peer;
+	if (_kern_ns_team_info(0, &self) != B_OK
+		|| _kern_ns_team_info(BMessage::Private(message).SenderTeam(),
+			&peer) != B_OK)
+		return false;
+	return peer.ns_id == self.ns_id;
 }
 
 
@@ -263,18 +280,11 @@ MountVisitor::Visit(BPartition* partition, int32 level)
 			return false;
 	}
 
-	// Before _SuggestMountFlags() below, which can put up an alert.
-	uid_t owner = session_owner();
-	if (owner == (uid_t)-1) {
-		// Would be root-owned; Tracker's Mount menu still works.
-		return false;
-	}
-
 	uint32 mountFlags;
 	if (!fInitialRescan || fAskFlags) {
 		// Ask the user about mount flags if this is not the
 		// initial scan.
-		fMounter->_MountPartition(partition, owner, false);
+		fMounter->_MountPartition(partition, false);
 		return false;
 	} else {
 		BString mountFlagsKey(path.Path());
@@ -285,9 +295,7 @@ MountVisitor::Visit(BPartition* partition, int32 level)
 		}
 	}
 
-	if (partition->Mount(NULL, mountFlags, NULL, owner) != B_OK) {
-		// TODO: Error to syslog
-	}
+	request_mount(partition->ID(), mountFlags);
 	return false;
 }
 
@@ -331,14 +339,7 @@ MountArchivedVisitor::~MountArchivedVisitor()
 	if ((fBestScore & ~requiredMatches) == 0)
 		return;
 
-	uid_t owner = session_owner();
-	if (owner == (uid_t)-1)
-		return;
-
-	uint32 mountFlags = fArchived.GetUInt32("mountFlags", 0);
-	BPartition* partition = fDevices.PartitionWithID(fBestID);
-	if (partition != NULL)
-		partition->Mount(NULL, mountFlags, NULL, owner);
+	request_mount(fBestID, fArchived.GetUInt32("mountFlags", 0));
 }
 
 
@@ -463,10 +464,6 @@ AutoMounter::AutoMounter()
 {
 	set_thread_priority(Thread(), B_LOW_PRIORITY);
 
-	// Reachable from every session namespace.
-	BMessenger self(this);
-	_kern_port_set_visible(BMessenger::Private(self).Port(), 1);
-
 	if (!BootedInSafeMode()) {
 		_ReadSettings();
 	} else {
@@ -508,11 +505,21 @@ AutoMounter::MessageReceived(BMessage* message)
 {
 	switch (message->what) {
 		case kMountVolume:
+			if (!sender_is_privileged(message)) {
+				deny_request(message);
+				break;
+			}
 			_MountVolume(message);
 			break;
 
 		case kUnmountVolume:
-			_UnmountAndEjectVolume(message);
+			if (!sender_is_privileged(message)) {
+				BMessage reply(kUnmountVolumeReply);
+				reply.AddInt32("error", B_NOT_ALLOWED);
+				message->SendReply(&reply);
+				break;
+			}
+			_UnmountVolume(message);
 			break;
 
 		case kSetAutomounterParams:
@@ -709,15 +716,6 @@ AutoMounter::_MountVolumes(mount_mode normal, mount_mode removable,
 void
 AutoMounter::_MountVolume(const BMessage* message)
 {
-	// Kernel-attested uid, stamped by nexus on the originally-delivered
-	// message. (uid_t)-1 means it never crossed a port, so reject rather
-	// than mount as unowned/root-owned.
-	uid_t owner = message->SenderUid();
-	if (owner == (uid_t)-1) {
-		_NotifyMountError(B_TRANSLATE("volume"), B_PERMISSION_DENIED);
-		return;
-	}
-
 	// partition_id is dev_t (8 bytes); read via a local int64 to match
 	// FindInt64's exact-type requirement, then narrow.
 	int64 rawId;
@@ -735,18 +733,17 @@ AutoMounter::_MountVolume(const BMessage* message)
 		return;
 	}
 
-	_MountPartition(partition, owner, true);
+	_MountPartition(partition, true);
 }
 
 
 void
-AutoMounter::_MountPartition(BPartition* partition, uid_t owner, bool notify)
+AutoMounter::_MountPartition(BPartition* partition, bool notify)
 {
 	uint32 mountFlags;
 	if (_SuggestMountFlags(partition, &mountFlags)) {
 		BMessage* reply = new BMessage(kMountFlagsReply);
 		reply->AddInt64("id", partition->ID());
-		reply->AddUInt32("owner", owner);
 		reply->AddBool("notify", notify);
 
 		BString string;
@@ -766,7 +763,7 @@ AutoMounter::_MountPartition(BPartition* partition, uid_t owner, bool notify)
 		return;
 	}
 
-	_DoMount(partition, mountFlags, owner, notify);
+	_DoMount(partition, mountFlags, notify);
 }
 
 
@@ -775,11 +772,9 @@ AutoMounter::_MountFlagsReply(BMessage* message)
 {
 	int32 which;
 	int64 rawId;
-	uint32 owner;
 	bool notify = false;
 	if (message->FindInt32("which", &which) != B_OK
-		|| message->FindInt64("id", &rawId) != B_OK
-		|| message->FindUInt32("owner", &owner) != B_OK) {
+		|| message->FindInt64("id", &rawId) != B_OK) {
 		return;
 	}
 	message->FindBool("notify", &notify);
@@ -800,14 +795,12 @@ AutoMounter::_MountFlagsReply(BMessage* message)
 	if (partition->IsMounted())
 		return;
 
-	_DoMount(partition, which == 2 ? B_MOUNT_READ_ONLY : 0, (uid_t)owner,
-		notify);
+	_DoMount(partition, which == 2 ? B_MOUNT_READ_ONLY : 0, notify);
 }
 
 
 void
-AutoMounter::_DoMount(BPartition* partition, uint32 mountFlags, uid_t owner,
-	bool notify)
+AutoMounter::_DoMount(BPartition* partition, uint32 mountFlags, bool notify)
 {
 	BString volumeName = partition->ContentName();
 	if (volumeName.IsEmpty())
@@ -820,7 +813,7 @@ AutoMounter::_DoMount(BPartition* partition, uint32 mountFlags, uid_t owner,
 	if (volumeName.IsEmpty())
 		volumeName = B_TRANSLATE("volume");
 
-	status_t status = partition->Mount(NULL, mountFlags, NULL, owner);
+	status_t status = request_mount(partition->ID(), mountFlags);
 	if (status < B_OK && notify)
 		_NotifyMountError(volumeName.String(), status);
 }
@@ -829,8 +822,7 @@ AutoMounter::_DoMount(BPartition* partition, uint32 mountFlags, uid_t owner,
 /*static*/ void
 AutoMounter::_NotifyMountError(const char* volumeName, status_t status)
 {
-	// mount_server has no app_server connection, so route failures through
-	// notification_server instead of a BAlert.
+	// Automatic mounts have no window to attach an alert to.
 	BNotification notification(B_ERROR_NOTIFICATION);
 	notification.SetGroup(B_TRANSLATE("Disk & Volumes"));
 	notification.SetTitle(B_TRANSLATE("Mount failed"));
@@ -845,295 +837,63 @@ AutoMounter::_NotifyMountError(const char* volumeName, status_t status)
 }
 
 
-void
-AutoMounter::_SendUnmountReply(BMessage* request, status_t error,
-	const char* name, const char* mountPoint)
+// Unmount runs in the root daemon, which may wait on a polkit prompt; a
+// thread relays its reply so this looper stays free.
+struct UnmountRequest {
+	BMessage*	request;
+	bool		eject;
+};
+
+
+/*static*/ status_t
+AutoMounter::_UnmountThread(void* data)
 {
-	// mount_server has no app_server connection, so the requester
-	// (Tracker, DriveSetup) asks the user about a busy volume.
-	BMessage reply(kUnmountVolumeReply);
-	reply.AddInt32("error", error);
-	if (name != NULL && name[0] != '\0')
-		reply.AddString("name", name);
-	if (mountPoint != NULL && mountPoint[0] != '\0')
-		reply.AddString("mountPoint", mountPoint);
+	UnmountRequest* unmount = (UnmountRequest*)data;
+	BMessage* request = unmount->request;
 
-	// echo the correlation fields so the requester can retry with force
-	int64 rawId;
-	if (request->FindInt64("id", &rawId) == B_OK)
-		reply.AddInt64("id", rawId);
-	int64 rawDevice;
-	if (request->FindInt64("device_id", &rawDevice) == B_OK)
-		reply.AddInt64("device_id", rawDevice);
+	BMessage forward(kUnmountVolume);
+	int64 value;
+	if (request->FindInt64("id", &value) == B_OK)
+		forward.AddInt64("id", value);
+	if (request->FindInt64("device_id", &value) == B_OK)
+		forward.AddInt64("device_id", value);
+	forward.AddBool("force", request->GetBool("force", false));
+	forward.AddBool("eject", unmount->eject);
 
-	if (error == B_BUSY)
-		_AppendBusyProcesses(mountPoint, &reply);
-
+	BMessage reply;
+	status_t status = mount_daemon().SendMessage(&forward, &reply);
+	if (status != B_OK) {
+		reply.MakeEmpty();
+		reply.what = kUnmountVolumeReply;
+		reply.AddInt32("error", status);
+	}
 	request->SendReply(&reply);
-}
 
-
-static bool
-_PathUnderMount(const char* path, const char* mountPoint)
-{
-	if (path == NULL || mountPoint == NULL || mountPoint[0] == '\0')
-		return false;
-
-	size_t length = strlen(mountPoint);
-	while (length > 1 && mountPoint[length - 1] == '/')
-		length--;
-
-	if (strncmp(path, mountPoint, length) != 0)
-		return false;
-
-	return path[length] == '\0' || path[length] == '/';
-}
-
-
-void
-AutoMounter::_AppendBusyProcesses(const char* mountPoint, BMessage* reply)
-{
-	// cheap scan: cwd, root and open fds. Runs as root, so every
-	// process is readable; maps are skipped to keep this bounded.
-	if (mountPoint == NULL || mountPoint[0] == '\0')
-		return;
-
-	DIR* dir = opendir("/proc");
-	if (dir == NULL)
-		return;
-
-	char path[PATH_MAX];
-	char target[PATH_MAX];
-
-	struct dirent* entry;
-	while ((entry = readdir(dir)) != NULL) {
-		if (entry->d_name[0] < '1' || entry->d_name[0] > '9')
-			continue;
-
-		pid_t pid = (pid_t)atoi(entry->d_name);
-		bool busy = false;
-
-		snprintf(path, sizeof(path), "/proc/%d/cwd", pid);
-		ssize_t length = readlink(path, target, sizeof(target) - 1);
-		if (length > 0) {
-			target[length] = '\0';
-			if (_PathUnderMount(target, mountPoint))
-				busy = true;
-		}
-
-		if (!busy) {
-			snprintf(path, sizeof(path), "/proc/%d/root", pid);
-			length = readlink(path, target, sizeof(target) - 1);
-			if (length > 0) {
-				target[length] = '\0';
-				if (_PathUnderMount(target, mountPoint))
-					busy = true;
-			}
-		}
-
-		if (!busy) {
-			snprintf(path, sizeof(path), "/proc/%d/fd", pid);
-			DIR* fdDir = opendir(path);
-			if (fdDir != NULL) {
-				struct dirent* fdEntry;
-				while (!busy
-					&& (fdEntry = readdir(fdDir)) != NULL) {
-					if (fdEntry->d_name[0] < '0'
-						|| fdEntry->d_name[0] > '9')
-						continue;
-
-					snprintf(path, sizeof(path),
-						"/proc/%d/fd/%s", pid, fdEntry->d_name);
-					length = readlink(path, target,
-						sizeof(target) - 1);
-					if (length > 0) {
-						target[length] = '\0';
-						if (_PathUnderMount(target,
-								mountPoint))
-							busy = true;
-					}
-				}
-				closedir(fdDir);
-			}
-		}
-
-		if (!busy)
-			continue;
-
-		char name[64];
-		name[0] = '\0';
-		snprintf(path, sizeof(path), "/proc/%d/comm", pid);
-		int fd = open(path, O_RDONLY);
-		if (fd >= 0) {
-			ssize_t readLength = read(fd, name, sizeof(name) - 1);
-			close(fd);
-			if (readLength > 0) {
-				name[readLength] = '\0';
-				char* newline = strchr(name, '\n');
-				if (newline != NULL)
-					*newline = '\0';
-			}
-		}
-		if (name[0] == '\0')
-			snprintf(name, sizeof(name), "pid %d", pid);
-
-		BString line;
-		line.SetToFormat("%d: %s", pid, name);
-		reply->AddString("busyProcesses", line.String());
-	}
-
-	closedir(dir);
-}
-
-
-status_t
-AutoMounter::_UnmountAndEjectVolume(BPartition* partition, BPath& mountPoint,
-	uint32 unmountFlags)
-{
-	status_t status;
-	if (partition != NULL)
-		status = partition->Unmount(unmountFlags);
-	else
-		status = fs_unmount_volume(mountPoint.Path(), unmountFlags);
-
-	if (status != B_OK)
-		return status;
-
-	BDiskDevice* device = partition != NULL ? partition->Device() : NULL;
-	if (fEjectWhenUnmounting && device != NULL) {
-		// eject device if it doesn't have any mounted partitions left
-		class IsMountedVisitor : public BDiskDeviceVisitor {
-		public:
-			IsMountedVisitor()
-				:
-				fHasMounted(false)
-			{
-			}
-
-			virtual bool Visit(BDiskDevice* device)
-			{
-				return Visit(device, 0);
-			}
-
-			virtual bool Visit(BPartition* partition, int32 level)
-			{
-				if (partition->IsMounted()) {
-					fHasMounted = true;
-					return true;
-				}
-
-				return false;
-			}
-
-			bool HasMountedPartitions() const
-			{
-				return fHasMounted;
-			}
-
-		private:
-			bool	fHasMounted;
-		} visitor;
-
-		device->VisitEachDescendant(&visitor);
-
-		if (!visitor.HasMountedPartitions())
-			device->Eject();
-	}
-
-	// only remove mount points that BPartition::Mount() created
-	if (dev_for_path(mountPoint.Path()) == dev_for_path("/")) {
-		BPath markerPath(mountPoint.Path(), kAutoCreatedMarker);
-		if (markerPath.InitCheck() == B_OK
-			&& BEntry(markerPath.Path()).Exists()) {
-			rmdir(markerPath.Path());
-			rmdir(mountPoint.Path());
-		}
-	}
-
+	delete request;
+	delete unmount;
 	return B_OK;
 }
 
 
 void
-AutoMounter::_UnmountAndEjectVolume(BMessage* message)
+AutoMounter::_UnmountVolume(BMessage* message)
 {
-	// See _MountVolume(): "id" is an Int64 partition_id; FindInt64()
-	// needs an exact int64*, so read into a local then narrow.
-	BDiskDevice deviceStorage;
-	BPartition* partition = NULL;
-	BPath path;
-	BString name;
-	status_t status = B_BAD_VALUE;
-
-	int64 rawId;
-	if (message->FindInt64("id", &rawId) == B_OK) {
-		partition_id id = (partition_id)rawId;
-		BDiskDeviceRoster roster;
-		status = roster.GetPartitionWithID(id, &deviceStorage, &partition);
-		if (status == B_OK)
-			status = partition->GetMountPoint(&path);
-		if (status == B_OK) {
-			name = partition->ContentName();
-			if (name.IsEmpty())
-				name = partition->Name();
-		}
-	} else {
-		// see if we got a dev_t; Tracker posts device_id as Int64
-		int64 rawDevice;
-		if (message->FindInt64("device_id", &rawDevice) == B_OK) {
-			dev_t device = (dev_t)rawDevice;
-			BVolume volume(device);
-			status = volume.InitCheck();
-
-			char volumeName[B_FILE_NAME_LENGTH];
-			if (status == B_OK)
-				status = volume.GetName(volumeName);
-			if (status == B_OK)
-				name = volumeName;
-			else
-				name.SetToFormat("device:%lld", (long long)device);
-
-			if (status == B_OK) {
-				BDirectory mountPoint;
-				status = volume.GetRootDirectory(&mountPoint);
-				if (status == B_OK)
-					status = path.SetTo(&mountPoint, ".");
-			}
-		}
+	DetachCurrentMessage();
+	UnmountRequest* unmount = new(std::nothrow) UnmountRequest;
+	thread_id thread = B_NO_MEMORY;
+	if (unmount != NULL) {
+		unmount->request = message;
+		unmount->eject = fEjectWhenUnmounting;
+		thread = spawn_thread(_UnmountThread, "unmount", B_NORMAL_PRIORITY,
+			unmount);
 	}
-
-	if (status != B_OK) {
-		_SendUnmountReply(message, status, name.String(), "");
-		return;
+	if (thread < 0 || resume_thread(thread) != B_OK) {
+		BMessage reply(kUnmountVolumeReply);
+		reply.AddInt32("error", thread < 0 ? thread : B_ERROR);
+		message->SendReply(&reply);
+		delete message;
+		delete unmount;
 	}
-
-	if (name.IsEmpty())
-		name = B_TRANSLATE("volume");
-
-	// Kernel-attested sender: root, the session owner and whoever owns the
-	// mounted volume may unmount it, and the boot volume is never unmounted.
-	uid_t sender = message->SenderUid();
-	struct stat mountStat;
-	bool known = stat(path.Path(), &mountStat) == 0;
-	bool allowed = sender != (uid_t)-1
-		&& (sender == 0 || sender == session_owner()
-			|| (known && mountStat.st_uid == sender));
-	if (!allowed) {
-		_SendUnmountReply(message, B_PERMISSION_DENIED, name.String(), "");
-		return;
-	}
-	if (dev_for_path(path.Path()) == dev_for_path("/")) {
-		_SendUnmountReply(message, B_NOT_ALLOWED, name.String(), "");
-		return;
-	}
-
-	// Force only on requester's say-so: mount_server cannot ask.
-	bool force = false;
-	message->FindBool("force", &force);
-
-	status = _UnmountAndEjectVolume(partition, path,
-		force ? B_FORCE_UNMOUNT : 0);
-	_SendUnmountReply(message, status, name.String(), path.Path());
 }
 
 

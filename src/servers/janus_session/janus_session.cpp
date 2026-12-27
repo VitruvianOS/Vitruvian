@@ -73,9 +73,6 @@ struct KnownServer {
 	bool        crash_window;
 	// NULL takes the default burst limit below.
 	const RestartPolicy* restart;
-	// Stays root: mount(2) needs CAP_SYS_ADMIN. Still joins the session
-	// namespace.
-	bool        keep_root;
 };
 
 // 5 restarts inside 30 s, then give up for this login; each wait doubles
@@ -93,7 +90,7 @@ static const KnownServer kFanOutServers[] = {
 	// Relaunching input_server mid-session strands the pointer: it cannot
 	// re-attach the cursor channel it inherited from app_server at login.
 	{ "input_server",        "application/x-vnd.Be-input_server",       false, false, false, NULL },
-	{ "mount_server",        "application/x-vnd.vos-mount_server",    false, true,  false, NULL, true },
+	{ "mount_server",        "application/x-vnd.vos-mount_server",    false, true,  true, NULL },
 	{ "notification_server", "application/x-vnd.vos-notification_server", false, true, true, NULL },
 	{ "keystore_server",     "application/x-vnd.vos-keystore_server", false, true,  true, NULL },
 	{ "vos-polkit-agent",    "application/x-vnd.vos-polkit-agent", false, true,  true, NULL },
@@ -101,7 +98,7 @@ static const KnownServer kFanOutServers[] = {
 	{ "Tracker",             "application/x-vnd.Be-TRAK",               false, true,  true, NULL },
 	{ "vitruvian-login",     "application/x-vnd.vos-login",       false, false, false, NULL },
 	{ "FirstBootPrompt",     "application/x-vnd.vos-FirstBootPrompt", false, false, false, NULL },
-	{ NULL, NULL, false, false, false, NULL, false }
+	{ NULL, NULL, false, false, false, NULL }
 };
 
 #define JANUS_FANOUT_COUNT \
@@ -897,21 +894,15 @@ launch_fanout_server(const KnownServer* ks, port_id replyPort, int32 replyToken,
 				"JANUS_FBDEV=1 for %s\n", name);
 		}
 
-		if (ks->keep_root) {
-			setenv("XDG_SESSION_TYPE",    "vos",       1);
-			setenv("XDG_DATA_DIRS",   "/system/data:/usr/local/share:/usr/share", 0);
-			setenv("XDG_CONFIG_DIRS", "/system/settings:/etc/xdg",                0);
-		} else {
-			apply_session_env(name);
-			if (!drop_to_user(groups, ngroups)) {
-				fprintf(stderr, "janus_session: drop-priv for %s failed: %s\n",
-					name, strerror(errno));
-				_exit(126);
-			}
-			if (chdir(sUserHome) != 0) {
-				fprintf(stderr, "janus_session: chdir(%s) for %s: %s\n",
-					sUserHome, name, strerror(errno));
-			}
+		apply_session_env(name);
+		if (!drop_to_user(groups, ngroups)) {
+			fprintf(stderr, "janus_session: drop-priv for %s failed: %s\n",
+				name, strerror(errno));
+			_exit(126);
+		}
+		if (chdir(sUserHome) != 0) {
+			fprintf(stderr, "janus_session: chdir(%s) for %s: %s\n",
+				sUserHome, name, strerror(errno));
 		}
 
 		if (sSessionNs && !join_session_ns()) {
@@ -1874,7 +1865,6 @@ fanout_thread(void*)
 				? "vitruvian-login" : "FirstBootPrompt";
 
 		wait_for_registrar();
-		fire_launch("mount_server");
 		fire_and_wait("app_server");
 		// Fired explicitly, or app_server self-launches it as an untracked
 		// orphan child that survives this session's teardown.

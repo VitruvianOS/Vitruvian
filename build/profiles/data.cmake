@@ -3,6 +3,7 @@ list (APPEND SERVICES_LIST "${_SYSTEMD_SERVICES}")
 set(SYSTEMD_SERVICES
   data/systemd/janus.service
   data/systemd/registrar.service
+  data/systemd/janus_mount.service
   data/systemd/app_server.service
   data/systemd/input_server.service
   data/systemd/notification_server.service
@@ -106,6 +107,8 @@ install(FILES data/polkit-1/actions/org.vitruvian.user.policy
 install(PROGRAMS data/libexec/vos-set-power-actions
   DESTINATION /usr/libexec/)
 install(FILES data/polkit-1/actions/org.vitruvian.power.policy
+  DESTINATION /usr/share/polkit-1/actions/ COMPONENT data)
+install(FILES data/polkit-1/actions/org.vitruvian.mount.policy
   DESTINATION /usr/share/polkit-1/actions/ COMPONENT data)
 install(PROGRAMS data/libexec/vos-set-fs-options
   DESTINATION /usr/libexec/)

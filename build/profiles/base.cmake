@@ -9,6 +9,7 @@ set(SYSTEM_SERVERS
 	input_server
 	notification_server
 	mount_server
+	janus_mount
 	registrar
 	keystore_server
 	notifications_bridge

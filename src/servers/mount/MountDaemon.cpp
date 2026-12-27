@@ -331,6 +331,11 @@ handle_unmount(BMessage* message, int authState)
 }
 
 
+static const int32 kMaxRequests = 8;
+// Requests between arrival and their reply.
+static int32 sRequestsInFlight = 0;
+
+
 struct RequestJob {
 	BMessage*	message;
 	int			authState;
@@ -357,8 +362,10 @@ request_thread(void* data)
 			message->SendReply(&reply);
 		}
 	}
-	if (done)
+	if (done) {
 		delete message;
+		atomic_add(&sRequestsInFlight, -1);
+	}
 	delete job;
 	return B_OK;
 }
@@ -381,6 +388,7 @@ start_job(BMessage* message, int authState, BMessenger daemon)
 		}
 	}
 	if (thread < 0) {
+		atomic_add(&sRequestsInFlight, -1);
 		BMessage reply(B_REPLY);
 		reply.AddInt32("error", B_NO_MORE_THREADS);
 		message->SendReply(&reply);
@@ -445,6 +453,16 @@ public:
 
 	virtual void MessageReceived(BMessage* message)
 	{
+		if ((message->what == kMountVolume || message->what == kUnmountVolume)
+				&& atomic_add(&sRequestsInFlight, 1) >= kMaxRequests) {
+			atomic_add(&sRequestsInFlight, -1);
+			BMessage reply(message->what == kMountVolume
+				? (uint32)B_REPLY : (uint32)kUnmountVolumeReply);
+			reply.AddInt32("error", B_BUSY);
+			message->SendReply(&reply);
+			return;
+		}
+
 		switch (message->what) {
 			case kMountVolume:
 				// A prompt can wait on the user for long: the request is

@@ -9,11 +9,13 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <new>
 #include <string.h>
 #include <unistd.h>
 
 #include <systemd/sd-bus.h>
+#include <systemd/sd-login.h>
 
 #include <Message.h>
 #include <MessagePrivate.h>
@@ -61,10 +63,9 @@ process_start_time(pid_t pid, uint64* _start)
 
 
 static status_t
-check_authorization(pid_t team, uid_t uid, uint64 startTime,
+call_authority(pid_t team, uid_t uid, uint64 startTime,
 	const char* actionId, bool allowInteraction)
 {
-
 	sd_bus* bus = NULL;
 	int result = sd_bus_open_system(&bus);
 	if (result < 0)
@@ -140,6 +141,47 @@ out:
 	sd_bus_message_unref(reply);
 	sd_bus_unref(bus);
 	return status;
+}
+
+
+// Whether the logind session pid belongs to is locked. A process outside
+// any session is not; an unanswered query counts as locked.
+static bool
+session_locked(pid_t pid)
+{
+	char* session = NULL;
+	if (sd_pid_get_session(pid, &session) < 0)
+		return false;
+
+	bool locked = true;
+	sd_bus* bus = NULL;
+	char* path = NULL;
+	if (sd_bus_open_system(&bus) >= 0
+		&& sd_bus_path_encode("/org/freedesktop/login1/session", session,
+			&path) >= 0) {
+		sd_bus_error error = SD_BUS_ERROR_NULL;
+		int hint = 1;
+		if (sd_bus_get_property_trivial(bus, "org.freedesktop.login1", path,
+				"org.freedesktop.login1.Session", "LockedHint", &error, 'b',
+				&hint) >= 0) {
+			locked = hint != 0;
+		}
+		sd_bus_error_free(&error);
+	}
+	free(path);
+	sd_bus_unref(bus);
+	free(session);
+	return locked;
+}
+
+
+static status_t
+check_authorization(pid_t team, uid_t uid, uint64 startTime,
+	const char* actionId, bool allowInteraction)
+{
+	if (session_locked(team))
+		return B_NOT_ALLOWED;
+	return call_authority(team, uid, startTime, actionId, allowInteraction);
 }
 
 

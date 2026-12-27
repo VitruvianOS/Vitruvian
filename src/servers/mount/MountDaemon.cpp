@@ -15,8 +15,6 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-#include <systemd/sd-bus.h>
-#include <systemd/sd-login.h>
 
 #include <Authorization.h>
 #include <Autolock.h>
@@ -61,37 +59,6 @@ sender_authorized(BMessage* message)
 	if (authorization.SetSubject(message) != B_OK)
 		return false;
 	return authorization.Check(true) == B_OK;
-}
-
-
-// Whether the logind session pid belongs to is locked. A process outside
-// any session is not; an unanswered query counts as locked.
-static bool
-session_locked(pid_t pid)
-{
-	char* session = NULL;
-	if (sd_pid_get_session(pid, &session) < 0)
-		return false;
-
-	bool locked = true;
-	sd_bus* bus = NULL;
-	char* path = NULL;
-	if (sd_bus_open_system(&bus) >= 0
-		&& sd_bus_path_encode("/org/freedesktop/login1/session", session,
-			&path) >= 0) {
-		sd_bus_error error = SD_BUS_ERROR_NULL;
-		int hint = 1;
-		if (sd_bus_get_property_trivial(bus, "org.freedesktop.login1", path,
-				"org.freedesktop.login1.Session", "LockedHint", &error, 'b',
-				&hint) >= 0) {
-			locked = hint != 0;
-		}
-		sd_bus_error_free(&error);
-	}
-	free(path);
-	sd_bus_unref(bus);
-	free(session);
-	return locked;
 }
 
 
@@ -218,10 +185,6 @@ handle_mount(BMessage* message)
 
 	if (status == B_OK && !sender_authorized(message))
 		status = B_PERMISSION_DENIED;
-	// Nothing new gets mounted behind a lock screen.
-	if (status == B_OK && owner != 0
-		&& session_locked(BMessage::Private(message).SenderTeam()))
-		status = B_NOT_ALLOWED;
 
 	if (status == B_OK) {
 		BAutolock locker(sOperationLock);

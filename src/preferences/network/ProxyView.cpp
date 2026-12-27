@@ -105,38 +105,39 @@ ProxyView::ProxyView()
 		"Automatic: PAC URL (stored; not honoured by curl/apt yet). "
 		"Session apps pick the settings up at the next login."));
 
-	float portWidth = be_control_look->DefaultItemSpacing() * 4;
+	float portWidth = be_control_look->DefaultItemSpacing() * 2
+		+ StringWidth("000000");
 
 	fHTTPHostField = new BTextControl(NULL, B_TRANSLATE("HTTP:"), "",
 		new BMessage(kMsgFieldModified));
 	fHTTPPortField = new BTextControl(NULL, "", "",
 		new BMessage(kMsgFieldModified));
-	fHTTPPortField->TextView()->SetExplicitMaxSize(
-		BSize(portWidth, B_SIZE_UNSET));
+	fHTTPPortField->SetExplicitMinSize(BSize(portWidth, B_SIZE_UNSET));
+	fHTTPPortField->SetExplicitMaxSize(BSize(portWidth, B_SIZE_UNSET));
 	fHTTPPortField->SetToolTip(B_TRANSLATE("HTTP proxy port"));
 
 	fHTTPSHostField = new BTextControl(NULL, B_TRANSLATE("HTTPS:"), "",
 		new BMessage(kMsgFieldModified));
 	fHTTPSPortField = new BTextControl(NULL, "", "",
 		new BMessage(kMsgFieldModified));
-	fHTTPSPortField->TextView()->SetExplicitMaxSize(
-		BSize(portWidth, B_SIZE_UNSET));
+	fHTTPSPortField->SetExplicitMinSize(BSize(portWidth, B_SIZE_UNSET));
+	fHTTPSPortField->SetExplicitMaxSize(BSize(portWidth, B_SIZE_UNSET));
 	fHTTPSPortField->SetToolTip(B_TRANSLATE("HTTPS proxy port"));
 
 	fFTPHostField = new BTextControl(NULL, B_TRANSLATE("FTP:"), "",
 		new BMessage(kMsgFieldModified));
 	fFTPPortField = new BTextControl(NULL, "", "",
 		new BMessage(kMsgFieldModified));
-	fFTPPortField->TextView()->SetExplicitMaxSize(
-		BSize(portWidth, B_SIZE_UNSET));
+	fFTPPortField->SetExplicitMinSize(BSize(portWidth, B_SIZE_UNSET));
+	fFTPPortField->SetExplicitMaxSize(BSize(portWidth, B_SIZE_UNSET));
 	fFTPPortField->SetToolTip(B_TRANSLATE("FTP proxy port"));
 
 	fSOCKSHostField = new BTextControl(NULL, B_TRANSLATE("SOCKS:"), "",
 		new BMessage(kMsgFieldModified));
 	fSOCKSPortField = new BTextControl(NULL, "", "",
 		new BMessage(kMsgFieldModified));
-	fSOCKSPortField->TextView()->SetExplicitMaxSize(
-		BSize(portWidth, B_SIZE_UNSET));
+	fSOCKSPortField->SetExplicitMinSize(BSize(portWidth, B_SIZE_UNSET));
+	fSOCKSPortField->SetExplicitMaxSize(BSize(portWidth, B_SIZE_UNSET));
 	fSOCKSPortField->SetToolTip(B_TRANSLATE("SOCKS proxy port"));
 
 	float minimumWidth = be_control_look->DefaultItemSpacing() * 15;
@@ -172,17 +173,17 @@ ProxyView::ProxyView()
 
 	BLayoutBuilder::Group<>(this, B_VERTICAL, B_USE_HALF_ITEM_SPACING)
 		.AddGrid(B_USE_HALF_ITEM_SPACING, B_USE_HALF_ITEM_SPACING)
-			.AddMenuField(fModeField, 0, 0, B_ALIGN_RIGHT)
+			.AddMenuField(fModeField, 0, 0, B_ALIGN_RIGHT, 1, 2)
 			.AddTextControl(fHTTPHostField, 0, 1, B_ALIGN_RIGHT)
-			.Add(fHTTPPortField, 1, 1)
+			.Add(fHTTPPortField, 2, 1)
 			.AddTextControl(fHTTPSHostField, 0, 2, B_ALIGN_RIGHT)
-			.Add(fHTTPSPortField, 1, 2)
+			.Add(fHTTPSPortField, 2, 2)
 			.AddTextControl(fFTPHostField, 0, 3, B_ALIGN_RIGHT)
-			.Add(fFTPPortField, 1, 3)
+			.Add(fFTPPortField, 2, 3)
 			.AddTextControl(fSOCKSHostField, 0, 4, B_ALIGN_RIGHT)
-			.Add(fSOCKSPortField, 1, 4)
-			.AddTextControl(fIgnoreHostsField, 0, 5, B_ALIGN_RIGHT)
-			.AddTextControl(fPACURLField, 0, 6, B_ALIGN_RIGHT)
+			.Add(fSOCKSPortField, 2, 4)
+			.AddTextControl(fIgnoreHostsField, 0, 5, B_ALIGN_RIGHT, 1, 2)
+			.AddTextControl(fPACURLField, 0, 6, B_ALIGN_RIGHT, 1, 2)
 		.End()
 		.Add(fReasonView)
 		.AddGroup(B_HORIZONTAL)
@@ -307,6 +308,16 @@ ProxyView::Revert()
 }
 
 
+static bool
+_HostHasPort(const BTextControl* host, const BTextControl* port)
+{
+	if (BString(host->Text()).IsEmpty())
+		return true;
+	int value = atoi(port->Text());
+	return value >= 1 && value <= 65535;
+}
+
+
 const char*
 ProxyView::ReasonApplyDisabled() const
 {
@@ -324,6 +335,12 @@ ProxyView::ReasonApplyDisabled() const
 			&& BString(fFTPHostField->Text()).IsEmpty()
 			&& BString(fSOCKSHostField->Text()).IsEmpty()) {
 			return B_TRANSLATE("Manual mode needs at least one proxy host");
+		}
+		if (!_HostHasPort(fHTTPHostField, fHTTPPortField)
+			|| !_HostHasPort(fHTTPSHostField, fHTTPSPortField)
+			|| !_HostHasPort(fFTPHostField, fFTPPortField)
+			|| !_HostHasPort(fSOCKSHostField, fSOCKSPortField)) {
+			return B_TRANSLATE("Each proxy host needs a port");
 		}
 	} else if (mode == kModeAutomatic) {
 		if (BString(fPACURLField->Text()).IsEmpty())

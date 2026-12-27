@@ -28,6 +28,7 @@
 #include <File.h>
 #include <FilePanel.h>
 #include <FindDirectory.h>
+#include <GroupView.h>
 #include <LayoutBuilder.h>
 #include <Locale.h>
 #include <Menu.h>
@@ -35,8 +36,10 @@
 #include <MenuItem.h>
 #include <MessageFilter.h>
 #include <Path.h>
+#include <PopUpMenu.h>
 #include <RadioButton.h>
 #include <Roster.h>
+#include <Screen.h>
 #include <SeparatorView.h>
 #include <SpaceLayoutItem.h>
 #include <String.h>
@@ -63,7 +66,8 @@ enum {
 	kSaveScreenshot,
 	kSettings,
 	kCloseTranslatorSettings,
-	kSelectArea
+	kSelectArea,
+	kMonitorChosen
 };
 
 
@@ -129,7 +133,9 @@ ScreenshotWindow::ScreenshotWindow(const Utility& utility, bool silent,
 	fShotType(kWholeScreen),
 	fOutputFilename(NULL),
 	fExtension(""),
-	fImageFileType(B_PNG_FORMAT)
+	fImageFileType(B_PNG_FORMAT),
+	fMonitorField(NULL),
+	fMonitor(-1)
 {
 	// _ReadSettings() needs a valid fOutputPathMenu
 	fOutputPathMenu = new BMenu(B_TRANSLATE("Please select"));
@@ -147,7 +153,9 @@ ScreenshotWindow::ScreenshotWindow(const Utility& utility, bool silent,
 		return;
 	}
 
-	fScreenshot = fUtility.MakeScreenshot(fIncludeCursor, fIncludeBorder, fShotType);
+	// (made here, as the settings say which monitor)
+	BMenu* monitorMenu = _BuildMonitorMenu();
+	fScreenshot = _MakeScreenshot();
 
 	fWholeScreen = new BRadioButton(B_TRANSLATE("Whole screen"),
 		new BMessage(kWholeScreen));
@@ -212,8 +220,29 @@ ScreenshotWindow::ScreenshotWindow(const Utility& utility, bool silent,
 	const float kSpacing = be_control_look->DefaultItemSpacing();
 	const float kLabelSpacing = be_control_look->DefaultLabelSpacing();
 
+	if (monitorMenu != NULL) {
+		fMonitorField = new BMenuField("", NULL, monitorMenu);
+		fMonitorField->SetViewUIColor(B_PANEL_BACKGROUND_COLOR);
+		fMonitorField->SetEnabled(fWholeScreen->Value() == B_CONTROL_ON);
+	}
+
 	fPreview = new BView("preview", B_WILL_DRAW | B_FULL_UPDATE_ON_RESIZE);
 	BBox* previewBox = new BBox(B_FANCY_BORDER, fPreview);
+
+	BGroupView* buttonRow = new BGroupView(B_HORIZONTAL);
+	BLayoutBuilder::Group<> buttons(buttonRow->GroupLayout());
+	buttons.SetInsets(B_USE_WINDOW_SPACING, B_USE_DEFAULT_SPACING,
+			B_USE_WINDOW_SPACING, B_USE_WINDOW_SPACING)
+		.Add(new BButton("", B_TRANSLATE("Copy to clipboard"),
+			new BMessage(B_COPY)))
+		.Add(new BButton("", B_TRANSLATE("New screenshot"),
+			new BMessage(kNewScreenshot)))
+		.Add(new BButton("", B_TRANSLATE("Select area"),
+			new BMessage(kSelectArea)));
+	if (fMonitorField != NULL)
+		buttons.Add(fMonitorField);
+	buttons.AddGlue()
+		.Add(saveScreenshot);
 
 	BLayoutBuilder::Group<>(this, B_VERTICAL, 0)
 		.AddGroup(B_HORIZONTAL)
@@ -247,17 +276,7 @@ ScreenshotWindow::ScreenshotWindow(const Utility& utility, bool silent,
 			.End()
 		.End()
 		.Add(new BSeparatorView(B_HORIZONTAL))
-		.AddGroup(B_HORIZONTAL)
-			.SetInsets(B_USE_WINDOW_SPACING, B_USE_DEFAULT_SPACING,
-				B_USE_WINDOW_SPACING, B_USE_WINDOW_SPACING)
-			.Add(new BButton("", B_TRANSLATE("Copy to clipboard"),
-				new BMessage(B_COPY)))
-			.Add(new BButton("", B_TRANSLATE("New screenshot"),
-				new BMessage(kNewScreenshot)))
-			.Add(new BButton("", B_TRANSLATE("Select area"),
-				new BMessage(kSelectArea)))
-			.AddGlue()
-			.Add(saveScreenshot);
+		.Add(buttonRow);
 
 	saveScreenshot->MakeDefault(true);
 
@@ -285,50 +304,62 @@ ScreenshotWindow::MessageReceived(BMessage* message)
 	switch (message->what) {
 		case kActiveWindow:
 			fShotType = kActiveWindow;
+			if (fMonitorField != NULL)
+				fMonitorField->SetEnabled(false);
 			fWindowBorder->SetEnabled(true);
 
 			delete fScreenshot;
-			fScreenshot = fUtility.MakeScreenshot(fIncludeCursor, fIncludeBorder, fShotType);
+			fScreenshot = _MakeScreenshot();
 			_UpdatePreviewPanel();
 			break;
 
 		case kWholeScreen:
 			fShotType = kWholeScreen;
+			if (fMonitorField != NULL)
+				fMonitorField->SetEnabled(true);
 			fWindowBorder->SetEnabled(false);
 
 			delete fScreenshot;
-			fScreenshot = fUtility.MakeScreenshot(fIncludeCursor, fIncludeBorder, fShotType);
+			fScreenshot = _MakeScreenshot();
 			_UpdatePreviewPanel();
 			break;
 
 		case kShowSelectedArea:
 			fShotType = kShowSelectedArea;
+			if (fMonitorField != NULL)
+				fMonitorField->SetEnabled(false);
 			fWindowBorder->SetEnabled(false);
 
 			delete fScreenshot;
-			fScreenshot = fUtility.MakeScreenshot(fIncludeCursor, fIncludeBorder, fShotType,
-				fSelectedArea);
+			fScreenshot = _MakeScreenshot();
 			_UpdatePreviewPanel();
 			break;
 
 		case kIncludeBorder:
 			fIncludeBorder = (fWindowBorder->Value() == B_CONTROL_ON);
 			delete fScreenshot;
-			fScreenshot = fUtility.MakeScreenshot(fIncludeCursor, fIncludeBorder, fShotType);
+			fScreenshot = _MakeScreenshot();
 			_UpdatePreviewPanel();
 			break;
 
 		case kIncludeCursor:
 			fIncludeCursor = (fShowCursor->Value() == B_CONTROL_ON);
 			delete fScreenshot;
-			fScreenshot = fUtility.MakeScreenshot(fIncludeCursor, fIncludeBorder, fShotType,
-				fSelectedArea);
+			fScreenshot = _MakeScreenshot();
 			_UpdatePreviewPanel();
 			break;
 
 		case kNewScreenshot:
 			fDelay = (atoi(fDelayControl->Text()) * 1000000) + 50000;
 			_NewScreenshot();
+			break;
+
+		case kMonitorChosen:
+			if (message->FindInt32("monitor", &fMonitor) != B_OK)
+				break;
+			delete fScreenshot;
+			fScreenshot = _MakeScreenshot();
+			_UpdatePreviewPanel();
 			break;
 
 		case kImageFormat:
@@ -496,6 +527,63 @@ ScreenshotWindow::_NewScreenshot(bool silent, bool clipboard, bool ignoreDelay, 
 
 	be_roster->Launch("application/x-vnd.vos-screenshot-cli", &message);
 	be_app->PostMessage(B_QUIT_REQUESTED);
+}
+
+
+BBitmap*
+ScreenshotWindow::_MakeScreenshot() const
+{
+	// One monitor of a whole screen shot is cut out of it, like a selected area
+	if (fShotType == kWholeScreen && fMonitor >= 0) {
+		BScreen screen(B_MAIN_SCREEN_ID);
+		for (int32 i = 0; i < fMonitor; i++) {
+			if (screen.SetToNext() != B_OK)
+				break;
+		}
+		return fUtility.MakeScreenshot(fIncludeCursor, fIncludeBorder,
+			kShowSelectedArea, screen.Frame());
+	}
+
+	return fUtility.MakeScreenshot(fIncludeCursor, fIncludeBorder, fShotType,
+		fSelectedArea);
+}
+
+
+/*!	The menu to choose which monitor the picture shows, or NULL when there is
+	only one.
+*/
+BMenu*
+ScreenshotWindow::_BuildMonitorMenu()
+{
+	int32 count = 0;
+	BScreen screen(B_MAIN_SCREEN_ID);
+	do {
+		count++;
+	} while (screen.SetToNext() == B_OK);
+
+	// a monitor that is not there any more
+	if (count < 2 || fMonitor >= count)
+		fMonitor = -1;
+	if (count < 2)
+		return NULL;
+
+	BMenu* menu = new BPopUpMenu("monitor");
+	for (int32 i = -1; i < count; i++) {
+		BString label(B_TRANSLATE("All monitors"));
+		if (i >= 0) {
+			label = B_TRANSLATE("Monitor %number%");
+			BString number;
+			number << i + 1;
+			label.ReplaceFirst("%number%", number);
+		}
+		BMessage* message = new BMessage(kMonitorChosen);
+		message->AddInt32("monitor", i);
+		BMenuItem* item = new BMenuItem(label.String(), message);
+		item->SetMarked(i == fMonitor);
+		menu->AddItem(item);
+	}
+
+	return menu;
 }
 
 
@@ -868,6 +956,8 @@ ScreenshotWindow::_ReadSettings()
 	settings.FindBool("grabActiveWindow", &activeWindow);
 	settings.FindInt64("delay", &fDelay);
 	settings.FindString("outputFilename", &fOutputFilename);
+	if (settings.FindInt32("monitor", &fMonitor) != B_OK)
+		fMonitor = -1;
 	if (activeWindow)
 		fShotType = kActiveWindow;
 
@@ -889,6 +979,7 @@ ScreenshotWindow::_WriteSettings()
 	settings.AddBool("grabActiveWindow", fShotType == kActiveWindow);
 	settings.AddInt64("delay", fDelay);
 	settings.AddString("outputFilename", fOutputFilename);
+	settings.AddInt32("monitor", fMonitor);
 
 	BString path;
 	int32 count = fOutputPathMenu->CountItems();

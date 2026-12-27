@@ -225,21 +225,35 @@ below_session_namespace(pid_t pid, uid_t uid)
 }
 
 
+// A zero serial means none was recorded and only the start time pins the
+// team.
+static bool
+serial_matches(pid_t team, uint64 serial)
+{
+	if (serial == 0)
+		return true;
+	nexus_ns_info info;
+	return _kern_ns_team_info(team, &info) == B_OK && info.serial == serial;
+}
+
+
 static status_t
-check_authorization(pid_t team, uid_t uid, uint64 startTime,
+check_authorization(pid_t team, uid_t uid, uint64 startTime, uint64 serial,
 	const char* actionId, bool allowInteraction)
 {
 	if (below_session_namespace(team, uid) || session_locked(team))
 		return B_NOT_ALLOWED;
-	if (!start_time_matches(team, startTime))
+	if (!start_time_matches(team, startTime) || !serial_matches(team, serial))
 		return B_NOT_ALLOWED;
 
 	status_t status = call_authority(team, uid, startTime, actionId,
 		allowInteraction);
 
 	// The pid may have been reused while the user was prompted.
-	if (status == B_OK && !start_time_matches(team, startTime))
+	if (status == B_OK && (!start_time_matches(team, startTime)
+			|| !serial_matches(team, serial))) {
 		return B_NOT_ALLOWED;
+	}
 	return status;
 }
 
@@ -252,6 +266,7 @@ struct AsyncCheck {
 	pid_t		team;
 	uid_t		uid;
 	uint64		startTime;
+	uint64		serial;
 	bool		interactive;
 	BMessenger	replyTo;
 	uint32		what;
@@ -263,7 +278,7 @@ async_check_thread(void* data)
 {
 	AsyncCheck* check = (AsyncCheck*)data;
 	status_t result = check_authorization(check->team, check->uid,
-		check->startTime, check->action.String(), check->interactive);
+		check->startTime, check->serial, check->action.String(), check->interactive);
 
 	BMessage reply(check->what);
 	reply.AddString("be:action", check->action.String());
@@ -280,6 +295,7 @@ BAuthorization::BAuthorization(const char* action)
 	fTeam(-1),
 	fUid((uid_t)-1),
 	fStartTime(0),
+	fSerial(0),
 	fInitStatus(action != NULL && action[0] != '\0' ? B_OK : B_BAD_VALUE)
 {
 	memset(_reserved, 0, sizeof(_reserved));
@@ -320,9 +336,15 @@ BAuthorization::SetSubject(const BMessage* request)
 	if (uid == (uid_t)-1 || team <= 0 || !process_start_time(team, &start))
 		return B_ENTRY_NOT_FOUND;
 
+	uint64 serial = BMessage::Private(const_cast<BMessage*>(request))
+		.SenderSerial();
+	if (!serial_matches(team, serial))
+		return B_NOT_ALLOWED;
+
 	fTeam = team;
 	fUid = uid;
 	fStartTime = start;
+	fSerial = serial;
 	return B_OK;
 }
 
@@ -335,7 +357,8 @@ BAuthorization::Check(bool interactive)
 	if (fTeam <= 0)
 		return B_NO_INIT;
 
-	return check_authorization(fTeam, fUid, fStartTime, fAction.String(),
+	return check_authorization(fTeam, fUid, fStartTime, fSerial,
+		fAction.String(),
 		interactive);
 }
 
@@ -355,6 +378,7 @@ BAuthorization::CheckAsync(BMessenger replyTo, uint32 what, bool interactive)
 	check->team = fTeam;
 	check->uid = fUid;
 	check->startTime = fStartTime;
+	check->serial = fSerial;
 	check->interactive = interactive;
 	check->replyTo = replyTo;
 	check->what = what;
@@ -384,7 +408,8 @@ BAuthorization::CheckSelf(const char* action, bool interactive)
 	uint64 start;
 	if (!process_start_time(team, &start))
 		return B_ENTRY_NOT_FOUND;
-	return check_authorization(team, getuid(), start, action, interactive);
+	return check_authorization(team, getuid(), start, 0, action,
+		interactive);
 }
 
 

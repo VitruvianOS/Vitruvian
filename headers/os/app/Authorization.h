@@ -57,8 +57,9 @@ private:
 			pid_t				fTeam;
 			uid_t				fUid;
 			uint64				fStartTime;
+			uint64				fSerial;
 			status_t			fInitStatus;
-			uint32				_reserved[4];
+			uint32				_reserved[2];
 };
 
 

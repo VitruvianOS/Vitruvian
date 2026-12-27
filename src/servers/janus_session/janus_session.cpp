@@ -2111,6 +2111,7 @@ _first_login_thread(void*)
 	}
 	// Every login, so apps installed since the last one are registered.
 	run_user_script("/system/boot/RegisterAppTypes");
+	run_user_script("/system/boot/StartGuestAgents");
 	run_user_bootscript();
 	return NULL;
 }

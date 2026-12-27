@@ -506,6 +506,14 @@ handle_launch_job(BPrivate::KMessage& kmsg, uid_t sender_uid)
 	}
 	fcntl(fds[0], F_SETFD, FD_CLOEXEC);
 
+	// mount_server runs as root from its own unit: tell it whose session it
+	// serves. It is restarted for every login.
+	uid_t sessionOwner = (uid_t)-1;
+	sSessionLock.Lock();
+	if (!sSession.greeter)
+		sessionOwner = sSession.uid;
+	sSessionLock.Unlock();
+
 	pid_t pid = fork();
 	if (pid < 0) {
 		perror("janus: fork");
@@ -530,6 +538,11 @@ handle_launch_job(BPrivate::KMessage& kmsg, uid_t sender_uid)
 		if (strcmp(name, "mount_server") == 0) {
 			snprintf(buf, sizeof(buf), "%d", (int)getpid());
 			setenv("VOS_SUPERVISED", buf, 1);
+			if (sessionOwner != (uid_t)-1) {
+				snprintf(buf, sizeof(buf), "%u", (unsigned)sessionOwner);
+				setenv("VOS_SESSION_UID", buf, 1);
+			} else
+				unsetenv("VOS_SESSION_UID");
 		}
 
 		setenv("XDG_SESSION_TYPE",    "vos",       1);

@@ -81,10 +81,13 @@ session_owner()
 		return sOwner;
 
 	sOwner = (uid_t)-1;
-	const char* sudoUid = getenv("SUDO_UID");
-	if (sudoUid != NULL && isdigit((unsigned char)*sudoUid)) {
+	// set by janus; SUDO_UID when started by hand with sudo
+	const char* uid = getenv("VOS_SESSION_UID");
+	if (uid == NULL)
+		uid = getenv("SUDO_UID");
+	if (uid != NULL && isdigit((unsigned char)*uid)) {
 		char* end;
-		unsigned long value = strtoul(sudoUid, &end, 10);
+		unsigned long value = strtoul(uid, &end, 10);
 		if (*end == '\0' && value != (unsigned long)(uid_t)-1)
 			sOwner = (uid_t)value;
 	}

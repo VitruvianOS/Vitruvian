@@ -53,6 +53,8 @@ extern "C" {
 #include <SupervisionRules.h>
 #include <syscalls.h>
 
+#include "../janus_session/RestrictedSession.h"
+
 
 static bool is_graphical_login_allowed(struct passwd* pw);
 
@@ -291,6 +293,14 @@ resolve_initial_identity(char* outUser, size_t outUserSize, bool* outGreeter)
 				autoName[--len] = '\0';
 		}
 		fclose(alf);
+	}
+
+	const char* blocker = autoName[0] != '\0'
+		? restricted_session_blocker(autoName) : NULL;
+	if (blocker != NULL) {
+		fprintf(stderr, "janus: autologin of %s skipped: %s\n", autoName,
+			blocker);
+		autoName[0] = '\0';
 	}
 
 	if (autoName[0] != '\0' && is_graphical_login_allowed(getpwnam(autoName))) {
@@ -2183,6 +2193,16 @@ handle_login_ok(BPrivate::KMessage& kmsg, uid_t sender_uid)
 	if (!is_graphical_login_allowed(pw)) {
 		fprintf(stderr, "janus: LOGIN_OK refused for %s (root/system)\n", user);
 		BPrivate::KMessage reply(B_NOT_ALLOWED);
+		kmsg.SendReply(&reply);
+		return;
+	}
+
+	const char* blocker = restricted_session_blocker(user);
+	if (blocker != NULL) {
+		fprintf(stderr, "janus: LOGIN_OK refused for %s: %s\n", user,
+			blocker);
+		BPrivate::KMessage reply(B_NOT_ALLOWED);
+		reply.AddString("error", blocker);
 		kmsg.SendReply(&reply);
 		return;
 	}

@@ -303,3 +303,7 @@ install(FILES
 	data/develop/linkcompat/libnetservices.so
 	data/develop/linkcompat/libnetwork.so
 	DESTINATION /usr/lib COMPONENT dev)
+
+# Example restricted-session profile for junovm (juno argument file).
+install(FILES data/juno/profiles/restricted.args
+  DESTINATION /system/data/juno/profiles/ COMPONENT data)

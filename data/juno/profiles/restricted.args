@@ -1,0 +1,9 @@
+# Copyright 2026, Dario Casalinuovo. All rights reserved.
+# Distributed under the terms of the MIT License.
+#
+# Example profile for /etc/vos/restricted-sessions: one juno argument per
+# line. Add "--untrusted" to run the cell in a child nexus namespace.
+--bind-ro
+/system:/system
+--bind-ro
+/run/systemd/journal/dev-log:/dev/log

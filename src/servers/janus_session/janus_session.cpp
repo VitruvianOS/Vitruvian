@@ -62,6 +62,8 @@ extern "C" {
 
 #include <SupervisionRules.h>
 
+#include "RestrictedSession.h"
+
 
 // The login's own fan-out, direct children of this process.
 struct KnownServer {
@@ -71,6 +73,8 @@ struct KnownServer {
 	bool        essential;
 	// A crash shows a Terminal and the restart waits for it to close.
 	bool        crash_window;
+	// Runs in the user's cell when the account is restricted.
+	bool        user_side;
 	// NULL takes the default burst limit below.
 	const RestartPolicy* restart;
 };
@@ -85,20 +89,20 @@ static const RestartPolicy kDisplayRestartPolicy = { 5, 30 * 1000000LL, 4 * 1000
 static const KnownServer kFanOutServers[] = {
 	// A relaunched registrar keeps no roster: live apps never re-register
 	// with it, so only future launches show up until they restart.
-	{ "registrar",           B_REGISTRAR_SIGNATURE,                     false, true,  false, NULL },
-	{ "app_server",          "application/x-vnd.vos-app_server",      true,  true,  false, &kDisplayRestartPolicy },
+	{ "registrar",           B_REGISTRAR_SIGNATURE,                     false, true,  false, false, NULL },
+	{ "app_server",          "application/x-vnd.vos-app_server",      true,  true,  false, false, &kDisplayRestartPolicy },
 	// Relaunching input_server mid-session strands the pointer: it cannot
 	// re-attach the cursor channel it inherited from app_server at login.
-	{ "input_server",        "application/x-vnd.Be-input_server",       false, false, false, NULL },
-	{ "mount_server",        "application/x-vnd.vos-mount_server",    false, true,  true, NULL },
-	{ "notification_server", "application/x-vnd.vos-notification_server", false, true, true, NULL },
-	{ "keystore_server",     "application/x-vnd.vos-keystore_server", false, true,  true, NULL },
-	{ "policy_server",       "application/x-vnd.vos-policy_server", false, true,  true, NULL },
-	{ "Deskbar",             "application/x-vnd.Be-TSKB",               false, true,  true, NULL },
-	{ "Tracker",             "application/x-vnd.Be-TRAK",               false, true,  true, NULL },
-	{ "vitruvian-login",     "application/x-vnd.vos-login",       false, false, false, NULL },
-	{ "FirstBootPrompt",     "application/x-vnd.vos-FirstBootPrompt", false, false, false, NULL },
-	{ NULL, NULL, false, false, false, NULL }
+	{ "input_server",        "application/x-vnd.Be-input_server",       false, false, false, false, NULL },
+	{ "mount_server",        "application/x-vnd.vos-mount_server",    false, true,  true, false, NULL },
+	{ "notification_server", "application/x-vnd.vos-notification_server", false, true, true, false, NULL },
+	{ "keystore_server",     "application/x-vnd.vos-keystore_server", false, true,  true, false, NULL },
+	{ "policy_server",       "application/x-vnd.vos-policy_server", false, true,  true, false, NULL },
+	{ "Deskbar",             "application/x-vnd.Be-TSKB",               false, true,  true, true, NULL },
+	{ "Tracker",             "application/x-vnd.Be-TRAK",               false, true,  true, true, NULL },
+	{ "vitruvian-login",     "application/x-vnd.vos-login",       false, false, false, false, NULL },
+	{ "FirstBootPrompt",     "application/x-vnd.vos-FirstBootPrompt", false, false, false, true, NULL },
+	{ NULL, NULL, false, false, false, false, NULL }
 };
 
 #define JANUS_FANOUT_COUNT \
@@ -386,6 +390,8 @@ struct JanusApp {
 	char    name[64];
 	char    signature[256];
 	pid_t   pid;
+	// The app's own team; a cell app runs below the juno process in pid.
+	team_id team;
 	port_id port;
 };
 
@@ -519,6 +525,7 @@ static bool
 invalidate_app_by_pid(pid_t pid, char* nameOut, size_t nameSize)
 {
 	char signature[256] = "";
+	team_id team = pid;
 	nameOut[0] = '\0';
 
 	sAppsLock.Lock();
@@ -526,6 +533,7 @@ invalidate_app_by_pid(pid_t pid, char* nameOut, size_t nameSize)
 		if (sApps[i].pid == pid) {
 			strlcpy(nameOut, sApps[i].name, nameSize);
 			strlcpy(signature, sApps[i].signature, sizeof(signature));
+			team = sApps[i].team;
 			sApps[i].pid  = -1;
 			sApps[i].port = -1;
 			break;
@@ -534,7 +542,7 @@ invalidate_app_by_pid(pid_t pid, char* nameOut, size_t nameSize)
 	sAppsLock.Unlock();
 
 	if (signature[0] != '\0')
-		unregister_app_with_supervisor(signature, pid);
+		unregister_app_with_supervisor(signature, team);
 	return nameOut[0] != '\0';
 }
 
@@ -577,14 +585,14 @@ send_seat_message(const char* signature, int32 what, bigtime_t timeout)
 	sAppsLock.Lock();
 	int idx = find_app_by_sig(signature);
 	port_id port = (idx >= 0) ? sApps[idx].port : -1;
-	pid_t   pid  = (idx >= 0) ? sApps[idx].pid  : -1;
+	team_id team = (idx >= 0) ? sApps[idx].team : -1;
 	sAppsLock.Unlock();
 
 	if (port < 0)
 		return;
 
 	BMessenger app;
-	BMessenger::Private(app).SetTo(pid, port, B_PREFERRED_TOKEN);
+	BMessenger::Private(app).SetTo(team, port, B_PREFERRED_TOKEN);
 	BMessage msg(what);
 	if (timeout > 0) {
 		BMessage reply;
@@ -609,11 +617,11 @@ handle_get_launch_data(BMessage* msg)
 	int idx = find_app_by_sig(signature);
 	if (idx >= 0 && sApps[idx].port >= 0) {
 		port_id port = sApps[idx].port;
-		pid_t   pid  = sApps[idx].pid;
+		team_id team = sApps[idx].team;
 		sAppsLock.Unlock();
 		BMessage reply(B_OK);
 		reply.AddInt32("port", (int32)port);
-		reply.AddInt32("team", (int32)pid);
+		reply.AddInt32("team", (int32)team);
 		msg->SendReply(&reply);
 		return;
 	}
@@ -822,6 +830,78 @@ apply_session_env(const char* name)
 }
 
 
+// Runs path, with an optional argument, inside a junovm cell built from the
+// user's profile. Only returns on failure.
+static void
+exec_in_cell(const char* profile, const char* path, const char* name,
+	const char* arg = NULL)
+{
+	const char* juno = restricted_juno_path();
+	if (juno == NULL) {
+		fprintf(stderr, "janus_session: junovm missing for %s\n", name);
+		_exit(127);
+	}
+
+	char file[PATH_MAX];
+	snprintf(file, sizeof(file), "%s/%s.args", kRestrictedProfileDir,
+		profile);
+	FILE* f = fopen(file, "r");
+	if (f == NULL) {
+		fprintf(stderr, "janus_session: profile %s: %s\n", file,
+			strerror(errno));
+		_exit(127);
+	}
+
+	const int kMaxArgs = 64;
+	char* argv[kMaxArgs + 10];
+	int argc = 0;
+	argv[argc++] = (char*)"juno";
+	argv[argc++] = (char*)"sh";
+	argv[argc++] = (char*)"--legacy";
+
+	// The readiness pipe has to survive juno closing every other fd.
+	char readyCap[32];
+	const char* readyFd = getenv("JANUS_READY_FD");
+	if (readyFd != NULL && readyFd[0] != '\0') {
+		snprintf(readyCap, sizeof(readyCap), "fd:%s", readyFd);
+		argv[argc++] = (char*)"--ns-cap";
+		argv[argc++] = readyCap;
+	}
+
+	char line[PATH_MAX];
+	while (argc < kMaxArgs && fgets(line, sizeof(line), f) != NULL) {
+		line[strcspn(line, "\r\n")] = '\0';
+		if (line[0] == '\0' || line[0] == '#')
+			continue;
+		if (strcmp(line, kRestrictedUntrusted) == 0) {
+			argv[argc++] = (char*)"--ns";
+			argv[argc++] = (char*)"child";
+			continue;
+		}
+		argv[argc++] = strdup(line);
+	}
+	fclose(f);
+
+	argv[argc++] = (char*)"--";
+	argv[argc++] = (char*)path;
+	if (arg != NULL)
+		argv[argc++] = (char*)arg;
+	argv[argc] = NULL;
+
+	// juno is no V\OS team: an inherited /dev/nexus fd would make nexus
+	// count it as one and file the cell's first process under it.
+	int keepFd = readyFd != NULL ? atoi(readyFd) : -1;
+	if (keepFd > 3)
+		close_range(3, keepFd - 1, 0);
+	close_range(keepFd >= 3 ? keepFd + 1 : 3, ~0U, 0);
+
+	execv(juno, argv);
+	fprintf(stderr, "janus_session: exec %s failed: %s\n", juno,
+		strerror(errno));
+	_exit(127);
+}
+
+
 // Fork+exec with privilege drop; this process never runs anything as root.
 // replyPort < 0 marks a supervised relaunch: nobody waits on a reply.
 
@@ -972,6 +1052,12 @@ launch_fanout_server(const KnownServer* ks, port_id replyPort, int32 replyToken,
 			_exit(126);
 		}
 
+		if (ks->user_side && !sGreeterMode) {
+			char profile[128];
+			if (restricted_profile_for(sUserName, profile, sizeof(profile)))
+				exec_in_cell(profile, path, name);
+		}
+
 		execl(path, name, NULL);
 		fprintf(stderr, "janus_session: execl(%s) failed: %s\n", path, strerror(errno));
 		_exit(127);
@@ -994,6 +1080,7 @@ launch_fanout_server(const KnownServer* ks, port_id replyPort, int32 replyToken,
 		strlcpy(sApps[app_idx].name,      name,          sizeof(sApps[app_idx].name));
 		strlcpy(sApps[app_idx].signature, ks->signature, sizeof(sApps[app_idx].signature));
 		sApps[app_idx].pid  = pid;
+		sApps[app_idx].team = pid;
 		sApps[app_idx].port = -1;
 	}
 	sAppsLock.Unlock();
@@ -1102,6 +1189,7 @@ struct ResolvedLaunch {
 	pid_t     pid;
 	port_id   reply_port;
 	int32     reply_token;
+	team_id   team;
 	bool      restarted;
 	char      name[64];
 	char      signature[256];
@@ -1153,6 +1241,7 @@ check_pending_launches()
 		r->app_idx     = sPending[i].app_idx;
 		r->port        = port;
 		r->pid         = sPending[i].pid;
+		r->team        = sPending[i].pid;
 		r->reply_port  = sPending[i].reply_port;
 		r->reply_token = sPending[i].reply_token;
 		r->restarted   = sPending[i].restarted;
@@ -1172,6 +1261,10 @@ check_pending_launches()
 			bool stale = sApps[idx].pid != doneEntry->pid;
 			if (!stale) {
 				sApps[idx].port = doneEntry->port;
+				port_info info;
+				sApps[idx].team = get_port_info(doneEntry->port, &info) == B_OK
+					? info.team : doneEntry->pid;
+				doneEntry->team = sApps[idx].team;
 				strlcpy(doneEntry->name, sApps[idx].name,
 					sizeof(doneEntry->name));
 				strlcpy(doneEntry->signature, sApps[idx].signature,
@@ -1205,7 +1298,7 @@ check_pending_launches()
 			}
 
 			register_app_with_supervisor(doneEntry->name,
-				doneEntry->signature, doneEntry->pid,
+				doneEntry->signature, doneEntry->team,
 				doneEntry->port);
 
 			if (doneEntry->restarted
@@ -1299,7 +1392,7 @@ relay_to_app_server(int32 what, int32 team)
 			port_info info;
 			if (get_port_info(sApps[i].port, &info) == B_OK) {
 				port = sApps[i].port;
-				pid = sApps[i].pid;
+				pid = sApps[i].team;
 			} else {
 				sApps[i].port = -1;
 				sApps[i].pid = -1;
@@ -1559,7 +1652,7 @@ janus_teardown_seat()
 		sAppsLock.Lock();
 		const char* sig  = sApps[i].signature;
 		port_id     port = sApps[i].port;
-		pid_t       pid  = sApps[i].pid;
+		team_id     pid  = sApps[i].team;
 		sAppsLock.Unlock();
 
 		if (port < 0)
@@ -1605,7 +1698,7 @@ seat_enable_cb(struct libseat*, void*)
 	for (int i = 0; i < count; i++) {
 		sAppsLock.Lock();
 		port_id port = sApps[i].port;
-		pid_t   pid  = sApps[i].pid;
+		team_id pid  = sApps[i].team;
 		sAppsLock.Unlock();
 		if (port < 0)
 			continue;
@@ -2125,6 +2218,14 @@ run_user_script(const char* path)
 			_exit(1);
 		if (chdir(sUserHome) != 0)
 			_exit(1);
+		// A script from the user's home runs in a restricted user's cell
+		// like the rest of their apps.
+		char profile[128];
+		size_t homeLength = strlen(sUserHome);
+		if (strncmp(path, sUserHome, homeLength) == 0
+			&& path[homeLength] == '/'
+			&& restricted_profile_for(sUserName, profile, sizeof(profile)))
+			exec_in_cell(profile, "/bin/sh", path, path);
 		char* const argv[] = { (char*)"/bin/sh", (char*)path, NULL };
 		execv("/bin/sh", argv);
 		_exit(127);

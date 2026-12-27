@@ -95,6 +95,7 @@ public:
 private:
 	static	status_t			_ControlThreadEntry(void* arg);
 			void				_ControlThread();
+			void				_DiscardWhileDisabled(bool wake);
 			void				_ControlThreadCleanup();
 
 			bool				_StickHeld() const;
@@ -134,6 +135,8 @@ private:
 
 			thread_id			fThread;
 	volatile bool				fActive;
+	// False between B_SEAT_DISABLED and B_SEAT_ENABLED/B_SYSTEM_RESUMED.
+	volatile bool				fSeatEnabled;
 };
 
 
@@ -171,7 +174,8 @@ GamepadDevice::GamepadDevice(GamepadPointerDevice& target, const char* path)
 	fWheelX(0),
 	fWheelY(0),
 	fThread(-1),
-	fActive(false)
+	fActive(false),
+	fSeatEnabled(true)
 {
 	fDeviceRef.name = NULL;
 	fDeviceRef.type = B_POINTING_DEVICE;
@@ -370,7 +374,7 @@ GamepadDevice::_ControlThread()
 {
 	while (fActive) {
 		// Tick while the left stick is held off-centre, else block.
-		bool held = fEnabled && _StickHeld();
+		bool held = fEnabled && fSeatEnabled && _StickHeld();
 		struct epoll_event fired;
 		int n = epoll_wait(fEpollFd, &fired, 1, held ? kStickTickMs : -1);
 		if (n < 0) {
@@ -381,10 +385,19 @@ GamepadDevice::_ControlThread()
 		if (!fActive)
 			break;
 		bool tick = n == 0;
+		if (!fSeatEnabled) {
+			_DiscardWhileDisabled(!tick && fired.data.fd == fWakeFd);
+			continue;
+		}
 		if (tick && !held)
 			continue;
-		if (!tick && fired.data.fd == fWakeFd)
+		if (!tick && fired.data.fd == fWakeFd) {
+			uint64_t count;
+			if (read(fWakeFd, &count, sizeof(count)) < 0) {
+				// Nothing pending.
+			}
 			continue;
+		}
 
 		bool wheelEvent = false;
 		uint32 buttons = 0;
@@ -568,6 +581,73 @@ GamepadDevice::_ControlThread()
 }
 
 
+// Seat disabled: read the device so events do not queue up, keep the axis
+// copies current, and lift whatever this device still holds down.
+void
+GamepadDevice::_DiscardWhileDisabled(bool wake)
+{
+	if (wake) {
+		uint64_t count;
+		if (read(fWakeFd, &count, sizeof(count)) < 0) {
+			// Nothing pending.
+		}
+	}
+
+	struct input_event iev;
+	for (;;) {
+		int rc = libevdev_next_event(fEvdevHandle,
+			LIBEVDEV_READ_FLAG_NORMAL, &iev);
+		if (rc == LIBEVDEV_READ_STATUS_SYNC) {
+			while (libevdev_next_event(fEvdevHandle,
+					LIBEVDEV_READ_FLAG_SYNC, &iev)
+					== LIBEVDEV_READ_STATUS_SYNC)
+				;
+			continue;
+		}
+		if (rc != LIBEVDEV_READ_STATUS_SUCCESS)
+			break;
+		if (iev.type != EV_ABS)
+			continue;
+		switch (iev.code) {
+			case ABS_X: fStickX = iev.value; break;
+			case ABS_Y: fStickY = iev.value; break;
+			case ABS_RX: fWheelX = iev.value; break;
+			case ABS_RY: fWheelY = iev.value; break;
+			default: break;
+		}
+	}
+
+	if (fDpadUp) {
+		_EmitKey(kKeyUp, BTN_DPAD_UP, false);
+		fDpadUp = false;
+	}
+	if (fDpadDown) {
+		_EmitKey(kKeyDown, BTN_DPAD_DOWN, false);
+		fDpadDown = false;
+	}
+	if (fDpadLeft) {
+		_EmitKey(kKeyLeft, BTN_DPAD_LEFT, false);
+		fDpadLeft = false;
+	}
+	if (fDpadRight) {
+		_EmitKey(kKeyRight, BTN_DPAD_RIGHT, false);
+		fDpadRight = false;
+	}
+	if (fStartDown) {
+		_EmitKey(kKeyEnter, BTN_START, false);
+		fStartDown = false;
+	}
+	if (fTarget.fButtons != 0) {
+		BPoint where;
+		if (fTarget.fCursorLock.Lock()) {
+			where = fTarget.fCursorPosition;
+			fTarget.fCursorLock.Unlock();
+		}
+		_EmitButtons(0, where);
+	}
+}
+
+
 void
 GamepadDevice::_ControlThreadCleanup()
 {
@@ -730,9 +810,16 @@ GamepadDevice::_EmitWheel(float dx, float dy)
 
 
 void
-GamepadDevice::HandleSeatMessage(uint32 /*what*/)
+GamepadDevice::HandleSeatMessage(uint32 what)
 {
 	// The add-on-level rescan covers recreated nodes.
+	fSeatEnabled = what != B_SEAT_DISABLED;
+	if (fWakeFd >= 0) {
+		uint64_t one = 1;
+		if (write(fWakeFd, &one, sizeof(one)) < 0) {
+			// The loop re-reads the flag on its next wake.
+		}
+	}
 }
 
 

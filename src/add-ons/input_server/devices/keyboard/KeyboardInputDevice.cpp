@@ -673,6 +673,9 @@ KeyboardDevice::_ControlThread()
 		}
 		if (ev.type != EV_KEY)
 			continue;
+		// Seat disabled: read and drop; the enable pass re-seeds held keys.
+		if (!fOwner->fSeatEnabled)
+			continue;
 
 		keyInfo.keycode    = ev.code;
 		keyInfo.is_keydown = (ev.value == 1 || ev.value == 2);

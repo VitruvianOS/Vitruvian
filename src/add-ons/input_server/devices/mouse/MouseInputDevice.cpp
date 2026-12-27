@@ -286,6 +286,8 @@ private:
 			void				_ClaimPhysicalButtons();
 			void				_UpdateSharedButtons(uint32 rawButtons);
 			void				_FlushSeatButtons(uint32 rawButtons);
+			void				_DrainEvdev();
+			void				_DrainLibinput();
 			void				_UpdateTouchpadScale();
 
 			BMessage*			_BuildMouseMessage(uint32 what,
@@ -1080,6 +1082,9 @@ MouseDevice::_ControlThread()
 		// Initial dispatch to consume DEVICE_ADDED events
 		libinput_dispatch(fLibinput);
 
+		// Between B_SEAT_DISABLED and B_SEAT_ENABLED/B_SYSTEM_RESUMED events
+		// are read and dropped.
+		bool seatOff = false;
 		while (fActive) {
 			// One atomic claim, so a settings change landing between
 			// the test and the clear cannot be dropped.
@@ -1089,6 +1094,12 @@ MouseDevice::_ControlThread()
 			// Seat contract as in the evdev loop: disable lifts every
 			// button across the VT switch; enable and resume re-sync.
 			int32 seatCmd = atomic_get_and_set(&fSeatCommand, 0);
+			if (seatCmd == (int32)B_SEAT_DISABLED) {
+				seatOff = true;
+				_DrainLibinput();
+			} else if (seatCmd == (int32)B_SEAT_ENABLED
+				|| seatCmd == (int32)B_SYSTEM_RESUMED)
+				seatOff = false;
 			if (seatCmd == (int32)B_SEAT_DISABLED
 				|| seatCmd == (int32)B_SEAT_ENABLED
 				|| seatCmd == (int32)B_SYSTEM_RESUMED) {
@@ -1133,7 +1144,8 @@ MouseDevice::_ControlThread()
 			libinput_dispatch(fLibinput);
 			struct libinput_event* event;
 			while ((event = libinput_get_event(fLibinput)) != NULL) {
-				_LibinputHandleEvent(event);
+				if (!seatOff)
+					_LibinputHandleEvent(event);
 				libinput_event_destroy(event);
 			}
 		}
@@ -1155,6 +1167,9 @@ MouseDevice::_ControlThread()
 
 		uint32 lastButtons = 0;
 		uint32 currentButtons = 0;
+		// Between B_SEAT_DISABLED and B_SEAT_ENABLED/B_SYSTEM_RESUMED events
+		// are read and dropped.
+		bool seatOff = false;
 
 		fEpollFd = epoll_create1(0);
 		if (fEpollFd < 0) {
@@ -1183,10 +1198,13 @@ MouseDevice::_ControlThread()
 			bool forceFlush = false;
 			int32 seatCmd = atomic_get_and_set(&fSeatCommand, 0);
 			if (seatCmd == (int32)B_SEAT_DISABLED) {
+				seatOff = true;
+				_DrainEvdev();
 				currentButtons = 0;
 				forceFlush = true;
 			} else if (seatCmd == (int32)B_SEAT_ENABLED
 				|| seatCmd == (int32)B_SYSTEM_RESUMED) {
+				seatOff = false;
 				static const struct { int code; uint32 bit; }
 					kButtonBits[] = {
 						{ BTN_LEFT, 0x01 }, { BTN_RIGHT, 0x02 },
@@ -1213,6 +1231,11 @@ MouseDevice::_ControlThread()
 			}
 			if (n == 0)
 				continue;
+			if (seatOff && !forceFlush) {
+				_DrainEvdev();
+				currentButtons = 0;
+				continue;
+			}
 
 			// Accumulate events; flush on EV_SYN SYN_REPORT
 			int32 xdelta = 0, ydelta = 0;
@@ -1754,6 +1777,37 @@ MouseDevice::_UpdateSharedButtons(uint32 rawButtons)
 		fSharedButtons = remapped;
 		fTarget.fCursorLock.Unlock();
 	}
+}
+
+
+// Seat disabled: consume pending device events without acting on them.
+void
+MouseDevice::_DrainEvdev()
+{
+	struct input_event iev;
+	for (;;) {
+		int rc = libevdev_next_event(fEvdevHandle,
+			LIBEVDEV_READ_FLAG_NORMAL, &iev);
+		if (rc == LIBEVDEV_READ_STATUS_SYNC) {
+			while (libevdev_next_event(fEvdevHandle,
+					LIBEVDEV_READ_FLAG_SYNC, &iev)
+					== LIBEVDEV_READ_STATUS_SYNC)
+				;
+			continue;
+		}
+		if (rc != LIBEVDEV_READ_STATUS_SUCCESS)
+			break;
+	}
+}
+
+
+void
+MouseDevice::_DrainLibinput()
+{
+	libinput_dispatch(fLibinput);
+	struct libinput_event* event;
+	while ((event = libinput_get_event(fLibinput)) != NULL)
+		libinput_event_destroy(event);
 }
 
 

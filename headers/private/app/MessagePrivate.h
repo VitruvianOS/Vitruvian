@@ -184,6 +184,20 @@ class BMessage::Private {
 		}
 
 		void
+		SetSenderSerial(uint64 serial)
+		{
+			memcpy(fMessage->fReserved, &serial, sizeof(serial));
+		}
+
+		uint64
+		SenderSerial() const
+		{
+			uint64 serial;
+			memcpy(&serial, fMessage->fReserved, sizeof(serial));
+			return serial;
+		}
+
+		void
 		SetWasDropped(bool wasDropped)
 		{
 			if (wasDropped)

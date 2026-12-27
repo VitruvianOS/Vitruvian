@@ -3,6 +3,7 @@
  * Distributed under the terms of the LGPL License.
  */
 
+#include <stddef.h>
 #include "Team.h"
 #include "InterruptedWait.h"
 #include "KernelDebug.h"
@@ -270,6 +271,10 @@ _get_port_message_info_etc(port_id id, port_message_info* info,
 	info->sender = privateInfo.sender;
 	info->sender_group = privateInfo.sender_group;
 	info->sender_team = privateInfo.sender_team;
+	// Callers built before sender_serial pass the shorter struct.
+	if (infoSize >= offsetof(port_message_info, sender_serial)
+			+ sizeof(info->sender_serial))
+		info->sender_serial = privateInfo.sender_serial;
 
 	return B_OK;
 };
@@ -470,6 +475,7 @@ read_port_with_caps_etc(port_id id, int32* msgCode,
 		senderInfo->sender = (uid_t)exchange.sender_uid;
 		senderInfo->sender_group = (gid_t)exchange.sender_gid;
 		senderInfo->sender_team = (team_id)exchange.sender_team;
+		senderInfo->sender_serial = exchange.sender_serial;
 	}
 
 	if (exchange.ret != B_OK)

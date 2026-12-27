@@ -1215,6 +1215,7 @@ BLooper::ReadMessageFromPort(bigtime_t timeout)
 	if (message != NULL) {
 		BMessage::Private(message).SetSenderUid(senderInfo.sender);
 		BMessage::Private(message).SetSenderTeam(senderInfo.sender_team);
+		BMessage::Private(message).SetSenderSerial(senderInfo.sender_serial);
 	}
 
 	if (actualCaps > 0) {

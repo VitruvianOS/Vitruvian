@@ -195,6 +195,7 @@ typedef struct port_message_info {
 	uid_t		sender;
 	gid_t		sender_group;
 	team_id		sender_team;
+	uint64		sender_serial;
 } port_message_info;
 
 /* similar to port_buffer_size_etc(), but returns (more) info */

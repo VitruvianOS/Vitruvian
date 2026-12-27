@@ -776,6 +776,8 @@ BMessage::_InitCommon(bool initHeader)
 	fVrefTickets = NULL;
 	fSenderUid = (uid_t)-1;
 	fSenderTeam = -1;
+	// The first two words hold the sender's team serial.
+	memset(fReserved, 0, sizeof(fReserved));
 
 	if (initHeader)
 		return _InitHeader();

@@ -25,6 +25,7 @@ typedef struct nexus_ns_info {
 	uint32		parent_ns;
 	uint32		depth;
 	bool		elevated;
+	uint64		serial;
 } nexus_ns_info;
 
 

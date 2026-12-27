@@ -82,6 +82,7 @@ _kern_ns_team_info(team_id team, nexus_ns_info* info)
 	info->parent_ns = exchange.parent_ns;
 	info->depth = exchange.depth;
 	info->elevated = exchange.elevated != 0;
+	info->serial = exchange.serial;
 	return B_OK;
 }
 

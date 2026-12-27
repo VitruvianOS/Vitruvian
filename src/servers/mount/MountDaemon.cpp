@@ -9,6 +9,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <limits.h>
+#include <new>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -48,18 +49,16 @@ static const char* kMountAction = "org.vitruvian.mount";
 static BLocker sOperationLock("mount operations");
 
 
-// Ask polkit whether the sending process may do kMountAction; the agent
-// in the sender's session prompts when the policy wants a password.
-static bool
-sender_authorized(BMessage* message)
-{
-	if (message->SenderUid() == 0)
-		return true;
-	BAuthorization authorization(kMountAction);
-	if (authorization.SetSubject(message) != B_OK)
-		return false;
-	return authorization.Check(true) == B_OK;
-}
+enum {
+	kAuthUnknown = 0,
+	kAuthGranted,
+	kAuthDenied
+};
+
+enum {
+	kAuthResult = 'mAuR',
+	kAuthNeeded = 'mAuN'
+};
 
 
 static bool
@@ -175,7 +174,7 @@ send_unmount_reply(BMessage* request, status_t error, const char* name,
 
 
 static void
-handle_mount(BMessage* message)
+handle_mount(BMessage* message, int authState)
 {
 	BMessage reply(B_REPLY);
 	int64 id;
@@ -183,7 +182,7 @@ handle_mount(BMessage* message)
 	uint32 flags = message->GetUInt32("mountFlags", 0);
 	uid_t owner = message->SenderUid();
 
-	if (status == B_OK && !sender_authorized(message))
+	if (status == B_OK && authState != kAuthGranted)
 		status = B_PERMISSION_DENIED;
 
 	if (status == B_OK) {
@@ -241,8 +240,10 @@ unmount_and_eject(BPartition* partition, BPath& mountPoint, uint32 flags,
 }
 
 
-static void
-handle_unmount(BMessage* message)
+// Returns true when the request needs the policy authority's say first;
+// the caller asks and runs it again with the answer.
+static bool
+handle_unmount(BMessage* message, int authState)
 {
 	BAutolock locker(sOperationLock);
 	BDiskDevice deviceStorage;
@@ -287,7 +288,7 @@ handle_unmount(BMessage* message)
 
 	if (status != B_OK) {
 		send_unmount_reply(message, status, name.String(), "");
-		return;
+		return false;
 	}
 	if (name.IsEmpty())
 		name = "volume";
@@ -296,20 +297,19 @@ handle_unmount(BMessage* message)
 	// unmount it; anyone else needs polkit's say.
 	if (dev_for_path(path.Path()) == dev_for_path("/")) {
 		send_unmount_reply(message, B_NOT_ALLOWED, name.String(), "");
-		return;
+		return false;
 	}
 	uid_t sender = message->SenderUid();
 	struct stat mountStat;
 	bool owned = sender != (uid_t)-1 && stat(path.Path(), &mountStat) == 0
 		&& mountStat.st_uid == sender;
-	if (!owned) {
-		locker.Unlock();
-		bool authorized = sender_authorized(message);
-		locker.Lock();
-		if (!authorized) {
+	if (!owned && message->SenderUid() != 0) {
+		if (authState == kAuthUnknown)
+			return true;
+		if (authState != kAuthGranted) {
 			send_unmount_reply(message, B_PERMISSION_DENIED, name.String(),
 				"");
-			return;
+			return false;
 		}
 	}
 
@@ -318,20 +318,112 @@ handle_unmount(BMessage* message)
 	status = unmount_and_eject(partition, path, force ? B_FORCE_UNMOUNT : 0,
 		eject);
 	send_unmount_reply(message, status, name.String(), path.Path());
+	return false;
 }
+
+
+struct RequestJob {
+	BMessage*	message;
+	int			authState;
+	BMessenger	daemon;
+};
 
 
 static status_t
 request_thread(void* data)
 {
-	BMessage* message = (BMessage*)data;
+	RequestJob* job = (RequestJob*)data;
+	BMessage* message = job->message;
+	bool done = true;
 	if (message->what == kMountVolume)
-		handle_mount(message);
-	else
-		handle_unmount(message);
-	delete message;
+		handle_mount(message, job->authState);
+	else if (handle_unmount(message, job->authState)) {
+		// Hand it back to the looper to ask the authority.
+		BMessage needed(kAuthNeeded);
+		needed.AddPointer("request", message);
+		done = job->daemon.SendMessage(&needed) != B_OK;
+		if (done) {
+			BMessage reply(B_REPLY);
+			reply.AddInt32("error", B_ERROR);
+			message->SendReply(&reply);
+		}
+	}
+	if (done)
+		delete message;
+	delete job;
 	return B_OK;
 }
+
+
+static void
+start_job(BMessage* message, int authState, BMessenger daemon)
+{
+	RequestJob* job = new(std::nothrow) RequestJob;
+	thread_id thread = B_NO_MEMORY;
+	if (job != NULL) {
+		job->message = message;
+		job->authState = authState;
+		job->daemon = daemon;
+		thread = spawn_thread(request_thread, "mount request",
+			B_NORMAL_PRIORITY, job);
+		if (thread >= 0 && resume_thread(thread) != B_OK) {
+			kill_thread(thread);
+			thread = B_NO_MORE_THREADS;
+		}
+	}
+	if (thread < 0) {
+		BMessage reply(B_REPLY);
+		reply.AddInt32("error", B_NO_MORE_THREADS);
+		message->SendReply(&reply);
+		delete message;
+		delete job;
+	}
+}
+
+
+// Receives the authority's answer for one detached request.
+class PendingRequest : public BHandler {
+public:
+	PendingRequest(BMessage* message, BMessenger daemon)
+		:
+		BHandler("pending request"),
+		fMessage(message),
+		fDaemon(daemon),
+		fAuthorization(kMountAction)
+	{
+	}
+
+	// Asks the authority; false when the request cannot be checked.
+	bool Start()
+	{
+		if (fAuthorization.SetSubject(fMessage) != B_OK)
+			return false;
+		return fAuthorization.CheckAsync(BMessenger(this, Looper()),
+			kAuthResult, true) == B_OK;
+	}
+
+	virtual void MessageReceived(BMessage* message)
+	{
+		if (message->what != kAuthResult) {
+			BHandler::MessageReceived(message);
+			return;
+		}
+		status_t result = message->GetInt32("be:result", B_ERROR);
+		BMessage* request = fMessage;
+		BMessenger daemon = fDaemon;
+		Looper()->RemoveHandler(this);
+		delete this;
+		start_job(request, result == B_OK ? kAuthGranted : kAuthDenied,
+			daemon);
+	}
+
+	BMessage* Request() const { return fMessage; }
+
+private:
+	BMessage*		fMessage;
+	BMessenger		fDaemon;
+	BAuthorization	fAuthorization;
+};
 
 
 class MountDaemon : public BLooper {
@@ -346,24 +438,48 @@ public:
 	{
 		switch (message->what) {
 			case kMountVolume:
-			case kUnmountVolume:
-			{
-				// A polkit prompt can wait on the user for long.
+				// A prompt can wait on the user for long: the request is
+				// detached and answered when the result arrives.
 				DetachCurrentMessage();
-				thread_id thread = spawn_thread(request_thread,
-					"mount request", B_NORMAL_PRIORITY, message);
-				if (thread < 0 || resume_thread(thread) != B_OK) {
-					BMessage reply(B_REPLY);
-					reply.AddInt32("error", B_NO_MORE_THREADS);
-					message->SendReply(&reply);
-					delete message;
-				}
+				if (message->SenderUid() == 0)
+					start_job(message, kAuthGranted, BMessenger(this));
+				else
+					_Authorize(message);
+				break;
+
+			case kUnmountVolume:
+				DetachCurrentMessage();
+				start_job(message, kAuthUnknown, BMessenger(this));
+				break;
+
+			case kAuthNeeded:
+			{
+				BMessage* request = NULL;
+				if (message->FindPointer("request", (void**)&request) == B_OK)
+					_Authorize(request);
 				break;
 			}
 
 			default:
 				BLooper::MessageReceived(message);
 				break;
+		}
+	}
+
+private:
+	void _Authorize(BMessage* request)
+	{
+		PendingRequest* pending = new(std::nothrow) PendingRequest(request,
+			BMessenger(this));
+		if (pending == NULL) {
+			start_job(request, kAuthDenied, BMessenger(this));
+			return;
+		}
+		AddHandler(pending);
+		if (!pending->Start()) {
+			RemoveHandler(pending);
+			delete pending;
+			start_job(request, kAuthDenied, BMessenger(this));
 		}
 	}
 };

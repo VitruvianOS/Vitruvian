@@ -144,18 +144,28 @@ private:
 };
 
 
+static void save_settings();
+
+
 static void
 load_settings()
 {
 	BPath directory;
 	if (find_directory(B_USER_SETTINGS_DIRECTORY, &directory) != B_OK)
 		return;
-	BPath folder(directory.Path(), "vos-polkit-agent");
+	BPath folder(directory.Path(), "policy_server");
 	BPath file(folder.Path(), "settings");
 
 	FILE* fp = fopen(file.Path(), "r");
-	if (fp == NULL)
-		return;
+	bool migrate = false;
+	if (fp == NULL) {
+		// The settings used to live under the agent's old name.
+		BPath old(directory.Path(), "vos-polkit-agent/settings");
+		fp = fopen(old.Path(), "r");
+		if (fp == NULL)
+			return;
+		migrate = true;
+	}
 
 	char line[256];
 	while (fgets(line, sizeof(line), fp) != NULL) {
@@ -181,6 +191,8 @@ load_settings()
 			gSettings.revokeNetwork = atoi(value) != 0;
 	}
 	fclose(fp);
+	if (migrate)
+		save_settings();
 }
 
 
@@ -190,7 +202,7 @@ save_settings()
 	BPath directory;
 	if (find_directory(B_USER_SETTINGS_DIRECTORY, &directory) != B_OK)
 		return;
-	BPath folder(directory.Path(), "vos-polkit-agent");
+	BPath folder(directory.Path(), "policy_server");
 	create_directory(folder.Path(), 0755);
 	BPath file(folder.Path(), "settings");
 

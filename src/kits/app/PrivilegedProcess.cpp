@@ -9,6 +9,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <poll.h>
+#include <pthread.h>
 #include <signal.h>
 #include <spawn.h>
 #include <stdlib.h>
@@ -30,6 +31,35 @@ close_fd(int& fd)
 }
 
 
+// write() that never raises SIGPIPE in the caller: the signal is blocked
+// for the call and a pending one that we caused is consumed.
+static ssize_t
+write_no_sigpipe(int fd, const void* data, size_t length)
+{
+	sigset_t pipeSet;
+	sigemptyset(&pipeSet);
+	sigaddset(&pipeSet, SIGPIPE);
+
+	sigset_t pending;
+	sigemptyset(&pending);
+	sigpending(&pending);
+	bool wasPending = sigismember(&pending, SIGPIPE) == 1;
+
+	sigset_t oldSet;
+	pthread_sigmask(SIG_BLOCK, &pipeSet, &oldSet);
+	ssize_t written = write(fd, data, length);
+	int savedErrno = errno;
+	if (written < 0 && savedErrno == EPIPE && !wasPending) {
+		struct timespec none = { 0, 0 };
+		while (sigtimedwait(&pipeSet, NULL, &none) < 0 && errno == EINTR)
+			;
+	}
+	pthread_sigmask(SIG_SETMASK, &oldSet, NULL);
+	errno = savedErrno;
+	return written;
+}
+
+
 BPrivilegedProcess::BPrivilegedProcess(const char* helperPath)
 	:
 	fHelperPath(helperPath),
@@ -39,6 +69,7 @@ BPrivilegedProcess::BPrivilegedProcess(const char* helperPath)
 	fOutput(-1),
 	fError(-1)
 {
+	memset(_reserved, 0, sizeof(_reserved));
 }
 
 
@@ -48,8 +79,10 @@ BPrivilegedProcess::~BPrivilegedProcess()
 	close_fd(fOutput);
 	close_fd(fError);
 	if (fPid > 0) {
+		// A helper running as root may ignore the kill; never block here.
 		kill(fPid, SIGKILL);
-		while (waitpid(fPid, NULL, 0) < 0 && errno == EINTR)
+		pid_t result;
+		while ((result = waitpid(fPid, NULL, WNOHANG)) < 0 && errno == EINTR)
 			;
 	}
 }
@@ -201,6 +234,7 @@ BPrivilegedProcess::Signal(int signal)
 {
 	if (fPid > 0)
 		kill(fPid, signal);
+	// The helper may run as root, in which case the call is refused.
 }
 
 
@@ -220,17 +254,23 @@ BPrivilegedProcess::Wait(int* _exitCode, int* _signal, bigtime_t killAfter)
 			;
 	} else {
 		bigtime_t deadline = system_time() + killAfter;
+		bool killed = false;
 		while (true) {
 			pid_t result = waitpid(fPid, &status, WNOHANG);
 			if (result == fPid)
 				break;
 			if (result < 0 && errno != EINTR)
 				break;
-			if (deadline > 0 && system_time() >= deadline) {
-				kill(fPid, SIGKILL);
-				deadline = 0;
-				continue;
-			}
+			if (!killed && system_time() >= deadline) {
+				// Allow a second for the kill to take effect. A helper
+				// running as root cannot be killed by us: give up and
+				// leave it to be reaped later, the pid is kept.
+				killed = true;
+				if (kill(fPid, SIGKILL) != 0)
+					return B_TIMED_OUT;
+				deadline = system_time() + 1000000;
+			} else if (killed && system_time() >= deadline)
+				return B_TIMED_OUT;
 			snooze(10000);
 		}
 	}
@@ -282,25 +322,19 @@ BPrivilegedProcess::Run(const char* input, size_t inputLength, BString* _output,
 	if (_error != NULL)
 		_error->SetTo("");
 
-	if (fInput >= 0) {
-		while (inputLength > 0) {
-			ssize_t written = write(fInput, input, inputLength);
-			if (written < 0 && errno == EINTR)
-				continue;
-			if (written <= 0)
-				break;
-			input += written;
-			inputLength -= written;
-		}
-		close_fd(fInput);
-	}
-
 	bigtime_t deadline = timeout == B_INFINITE_TIMEOUT
 		? B_INFINITE_TIMEOUT : system_time() + timeout;
 	bool timedOut = false;
 	char buffer[4096];
 
-	while (fOutput >= 0 || fError >= 0) {
+	if (fInput >= 0) {
+		if (inputLength == 0)
+			close_fd(fInput);
+		else
+			fcntl(fInput, F_SETFL, fcntl(fInput, F_GETFL) | O_NONBLOCK);
+	}
+
+	while (fOutput >= 0 || fError >= 0 || fInput >= 0) {
 		int waitMs = -1;
 		if (deadline != B_INFINITE_TIMEOUT) {
 			bigtime_t left = deadline - system_time();
@@ -311,10 +345,17 @@ BPrivilegedProcess::Run(const char* input, size_t inputLength, BString* _output,
 			waitMs = left / 1000 > 200 ? 200 : (int)(left / 1000) + 1;
 		}
 
-		struct pollfd fds[2];
+		struct pollfd fds[3];
 		int count = 0;
+		int inIndex = -1;
 		int outIndex = -1;
 		int errIndex = -1;
+		if (fInput >= 0) {
+			inIndex = count;
+			fds[count].fd = fInput;
+			fds[count].events = POLLOUT;
+			fds[count++].revents = 0;
+		}
 		if (fOutput >= 0) {
 			outIndex = count;
 			fds[count].fd = fOutput;
@@ -334,6 +375,22 @@ BPrivilegedProcess::Run(const char* input, size_t inputLength, BString* _output,
 		}
 
 		for (int i = 0; i < count; i++) {
+			if (i == inIndex) {
+				if ((fds[i].revents & (POLLOUT | POLLHUP | POLLERR)) == 0)
+					continue;
+				ssize_t written = write_no_sigpipe(fInput, input,
+					inputLength);
+				if (written > 0) {
+					input += written;
+					inputLength -= written;
+				}
+				// EPIPE or any hard error: the helper stopped reading.
+				if (inputLength == 0 || (written < 0 && errno != EINTR
+						&& errno != EAGAIN)) {
+					close_fd(fInput);
+				}
+				continue;
+			}
 			if ((fds[i].revents & (POLLIN | POLLHUP | POLLERR)) == 0)
 				continue;
 			int& fd = i == errIndex ? fError : fOutput;
@@ -346,11 +403,26 @@ BPrivilegedProcess::Run(const char* input, size_t inputLength, BString* _output,
 		}
 	}
 
-	if (timedOut && fPid > 0)
-		kill(fPid, SIGKILL);
+	// Our pipe ends go in every case; a helper that ignores the kill is
+	// left to be reaped later.
+	if (timedOut && fPid > 0) {
+		close_fd(fInput);
+		close_fd(fOutput);
+		close_fd(fError);
+	}
+
+	bigtime_t left = B_INFINITE_TIMEOUT;
+	if (timedOut)
+		left = 0;
+	else if (deadline != B_INFINITE_TIMEOUT) {
+		left = deadline - system_time();
+		if (left < 0)
+			left = 0;
+	}
 
 	int exitCode = -1;
-	Wait(&exitCode);
+	if (Wait(&exitCode, NULL, left) == B_TIMED_OUT)
+		timedOut = true;
 	if (_exitCode != NULL)
 		*_exitCode = exitCode;
 	return timedOut ? B_TIMED_OUT : B_OK;

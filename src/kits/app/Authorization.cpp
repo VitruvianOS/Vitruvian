@@ -18,6 +18,7 @@
 #include <systemd/sd-login.h>
 
 #include <Message.h>
+#include <OS.h>
 #include <MessagePrivate.h>
 #include <NexusNamespace.h>
 #include <syscalls.h>
@@ -78,6 +79,10 @@ call_authority(pid_t team, uid_t uid, uint64 startTime,
 	sd_bus_error error = SD_BUS_ERROR_NULL;
 	status_t status = B_ERROR;
 	int authorized = 0;
+	char cancellationId[64];
+	static int32 sCounter = 0;
+	snprintf(cancellationId, sizeof(cancellationId), "vos-%d-%d-%d",
+		(int)getpid(), (int)atomic_add(&sCounter, 1), (int)team);
 
 	result = sd_bus_message_new_method_call(bus, &call,
 		"org.freedesktop.PolicyKit1", "/org/freedesktop/PolicyKit1/Authority",
@@ -110,13 +115,13 @@ call_authority(pid_t team, uid_t uid, uint64 startTime,
 	if (result < 0)
 		goto out;
 
-	// Action, no details, flags, no cancellation id.
+	// Action, no details, flags, cancellation id.
 	result = sd_bus_message_append(call, "s", actionId);
 	if (result >= 0)
 		result = sd_bus_message_append(call, "a{ss}", 0);
 	if (result >= 0) {
 		result = sd_bus_message_append(call, "us",
-			allowInteraction ? kAllowUserInteraction : 0U, "");
+			allowInteraction ? kAllowUserInteraction : 0U, cancellationId);
 	}
 	if (result < 0)
 		goto out;
@@ -136,8 +141,14 @@ call_authority(pid_t team, uid_t uid, uint64 startTime,
 out:
 	if (status == B_ERROR && result == -ENOMEM)
 		status = B_NO_MEMORY;
-	else if (status == B_ERROR && result == -ETIMEDOUT)
+	else if (status == B_ERROR && result == -ETIMEDOUT) {
 		status = B_TIMED_OUT;
+		// Drop the pending question so no stale prompt stays open.
+		sd_bus_call_method(bus, "org.freedesktop.PolicyKit1",
+			"/org/freedesktop/PolicyKit1/Authority",
+			"org.freedesktop.PolicyKit1.Authority",
+			"CancelCheckAuthorization", NULL, NULL, "s", cancellationId);
+	}
 	sd_bus_error_free(&error);
 	sd_bus_message_unref(call);
 	sd_bus_message_unref(reply);
@@ -354,7 +365,12 @@ BAuthorization::CheckAsync(BMessenger replyTo, uint32 what, bool interactive)
 		delete check;
 		return thread;
 	}
-	return resume_thread(thread);
+	status_t status = resume_thread(thread);
+	if (status != B_OK) {
+		kill_thread(thread);
+		delete check;
+	}
+	return status;
 }
 
 

@@ -73,6 +73,7 @@ const uint32 kSuspendSystem = 304;
 const uint32 kLogOutUser = 305;
 const uint32 kHibernateSystem = 306;
 const uint32 kLockScreen = 307;
+const uint32 kSwitchUser = 308;
 
 // icon size constants
 const int32 kIconPadding = B_USE_SMALL_SPACING;

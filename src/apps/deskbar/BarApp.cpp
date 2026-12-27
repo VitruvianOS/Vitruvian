@@ -743,6 +743,30 @@ TBarApp::MessageReceived(BMessage* message)
 			break;
 		}
 
+		case kSwitchUser:
+		{
+			// janus locks this session and shows the greeter.
+			port_id janus = find_port("system:launch_daemon");
+			BPrivate::KMessage req(BPrivate::B_JANUS_SWITCH_USER);
+			BPrivate::KMessage reply;
+			status_t error = janus < 0 ? janus
+				: req.SendTo(janus, -1, &reply, 2000000LL, 2000000LL,
+					getpid());
+			if (error != B_OK || reply.What() != (uint32)B_OK) {
+				bool cannotLock
+					= error == B_OK && reply.What() == (uint32)B_NOT_ALLOWED;
+				const char* text = cannotLock
+					? B_TRANSLATE("Users can only be switched from an "
+						"account with a password. This account has none, "
+						"or this is the live session.")
+					: B_TRANSLATE("Could not switch user.");
+				BAlert* alert = new BAlert(B_TRANSLATE("Switch user"),
+					text, B_TRANSLATE("OK"));
+				alert->Go();
+			}
+			break;
+		}
+
 		case kLogOutUser:
 		{
 			// Same path as shut down and restart: the registrar quits the

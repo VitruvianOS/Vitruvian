@@ -287,19 +287,27 @@ TDeskbarMenu::AddStandardDeskbarMenuItems()
 
 	AddSeparatorItem();
 
+	BMenu* sessionMenu = new BMenu(B_TRANSLATE("Session"));
+
 	B_TRANSLATE_MARK_VOID("Lock screen");
 
 	item = new BMenuItem(B_TRANSLATE_NOCOLLECT("Lock screen"),
 		new BMessage(kLockScreen));
-	item->SetEnabled(!dragging);
 	item->SetTarget(be_app);
-	AddItem(item);
+	sessionMenu->AddItem(item);
+
+	item = new BMenuItem(B_TRANSLATE("Switch user"),
+		new BMessage(kSwitchUser));
+	item->SetTarget(be_app);
+	sessionMenu->AddItem(item);
 
 	item = new BMenuItem(B_TRANSLATE("Log out"),
 		new BMessage(kLogOutUser));
-	item->SetEnabled(!dragging);
 	item->SetTarget(be_app);
-	AddItem(item);
+	sessionMenu->AddItem(item);
+
+	sessionMenu->SetEnabled(!dragging);
+	AddItem(sessionMenu);
 
 	BMenu* shutdownMenu = new BMenu(B_TRANSLATE("Shutdown" B_UTF8_ELLIPSIS));
 
@@ -404,6 +412,7 @@ TDeskbarMenu::ResetTargets()
 				case kSortRunningApps:
 				case kTrackerFirst:
 				case kLockScreen:
+				case kSwitchUser:
 				case kLogOutUser:
 				case kRebootSystem:
 				case kSuspendSystem:

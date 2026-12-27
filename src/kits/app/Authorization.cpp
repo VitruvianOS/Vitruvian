@@ -19,6 +19,8 @@
 
 #include <Message.h>
 #include <MessagePrivate.h>
+#include <NexusNamespace.h>
+#include <syscalls.h>
 
 
 static const bigtime_t kCheckTimeout = 120 * 1000000LL;
@@ -175,11 +177,40 @@ session_locked(pid_t pid)
 }
 
 
+// Whether pid sits in a nexus namespace below its logind session's: a
+// cell must not borrow the session's rights. Root in the root namespace is
+// exempt, a process outside any session is not affected, and a failed
+// lookup counts as below.
+static bool
+below_session_namespace(pid_t pid, uid_t uid)
+{
+	char* session = NULL;
+	if (sd_pid_get_session(pid, &session) < 0)
+		return false;
+	pid_t leader = 0;
+	int result = sd_session_get_leader(session, &leader);
+	free(session);
+	if (result < 0)
+		return true;
+
+	nexus_ns_info subject;
+	nexus_ns_info owner;
+	if (_kern_ns_team_info(pid, &subject) != B_OK)
+		return true;
+	if (uid == 0 && subject.ns_id == 0)
+		return false;
+	if (_kern_ns_team_info(leader, &owner) != B_OK)
+		return true;
+	// The leader stays in the namespace above the one its apps run in.
+	return subject.ns_id != owner.ns_id && subject.parent_ns != owner.ns_id;
+}
+
+
 static status_t
 check_authorization(pid_t team, uid_t uid, uint64 startTime,
 	const char* actionId, bool allowInteraction)
 {
-	if (session_locked(team))
+	if (below_session_namespace(team, uid) || session_locked(team))
 		return B_NOT_ALLOWED;
 	return call_authority(team, uid, startTime, actionId, allowInteraction);
 }

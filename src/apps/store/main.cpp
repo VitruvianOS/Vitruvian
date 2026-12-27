@@ -5,6 +5,7 @@
 
 #include "StoreDefs.h"
 #include "StoreWindow.h"
+#include "SystemUpdates.h"
 
 #include <Application.h>
 #include <String.h>
@@ -19,6 +20,7 @@ public:
 
 	virtual	void				ArgvReceived(int32 argc, char** argv);
 	virtual	void				ReadyToRun();
+	virtual	void				MessageReceived(BMessage* message);
 
 private:
 			bool				fDryRun;
@@ -54,6 +56,16 @@ StoreApp::ReadyToRun()
 	BRect frame(120, 120, 1020, 780);
 	StoreWindow* window = new StoreWindow(frame, fDryRun);
 	window->Show();
+
+	StartSystemUpdateCheck();
+}
+
+
+void
+StoreApp::MessageReceived(BMessage* message)
+{
+	if (!HandleSystemUpdateMessage(message))
+		BApplication::MessageReceived(message);
 }
 
 

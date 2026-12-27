@@ -14,6 +14,7 @@ Application(PackageManager
 	PackageWorker.cpp
 	RepositoriesView.cpp
 	SourceEditDialog.cpp
+	SystemUpdates.cpp
 	WorkStatusView.cpp
 	LIBS shared tracker localestub vpackage apt-pkg
 	RDEF PackageManager.rdef

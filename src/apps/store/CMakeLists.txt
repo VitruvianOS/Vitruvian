@@ -12,6 +12,7 @@ Application(Store
 	../packagemanager/PackageErrors.cpp
 	../packagemanager/PackageInfo.cpp
 	../packagemanager/ChangeSummaryWindow.cpp
+	../packagemanager/SystemUpdates.cpp
 
 	LIBS web vpackage apt-pkg tracker localestub
 

@@ -13,6 +13,7 @@
 
 #include "MainWindow.h"
 #include "PackageManagerDefs.h"
+#include "SystemUpdates.h"
 
 
 PackageManagerApp::PackageManagerApp()
@@ -65,6 +66,16 @@ PackageManagerApp::ReadyToRun()
 
 	fWindow = new MainWindow(frame);
 	fWindow->Show();
+
+	StartSystemUpdateCheck();
+}
+
+
+void
+PackageManagerApp::MessageReceived(BMessage* message)
+{
+	if (!HandleSystemUpdateMessage(message))
+		Inherited::MessageReceived(message);
 }
 
 

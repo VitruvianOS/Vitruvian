@@ -18,6 +18,7 @@ public:
 	virtual						~PackageManagerApp();
 
 	virtual	void				ReadyToRun();
+	virtual	void				MessageReceived(BMessage* message);
 	virtual	bool				QuitRequested();
 
 private:

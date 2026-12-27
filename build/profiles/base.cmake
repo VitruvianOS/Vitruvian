@@ -12,6 +12,7 @@ set(SYSTEM_SERVERS
 	janus_mount
 	registrar
 	keystore_server
+	vmware_clipboard
 	notifications_bridge
 )
 ImageInclude("/system/servers" ${SYSTEM_SERVERS})

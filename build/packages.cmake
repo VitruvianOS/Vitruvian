@@ -322,6 +322,13 @@ set(CPACK_DEBIAN_RUNTIME_PACKAGE_REPLACES "freeglut3, libglut3.12")
 set(CPACK_DEBIAN_RUNTIME_PACKAGE_DEPENDS
 	"${CORE_DEPS}, vos-data (= ${_vos_runtime_version}), vos-archive (>= ${_vos_runtime_version}), ${_vos_nexus_dep}, unzip, zip, ${_vos_kernel_dep}")
 
+# VMware guest support. Recommends also keeps apt's autoremove from taking them
+# out of the image when the build packages are purged.
+if(VITRUVIAN_TARGET_ARCH STREQUAL "amd64")
+	set(CPACK_DEBIAN_RUNTIME_PACKAGE_RECOMMENDS
+		"open-vm-tools, libsigc++-2.0-0v5, fuse3")
+endif()
+
 set(CPACK_DEBIAN_DEV_PACKAGE_NAME "vos-dev")
 set(CPACK_DEBIAN_DEV_PACKAGE_DEPENDS "vos (= ${_vos_runtime_version})")
 set(CPACK_DEBIAN_DEV_PACKAGE_DESCRIPTION

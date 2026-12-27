@@ -89,6 +89,18 @@ qemu-system-x86_64.exe `
 
 ```
 
+## VMware
+
+amd64 images include `open-vm-tools`. V\\OS adds its own integration for a
+VMware guest, each part where it is installed:
+
+- the text clipboard, shared by `vmware_clipboard`. Copying to the host is not
+  reliable yet.
+- files dragged from the host onto the VM window, through the `dndcpVos` plugin
+  of `vmtoolsd`. Dragging from the guest to the host is not supported.
+- the VMware preferences, which turn these on and off, and mount the host's
+  shared folders in `~/Shared Folders`.
+
 ## Useful flags
 
 | Flag                 | Purpose                                                      |

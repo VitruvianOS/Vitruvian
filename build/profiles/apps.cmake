@@ -56,7 +56,7 @@ set(SYSTEM_APPS_UNLISTED
 ImageInclude("/system/apps" ${SYSTEM_APPS_UNLISTED})
 
 # In /system/apps, listed under Preferences.
-set(SYSTEM_APPS_PREFS PackageManager Passwords)
+set(SYSTEM_APPS_PREFS PackageManager Passwords SystemUpdater)
 ImageInclude("/system/apps" ${SYSTEM_APPS_PREFS})
 
 install(CODE "

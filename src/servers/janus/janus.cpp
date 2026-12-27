@@ -1592,7 +1592,10 @@ handle_switch_to_session(BPrivate::KMessage& kmsg, uid_t sender_uid)
 	}
 
 	// The session's own lock screen takes over on arrival.
+	// A session that cannot be locked has no password to protect it.
 	status_t status = lock_session_slot(slot, false);
+	if (status == B_NOT_ALLOWED)
+		status = B_OK;
 	BPrivate::KMessage reply(status);
 	kmsg.SendReply(&reply);
 	if (status == B_OK)
@@ -1619,8 +1622,9 @@ handle_switch_user(BPrivate::KMessage& kmsg, uid_t sender_uid,
 		return;
 	}
 
+	// A session that cannot be locked has no password to protect it.
 	status_t status = lock_session_slot(slot, false);
-	if (status != B_OK) {
+	if (status != B_OK && status != B_NOT_ALLOWED) {
 		BPrivate::KMessage reply(status);
 		kmsg.SendReply(&reply);
 		return;

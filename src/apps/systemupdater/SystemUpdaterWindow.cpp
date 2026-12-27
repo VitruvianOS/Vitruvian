@@ -18,6 +18,7 @@
 #include <package/PackageDefs.h>
 
 #include "SystemUpdates.h"
+#include "TruncatingStringView.h"
 #include "UpdateWorker.h"
 
 #undef B_TRANSLATION_CONTEXT
@@ -46,7 +47,12 @@ SystemUpdaterWindow::SystemUpdaterWindow(BRect frame, bool checkOnly)
 {
 	fStatusView = new BStringView("status", "");
 	fStatusView->SetFont(be_bold_font);
-	fDetailView = new BStringView("detail", "");
+	fDetailView = new TruncatingStringView("detail", "");
+	// apt progress lines are long: a fixed preferred width keeps the
+	// window from resizing with every line.
+	fDetailView->SetMinWidthChars(40);
+	fDetailView->SetExplicitPreferredSize(
+		BSize(fDetailView->MinSize().width, B_SIZE_UNSET));
 	fListView = new BListView("updates");
 	BScrollView* scroll = new BScrollView("scroll", fListView, 0, false, true);
 	scroll->SetExplicitMinSize(BSize(360, 160));
@@ -123,7 +129,7 @@ SystemUpdaterWindow::MessageReceived(BMessage* message)
 			if (percent >= 0)
 				fBar->SetTo(percent);
 			if (text.Length() > 0)
-				fDetailView->SetText(text.String());
+				fDetailView->SetFullText(text.String());
 			break;
 		}
 
@@ -159,7 +165,7 @@ void
 SystemUpdaterWindow::_StartCheck()
 {
 	_SetBusy(true, B_TRANSLATE("Checking for updates..."));
-	fDetailView->SetText("");
+	fDetailView->SetFullText("");
 	UpdateChecker* checker = new UpdateChecker(BMessenger(this));
 	if (checker->Start() != B_OK) {
 		checker->Lock();
@@ -173,7 +179,7 @@ void
 SystemUpdaterWindow::_StartRefresh()
 {
 	_SetBusy(true, B_TRANSLATE("Checking for updates..."));
-	fDetailView->SetText("");
+	fDetailView->SetFullText("");
 	fUpgrading = false;
 	fWorker->PostMessage(kMsgWorkerRefresh);
 }
@@ -215,7 +221,7 @@ SystemUpdaterWindow::_OnChecked(BMessage* message)
 		BString detail;
 		message->FindString("detail", &detail);
 		fStatusView->SetText(B_TRANSLATE("Could not check for updates"));
-		fDetailView->SetText(detail.String());
+		fDetailView->SetFullText(detail.String());
 		if (fCheckOnly)
 			be_app->PostMessage(B_QUIT_REQUESTED);
 		return;
@@ -273,7 +279,7 @@ SystemUpdaterWindow::_OnWorkerDone(BMessage* message)
 		message->FindString("error", &error);
 		_SetBusy(false, fUpgrading ? B_TRANSLATE("The update failed")
 			: B_TRANSLATE("Could not check for updates"));
-		fDetailView->SetText(error.String());
+		fDetailView->SetFullText(error.String());
 		fUpdateButton->SetEnabled(fListView->CountItems() > 0);
 		return;
 	}
@@ -288,6 +294,6 @@ SystemUpdaterWindow::_OnWorkerDone(BMessage* message)
 	fNames.MakeEmpty();
 	fUpgrading = false;
 	_SetBusy(false, B_TRANSLATE("Your system is up to date"));
-	fDetailView->SetText(restart ? B_TRANSLATE("Restart may be needed")
+	fDetailView->SetFullText(restart ? B_TRANSLATE("Restart may be needed")
 		: "");
 }

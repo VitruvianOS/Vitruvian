@@ -14,6 +14,7 @@ class BButton;
 class BListView;
 class BStatusBar;
 class BStringView;
+class TruncatingStringView;
 class UpdateWorker;
 
 
@@ -41,7 +42,7 @@ private:
 			BObjectList<BString, true> fNames;
 
 			BStringView*		fStatusView;
-			BStringView*		fDetailView;
+			TruncatingStringView*	fDetailView;
 			BListView*			fListView;
 			BStatusBar*			fBar;
 			BButton*			fCheckButton;

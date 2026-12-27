@@ -43,6 +43,7 @@
 #include <AppDefs.h>
 #include <private/app/LaunchDaemonDefs.h>
 #include <private/kernel/util/KMessage.h>
+#include <private/input/InputServerGreeter.h>
 
 
 #define SETTING_BIT(opcode)	((uint32)1 << (opcode))
@@ -773,6 +774,7 @@ KeyboardDevice::_ControlThread()
 		}
 
 		if (isKeyDown && keycode == 111 /* KEY_DELETE */
+			&& !is_login_greeter()
 			&& (states[fCommandKey >> 3] & (1 << (7 - (fCommandKey & 0x7))))
 			&& (states[fControlKey >> 3] & (1 << (7 - (fControlKey & 0x7))))) {
 			LOG_EVENT("TeamMonitor called\n");

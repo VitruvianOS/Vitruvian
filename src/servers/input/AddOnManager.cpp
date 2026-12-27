@@ -32,6 +32,8 @@
 
 #include <PathMonitor.h>
 
+#include <private/input/InputServerGreeter.h>
+
 #include "InputServer.h"
 #include "InputServerTypes.h"
 #include "MethodReplicant.h"
@@ -410,6 +412,21 @@ AddOnManager::_IsMethod(const char* path) const
 }
 
 
+static bool
+greeter_denies_filter(const char* name)
+{
+	static const char* const kDenied[] = {
+		"libshortcut_catcher.so", "libscreen_saver.so", "libminimize_all.so",
+		"libswitch_workspace.so", "libxvitruvian.so", NULL
+	};
+	for (int32 i = 0; kDenied[i] != NULL; i++) {
+		if (strcmp(name, kDenied[i]) == 0)
+			return true;
+	}
+	return false;
+}
+
+
 status_t
 AddOnManager::_RegisterAddOn(BEntry& entry)
 {
@@ -424,6 +441,12 @@ AddOnManager::_RegisterAddOn(BEntry& entry)
 
 	TRACE("AddOnManager::RegisterAddOn(): trying to load \"%s\"\n",
 		path.Path());
+
+	if (is_login_greeter() && _IsFilter(path.Path())
+		&& greeter_denies_filter(ref.name)) {
+		TRACE("skipping filter %s in the greeter\n", ref.name);
+		return B_NOT_ALLOWED;
+	}
 
 	image_id image = load_add_on(path.Path());
 	if (image < B_OK) {

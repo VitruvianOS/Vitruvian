@@ -25,7 +25,7 @@
 
 SelectAreaView::SelectAreaView(BBitmap* frame)
 	:
-	BView(BScreen().Frame(), "", B_FOLLOW_NONE, B_WILL_DRAW | B_NAVIGABLE),
+	BView(desktop_frame(), "", B_FOLLOW_NONE, B_WILL_DRAW | B_NAVIGABLE),
 	fScreenShot(frame),
 	fCursor(BCursor(B_CURSOR_ID_CROSS_HAIR)),
 	fIsCurrentlyDragging(false),

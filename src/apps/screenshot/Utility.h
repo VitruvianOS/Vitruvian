@@ -28,6 +28,10 @@ enum ShotType {
 };
 
 
+// The part of the desktop that all screens cover, from its top left corner.
+BRect desktop_frame();
+
+
 class Utility {
 public:
 						Utility();

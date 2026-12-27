@@ -44,6 +44,19 @@ const char* Utility::sDefaultFileNameBase = B_TRANSLATE_MARK_COMMENT(
 	"screenshot", "Base filename of screenshot files");
 
 
+BRect
+desktop_frame()
+{
+	BScreen screen(B_MAIN_SCREEN_ID);
+	BRect desktop(0, 0, 0, 0);
+	do {
+		desktop = desktop | screen.Frame();
+	} while (screen.SetToNext() == B_OK);
+
+	return desktop;
+}
+
+
 Utility::Utility()
 	:
 	wholeScreen(NULL),
@@ -279,9 +292,6 @@ Utility::_MakeTabSpaceTransparent(BBitmap* screenshot, BRect frame) const
 	tabSpace.Exclude(tabFrame);
 	frame.OffsetBy(0, -tabHeight);
 	tabSpace.OffsetBy(-frame.left, -frame.top);
-	BScreen screen;
-	BRect screenFrame = screen.Frame();
-	tabSpace.OffsetBy(-screenFrame.left, -screenFrame.top);
 
 	BView view(screenshot->Bounds(), "bitmap", B_FOLLOW_ALL_SIDES, 0);
 	screenshot->AddChild(&view);

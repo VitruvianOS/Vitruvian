@@ -116,7 +116,7 @@ ScreenshotApp::MessageReceived(BMessage* message)
 
 		case SS_LAUNCH_AREA_SELECTOR:
 		{
-			BWindow* selectAreaWindow = new BWindow(BScreen().Frame(),
+			BWindow* selectAreaWindow = new BWindow(desktop_frame(),
 				"Area Window", kWindowScreenWindow,
 				B_ASYNCHRONOUS_CONTROLS|B_NOT_RESIZABLE|B_NOT_CLOSABLE|B_NOT_ZOOMABLE);
 

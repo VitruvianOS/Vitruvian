@@ -234,7 +234,8 @@ Screenshot::_New(bigtime_t delay)
 	bool cursorIsHidden = IsCursorHidden();
 	if (!cursorIsHidden)
 		HideCursor();
-	if (BScreen().GetBitmap(&fUtility->wholeScreen, false) != B_OK)
+	BRect desktop = desktop_frame();
+	if (BScreen().GetBitmap(&fUtility->wholeScreen, false, &desktop) != B_OK)
 		return;
 	if (!cursorIsHidden)
 		ShowCursor();
@@ -370,7 +371,7 @@ Screenshot::_GetActiveWindowFrame()
 	free(windowInfo);
 
 	// Make sure that fActiveWindowFrame doesn't extend beyond the screen frame
-	BRect screenFrame(BScreen().Frame());
+	BRect screenFrame(desktop_frame());
 	if (fUtility->activeWindowFrame.left < screenFrame.left)
 		fUtility->activeWindowFrame.left = screenFrame.left;
 	if (fUtility->activeWindowFrame.top < screenFrame.top)

@@ -26,6 +26,7 @@ target_sources(be PRIVATE
 	Messenger.cpp
 	Notification.cpp
 	PortLink.cpp
+	PolicyKit.cpp
 	PropertyInfo.cpp
 	LaunchRoster.cpp
 	RegistrarDefs.cpp

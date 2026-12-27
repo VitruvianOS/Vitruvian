@@ -18,5 +18,5 @@ Server(
 	LIBS systemd
 )
 
-UsePrivateHeaders(mount_server app mount shared storage system)
+UsePrivateHeaders(mount_server app mount policy shared storage system)
 DoCatalogs("x-vnd.vos-mount_server" servers/mount)

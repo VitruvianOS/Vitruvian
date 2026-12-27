@@ -9,12 +9,10 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <limits.h>
-#include <spawn.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
-#include <sys/wait.h>
 #include <unistd.h>
 
 #include <systemd/sd-bus.h>
@@ -39,11 +37,12 @@
 #include <Volume.h>
 
 #include <NexusNamespace.h>
+#include <PolicyKit.h>
 
 #include "MountServer.h"
 
 
-extern char** environ;
+using namespace BPrivate;
 
 static const char* kMountAction = "org.vitruvian.mount";
 
@@ -51,75 +50,17 @@ static const char* kMountAction = "org.vitruvian.mount";
 static BLocker sOperationLock("mount operations");
 
 
-// Start time of pid in clock ticks, field 22 of /proc/<pid>/stat.
-static bool
-process_start_time(pid_t pid, unsigned long long* _start)
-{
-	char path[64];
-	snprintf(path, sizeof(path), "/proc/%d/stat", pid);
-	int fd = open(path, O_RDONLY | O_CLOEXEC);
-	if (fd < 0)
-		return false;
-	char buffer[1024];
-	ssize_t length = read(fd, buffer, sizeof(buffer) - 1);
-	close(fd);
-	if (length <= 0)
-		return false;
-	buffer[length] = '\0';
-
-	// comm may hold spaces and parentheses: count from the last ')'.
-	char* field = strrchr(buffer, ')');
-	if (field == NULL)
-		return false;
-	field++;
-	for (int i = 3; i <= 22; i++) {
-		while (*field == ' ')
-			field++;
-		if (i == 22)
-			break;
-		while (*field != '\0' && *field != ' ')
-			field++;
-	}
-	return sscanf(field, "%llu", _start) == 1;
-}
-
-
 // Ask polkit whether the sending process may do kMountAction; the agent
 // in the sender's session prompts when the policy wants a password.
 static bool
 sender_authorized(BMessage* message)
 {
-	uid_t uid = message->SenderUid();
-	if (uid == 0)
+	if (message->SenderUid() == 0)
 		return true;
-	pid_t pid = BMessage::Private(message).SenderTeam();
-	unsigned long long start;
-	if (uid == (uid_t)-1 || pid <= 0 || !process_start_time(pid, &start))
+	PolicySubject subject;
+	if (PolicySubject::FromMessage(message, &subject) != B_OK)
 		return false;
-
-	char subject[96];
-	snprintf(subject, sizeof(subject), "%d,%llu,%u", pid, start,
-		(unsigned)uid);
-	const char* argv[] = { "pkcheck", "--action-id", kMountAction,
-		"--process", subject, "--allow-user-interaction", NULL };
-
-	posix_spawn_file_actions_t actions;
-	posix_spawn_file_actions_init(&actions);
-	posix_spawn_file_actions_addopen(&actions, 1, "/dev/null", O_WRONLY, 0);
-	posix_spawn_file_actions_addopen(&actions, 2, "/dev/null", O_WRONLY, 0);
-	pid_t child;
-	int error = posix_spawn(&child, "/usr/bin/pkcheck", &actions, NULL,
-		(char* const*)argv, environ);
-	posix_spawn_file_actions_destroy(&actions);
-	if (error != 0)
-		return false;
-
-	int status;
-	while (waitpid(child, &status, 0) < 0) {
-		if (errno != EINTR)
-			return false;
-	}
-	return WIFEXITED(status) && WEXITSTATUS(status) == 0;
+	return PolicyAuthority::Check(subject, kMountAction, true) == B_OK;
 }
 
 

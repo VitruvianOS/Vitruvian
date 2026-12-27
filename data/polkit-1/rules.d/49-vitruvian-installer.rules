@@ -3,8 +3,9 @@
 // be a logind session. The live user's local, active session needs no
 // password; its remote sessions (ssh) are refused.
 polkit.addRule(function(action, subject) {
-	if (action.id == "org.vitruvian.installer.write-target"
+	if ((action.id == "org.vitruvian.installer.write-target"
 			|| action.id == "org.vitruvian.drivesetup.modify-partitions")
+			&& subject.active && subject.local)
 		return polkit.Result.YES;
 	if (subject.user != "vos-live")
 		return polkit.Result.NOT_HANDLED;

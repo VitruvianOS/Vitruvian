@@ -156,10 +156,13 @@ AppServer::MessageReceived(BMessage* message)
 			const char* targetScreen = message->GetString("target");
 
 			// Client-supplied "user" must match the kernel-attested writer
-			// uid unless we're running as root (system-mode).
+			// uid unless we're running as root (system-mode). Root clients
+			// get the session's desktop.
 			uid_t senderUid = message->SenderUid();
 			uid_t serverUid = getuid();
-			bool acceptable = (serverUid == 0)
+			if (senderUid == 0 && serverUid != 0)
+				userID = serverUid;
+			bool acceptable = serverUid == 0 || senderUid == 0
 				|| (senderUid != (uid_t)-1
 					&& (int32)senderUid == userID);
 

@@ -646,7 +646,7 @@ is_graphical_login_allowed(struct passwd* pw)
 // Credential verification only (pam_authenticate/pam_acct_mgmt); never
 // opens a session.
 static bool
-verify_password(const char* username, const char* password)
+verify_password(const char* username, const char* password, const char* tty)
 {
 	if (username == NULL || *username == '\0' || password == NULL)
 		return false;
@@ -661,11 +661,10 @@ verify_password(const char* username, const char* password)
 	if (r != PAM_SUCCESS)
 		return false;
 
-	// PAM_TTY must be a real device name (not ":0"), or pam_faillock keys
-	// every failure across every seat into a single bucket.
+	// No PAM_RHOST: pam_faillock records the source as TTY only when it is
+	// unset, and PAM_TTY must be a device name (not ":0").
 	pam_set_item(h, PAM_RUSER, "vos_login");
-	pam_set_item(h, PAM_RHOST, "");
-	pam_set_item(h, PAM_TTY,   "tty1");
+	pam_set_item(h, PAM_TTY,   tty);
 
 	r = pam_authenticate(h, 0);
 	if (r == PAM_SUCCESS)
@@ -1015,7 +1014,9 @@ handle_unlock_auth(BPrivate::KMessage& kmsg, uid_t sender_uid,
 		return;
 	}
 
-	bool ok = verify_password(user, pass);
+	char tty[16];
+	snprintf(tty, sizeof(tty), "tty%d", session.vt);
+	bool ok = verify_password(user, pass, tty);
 	explicit_bzero(const_cast<char*>(pass), strlen(pass));
 
 	if (!ok) {
@@ -2203,7 +2204,13 @@ handle_auth_request(BPrivate::KMessage& kmsg, uid_t sender_uid)
 		return;
 	}
 
-	bool ok = verify_password(user, pass);
+	sSessionLock.Lock();
+	int greeterSlot = greeter_session();
+	int greeterVt = greeterSlot >= 0 ? sSessions[greeterSlot].vt : 1;
+	sSessionLock.Unlock();
+	char tty[16];
+	snprintf(tty, sizeof(tty), "tty%d", greeterVt);
+	bool ok = verify_password(user, pass, tty);
 
 	explicit_bzero(const_cast<char*>(pass), strlen(pass));
 

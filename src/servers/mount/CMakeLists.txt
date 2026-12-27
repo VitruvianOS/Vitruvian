@@ -5,7 +5,7 @@ Server(
 	AutoMounter.cpp
 
 	INCLUDES
-	LIBS tracker localestub
+	LIBS tracker localestub systemd
 	RDEF mount_server.rdef
 )
 

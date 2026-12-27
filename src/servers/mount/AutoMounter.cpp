@@ -12,12 +12,16 @@
 #include "AutoMounter.h"
 
 #include <new>
+#include <set>
 
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+
+#include <systemd/sd-bus.h>
+#include <systemd/sd-login.h>
 
 #include <NexusNamespace.h>
 #include <syscalls.h>
@@ -51,6 +55,7 @@
 #include <Path.h>
 #include <PropertyInfo.h>
 #include <String.h>
+#include <Volume.h>
 #include <VolumeRoster.h>
 
 #include "MountServer.h"
@@ -101,6 +106,36 @@ request_mount(partition_id id, uint32 mountFlags)
 	if (status == B_OK)
 		status = reply.GetInt32("error", B_ERROR);
 	return status;
+}
+
+
+// True when logind reports this session as locked, or cannot say.
+static bool
+session_locked()
+{
+	char* session = NULL;
+	if (sd_pid_get_session(getpid(), &session) < 0)
+		return false;
+
+	bool locked = true;
+	sd_bus* bus = NULL;
+	char* path = NULL;
+	if (sd_bus_open_system(&bus) >= 0
+		&& sd_bus_path_encode("/org/freedesktop/login1/session", session,
+			&path) >= 0) {
+		sd_bus_error error = SD_BUS_ERROR_NULL;
+		int hint = 1;
+		if (sd_bus_get_property_trivial(bus, "org.freedesktop.login1", path,
+				"org.freedesktop.login1.Session", "LockedHint", &error, 'b',
+				&hint) >= 0) {
+			locked = hint != 0;
+		}
+		sd_bus_error_free(&error);
+	}
+	free(path);
+	sd_bus_unref(bus);
+	free(session);
+	return locked;
 }
 
 
@@ -261,8 +296,10 @@ MountVisitor::Visit(BPartition* partition, int32 level)
 
 	mount_mode mode = !fInitialRescan && partition->Device()->IsRemovableMedia()
 		? fRemovableMode : fNormalMode;
+	// A partitioned disk is offered through its partitions only.
 	if (mode == kNoVolumes || partition->IsMounted()
-		|| !partition->ContainsFileSystem()) {
+		|| !partition->ContainsFileSystem()
+		|| partition->CountChildren() > 0) {
 		return false;
 	}
 
@@ -570,13 +607,23 @@ AutoMounter::MessageReceived(BMessage* message)
 		case B_DEVICE_UPDATE:
 		{
 			int32 event;
-			if (message->FindInt32("event", &event) != B_OK
-				|| (event != B_DEVICE_MEDIA_CHANGED
-					&& event != B_DEVICE_ADDED))
+			if (message->FindInt32("event", &event) != B_OK)
 				break;
 
 			partition_id deviceID;
 			if (message->FindUInt64("id", (uint64*)&deviceID) != B_OK)
+				break;
+
+			if (event == B_DEVICE_REMOVED) {
+				fUnmountedDevices.erase(deviceID);
+				break;
+			}
+			if (event != B_DEVICE_MEDIA_CHANGED && event != B_DEVICE_ADDED)
+				break;
+
+			// Unmounted here: stays unmounted until the device is replugged.
+			// A locked session gets no question.
+			if (fUnmountedDevices.count(deviceID) != 0 || session_locked())
 				break;
 
 			_MountVolumes(kNoVolumes, fRemovableMode, false, deviceID);
@@ -742,9 +789,17 @@ AutoMounter::_MountPartition(BPartition* partition, bool notify)
 {
 	uint32 mountFlags;
 	if (_SuggestMountFlags(partition, &mountFlags)) {
+		BPath devicePath;
+		if (partition->GetPath(&devicePath) != B_OK)
+			devicePath.SetTo("");
+		BString pathString(devicePath.Path());
+		if (!fAlertPartitions.insert(pathString).second)
+			return;
+
 		BMessage* reply = new BMessage(kMountFlagsReply);
 		reply->AddInt64("id", partition->ID());
 		reply->AddBool("notify", notify);
+		reply->AddString("path", pathString);
 
 		BString string;
 		string.SetToFormat(B_TRANSLATE("Mounting volume '%s'\n\n"),
@@ -778,6 +833,9 @@ AutoMounter::_MountFlagsReply(BMessage* message)
 		return;
 	}
 	message->FindBool("notify", &notify);
+	BString pathString;
+	message->FindString("path", &pathString);
+	fAlertPartitions.erase(pathString);
 
 	if (which == 1)
 		return;
@@ -785,8 +843,15 @@ AutoMounter::_MountFlagsReply(BMessage* message)
 	BDiskDeviceRoster roster;
 	BPartition* partition;
 	BDiskDevice device;
-	status_t status = roster.GetPartitionWithID((partition_id)rawId, &device,
-		&partition);
+	status_t status = B_ENTRY_NOT_FOUND;
+	if (pathString.Length() > 0) {
+		status = roster.GetPartitionForPath(pathString.String(), &device,
+			&partition);
+	}
+	if (status != B_OK) {
+		status = roster.GetPartitionWithID((partition_id)rawId, &device,
+			&partition);
+	}
 	if (status != B_OK) {
 		if (notify)
 			_NotifyMountError(B_TRANSLATE("volume"), status);
@@ -878,6 +943,21 @@ AutoMounter::_UnmountThread(void* data)
 void
 AutoMounter::_UnmountVolume(BMessage* message)
 {
+	int64 value;
+	BDiskDeviceRoster roster;
+	BDiskDevice device;
+	BPartition* partition = NULL;
+	status_t found = B_ERROR;
+	if (message->FindInt64("id", &value) == B_OK) {
+		found = roster.GetPartitionWithID((partition_id)value, &device,
+			&partition);
+	} else if (message->FindInt64("device_id", &value) == B_OK) {
+		found = roster.FindPartitionByVolume(BVolume((dev_t)value), &device,
+			&partition);
+	}
+	if (found == B_OK)
+		fUnmountedDevices.insert(device.ID());
+
 	DetachCurrentMessage();
 	UnmountRequest* unmount = new(std::nothrow) UnmountRequest;
 	thread_id thread = B_NO_MEMORY;

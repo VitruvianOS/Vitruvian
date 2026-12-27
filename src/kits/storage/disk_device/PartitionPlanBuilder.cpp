@@ -17,56 +17,32 @@
 #include <File.h>
 #include <Path.h>
 
+#include <PolicyKit.h>
+
 #include "PartitionReference.h"
 
 
 // Wrapper so two .policy files don't annotate the same pkexec exec.path.
+using BPrivate::PrivilegedHelper;
+
+
 static const char* kInstallHelper = "/usr/libexec/vos-drivesetup-helper";
 
 
-// Runs the helper, capturing stdout. argv[0] is the exec path; the
-// remaining args follow. Returns B_OK and fills outText on exit 0.
+// Runs the helper through pkexec, capturing stdout. args follow the helper
+// path and end with NULL. Returns B_OK and fills outText on exit 0.
 static status_t
-run_helper_capture(const char* execPath, const char* const argv[],
-	BString& outText)
+run_helper_capture(const char* const args[], BString& outText)
 {
-	int outPipe[2];
-	if (pipe(outPipe) < 0)
-		return B_ERROR;
+	PrivilegedHelper helper(kInstallHelper);
+	for (int i = 0; args[i] != NULL; i++)
+		helper.AddArg(args[i]);
 
-	pid_t pid = fork();
-	if (pid < 0) {
-		close(outPipe[0]);
-		close(outPipe[1]);
+	int exitCode = -1;
+	if (helper.Run(NULL, 0, &outText, NULL, &exitCode) != B_OK
+			|| exitCode != 0) {
 		return B_ERROR;
 	}
-
-	if (pid == 0) {
-		close(outPipe[0]);
-		dup2(outPipe[1], STDOUT_FILENO);
-		close(outPipe[1]);
-		execv(execPath, (char* const*)argv);
-		_exit(127);
-	}
-
-	close(outPipe[1]);
-
-	outText.Truncate(0);
-	char buffer[512];
-	ssize_t bytesRead;
-	while ((bytesRead = read(outPipe[0], buffer, sizeof(buffer) - 1)) > 0) {
-		buffer[bytesRead] = '\0';
-		outText << buffer;
-	}
-	close(outPipe[0]);
-
-	int status = 0;
-	while (waitpid(pid, &status, 0) < 0 && errno == EINTR)
-		;
-
-	if (!WIFEXITED(status) || WEXITSTATUS(status) != 0)
-		return B_ERROR;
-
 	return B_OK;
 }
 
@@ -628,47 +604,17 @@ PartitionPlanBuilder::RunPlan(const BString& plan, BMessage& result,
 		return B_ERROR;
 	}
 
-	int errPipe[2];
-	if (pipe(errPipe) < 0) {
-		unlink(planPath);
-		return B_ERROR;
-	}
-
-	pid_t pid = fork();
-	if (pid < 0) {
-		close(errPipe[0]);
-		close(errPipe[1]);
-		unlink(planPath);
-		return B_ERROR;
-	}
-	if (pid == 0) {
-		close(errPipe[0]);
-		dup2(errPipe[1], STDERR_FILENO);
-		close(errPipe[1]);
-		if (allowReformatEsp) {
-			execl("/usr/bin/pkexec", "pkexec", kInstallHelper, "partition",
-				"apply", planPath, "--allow-reformat-esp", (char*)NULL);
-		} else {
-			execl("/usr/bin/pkexec", "pkexec", kInstallHelper, "partition",
-				"apply", planPath, (char*)NULL);
-		}
-		_exit(127);
-	}
-
-	close(errPipe[1]);
+	PrivilegedHelper helper(kInstallHelper);
+	helper.AddArg("partition");
+	helper.AddArg("apply");
+	helper.AddArg(planPath);
+	if (allowReformatEsp)
+		helper.AddArg("--allow-reformat-esp");
 
 	BString helperLog;
-	char readBuffer[512];
-	ssize_t bytesRead;
-	while ((bytesRead = read(errPipe[0], readBuffer, sizeof(readBuffer) - 1)) > 0) {
-		readBuffer[bytesRead] = '\0';
-		helperLog << readBuffer;
-	}
-	close(errPipe[0]);
-
-	int status = 0;
-	while (waitpid(pid, &status, 0) < 0 && errno == EINTR)
-		;
+	int exitCode = -1;
+	// A spawn failure leaves the exit code at 127.
+	helper.Run(NULL, 0, NULL, &helperLog, &exitCode);
 
 	BString resultPath(planPath);
 	resultPath << ".result";
@@ -700,11 +646,10 @@ PartitionPlanBuilder::RunPlan(const BString& plan, BMessage& result,
 	}
 
 	if (error != B_OK) {
-		int exitCode = WIFEXITED(status) ? WEXITSTATUS(status) : -1;
 		BString detail;
 		status_t reason = B_ERROR;
 
-		if (!WIFEXITED(status)) {
+		if (exitCode < 0) {
 			detail = "The helper was killed before it finished.";
 		} else switch (exitCode) {
 			case 0:
@@ -799,10 +744,9 @@ PartitionPlanBuilder::QueryMoveRecovery(BMessage& result)
 		return B_OK;
 	}
 
-	const char* argv[] = { "pkexec", kInstallHelper, "partition",
-		"move-recovery", "status", NULL };
+	const char* argv[] = { "partition", "move-recovery", "status", NULL };
 	BString text;
-	if (run_helper_capture("/usr/bin/pkexec", argv, text) != B_OK)
+	if (run_helper_capture(argv, text) != B_OK)
 		return B_ERROR;
 
 	parse_kv_text(text, result);
@@ -819,10 +763,9 @@ PartitionPlanBuilder::RunMoveRecovery(const char* action, BMessage& result)
 		return B_BAD_VALUE;
 	}
 
-	const char* argv[] = { "pkexec", kInstallHelper, "partition",
-		"move-recovery", action, NULL };
+	const char* argv[] = { "partition", "move-recovery", action, NULL };
 	BString text;
-	if (run_helper_capture("/usr/bin/pkexec", argv, text) != B_OK)
+	if (run_helper_capture(argv, text) != B_OK)
 		return B_ERROR;
 
 	parse_kv_text(text, result);

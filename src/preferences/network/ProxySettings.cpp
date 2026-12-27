@@ -8,10 +8,10 @@
 
 #include <FindDirectory.h>
 #include <Path.h>
+#include <PolicyKit.h>
 #include <String.h>
 
 #include <errno.h>
-#include <spawn.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -19,35 +19,36 @@
 #include <unistd.h>
 
 
-extern char** environ;
-
-
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "ProxySettings"
+
+
+using BPrivate::PrivilegedHelper;
 
 
 static const char* kAptHelper = "/usr/libexec/vos-set-proxy";
 
 
 static bool
-_Spawn(const char* path, char* const argv[], BString* errorMessage)
+_RunHelper(const char* const args[], BString* errorMessage)
 {
-	pid_t pid = -1;
-	int status = 0;
-	int err = posix_spawnp(&pid, path, NULL, NULL, argv, environ);
-	if (err != 0) {
+	PrivilegedHelper helper(kAptHelper);
+	for (int i = 0; args[i] != NULL; i++)
+		helper.AddArg(args[i]);
+
+	int exitCode = -1;
+	status_t status = helper.Run(NULL, 0, NULL, NULL, &exitCode);
+	if (status != B_OK) {
 		if (errorMessage != NULL)
-			*errorMessage = strerror(err);
+			*errorMessage = strerror(status < 0 ? -status : EIO);
 		return false;
 	}
-	while (waitpid(pid, &status, 0) < 0 && errno == EINTR)
-		;
 
-	if (!WIFEXITED(status) || WEXITSTATUS(status) != 0) {
+	if (exitCode != 0) {
 		if (errorMessage != NULL) {
-			*errorMessage = BString(path) << " failed";
-			if (WIFEXITED(status))
-				*errorMessage << " (exit " << WEXITSTATUS(status) << ")";
+			*errorMessage = "pkexec failed";
+			if (exitCode > 0)
+				*errorMessage << " (exit " << exitCode << ")";
 		}
 		return false;
 	}
@@ -164,22 +165,16 @@ ProxySettings::ApplyWith(uint32 mode, const BString& http, const BString& https,
 		socksArg.Prepend("socks5://");
 
 	if (mode == MODE_NONE) {
-		char* aptArgv[] = { (char*)"pkexec", (char*)kAptHelper,
-			(char*)"none", NULL };
-		return _Spawn("pkexec", aptArgv, errorMessage);
+		const char* aptArgv[] = { "none", NULL };
+		return _RunHelper(aptArgv, errorMessage);
 	}
 
 	if (mode == MODE_AUTOMATIC) {
-		char* aptArgv[] = { (char*)"pkexec", (char*)kAptHelper,
-			(char*)"automatic", NULL };
-		return _Spawn("pkexec", aptArgv, errorMessage);
+		const char* aptArgv[] = { "automatic", NULL };
+		return _RunHelper(aptArgv, errorMessage);
 	}
 
-	char* aptArgv[] = { (char*)"pkexec", (char*)kAptHelper, (char*)"manual",
-		const_cast<char*>(http.String()),
-		const_cast<char*>(https.String()),
-		const_cast<char*>(ftp.String()),
-		const_cast<char*>(socksArg.String()),
-		const_cast<char*>(ignore.String()), NULL };
-	return _Spawn("pkexec", aptArgv, errorMessage);
+	const char* aptArgv[] = { "manual", http.String(), https.String(),
+		ftp.String(), socksArg.String(), ignore.String(), NULL };
+	return _RunHelper(aptArgv, errorMessage);
 }

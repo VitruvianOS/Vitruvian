@@ -24,4 +24,4 @@ Application(Hardware
 	RDEF Hardware.rdef
 )
 DoCatalogs("x-vnd.vos-hardware-prefs" preferences/hardware)
-UsePrivateHeaders(Hardware shared)
+UsePrivateHeaders(Hardware policy shared)

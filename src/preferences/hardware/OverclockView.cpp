@@ -26,6 +26,7 @@
 #include <MenuItem.h>
 #include <Message.h>
 #include <MessageRunner.h>
+#include <PolicyKit.h>
 #include <StringView.h>
 #include <TextControl.h>
 
@@ -34,6 +35,9 @@
 
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "Hardware"
+
+
+using BPrivate::PrivilegedHelper;
 
 
 static const char* kHelper = "/usr/libexec/vos-set-overclock";
@@ -86,50 +90,15 @@ _HelperThread(void* data)
 {
 	OverclockHelperJob* job = (OverclockHelperJob*)data;
 
-	int outputPipe[2] = { -1, -1 };
-	posix_spawn_file_actions_t actions;
-	posix_spawn_file_actions_init(&actions);
-
-	if (job->spdRequest && pipe(outputPipe) == 0) {
-		posix_spawn_file_actions_adddup2(&actions, outputPipe[1], 1);
-		posix_spawn_file_actions_addclose(&actions, outputPipe[0]);
-		posix_spawn_file_actions_addclose(&actions, outputPipe[1]);
-	}
-
-	// posix_spawn, not fork(): no fork handlers run in this
-	// multithreaded process for a child that only execs.
-	int32 count = job->arguments.CountStrings();
-	char** argv = new char*[count + 3];
-	argv[0] = (char*)"pkexec";
-	argv[1] = (char*)kHelper;
-	for (int32 i = 0; i < count; i++)
-		argv[i + 2] = strdup(job->arguments.StringAt(i).String());
-	argv[count + 2] = NULL;
-
-	int status = -1;
-	pid_t pid = -1;
-	if (posix_spawnp(&pid, "pkexec", &actions, NULL, argv, environ) == 0) {
-		if (job->spdRequest && outputPipe[0] >= 0) {
-			close(outputPipe[1]);
-			outputPipe[1] = -1;
-		}
-		while (waitpid(pid, &status, 0) < 0 && errno == EINTR)
-			;
-	}
-	posix_spawn_file_actions_destroy(&actions);
+	PrivilegedHelper helper(kHelper);
+	for (int32 i = 0; i < job->arguments.CountStrings(); i++)
+		helper.AddArg(job->arguments.StringAt(i).String());
 
 	BString output;
-	if (job->spdRequest && outputPipe[0] >= 0) {
-		char buffer[512];
-		ssize_t bytes;
-		while ((bytes = read(outputPipe[0], buffer, sizeof(buffer)))
-				> 0) {
-			output.Append(buffer, bytes);
-		}
-		close(outputPipe[0]);
-	}
+	int exitCode = -1;
+	helper.Run(NULL, 0, job->spdRequest ? &output : NULL, NULL, &exitCode);
 
-	bool ok = WIFEXITED(status) && WEXITSTATUS(status) == 0;
+	bool ok = exitCode == 0;
 	if (!ok)
 		fprintf(stderr, "Hardware: %s failed\n", kHelper);
 
@@ -143,9 +112,6 @@ _HelperThread(void* data)
 		job->target.SendMessage(&done);
 	}
 
-	for (int32 i = 0; i < count; i++)
-		free(argv[i + 2]);
-	delete[] argv;
 	delete job;
 	return B_OK;
 }

@@ -4,16 +4,13 @@
  */
 #include "MainWindow.h"
 
-#include <errno.h>
-#include <unistd.h>
-#include <sys/wait.h>
-
 #include <Alert.h>
 #include <Application.h>
 #include <Button.h>
 #include <Catalog.h>
 #include <LayoutBuilder.h>
 #include <Message.h>
+#include <PolicyKit.h>
 #include <ScrollView.h>
 #include <String.h>
 #include <TextView.h>
@@ -21,6 +18,9 @@
 
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "MainWindow"
+
+
+using BPrivate::PrivilegedHelper;
 
 
 static const uint32 kMsgRun = 'run.';
@@ -114,70 +114,25 @@ MainWindow::MessageReceived(BMessage* message)
 }
 
 
-// Runs on a worker thread: fork()+waitpid() blocks as long as the
+// Runs on a worker thread: the helper run blocks as long as the
 // polkit-agent password dialog is up.
 static int32
 run_helper_thread(void* data)
 {
 	BWindow* window = (BWindow*)data;
 
-	int outPipe[2];
-	if (pipe(outPipe) < 0) {
-		BMessage result(kMsgResult);
-		result.AddBool(kFieldSpawnFailed, true);
-		if (window->Lock()) {
-			window->PostMessage(&result);
-			window->Unlock();
-		}
-		return 0;
-	}
-
-	pid_t pid = fork();
-	if (pid < 0) {
-		close(outPipe[0]);
-		close(outPipe[1]);
-		BMessage result(kMsgResult);
-		result.AddBool(kFieldSpawnFailed, true);
-		if (window->Lock()) {
-			window->PostMessage(&result);
-			window->Unlock();
-		}
-		return 0;
-	}
-
-	if (pid == 0) {
-		dup2(outPipe[1], STDOUT_FILENO);
-		dup2(outPipe[1], STDERR_FILENO);
-		close(outPipe[0]);
-		close(outPipe[1]);
-		execl("/usr/bin/pkexec", "pkexec", kHelperPath, (char*)NULL);
-		_exit(127);
-	}
-	close(outPipe[1]);
-
+	PrivilegedHelper helper(kHelperPath);
 	BString output;
-	const size_t kMaxOutput = 8192;
-	char readBuf[4096];
-	for (;;) {
-		ssize_t n = read(outPipe[0], readBuf, sizeof(readBuf));
-		if (n < 0) {
-			if (errno == EINTR)
-				continue;
-			break;
+	int exitCode = -1;
+	if (helper.Run(NULL, 0, &output, NULL, &exitCode, true, 8192) != B_OK) {
+		BMessage result(kMsgResult);
+		result.AddBool(kFieldSpawnFailed, true);
+		if (window->Lock()) {
+			window->PostMessage(&result);
+			window->Unlock();
 		}
-		if (n == 0)
-			break;
-		output.Append(readBuf, n);
-		if (output.Length() > (int32)kMaxOutput)
-			output.Remove(0, output.Length() - kMaxOutput);
+		return 0;
 	}
-	close(outPipe[0]);
-
-	int status = 0;
-	while (waitpid(pid, &status, 0) < 0 && errno == EINTR)
-		;
-
-	int32 exitCode = WIFEXITED(status) ? WEXITSTATUS(status) : -1;
 
 	BMessage result(kMsgResult);
 	result.AddInt32(kFieldExitCode, exitCode);

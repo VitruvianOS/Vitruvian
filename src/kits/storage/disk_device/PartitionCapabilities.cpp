@@ -13,10 +13,13 @@
 
 #include <Message.h>
 
+#include <PolicyKit.h>
+
+
+using BPrivate::PrivilegedHelper;
+
 
 static const char* kInstallHelper = "/usr/libexec/vos-install-helper";
-
-static const char* kPkexec = "/usr/bin/pkexec";
 static const char* kDriveSetupQuery = "/usr/libexec/vos-drivesetup-query";
 
 
@@ -177,13 +180,16 @@ PartitionCapabilities::GetSizeLimits(const char* target,
 	if (target == NULL || target[0] == '\0')
 		return B_BAD_VALUE;
 
-	// pkexec re-execs argv[1] as root, so the helper path must be argv[1].
-	const char* argv[] = { "pkexec", kDriveSetupQuery, "partition",
-		"size-limits", target,
-		(filesystem != NULL && filesystem[0] != '\0') ? filesystem : NULL,
-		NULL };
+	PrivilegedHelper helper(kDriveSetupQuery);
+	helper.AddArg("partition");
+	helper.AddArg("size-limits");
+	helper.AddArg(target);
+	if (filesystem != NULL && filesystem[0] != '\0')
+		helper.AddArg(filesystem);
+
 	BString text;
-	if (run_helper(kPkexec, argv, text) != B_OK)
+	int exitCode = -1;
+	if (helper.Run(NULL, 0, &text, NULL, &exitCode) != B_OK || exitCode != 0)
 		return B_ERROR;
 
 	BMessage result;

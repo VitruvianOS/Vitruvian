@@ -14,9 +14,14 @@
 
 #include <sys/wait.h>
 
+#include <PolicyKit.h>
+
 
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "Security"
+
+
+using BPrivate::PrivilegedHelper;
 
 
 static const char* kHelper = "/usr/libexec/vos-firewall-helper";
@@ -44,54 +49,21 @@ PrivilegedFirewallRunner::Run(const FirewallCommand& command,
 	if (command.params.size() > (size_t)kMaxParams)
 		return B_BAD_VALUE;
 
-	int outPipe[2];
-	if (pipe(outPipe) < 0)
+	PrivilegedHelper helper(firewall_verb_is_read_only(command.verb.String())
+		? kStatusHelper : kHelper);
+	helper.AddArg(command.verb.String());
+	for (size_t j = 0; j < command.params.size(); j++)
+		helper.AddArg(command.params[j].String());
+
+	// A spawn failure leaves the exit code at 127.
+	int status = -1;
+	BString captured;
+	helper.Run(NULL, 0, &captured, NULL, &status, true);
+	output.Append(captured);
+
+	if (status < 0)
 		return B_ERROR;
-
-	pid_t pid = fork();
-	if (pid < 0) {
-		close(outPipe[0]);
-		close(outPipe[1]);
-		return B_ERROR;
-	}
-
-	if (pid == 0) {
-		close(outPipe[0]);
-		if (dup2(outPipe[1], 1) < 0 || dup2(outPipe[1], 2) < 0)
-			_exit(127);
-		close(outPipe[1]);
-
-		size_t argc = 3 + command.params.size();
-		char** argv = (char**)calloc(argc + 1, sizeof(char*));
-		if (argv == NULL)
-			_exit(127);
-		size_t i = 0;
-		argv[i++] = (char*)"pkexec";
-		argv[i++] = (char*)(firewall_verb_is_read_only(command.verb.String())
-			? kStatusHelper : kHelper);
-		argv[i++] = (char*)command.verb.String();
-		for (size_t j = 0; j < command.params.size(); j++)
-			argv[i++] = (char*)command.params[j].String();
-		argv[i] = NULL;
-		execvp("pkexec", argv);
-		_exit(127);
-	}
-
-	close(outPipe[1]);
-
-	char buffer[512];
-	ssize_t n;
-	while ((n = read(outPipe[0], buffer, sizeof(buffer))) > 0)
-		output.Append(buffer, (int32)n);
-	close(outPipe[0]);
-
-	int status = 0;
-	while (waitpid(pid, &status, 0) < 0 && errno == EINTR)
-		;
-
-	if (!WIFEXITED(status))
-		return B_ERROR;
-	exitCode = WEXITSTATUS(status);
+	exitCode = status;
 	if (exitCode == 126 || exitCode == 127) {
 		// pkexec uses 126 for a dismissed auth prompt and 127 when the
 		// helper is missing; both need a readable message.

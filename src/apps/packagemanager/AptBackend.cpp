@@ -6,6 +6,7 @@
 #include "AptBackend.h"
 
 #include <Autolock.h>
+#include <PolicyKit.h>
 
 #include <errno.h>
 #include <fcntl.h>
@@ -18,8 +19,9 @@
 #include <unistd.h>
 
 
+using BPrivate::PrivilegedHelper;
+
 static const char* kAptHelper = "/usr/libexec/vos-apt-helper";
-static const char* kPkexec = "/usr/bin/pkexec";
 
 static const char* const kLockPaths[] = {
 	"/var/lib/dpkg/lock-frontend",
@@ -67,10 +69,8 @@ AptBackend::_RunVerb(const char* verb, const BObjectList<BString>& names)
 		return B_ERROR;
 	}
 
-	const char** argv = new const char*[count + 4];
+	const char** argv = new const char*[count + 2];
 	int at = 0;
-	argv[at++] = kPkexec;
-	argv[at++] = kAptHelper;
 	argv[at++] = verb;
 	append_names(names, argv, at);
 	argv[at] = NULL;
@@ -304,7 +304,7 @@ AptBackend::SourceAdd(const char* slug, const char* types,
 		return B_BAD_VALUE;
 
 	const char* argv[] = {
-		kPkexec, kAptHelper, "source-add",
+		"source-add",
 		slug, types, uris, suites, components, signedBy, NULL
 	};
 	return _RunHelper(argv);
@@ -318,7 +318,7 @@ AptBackend::SourceRemove(const char* path)
 		return B_BAD_VALUE;
 
 	const char* argv[] = {
-		kPkexec, kAptHelper, "source-remove", path, NULL
+		"source-remove", path, NULL
 	};
 	return _RunHelper(argv);
 }
@@ -334,7 +334,7 @@ AptBackend::SourceSetEnabled(const char* path, int32 index, bool enabled)
 	indexText.SetToFormat("%" B_PRId32, index);
 
 	const char* argv[] = {
-		kPkexec, kAptHelper, "source-set-enabled",
+		"source-set-enabled",
 		path, indexText.String(), enabled ? "on" : "off", NULL
 	};
 	return _RunHelper(argv);
@@ -489,48 +489,36 @@ AptBackend::_RunQueryStreaming(const char* const argv[],
 }
 
 
+// args follow the helper path and end with NULL.
 status_t
 AptBackend::_RunHelper(const char* const argv[])
 {
 	if (argv == NULL || argv[0] == NULL)
 		return B_BAD_VALUE;
 
-	int pipeFds[2];
-	if (pipe(pipeFds) != 0)
-		return B_ERROR;
+	static const char* const kChildEnv[] = {
+		"LANG=C",
+		"LC_ALL=C",
+		"DEBIAN_FRONTEND=noninteractive",
+		"PATH=/usr/bin:/bin",
+		NULL
+	};
 
-	pid_t child = fork();
-	if (child < 0) {
-		close(pipeFds[0]);
-		close(pipeFds[1]);
+	PrivilegedHelper helper(kAptHelper);
+	for (int i = 0; argv[i] != NULL; i++)
+		helper.AddArg(argv[i]);
+	helper.SetEnvironment(kChildEnv);
+	if (helper.Start(PrivilegedHelper::kOutput
+			| PrivilegedHelper::kErrorToOutput) != B_OK) {
 		return B_ERROR;
 	}
-
-	if (child == 0) {
-		static char* const kChildEnv[] = {
-			(char*)"LANG=C",
-			(char*)"LC_ALL=C",
-			(char*)"DEBIAN_FRONTEND=noninteractive",
-			(char*)"PATH=/usr/bin:/bin",
-			NULL
-		};
-		close(pipeFds[0]);
-		if (dup2(pipeFds[1], STDOUT_FILENO) < 0)
-			_exit(127);
-		if (dup2(pipeFds[1], STDERR_FILENO) < 0)
-			_exit(127);
-		close(pipeFds[1]);
-		execve(argv[0], (char* const*)argv, kChildEnv);
-		_exit(127);
-	}
-
-	close(pipeFds[1]);
 
 	BString output;
 	BString pending;
 	char buffer[4096];
 	ssize_t bytesRead;
-	while ((bytesRead = read(pipeFds[0], buffer, sizeof(buffer))) > 0) {
+	while ((bytesRead = read(helper.OutputFd(), buffer, sizeof(buffer)))
+			> 0) {
 		int32 start = 0;
 		for (ssize_t i = 0; i < bytesRead; i++) {
 			if (buffer[i] != '\n')
@@ -549,18 +537,13 @@ AptBackend::_RunHelper(const char* const argv[])
 		output << pending;
 	}
 
-	close(pipeFds[0]);
-
-	int status = 0;
-	while (waitpid(child, &status, 0) < 0 && errno == EINTR)
-		;
-
-	if (!WIFEXITED(status)) {
+	int exitStatus = -1;
+	helper.Wait(&exitStatus);
+	if (exitStatus < 0) {
 		_SetError(kAptErrorInterrupted, "helper terminated abnormally");
 		return B_ERROR;
 	}
 
-	int exitStatus = WEXITSTATUS(status);
 	if (exitStatus == 0)
 		return B_OK;
 

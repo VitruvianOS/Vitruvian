@@ -30,6 +30,7 @@
 #include <MenuItem.h>
 #include <Message.h>
 #include <Path.h>
+#include <PolicyKit.h>
 #include <String.h>
 
 #include "InstallerDefs.h"
@@ -40,8 +41,9 @@
 #define B_TRANSLATION_CONTEXT "InstallProgress"
 
 
+using BPrivate::PrivilegedHelper;
+
 static const bigtime_t kCancelKillDeadlineUsec = 5 * 1000000LL;
-static const long      kWaitpidPollNsec        = 50 * 1000000L;
 static const int       kCancelPollMs           = 200;
 
 
@@ -313,62 +315,22 @@ WorkerThread::_DoInstallBootloader(partition_id id)
 		return;
 	}
 
-	int outPipe[2];
-	if (pipe2(outPipe, O_CLOEXEC) < 0) {
-		BAlert* alert = new BAlert(B_TRANSLATE("Install boot loader"),
-			B_TRANSLATE("Could not start the installer helper."),
-			B_TRANSLATE("OK"), NULL, NULL, B_WIDTH_AS_USUAL,
-			B_STOP_ALERT);
-		alert->Go();
-		return;
-	}
-
-	pid_t pid = fork();
-	if (pid < 0) {
-		close(outPipe[0]);
-		close(outPipe[1]);
-		BAlert* alert = new BAlert(B_TRANSLATE("Install boot loader"),
-			B_TRANSLATE("Could not start the installer helper."),
-			B_TRANSLATE("OK"), NULL, NULL, B_WIDTH_AS_USUAL,
-			B_STOP_ALERT);
-		alert->Go();
-		return;
-	}
-	if (pid == 0) {
-		dup2(outPipe[1], STDOUT_FILENO);
-		dup2(outPipe[1], STDERR_FILENO);
-		close(outPipe[0]);
-		close(outPipe[1]);
-		execl("/usr/bin/pkexec", "pkexec", kInstallHelper, "bootloader",
-			devicePath.Path(), (char*)NULL);
-		_exit(127);
-	}
-	close(outPipe[1]);
+	PrivilegedHelper helper(kInstallHelper);
+	helper.AddArg("bootloader");
+	helper.AddArg(devicePath.Path());
 
 	BString lastOutput;
-	const size_t kMaxLastOutput = 4096;
-	char readBuf[4096];
-	for (;;) {
-		ssize_t n = read(outPipe[0], readBuf, sizeof(readBuf));
-		if (n < 0) {
-			if (errno == EINTR)
-				continue;
-			break;
-		}
-		if (n == 0)
-			break;
-		lastOutput.Append(readBuf, n);
-		if (lastOutput.Length() > (int32)kMaxLastOutput) {
-			lastOutput.Remove(0, lastOutput.Length() - kMaxLastOutput);
-		}
+	int code = -1;
+	if (helper.Run(NULL, 0, &lastOutput, NULL, &code, true, 4096) != B_OK) {
+		BAlert* alert = new BAlert(B_TRANSLATE("Install boot loader"),
+			B_TRANSLATE("Could not start the installer helper."),
+			B_TRANSLATE("OK"), NULL, NULL, B_WIDTH_AS_USUAL,
+			B_STOP_ALERT);
+		alert->Go();
+		return;
 	}
-	close(outPipe[0]);
 
-	int status = 0;
-	while (waitpid(pid, &status, 0) < 0 && errno == EINTR)
-		;
-
-	if (WIFEXITED(status) && WEXITSTATUS(status) == 0) {
+	if (code == 0) {
 		BAlert* alert = new BAlert(B_TRANSLATE("Install boot loader"),
 			B_TRANSLATE("Boot loader installed successfully."),
 			B_TRANSLATE("OK"), NULL, NULL, B_WIDTH_AS_USUAL,
@@ -377,7 +339,6 @@ WorkerThread::_DoInstallBootloader(partition_id id)
 		return;
 	}
 
-	int code = WIFEXITED(status) ? WEXITSTATUS(status) : -1;
 	BString text;
 	text.SetToFormat(B_TRANSLATE("Boot loader installation failed "
 		"(helper exit code %d):\n%s"), code, lastOutput.String());
@@ -398,61 +359,22 @@ WorkerThread::BootloaderSetup()
 void
 WorkerThread::_DoBootloaderSetup()
 {
-	int outPipe[2];
-	if (pipe2(outPipe, O_CLOEXEC) < 0) {
-		BAlert* alert = new BAlert(B_TRANSLATE("Boot loader setup"),
-			B_TRANSLATE("Could not start the installer helper."),
-			B_TRANSLATE("OK"), NULL, NULL, B_WIDTH_AS_USUAL,
-			B_STOP_ALERT);
-		alert->Go();
-		return;
-	}
-
-	pid_t pid = fork();
-	if (pid < 0) {
-		close(outPipe[0]);
-		close(outPipe[1]);
-		BAlert* alert = new BAlert(B_TRANSLATE("Boot loader setup"),
-			B_TRANSLATE("Could not start the installer helper."),
-			B_TRANSLATE("OK"), NULL, NULL, B_WIDTH_AS_USUAL,
-			B_STOP_ALERT);
-		alert->Go();
-		return;
-	}
-	if (pid == 0) {
-		dup2(outPipe[1], STDOUT_FILENO);
-		dup2(outPipe[1], STDERR_FILENO);
-		close(outPipe[0]);
-		close(outPipe[1]);
-		execl("/usr/bin/pkexec", "pkexec", kInstallHelper, "bootloader",
-			"--setup", (char*)NULL);
-		_exit(127);
-	}
-	close(outPipe[1]);
+	PrivilegedHelper helper(kInstallHelper);
+	helper.AddArg("bootloader");
+	helper.AddArg("--setup");
 
 	BString output;
-	const size_t kMaxOutput = 8192;
-	char readBuf[4096];
-	for (;;) {
-		ssize_t n = read(outPipe[0], readBuf, sizeof(readBuf));
-		if (n < 0) {
-			if (errno == EINTR)
-				continue;
-			break;
-		}
-		if (n == 0)
-			break;
-		output.Append(readBuf, n);
-		if (output.Length() > (int32)kMaxOutput)
-			output.Remove(0, output.Length() - kMaxOutput);
+	int code = -1;
+	if (helper.Run(NULL, 0, &output, NULL, &code, true, 8192) != B_OK) {
+		BAlert* alert = new BAlert(B_TRANSLATE("Boot loader setup"),
+			B_TRANSLATE("Could not start the installer helper."),
+			B_TRANSLATE("OK"), NULL, NULL, B_WIDTH_AS_USUAL,
+			B_STOP_ALERT);
+		alert->Go();
+		return;
 	}
-	close(outPipe[0]);
 
-	int status = 0;
-	while (waitpid(pid, &status, 0) < 0 && errno == EINTR)
-		;
-
-	if (WIFEXITED(status) && WEXITSTATUS(status) == 0) {
+	if (code == 0) {
 		BString text(output);
 		if (text.Length() == 0)
 			text = B_TRANSLATE("No GRUB menu entries found.");
@@ -463,7 +385,6 @@ WorkerThread::_DoBootloaderSetup()
 		return;
 	}
 
-	int code = WIFEXITED(status) ? WEXITSTATUS(status) : -1;
 	BString text;
 	text.SetToFormat(B_TRANSLATE("Boot loader setup failed "
 		"(helper exit code %d):\n%s"), code, output.String());
@@ -568,40 +489,37 @@ WorkerThread::_RunFullInstall(const char* devicePath, const InstallSpec& spec,
 	// user's single confirmation covers every disk write.
 	BString swapArg;
 	BString swapSizeArg;
-	const char* argv[32];
-	int argc = 0;
-	argv[argc++] = "pkexec";
-	argv[argc++] = kInstallHelper;
-	argv[argc++] = "--full-install";
+	PrivilegedHelper helper(kInstallHelper);
+	helper.AddArg("--full-install");
 	if (spec.upgrade)
-		argv[argc++] = "--upgrade";
+		helper.AddArg("--upgrade");
 	if (devicePath != NULL && devicePath[0] != '\0')
-		argv[argc++] = devicePath;
+		helper.AddArg(devicePath);
 	if (planPath[0] != '\0') {
-		argv[argc++] = "--plan";
-		argv[argc++] = planPath;
+		helper.AddArg("--plan");
+		helper.AddArg(planPath);
 	}
 	if (spec.allowReformatEsp)
-		argv[argc++] = "--allow-reformat-esp";
+		helper.AddArg("--allow-reformat-esp");
 	if (spec.efiMode == "removable")
-		argv[argc++] = "--removable";
+		helper.AddArg("--removable");
 	if (!spec.espPath.IsEmpty()) {
-		argv[argc++] = "--esp";
-		argv[argc++] = spec.espPath.String();
+		helper.AddArg("--esp");
+		helper.AddArg(spec.espPath.String());
 	}
 	if (!spec.biosMode.IsEmpty()) {
-		argv[argc++] = "--bios";
-		argv[argc++] = spec.biosMode.String();
+		helper.AddArg("--bios");
+		helper.AddArg(spec.biosMode.String());
 	}
 	if (spec.allowClobberEfi)
-		argv[argc++] = "--allow-clobber-efi";
+		helper.AddArg("--allow-clobber-efi");
 	if (spec.nvram)
-		argv[argc++] = "--nvram";
+		helper.AddArg("--nvram");
 	// An upgrade keeps the target's own record, so only a fresh
 	// install carries the choice the checkbox made.
 	if (!spec.upgrade && !spec.otherOs.IsEmpty()) {
-		argv[argc++] = "--other-os";
-		argv[argc++] = spec.otherOs.String();
+		helper.AddArg("--other-os");
+		helper.AddArg(spec.otherOs.String());
 	}
 	// An upgrade never asks for swap: the target boots with what it has.
 	if (!spec.upgrade && !spec.swapMode.IsEmpty()) {
@@ -612,59 +530,30 @@ WorkerThread::_RunFullInstall(const char* devicePath, const InstallSpec& spec,
 		} else {
 			swapArg = spec.swapMode;
 		}
-		argv[argc++] = "--swap";
-		argv[argc++] = swapArg.String();
+		helper.AddArg("--swap");
+		helper.AddArg(swapArg.String());
 		if (spec.swapMode != "none" && spec.swapMode != "partition"
 			&& spec.swapSizeMiB > 0) {
 			swapSizeArg << spec.swapSizeMiB;
-			argv[argc++] = "--swap-size";
-			argv[argc++] = swapSizeArg.String();
+			helper.AddArg("--swap-size");
+			helper.AddArg(swapSizeArg.String());
 		}
 	}
 	if (!spec.homeDevice.IsEmpty()) {
-		argv[argc++] = "--home";
-		argv[argc++] = spec.homeDevice.String();
-	}
-	argv[argc] = NULL;
-
-	int inPipe[2];
-	int outPipe[2];
-	if (pipe2(inPipe, O_CLOEXEC) < 0)
-		return B_ERROR;
-	if (pipe2(outPipe, O_CLOEXEC) < 0) {
-		close(inPipe[0]);
-		close(inPipe[1]);
-		return B_ERROR;
+		helper.AddArg("--home");
+		helper.AddArg(spec.homeDevice.String());
 	}
 
-	pid_t pid = fork();
-	if (pid < 0) {
-		close(inPipe[0]);
-		close(inPipe[1]);
-		close(outPipe[0]);
-		close(outPipe[1]);
+	if (helper.Start(PrivilegedHelper::kInput | PrivilegedHelper::kOutput
+			| PrivilegedHelper::kErrorToOutput) != B_OK) {
 		return B_ERROR;
 	}
-	if (pid == 0) {
-		dup2(inPipe[0], STDIN_FILENO);
-		dup2(outPipe[1], STDOUT_FILENO);
-		dup2(outPipe[1], STDERR_FILENO);
-		close(inPipe[0]);
-		close(inPipe[1]);
-		close(outPipe[0]);
-		close(outPipe[1]);
-		execv("/usr/bin/pkexec", (char* const*)argv);
-		_exit(127);
-	}
-
-	close(inPipe[0]);
-	close(outPipe[1]);
 
 	const char* buf = fSetupConf.String();
 	size_t left = fSetupConf.Length();
 	status_t writeErr = B_OK;
 	while (left > 0) {
-		ssize_t n = write(inPipe[1], buf, left);
+		ssize_t n = write(helper.InputFd(), buf, left);
 		if (n < 0) {
 			if (errno == EINTR)
 				continue;
@@ -674,7 +563,7 @@ WorkerThread::_RunFullInstall(const char* devicePath, const InstallSpec& spec,
 		buf += n;
 		left -= n;
 	}
-	close(inPipe[1]);
+	helper.CloseInput();
 
 	explicit_bzero(fSetupConf.LockBuffer(0), fSetupConf.Length());
 	fSetupConf.UnlockBuffer(0);
@@ -697,11 +586,11 @@ WorkerThread::_RunFullInstall(const char* devicePath, const InstallSpec& spec,
 				&& acquire_sem_etc(fCancelSemaphore, 1, B_RELATIVE_TIMEOUT, 0)
 					== B_OK) {
 			canceled = true;
-			kill(pid, SIGTERM);
+			helper.Signal(SIGTERM);
 			break;
 		}
 
-		struct pollfd pfd = { outPipe[0], POLLIN, 0 };
+		struct pollfd pfd = { helper.OutputFd(), POLLIN, 0 };
 		int pr = poll(&pfd, 1, kCancelPollMs);
 		if (pr < 0) {
 			if (errno == EINTR)
@@ -712,7 +601,7 @@ WorkerThread::_RunFullInstall(const char* devicePath, const InstallSpec& spec,
 		if (pr == 0)
 			continue;
 
-		ssize_t n = read(outPipe[0], readBuf, sizeof(readBuf));
+		ssize_t n = read(helper.OutputFd(), readBuf, sizeof(readBuf));
 		if (n < 0) {
 			if (errno == EINTR)
 				continue;
@@ -742,31 +631,13 @@ WorkerThread::_RunFullInstall(const char* devicePath, const InstallSpec& spec,
 	}
 
 	if (canceled) {
-		while (read(outPipe[0], readBuf, sizeof(readBuf)) > 0)
+		while (read(helper.OutputFd(), readBuf, sizeof(readBuf)) > 0)
 			;
 	}
-	close(outPipe[0]);
-
-	int status = 0;
-	bigtime_t deadline = canceled
-		? system_time() + kCancelKillDeadlineUsec : 0;
-	while (true) {
-		pid_t r = waitpid(pid, &status, WNOHANG);
-		if (r == pid)
-			break;
-		if (r < 0) {
-			if (errno == EINTR)
-				continue;
-			return B_ERROR;
-		}
-		if (deadline > 0 && system_time() >= deadline) {
-			kill(pid, SIGKILL);
-			deadline = 0;
-			continue;
-		}
-		struct timespec ts = { 0, kWaitpidPollNsec };
-		nanosleep(&ts, NULL);
-	}
+	int exitCode = -1;
+	int termSignal = 0;
+	helper.Wait(&exitCode, &termSignal,
+		canceled ? kCancelKillDeadlineUsec : B_INFINITE_TIMEOUT);
 
 	if (canceled)
 		return B_CANCELED;
@@ -781,20 +652,21 @@ WorkerThread::_RunFullInstall(const char* devicePath, const InstallSpec& spec,
 			*detail = lastOutput;
 		return B_ERROR;
 	}
-	if (WIFEXITED(status) && WEXITSTATUS(status) == 0)
+	if (exitCode == 0)
 		return B_OK;
 
-	fprintf(stderr, "WorkerThread: vos-install-helper exit=%d\n", status);
+	fprintf(stderr, "WorkerThread: vos-install-helper exit=%d signal=%d\n",
+		exitCode, termSignal);
 	if (detail != NULL) {
-		if (WIFEXITED(status)) {
+		if (exitCode >= 0) {
 			BString exitLine;
 			exitLine.SetToFormat("vos-install-helper exited with code %d\n",
-				WEXITSTATUS(status));
+				exitCode);
 			lastOutput.Prepend(exitLine);
-		} else if (WIFSIGNALED(status)) {
+		} else if (termSignal != 0) {
 			BString sigLine;
 			sigLine.SetToFormat(
-				"vos-install-helper killed by signal %d\n", WTERMSIG(status));
+				"vos-install-helper killed by signal %d\n", termSignal);
 			lastOutput.Prepend(sigLine);
 		}
 		*detail = lastOutput;
@@ -862,52 +734,38 @@ WorkerThread::_CommitSetup(const char* target)
 	if (fSetupConf.Length() == 0)
 		return B_BAD_VALUE;
 
-	int pipefd[2];
-	if (pipe2(pipefd, O_CLOEXEC) < 0)
+	PrivilegedHelper helper(kInstallHelper);
+	helper.AddArg("--commit-setup");
+	helper.AddArg(target);
+	if (helper.Start(PrivilegedHelper::kInput) != B_OK)
 		return B_ERROR;
 
-	pid_t pid = fork();
-	if (pid < 0) {
-		close(pipefd[0]);
-		close(pipefd[1]);
-		return B_ERROR;
-	}
-	if (pid == 0) {
-		dup2(pipefd[0], STDIN_FILENO);
-		close(pipefd[0]);
-		close(pipefd[1]);
-		execl("/usr/bin/pkexec", "pkexec", kInstallHelper,
-			"--commit-setup", target, (char*)NULL);
-		_exit(127);
-	}
-
-	close(pipefd[0]);
 	const char* buf = fSetupConf.String();
 	size_t left = fSetupConf.Length();
 	while (left > 0) {
-		ssize_t n = write(pipefd[1], buf, left);
+		ssize_t n = write(helper.InputFd(), buf, left);
 		if (n < 0) {
 			if (errno == EINTR)
 				continue;
-			close(pipefd[1]);
-			waitpid(pid, NULL, 0);
+			helper.CloseInput();
+			int ignored;
+			helper.Wait(&ignored);
 			return B_ERROR;
 		}
 		buf += n;
 		left -= n;
 	}
-	close(pipefd[1]);
+	helper.CloseInput();
 
 	explicit_bzero(fSetupConf.LockBuffer(0), fSetupConf.Length());
 	fSetupConf.UnlockBuffer(0);
 	fSetupConf.Truncate(0);
 
-	int status = 0;
-	while (waitpid(pid, &status, 0) < 0 && errno == EINTR)
-		;
-	if (WIFEXITED(status) && WEXITSTATUS(status) == 0)
+	int exitCode = -1;
+	helper.Wait(&exitCode);
+	if (exitCode == 0)
 		return B_OK;
-	fprintf(stderr, "WorkerThread: setup helper exit=%d\n", status);
+	fprintf(stderr, "WorkerThread: setup helper exit=%d\n", exitCode);
 	return B_ERROR;
 }
 

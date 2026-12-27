@@ -27,6 +27,7 @@
 #include <MenuField.h>
 #include <MenuItem.h>
 #include <Path.h>
+#include <PolicyKit.h>
 #include <Roster.h>
 #include <RosterPrivate.h>
 #include <String.h>
@@ -39,6 +40,9 @@
 
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "Power"
+
+
+using BPrivate::PrivilegedHelper;
 
 
 static const uint32 kMsgLogindActionChanged = 'lgAc';
@@ -522,18 +526,13 @@ PowerView::_HelperThread(void* data)
 {
 	HelperJob* job = (HelperJob*)data;
 
-	// posix_spawn, not fork(): no fork handlers run in this
-	// multithreaded process for a child that only execs.
-	char* argv[] = { (char*)"pkexec", (char*)kHelper,
-		(char*)job->arguments[0].String(),
-		job->count > 1 ? (char*)job->arguments[1].String() : NULL, NULL };
-	int status = -1;
-	pid_t pid;
-	if (posix_spawnp(&pid, "pkexec", NULL, NULL, argv, environ) == 0) {
-		while (waitpid(pid, &status, 0) < 0 && errno == EINTR)
-			;
-	}
-	if (!WIFEXITED(status) || WEXITSTATUS(status) != 0)
+	PrivilegedHelper helper(kHelper);
+	helper.AddArg(job->arguments[0].String());
+	if (job->count > 1)
+		helper.AddArg(job->arguments[1].String());
+	int exitCode = -1;
+	helper.Run(NULL, 0, NULL, NULL, &exitCode);
+	if (exitCode != 0)
 		fprintf(stderr, "Power: %s failed\n", kHelper);
 
 	job->target.SendMessage(kMsgHelperDone);

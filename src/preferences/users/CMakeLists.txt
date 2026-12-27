@@ -9,5 +9,5 @@ Application(Users
 	INCLUDES ${CMAKE_SOURCE_DIR}/src/preferences/common
 	RDEF Users.rdef
 )
-UsePrivateHeaders(Users app interface shared support)
+UsePrivateHeaders(Users app interface policy shared support)
 DoCatalogs("x-vnd.vos-Users" preferences/users)

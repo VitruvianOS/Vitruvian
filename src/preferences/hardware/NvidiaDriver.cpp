@@ -20,12 +20,15 @@
 #include <Message.h>
 #include <OS.h>
 #include <Path.h>
+#include <PolicyKit.h>
 #include <String.h>
 
 #include <GLRendererSelect.h>
 
 
 extern char** environ;
+
+using BPrivate::PrivilegedHelper;
 
 static const char* kHelper = "/usr/libexec/vos-nvidia-enable";
 static const char* kDecide = "/usr/libexec/nvidia-decide.sh";
@@ -96,60 +99,31 @@ _ApplyThread(void* data)
 {
 	NvidiaJob* job = (NvidiaJob*)data;
 
-	int outputPipe[2] = { -1, -1 };
-	bool piped = pipe(outputPipe) == 0;
-
-	posix_spawn_file_actions_t actions;
-	posix_spawn_file_actions_init(&actions);
-	posix_spawn_file_actions_addopen(&actions, STDIN_FILENO, "/dev/null",
-		O_RDONLY, 0);
-	if (piped) {
-		posix_spawn_file_actions_adddup2(&actions, outputPipe[1], STDOUT_FILENO);
-		posix_spawn_file_actions_adddup2(&actions, outputPipe[1], STDERR_FILENO);
-		posix_spawn_file_actions_addclose(&actions, outputPipe[0]);
-		posix_spawn_file_actions_addclose(&actions, outputPipe[1]);
-	}
-
-	// posix_spawn, not fork(): no fork handlers run in this
-	// multithreaded process for a child that only execs.
-	const char* flag = NULL;
+	PrivilegedHelper helper(kHelper);
 	if (!job->enable)
-		flag = "--disable";
+		helper.AddArg("--disable");
 	else if (job->acceptRealtime)
-		flag = "--accept-rt";
-	char* argv[] = { (char*)"pkexec", (char*)kHelper, (char*)flag, NULL };
+		helper.AddArg("--accept-rt");
 
-	int status = -1;
-	pid_t pid = -1;
+	// stdin reads /dev/null; stdout and stderr share the captured text.
 	BString output;
-	if (posix_spawnp(&pid, "pkexec", &actions, NULL, argv, environ) == 0) {
-		if (piped) {
-			close(outputPipe[1]);
-			outputPipe[1] = -1;
-			char buffer[512];
-			ssize_t bytes;
-			while ((bytes = read(outputPipe[0], buffer, sizeof(buffer)))
-					> 0) {
-				output.Append(buffer, bytes);
-				if ((size_t)output.Length() > 2 * kMaxOutput) {
-					output.Remove(0, output.Length() - kMaxOutput);
-				}
-			}
+	int exitCode = -1;
+	if (helper.Start(PrivilegedHelper::kNullInput
+			| PrivilegedHelper::kErrorToOutput) == B_OK) {
+		char buffer[512];
+		ssize_t bytes;
+		while ((bytes = read(helper.OutputFd(), buffer, sizeof(buffer)))
+				> 0) {
+			output.Append(buffer, bytes);
+			if ((size_t)output.Length() > 2 * kMaxOutput)
+				output.Remove(0, output.Length() - kMaxOutput);
 		}
-		while (waitpid(pid, &status, 0) < 0 && errno == EINTR)
-			;
-	}
-	posix_spawn_file_actions_destroy(&actions);
-	if (piped) {
-		close(outputPipe[0]);
-		if (outputPipe[1] >= 0)
-			close(outputPipe[1]);
+		helper.Wait(&exitCode);
 	}
 
-	bool ok = WIFEXITED(status) && WEXITSTATUS(status) == 0;
+	bool ok = exitCode == 0;
 	// pkexec exits 126 when the prompt is dismissed and 127 when not authorized.
-	bool cancelled = WIFEXITED(status)
-		&& (WEXITSTATUS(status) == 126 || WEXITSTATUS(status) == 127);
+	bool cancelled = exitCode == 126 || exitCode == 127;
 
 	if ((size_t)output.Length() > kMaxOutput)
 		output.Remove(0, output.Length() - kMaxOutput);

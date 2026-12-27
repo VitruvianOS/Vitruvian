@@ -34,6 +34,7 @@
 #include <LayoutBuilder.h>
 #include <NodeInfo.h>
 #include <Path.h>
+#include <PolicyKit.h>
 #include <StringView.h>
 #include <TextControl.h>
 #include <TranslationUtils.h>
@@ -43,6 +44,9 @@
 
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "Users"
+
+
+using BPrivate::PrivilegedHelper;
 
 
 using namespace BPrivate::Accounts;
@@ -1113,22 +1117,17 @@ UsersWindow::_ToggleAutologin()
 	if (fAutologinBox->Value() == B_CONTROL_ON)
 		user = fSelfName.String();
 
-	pid_t pid = fork();
-	if (pid < 0) {
+	PrivilegedHelper helper("/usr/libexec/vos-set-autologin");
+	helper.AddArg(user);
+	int exitCode = -1;
+	status_t started = helper.Run(NULL, 0, NULL, NULL, &exitCode);
+	if (started != B_OK) {
 		fAutologinBox->SetValue(B_CONTROL_OFF);
 		_LoadAutologin();
 		_ShowError(B_TRANSLATE("Could not start the autologin helper."));
 		return;
 	}
-	if (pid == 0) {
-		execlp("pkexec", "pkexec",
-			"/usr/libexec/vos-set-autologin", user, (char*)NULL);
-		_exit(127);
-	}
-	int status = 0;
-	while (waitpid(pid, &status, 0) < 0 && errno == EINTR)
-		;
-	if (!WIFEXITED(status) || WEXITSTATUS(status) != 0) {
+	if (exitCode != 0) {
 		fAutologinBox->SetValue(B_CONTROL_OFF);
 		_LoadAutologin();
 	}

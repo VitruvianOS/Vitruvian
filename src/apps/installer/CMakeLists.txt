@@ -11,7 +11,7 @@ Application(Installer
 	LIBS tracker shared translation localestub
 	RDEF Installer.rdef
 )
-UsePrivateHeaders(Installer app interface shared storage tracker system)
+UsePrivateHeaders(Installer app interface policy shared storage tracker system)
 DoCatalogs("x-vnd.vos-Installer" apps/installer)
 
 # PartitionPlanBuilder lives under the storage kit's disk_device/ tree;

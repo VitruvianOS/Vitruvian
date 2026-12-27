@@ -6,6 +6,7 @@
 #include "ShareWorker.h"
 
 #include <Messenger.h>
+#include <PolicyKit.h>
 #include <String.h>
 
 #include <errno.h>
@@ -22,7 +23,7 @@
 #include "NetworkSharesWindow.h"
 
 
-extern char** environ;
+using BPrivate::PrivilegedHelper;
 
 
 static const char* kHelper = "/usr/libexec/vos-network-shares-helper";
@@ -52,94 +53,32 @@ _HelperThread(void* data)
 {
 	HelperJob* job = (HelperJob*)data;
 
-	std::vector<BString*> tokens;
-	tokens.push_back(new BString("pkexec"));
-	tokens.push_back(new BString(kHelper));
-	tokens.push_back(new BString(job->fCommand));
+	PrivilegedHelper helper(kHelper);
+	helper.AddArg(job->fCommand.String());
 
 	// One argument per unit-separated field, empty ones included.
 	const char* p = job->fArgs.String();
 	while (true) {
 		const char* end = strchr(p, '\x1f');
 		int32 length = end != NULL ? (int32)(end - p) : (int32)strlen(p);
-		tokens.push_back(new BString(p, length));
+		helper.AddArg(BString(p, length).String());
 		if (end == NULL)
 			break;
 		p = end + 1;
 	}
 
-	std::vector<char*> cargv;
-	for (size_t i = 0; i < tokens.size(); i++)
-		cargv.push_back(const_cast<char*>(tokens[i]->String()));
-	cargv.push_back(NULL);
-
 	// The helper always reads stdin: the password, or EOF when there is none.
-	int stdinPipe[2] = { -1, -1 };
-	if (pipe2(stdinPipe, O_CLOEXEC) != 0)
-		stdinPipe[0] = stdinPipe[1] = -1;
-
 	// stderr carries the helper's reason when it fails.
-	int errPipe[2] = { -1, -1 };
-	if (pipe2(errPipe, O_CLOEXEC) != 0)
-		errPipe[0] = errPipe[1] = -1;
-
-	posix_spawn_file_actions_t actions;
-	posix_spawn_file_actions_init(&actions);
-	if (stdinPipe[0] >= 0)
-		posix_spawn_file_actions_adddup2(&actions, stdinPipe[0], 0);
-	if (errPipe[1] >= 0)
-		posix_spawn_file_actions_adddup2(&actions, errPipe[1], 2);
-
-	pid_t pid = -1;
-	int err = posix_spawnp(&pid, "pkexec", &actions, NULL, &cargv[0], environ);
-	posix_spawn_file_actions_destroy(&actions);
-
-	if (stdinPipe[0] >= 0)
-		close(stdinPipe[0]);
-	if (errPipe[1] >= 0)
-		close(errPipe[1]);
-
-	if (err == 0 && stdinPipe[1] >= 0) {
-		const char* data = job->fStdinData.String();
-		size_t len = job->fStdinData.Length();
-		while (len > 0) {
-			ssize_t wrote = write(stdinPipe[1], data, len);
-			if (wrote < 0 && errno == EINTR)
-				continue;
-			if (wrote <= 0)
-				break;
-			data += wrote;
-			len -= (size_t)wrote;
-		}
-	}
-	if (stdinPipe[1] >= 0)
-		close(stdinPipe[1]);
-
 	BString errorText;
-	if (errPipe[0] >= 0) {
-		char buffer[512];
-		ssize_t got;
-		while ((got = read(errPipe[0], buffer, sizeof(buffer))) != 0) {
-			if (got < 0) {
-				if (errno == EINTR)
-					continue;
-				break;
-			}
-			errorText.Append(buffer, got);
-		}
-		close(errPipe[0]);
-	}
-
-	int helperStatus = B_OK;
-	if (err == 0) {
-		int status = 0;
-		while (waitpid(pid, &status, 0) < 0 && errno == EINTR)
-			;
-		if (!WIFEXITED(status) || WEXITSTATUS(status) != 0)
+	int exitCode = -1;
+	status_t helperStatus = helper.Run(job->fStdinData.String(),
+		job->fStdinData.Length(), NULL, &errorText, &exitCode);
+	if (helperStatus == B_OK) {
+		if (exitCode != 0)
 			helperStatus = B_ERROR;
 	} else {
-		fprintf(stderr, "Network shares: pkexec failed: %s\n", strerror(err));
-		helperStatus = -err;
+		fprintf(stderr, "Network shares: pkexec failed: %s\n",
+			strerror(-helperStatus));
 	}
 
 	BMessage done(kMsgHelperDone);
@@ -163,8 +102,6 @@ _HelperThread(void* data)
 	}
 	job->fReply.SendMessage(&done);
 
-	for (size_t i = 0; i < tokens.size(); i++)
-		delete tokens[i];
 	delete job;
 	return B_OK;
 }

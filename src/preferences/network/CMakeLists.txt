@@ -14,6 +14,8 @@ Application(Network
 	RDEF Network.rdef
 )
 
+UsePrivateHeaders(Network policy)
+
 target_include_directories(Network PRIVATE
 	${CMAKE_CURRENT_SOURCE_DIR}
 	${CMAKE_SOURCE_DIR}/src/kits/network/libnetapi

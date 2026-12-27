@@ -14,7 +14,7 @@ Application(NetworkShares
 target_include_directories(NetworkShares PRIVATE
 	${CMAKE_CURRENT_SOURCE_DIR}
 )
-UsePrivateHeaders(NetworkShares shared)
+UsePrivateHeaders(NetworkShares policy shared)
 
 # Privileged helper; same validation and unit text as the preflet.
 add_executable(vos-network-shares-helper

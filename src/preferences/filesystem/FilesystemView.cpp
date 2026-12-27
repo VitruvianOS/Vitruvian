@@ -26,6 +26,7 @@
 #include <MenuItem.h>
 #include <Message.h>
 #include <Path.h>
+#include <PolicyKit.h>
 #include <PopUpMenu.h>
 #include <ScrollView.h>
 #include <StringItem.h>
@@ -51,7 +52,7 @@ static const uint32 kMsgOptionChanged = 'fsOc';
 
 static const char* kHelper = "/usr/libexec/vos-set-fs-options";
 
-extern char** environ;
+using BPrivate::PrivilegedHelper;
 
 
 enum {
@@ -971,22 +972,18 @@ FilesystemView::_HelperThread(void* data)
 {
 	HelperJob* job = (HelperJob*)data;
 
-	// posix_spawn, not fork(): no fork handlers run in this multithreaded
-	// process for a child that only execs.
-	char* argv[] = { (char*)"pkexec", (char*)kHelper,
-		(char*)"--mount-point", (char*)job->mountPoint.String(),
-		(char*)"--options", (char*)job->options.String(), NULL };
-	int status = -1;
-	pid_t pid;
-	if (posix_spawnp(&pid, "pkexec", NULL, NULL, argv, environ) == 0) {
-		while (waitpid(pid, &status, 0) < 0 && errno == EINTR)
-			;
-	}
-	if (!WIFEXITED(status))
+	PrivilegedHelper helper(kHelper);
+	helper.AddArg("--mount-point");
+	helper.AddArg(job->mountPoint.String());
+	helper.AddArg("--options");
+	helper.AddArg(job->options.String());
+	int exitCode = -1;
+	helper.Run(NULL, 0, NULL, NULL, &exitCode);
+	if (exitCode < 0)
 		fprintf(stderr, "Filesystem: %s did not run\n", kHelper);
 
 	BMessage done(kMsgHelperDone);
-	done.AddBool("success", WIFEXITED(status) && WEXITSTATUS(status) == 0);
+	done.AddBool("success", exitCode == 0);
 	job->target.SendMessage(&done);
 	delete job;
 	return B_OK;

@@ -18,6 +18,7 @@
 #include <Directory.h>
 #include <Entry.h>
 #include <Path.h>
+#include <PolicyKit.h>
 
 
 #undef B_TRANSLATION_CONTEXT
@@ -178,76 +179,20 @@ _captureRun(const char* helper, const StringList* args,
 {
 	error = "";
 
-	int outPipe[2];
-	int inPipe[2];
-	if (pipe(outPipe) < 0 || pipe(inPipe) < 0) {
-		error = B_TRANSLATE("pipe failed");
-		return B_ERROR;
+	PrivilegedHelper runner(helper);
+	if (args != NULL) {
+		for (int32 j = 0; j < args->CountItems(); j++)
+			runner.AddArg(args->ItemAt(j)->String());
 	}
 
-	pid_t pid = fork();
-	if (pid < 0) {
-		close(outPipe[0]);
-		close(outPipe[1]);
-		close(inPipe[0]);
-		close(inPipe[1]);
-		error = B_TRANSLATE("fork failed");
-		return B_ERROR;
-	}
-
-	if (pid == 0) {
-		close(outPipe[0]);
-		close(inPipe[1]);
-		if (dup2(outPipe[1], 2) < 0)
-			_exit(127);
-		close(outPipe[1]);
-		if (dup2(inPipe[0], 0) < 0)
-			_exit(127);
-		close(inPipe[0]);
-
-		int argc = 2;
-		if (args != NULL)
-			argc += args->CountItems();
-		char** argv = (char**)calloc(argc + 1, sizeof(char*));
-		if (argv == NULL)
-			_exit(127);
-		int i = 0;
-		argv[i++] = (char*)"pkexec";
-		argv[i++] = (char*)helper;
-		if (args != NULL) {
-			for (int32 j = 0; j < args->CountItems(); j++) {
-				BString* item = args->ItemAt(j);
-				argv[i++] = (char*)item->String();
-			}
-		}
-		argv[i] = NULL;
-		execvp("pkexec", argv);
-		_exit(127);
-	}
-
-	close(outPipe[1]);
-	close(inPipe[0]);
-
-	if (password != NULL && password[0] != '\0') {
-		BString line(password);
-		line << "\n";
-		ssize_t written = write(inPipe[1], line.String(), line.Length());
-		(void)written;
-	}
-	close(inPipe[1]);
+	BString input;
+	if (password != NULL && password[0] != '\0')
+		input << password << "\n";
 
 	BString output;
-	char buffer[256];
-	ssize_t n;
-	while ((n = read(outPipe[0], buffer, sizeof(buffer) - 1)) > 0) {
-		buffer[n] = '\0';
-		output.Append(buffer);
-	}
-	close(outPipe[0]);
-
-	int status = 0;
-	while (waitpid(pid, &status, 0) < 0 && errno == EINTR)
-		;
+	int code = -1;
+	// A spawn failure leaves the exit code at 127.
+	runner.Run(input.String(), input.Length(), NULL, &output, &code);
 
 	while (output.Length() > 0) {
 		const char* last = output.CharAt(output.Length() - 1);
@@ -258,8 +203,7 @@ _captureRun(const char* helper, const StringList* args,
 	}
 	error = output;
 
-	if (!WIFEXITED(status) || WEXITSTATUS(status) != 0) {
-		int code = WIFEXITED(status) ? WEXITSTATUS(status) : -1;
+	if (code != 0) {
 		if (error.Length() == 0) {
 			if (code == 126 || code == 127)
 				error = B_TRANSLATE("Authentication was cancelled or failed.");

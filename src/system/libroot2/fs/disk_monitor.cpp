@@ -58,9 +58,6 @@ static std::map<VolumeWatcherKey, int> gMountWatchers;
 static std::vector<VolumeWatcher> gVolumeWatchers;
 static std::map<VolumeWatcherKey, uint32> gDiskWatchers;
 
-static constexpr uint32 WATCH_DISK_ADD = 0x1;
-static constexpr uint32 WATCH_DISK_REMOVE = 0x2;
-
 static std::mutex gWatchLock;
 
 // One context per watcher thread: a stop request for an old thread cannot be
@@ -325,6 +322,14 @@ udev_thread_func(std::shared_ptr<WatchContext> context)
 				const char* action = udev_device_get_action(dev);
 				const char* devNode = udev_device_get_devnode(dev);
 				uint32 diskEvent = udev_action_to_disk_event(action);
+				// udev also sends "change" for ejects and rescans; only
+				// DISK_MEDIA_CHANGE marks new media.
+				if (diskEvent == B_DEVICE_MEDIA_CHANGED) {
+					const char* media = udev_device_get_property_value(dev,
+						"DISK_MEDIA_CHANGE");
+					if (media == NULL || strcmp(media, "1") != 0)
+						diskEvent = 0;
+				}
 
 				if (diskEvent != 0) {
 					// udev raw events may precede a mount/unmount; invalidate
@@ -343,12 +348,13 @@ udev_thread_func(std::shared_ptr<WatchContext> context)
 						uint32 mask = p.second;
 						uint32 eventToSend = 0;
 
-						if (diskEvent == B_DEVICE_ADDED && (mask & WATCH_DISK_ADD))
-							eventToSend = B_DEVICE_ADDED;
-						else if (diskEvent == B_DEVICE_REMOVED && (mask & WATCH_DISK_REMOVE))
-							eventToSend = B_DEVICE_REMOVED;
-						else if (diskEvent == B_DEVICE_MEDIA_CHANGED && (mask & WATCH_DISK_ADD))
-							eventToSend = B_DEVICE_MEDIA_CHANGED;
+						if ((diskEvent == B_DEVICE_ADDED
+								|| diskEvent == B_DEVICE_REMOVED)
+							&& (mask & B_DEVICE_REQUEST_DEVICE_LIST) != 0)
+							eventToSend = diskEvent;
+						else if (diskEvent == B_DEVICE_MEDIA_CHANGED
+							&& (mask & B_DEVICE_REQUEST_DEVICE) != 0)
+							eventToSend = diskEvent;
 
 						if (eventToSend != 0)
 							send_disk_device_notification(key.port, key.token, eventToSend, devNode);

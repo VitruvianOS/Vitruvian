@@ -146,6 +146,14 @@ out:
 }
 
 
+static bool
+start_time_matches(pid_t pid, uint64 startTime)
+{
+	uint64 start;
+	return process_start_time(pid, &start) && start == startTime;
+}
+
+
 // Whether the logind session pid belongs to is locked. A process outside
 // any session is not; an unanswered query counts as locked.
 static bool
@@ -212,7 +220,16 @@ check_authorization(pid_t team, uid_t uid, uint64 startTime,
 {
 	if (below_session_namespace(team, uid) || session_locked(team))
 		return B_NOT_ALLOWED;
-	return call_authority(team, uid, startTime, actionId, allowInteraction);
+	if (!start_time_matches(team, startTime))
+		return B_NOT_ALLOWED;
+
+	status_t status = call_authority(team, uid, startTime, actionId,
+		allowInteraction);
+
+	// The pid may have been reused while the user was prompted.
+	if (status == B_OK && !start_time_matches(team, startTime))
+		return B_NOT_ALLOWED;
+	return status;
 }
 
 

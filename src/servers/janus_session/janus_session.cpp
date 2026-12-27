@@ -328,6 +328,55 @@ drop_to_user(const gid_t* groups, int count)
 }
 
 
+// Mutes the user's default sink while the session is in the background and
+// unmutes it on return, unless the user had muted it already. Runs as the
+// user so it reaches the user's own PipeWire; the reaper collects it. Both
+// wait for WirePlumber to finish re-probing the card after logind
+// moves its ACL, which would otherwise restore the previous state.
+static void
+set_background_audio(bool background)
+{
+	if (sGreeterMode || sUserUid == (uid_t)-1)
+		return;
+
+	static const char* kMute =
+		"sleep 2;"
+		"wpctl get-volume @DEFAULT_AUDIO_SINK@ | grep -q MUTED && exit 0;"
+		"wpctl set-mute @DEFAULT_AUDIO_SINK@ 1"
+		" && : > \"$XDG_RUNTIME_DIR/vos-background-muted\"";
+	static const char* kUnmute =
+		"sleep 2;"
+		"rm \"$XDG_RUNTIME_DIR/vos-background-muted\" 2>/dev/null"
+		" && wpctl set-mute @DEFAULT_AUDIO_SINK@ 0";
+
+	gid_t* groups = NULL;
+	int count = 0;
+	if (!resolve_user_groups(&groups, &count))
+		return;
+
+	char runtimeDir[64];
+	snprintf(runtimeDir, sizeof(runtimeDir), "/run/user/%u",
+		(unsigned)sUserUid);
+
+	pid_t pid = fork();
+	if (pid == 0) {
+		if (!drop_to_user(groups, count))
+			_exit(1);
+		setenv("XDG_RUNTIME_DIR", runtimeDir, 1);
+		int null = open("/dev/null", O_RDWR);
+		if (null >= 0) {
+			dup2(null, STDIN_FILENO);
+			dup2(null, STDOUT_FILENO);
+			dup2(null, STDERR_FILENO);
+		}
+		execl("/bin/sh", "sh", "-c", background ? kMute : kUnmute,
+			(char*)NULL);
+		_exit(127);
+	}
+	free(groups);
+}
+
+
 // --- App registry / readiness -----------------------------------------
 //
 // Local mirror scoped to this login's own children; each ready app is also
@@ -1532,6 +1581,7 @@ seat_enable_cb(struct libseat*, void*)
 {
 	printf("janus_session: seat enabled\n");
 	sSessionActive = true;
+	set_background_audio(false);
 
 	// The greeter stays alive while a user session runs; its login
 	// frontend may have quit after handing the login over.
@@ -1572,6 +1622,8 @@ seat_disable_cb(struct libseat* seat, void*)
 {
 	printf("janus_session: seat disabled\n");
 	sSessionActive = false;
+	if (!sShuttingDown)
+		set_background_audio(true);
 	if (!sShuttingDown)
 		janus_teardown_seat();
 	libseat_disable_seat(seat);

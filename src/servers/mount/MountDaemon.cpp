@@ -9,6 +9,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <limits.h>
+#include <pwd.h>
 #include <new>
 #include <stdio.h>
 #include <stdlib.h>
@@ -293,16 +294,24 @@ handle_unmount(BMessage* message, int authState)
 	if (name.IsEmpty())
 		name = "volume";
 
-	// The boot volume is never unmounted. Root and the volume's owner may
-	// unmount it; anyone else needs polkit's say.
+	// The boot volume is never unmounted. Root and the user a volume
+	// is mounted for may unmount it; anyone else needs polkit's say.
 	if (dev_for_path(path.Path()) == dev_for_path("/")) {
 		send_unmount_reply(message, B_NOT_ALLOWED, name.String(), "");
 		return false;
 	}
+	// Volumes below /media/<user>/ may be unmounted by that user.
 	uid_t sender = message->SenderUid();
-	struct stat mountStat;
-	bool owned = sender != (uid_t)-1 && stat(path.Path(), &mountStat) == 0
-		&& mountStat.st_uid == sender;
+	bool owned = false;
+	if (sender != (uid_t)-1) {
+		struct passwd* pw = getpwuid(sender);
+		if (pw != NULL && pw->pw_name[0] != '\0') {
+			BString prefix;
+			prefix.SetToFormat("/media/%s/", pw->pw_name);
+			owned = strncmp(path.Path(), prefix.String(),
+				prefix.Length()) == 0;
+		}
+	}
 	if (!owned && message->SenderUid() != 0) {
 		if (authState == kAuthUnknown)
 			return true;

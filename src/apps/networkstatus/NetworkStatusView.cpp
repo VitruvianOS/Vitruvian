@@ -400,14 +400,20 @@ NetworkStatusView::Draw(BRect updateRect)
 
 
 BBitmap*
-NetworkStatusView::_GetIcon(int32 iconID)
+NetworkStatusView::_GetIcon(int32 iconID, BRect bounds)
 {
 	int32 index = iconID - kNetworkStatusNoDevice;
 	if (index < 0 || (size_t)index >= sizeof(fIcons) / sizeof(fIcons[0]))
 		return NULL;
 
-	if (fIcons[index] != NULL)
+	// the icon is drawn from its vector picture at the size of the view: a 16 pixel
+	// picture stretched to a larger tray item is blocky
+	const BRect frame(0, 0, max_c(bounds.IntegerWidth(), (int32)kIconWidth - 1),
+		max_c(bounds.IntegerHeight(), (int32)kIconHeight - 1));
+	if (fIcons[index] != NULL && fIcons[index]->Bounds() == frame)
 		return fIcons[index];
+	delete fIcons[index];
+	fIcons[index] = NULL;
 
 	BResources resources;
 	if (resources.SetToImage((void*)&instantiate_deskbar_item) != B_OK)
@@ -419,8 +425,7 @@ NetworkStatusView::_GetIcon(int32 iconID)
 	if (data == NULL)
 		return NULL;
 
-	BBitmap* icon = new(std::nothrow) BBitmap(BRect(0, 0, kIconWidth - 1,
-		kIconHeight - 1), B_RGBA32);
+	BBitmap* icon = new(std::nothrow) BBitmap(frame, B_RGBA32);
 	if (icon == NULL || icon->InitCheck() != B_OK
 		|| BIconUtils::GetVectorIcon((const uint8*)data, size, icon) != B_OK) {
 		delete icon;
@@ -450,7 +455,7 @@ NetworkStatusView::_DrawNetworkIcon(BRect bounds)
 	else
 		iconID = kNetworkStatusNoConnection;
 
-	BBitmap* icon = _GetIcon(iconID);
+	BBitmap* icon = _GetIcon(iconID, bounds);
 	if (icon != NULL)
 		DrawBitmap(icon, bounds);
 	_DrawVPNLock(bounds);

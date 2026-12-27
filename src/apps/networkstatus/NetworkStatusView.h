@@ -96,7 +96,7 @@ class NetworkStatusView : public BView {
 	private:
 		void			_DrawNetworkIcon(BRect bounds);
 		void			_DrawVPNLock(BRect bounds);
-		BBitmap*		_GetIcon(int32 iconID);
+		BBitmap*		_GetIcon(int32 iconID, BRect bounds);
 		void			_RequestStatusUpdate();
 		void			_ApplyStatusUpdate(BMessage* devices);
 		bool			_HasActiveVPN();

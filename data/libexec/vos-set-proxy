@@ -129,7 +129,19 @@ case "$mode" in
 			for host in "$@"; do
 				host="$(printf '%s' "$host" | tr -d '[:space:]')"
 				[ -z "$host" ] && continue
-				_validate_host "$host" || {
+				# A network may carry a prefix length (127.0.0.0/8).
+				_bits="${host##*/}"
+				case "$host" in
+					*/*)
+						case "$_bits" in
+							''|*[!0-9]*) _bits=bad ;;
+						esac
+						[ "${#_bits}" -le 3 ] || _bits=bad
+						host="${host%/*}"
+						;;
+					*) _bits= ;;
+				esac
+				[ "$_bits" != bad ] && _validate_host "$host" || {
 					echo "vos-set-proxy: rejected ignore host: $host" >&2
 					exit 2
 				}

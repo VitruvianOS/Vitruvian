@@ -110,6 +110,10 @@ static char  sUserHome[PATH_MAX] = "";
 static uid_t sUserUid            = (uid_t)-1;
 static gid_t sUserGid            = (gid_t)-1;
 static bool  sGreeterMode        = false;
+// The VT logind binds this session to, and whether janus wants it brought
+// to the foreground once the seat is open.
+static int   sSessionVt          = 1;
+static bool  sActivateOnStart    = false;
 static char  sRuntimeDir[PATH_MAX] = "";
 
 
@@ -158,6 +162,10 @@ resolve_identity()
 		return false;
 	}
 	sGreeterMode = getenv("JANUS_SESSION_GREETER") != NULL;
+	const char* vt = getenv("JANUS_SESSION_VT");
+	if (vt != NULL && atoi(vt) >= 1 && atoi(vt) <= 63)
+		sSessionVt = atoi(vt);
+	sActivateOnStart = getenv("JANUS_SESSION_ACTIVATE") != NULL;
 
 	struct passwd* pw = getpwnam(name);
 	if (pw == NULL) {
@@ -245,11 +253,15 @@ init_pam_session()
 		sPamHandle = NULL;
 		return false;
 	}
-	pam_set_item(sPamHandle, PAM_TTY,   "tty1");
+	char tty[16];
+	snprintf(tty, sizeof(tty), "tty%d", sSessionVt);
+	char vtnr[32];
+	snprintf(vtnr, sizeof(vtnr), "XDG_VTNR=%d", sSessionVt);
+	pam_set_item(sPamHandle, PAM_TTY,   tty);
 	pam_set_item(sPamHandle, PAM_RUSER, "root");
 
 	pam_putenv(sPamHandle, "XDG_SEAT=seat0");
-	pam_putenv(sPamHandle, "XDG_VTNR=1");
+	pam_putenv(sPamHandle, vtnr);
 	pam_putenv(sPamHandle, "XDG_SESSION_TYPE=wayland");
 
 	r = pam_setcred(sPamHandle, PAM_ESTABLISH_CRED);
@@ -383,6 +395,7 @@ static int              sDrmExtraCount = 0;
 // card, which is not a session anybody can use.
 static volatile bool    sDrmReady      = false;
 static volatile bool    sSessionActive = false;
+static volatile bool    sFrontendUp = false;
 static volatile bool    sRunning       = true;
 static volatile bool    sShuttingDown  = false;
 static volatile bool    sSessionEnding = false;
@@ -1520,6 +1533,21 @@ seat_enable_cb(struct libseat*, void*)
 	printf("janus_session: seat enabled\n");
 	sSessionActive = true;
 
+	// The greeter stays alive while a user session runs; its login
+	// frontend may have quit after handing the login over.
+	if (sGreeterMode && sFrontendUp) {
+		bool firstBootDone
+			= access("/var/lib/vos/first-boot-done", F_OK) == 0;
+		sAppsLock.Lock();
+		int idx = find_app_by_sig(firstBootDone
+			? "application/x-vnd.vos-login"
+			: "application/x-vnd.vos-FirstBootPrompt");
+		bool running = idx >= 0 && sApps[idx].port >= 0;
+		sAppsLock.Unlock();
+		if (!running)
+			fire_launch(firstBootDone ? "vitruvian-login" : "FirstBootPrompt");
+	}
+
 	sAppsLock.Lock();
 	int count = sAppCount;
 	sAppsLock.Unlock();
@@ -1566,6 +1594,16 @@ init_seat()
 	}
 	for (int i = 0; i < 10 && !sSessionActive; i++)
 		libseat_dispatch(sSeat, 100);
+
+	// A session janus started for the user's benefit brings its own VT to
+	// the foreground; the DRM device is only usable once the seat is on.
+	if (!sSessionActive && sActivateOnStart) {
+		if (libseat_switch_session(sSeat, sSessionVt) != 0)
+			fprintf(stderr, "janus_session: libseat_switch_session(%d) "
+				"failed\n", sSessionVt);
+		for (int i = 0; i < 300 && !sSessionActive; i++)
+			libseat_dispatch(sSeat, 100);
+	}
 	if (!sSessionActive)
 		fprintf(stderr, "janus_session: seat did not activate quickly; continuing\n");
 	return true;
@@ -1870,6 +1908,7 @@ fanout_thread(void*)
 		// orphan child that survives this session's teardown.
 		fire_and_wait("input_server");
 		fire_and_wait(frontend);
+		sFrontendUp = true;
 	} else {
 		wait_for_registrar();
 		fire_launch("mount_server");

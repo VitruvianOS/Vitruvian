@@ -3,6 +3,7 @@ target_sources(be PRIVATE
 	Application.cpp
 	AppMisc.cpp
 	AppServerLink.cpp
+	Authorization.cpp
 	BusHelpers.cpp
 	Clipboard.cpp
 	Cursor.cpp
@@ -27,6 +28,7 @@ target_sources(be PRIVATE
 	Notification.cpp
 	PortLink.cpp
 	PolicyKit.cpp
+	PrivilegedProcess.cpp
 	PropertyInfo.cpp
 	LaunchRoster.cpp
 	RegistrarDefs.cpp

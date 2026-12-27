@@ -73,7 +73,17 @@ runtime_dir()
 }
 
 
-struct CurrentSession {
+struct JanusApp {
+	char    name[64];
+	char    signature[256];
+	pid_t   pid;
+	port_id port;
+};
+
+#define JANUS_MAX_APPS 32
+#define JANUS_MAX_SESSIONS 4
+
+struct Session {
 	pid_t   pid;
 	char    user[64];
 	char    home[PATH_MAX];
@@ -81,10 +91,73 @@ struct CurrentSession {
 	gid_t   gid;
 	bool    greeter;
 	char    controlPort[64];	// set once janus_session's HELLO arrives
+	JanusApp apps[JANUS_MAX_APPS];
+	int     appCount;
 };
 
-static CurrentSession       sSession = { -1, "", "", (uid_t)-1, (gid_t)-1, false, "" };
+static Session              sSessions[JANUS_MAX_SESSIONS];
+static int                  sSessionCount = 1;
+static int                  sCurrentSession = 0;
 static BFutexLocker         sSessionLock;
+static BFutexLocker         sAppsLock;
+
+
+static void
+session_init(Session& s)
+{
+	memset(&s, 0, sizeof(s));
+	s.pid = -1;
+	s.uid = (uid_t)-1;
+	s.gid = (gid_t)-1;
+}
+
+
+static __attribute__((constructor)) void
+sessions_init()
+{
+	for (int i = 0; i < JANUS_MAX_SESSIONS; i++)
+		session_init(sSessions[i]);
+}
+
+
+// The helpers below need sSessionLock held by the caller.
+static Session&
+current_session()
+{
+	return sSessions[sCurrentSession];
+}
+
+
+static int
+session_by_pid(pid_t pid)
+{
+	for (int i = 0; i < sSessionCount; i++)
+		if (sSessions[i].pid == pid)
+			return i;
+	return -1;
+}
+
+
+static int
+session_by_uid(uid_t uid)
+{
+	for (int i = 0; i < sSessionCount; i++)
+		if (sSessions[i].uid == uid)
+			return i;
+	return -1;
+}
+
+
+static int
+session_by_port(const char* port)
+{
+	for (int i = 0; i < sSessionCount; i++)
+		if (sSessions[i].controlPort[0] != '\0'
+				&& strcmp(sSessions[i].controlPort, port) == 0)
+			return i;
+	return -1;
+}
+
 
 static bool  sSystemMode = false;
 static bool  sGreeterMode = false;
@@ -136,20 +209,6 @@ resolve_initial_identity(char* outUser, size_t outUserSize, bool* outGreeter)
 }
 
 
-struct JanusApp {
-	char    name[64];
-	char    signature[256];
-	pid_t   pid;
-	port_id port;
-};
-
-#define JANUS_MAX_APPS 32
-static JanusApp        sApps[JANUS_MAX_APPS];
-static int              sAppCount = 0;
-static BFutexLocker     sAppsLock;
-
-
-
 static volatile bool   sRunning       = true;
 static volatile bool   sShuttingDown  = false;
 
@@ -162,8 +221,9 @@ static void jdbg(const char* fmt, ...);
 static int
 find_app_by_sig(const char* sig)
 {
-	for (int i = 0; i < sAppCount; i++)
-		if (strcmp(sApps[i].signature, sig) == 0)
+	JanusApp* apps = current_session().apps;
+	for (int i = 0; i < current_session().appCount; i++)
+		if (strcmp(apps[i].signature, sig) == 0)
 			return i;
 	return -1;
 }
@@ -172,11 +232,12 @@ find_app_by_sig(const char* sig)
 static void
 invalidate_app_by_pid(pid_t pid)
 {
+	JanusApp* apps = current_session().apps;
 	sAppsLock.Lock();
-	for (int i = 0; i < sAppCount; i++) {
-		if (sApps[i].pid == pid) {
-			sApps[i].pid  = -1;
-			sApps[i].port = -1;
+	for (int i = 0; i < current_session().appCount; i++) {
+		if (apps[i].pid == pid) {
+			apps[i].pid  = -1;
+			apps[i].port = -1;
 			break;
 		}
 	}
@@ -197,17 +258,18 @@ handle_get_launch_data(BMessage* msg)
 	// janus_session mirrors its fan-out here fire-and-forget, and those are
 	// not our children to reap, so a row can outlive the server it names.
 	sAppsLock.Lock();
+	JanusApp* apps = current_session().apps;
 	int idx = find_app_by_sig(signature);
 	port_id port = -1;
 	pid_t   pid  = -1;
-	if (idx >= 0 && sApps[idx].port >= 0) {
+	if (idx >= 0 && apps[idx].port >= 0) {
 		port_info info;
-		if (get_port_info(sApps[idx].port, &info) == B_OK) {
-			port = sApps[idx].port;
-			pid  = sApps[idx].pid;
+		if (get_port_info(apps[idx].port, &info) == B_OK) {
+			port = apps[idx].port;
+			pid  = apps[idx].pid;
 		} else {
-			sApps[idx].pid  = -1;
-			sApps[idx].port = -1;
+			apps[idx].pid  = -1;
+			apps[idx].port = -1;
 		}
 	}
 	sAppsLock.Unlock();
@@ -232,8 +294,8 @@ static bool
 sender_may_control_session(uid_t sender_uid)
 {
 	sSessionLock.Lock();
-	uid_t sessionUid = sSession.uid;
-	bool greeter = sSession.greeter;
+	uid_t sessionUid = current_session().uid;
+	bool greeter = current_session().greeter;
 	sSessionLock.Unlock();
 
 	return sender_uid == 0 || greeter || sessionUid == (uid_t)-1
@@ -266,13 +328,14 @@ handle_register_app(BPrivate::KMessage& kmsg, uid_t sender_uid)
 	// Match live rows too: find_app_by_sig() returns the first hit, so a
 	// row left behind by a dead server would shadow its replacement.
 	int idx = find_app_by_sig(signature);
-	if (idx < 0 && sAppCount < JANUS_MAX_APPS)
-		idx = sAppCount++;
+	if (idx < 0 && current_session().appCount < JANUS_MAX_APPS)
+		idx = current_session().appCount++;
 	if (idx >= 0) {
-		strlcpy(sApps[idx].name,      name,      sizeof(sApps[idx].name));
-		strlcpy(sApps[idx].signature, signature, sizeof(sApps[idx].signature));
-		sApps[idx].pid  = (pid_t)pid;
-		sApps[idx].port = (port_id)port;
+		JanusApp& app = current_session().apps[idx];
+		strlcpy(app.name, name, sizeof(app.name));
+		strlcpy(app.signature, signature, sizeof(app.signature));
+		app.pid  = (pid_t)pid;
+		app.port = (port_id)port;
 	}
 	sAppsLock.Unlock();
 }
@@ -293,13 +356,14 @@ handle_unregister_app(BPrivate::KMessage& kmsg, uid_t sender_uid)
 			|| kmsg.FindInt32("pid", &pid) != B_OK || signature == NULL)
 		return;
 
+	JanusApp* apps = current_session().apps;
 	sAppsLock.Lock();
 	int idx = find_app_by_sig(signature);
 	// Only if the pid still matches: a replacement may already have
 	// registered, and this late notice must not clear the live row.
-	if (idx >= 0 && sApps[idx].pid == (pid_t)pid) {
-		sApps[idx].pid  = -1;
-		sApps[idx].port = -1;
+	if (idx >= 0 && apps[idx].pid == (pid_t)pid) {
+		apps[idx].pid  = -1;
+		apps[idx].port = -1;
 	}
 	sAppsLock.Unlock();
 }
@@ -319,13 +383,16 @@ handle_session_hello(BPrivate::KMessage& kmsg, pid_t sender_pid)
 	kmsg.FindBool("greeter", &greeter);
 
 	sSessionLock.Lock();
-	if (sender_pid != sSession.pid) {
+	int slot = session_by_pid(sender_pid);
+	if (slot < 0) {
 		fprintf(stderr, "janus: HELLO from pid=%d, expected current "
-			"session pid=%d; ignoring\n", (int)sender_pid, (int)sSession.pid);
+			"session pid=%d; ignoring\n", (int)sender_pid,
+			(int)current_session().pid);
 	} else {
-		strlcpy(sSession.controlPort, port, sizeof(sSession.controlPort));
-		sSession.uid = (uid_t)uid;
-		sSession.greeter = greeter;
+		Session& s = sSessions[slot];
+		strlcpy(s.controlPort, port, sizeof(s.controlPort));
+		s.uid = (uid_t)uid;
+		s.greeter = greeter;
 	}
 	sSessionLock.Unlock();
 }
@@ -353,7 +420,7 @@ handle_launch_job(BPrivate::KMessage& kmsg, uid_t sender_uid)
 
 	sSessionLock.Lock();
 	char control[64];
-	strlcpy(control, sSession.controlPort, sizeof(control));
+	strlcpy(control, current_session().controlPort, sizeof(control));
 	sSessionLock.Unlock();
 
 	port_id sessionPort = control[0] != '\0' ? find_port(control) : -1;
@@ -553,7 +620,7 @@ relay_to_session(BPrivate::KMessage& request, BPrivate::KMessage& answer)
 {
 	sSessionLock.Lock();
 	char control[64];
-	strlcpy(control, sSession.controlPort, sizeof(control));
+	strlcpy(control, current_session().controlPort, sizeof(control));
 	sSessionLock.Unlock();
 
 	port_id port = control[0] != '\0' ? find_port(control) : -1;
@@ -584,10 +651,10 @@ static bool
 launch_unlock_app()
 {
 	sSessionLock.Lock();
-	uid_t uid = sSession.uid;
-	bool greeter = sSession.greeter;
+	uid_t uid = current_session().uid;
+	bool greeter = current_session().greeter;
 	char user[64];
-	strlcpy(user, sSession.user, sizeof(user));
+	strlcpy(user, current_session().user, sizeof(user));
 	sSessionLock.Unlock();
 
 	if (greeter || uid == (uid_t)-1 || user[0] == '\0')
@@ -646,7 +713,7 @@ static void
 report_session_hints(bool locked)
 {
 	sSessionLock.Lock();
-	pid_t sessionPid = sSession.pid;
+	pid_t sessionPid = current_session().pid;
 	sSessionLock.Unlock();
 	if (sessionPid <= 0)
 		return;
@@ -684,10 +751,10 @@ static void
 handle_lock_session(BPrivate::KMessage& kmsg, uid_t sender_uid)
 {
 	sSessionLock.Lock();
-	uid_t sessionUid = sSession.uid;
-	bool greeter = sSession.greeter;
+	uid_t sessionUid = current_session().uid;
+	bool greeter = current_session().greeter;
 	char user[64];
-	strlcpy(user, sSession.user, sizeof(user));
+	strlcpy(user, current_session().user, sizeof(user));
 	sSessionLock.Unlock();
 
 	bool allowed = sender_uid == 0 || sender_uid == sessionUid;
@@ -756,8 +823,8 @@ static void
 handle_unlock_auth(BPrivate::KMessage& kmsg, uid_t sender_uid)
 {
 	sSessionLock.Lock();
-	uid_t sessionUid = sSession.uid;
-	bool greeter = sSession.greeter;
+	uid_t sessionUid = current_session().uid;
+	bool greeter = current_session().greeter;
 	sSessionLock.Unlock();
 
 	if (sender_uid != sessionUid || greeter || sessionUid == (uid_t)-1) {
@@ -795,7 +862,7 @@ handle_unlock_auth(BPrivate::KMessage& kmsg, uid_t sender_uid)
 	// Unlock only accepts the session's own user.
 	sSessionLock.Lock();
 	char sessionUser[64];
-	strlcpy(sessionUser, sSession.user, sizeof(sessionUser));
+	strlcpy(sessionUser, current_session().user, sizeof(sessionUser));
 	sSessionLock.Unlock();
 	if (strcmp(user, sessionUser) != 0) {
 		explicit_bzero(const_cast<char*>(pass), strlen(pass));
@@ -841,7 +908,7 @@ static void
 handle_locker_died(BPrivate::KMessage& kmsg, uid_t sender_uid)
 {
 	sSessionLock.Lock();
-	uid_t sessionUid = sSession.uid;
+	uid_t sessionUid = current_session().uid;
 	sSessionLock.Unlock();
 
 	// app_server (runs as the session user) or root may report this.
@@ -1105,7 +1172,7 @@ static void
 purge_session_apps()
 {
 	sAppsLock.Lock();
-	sAppCount = 0;
+	current_session().appCount = 0;
 	sAppsLock.Unlock();
 }
 
@@ -1123,7 +1190,7 @@ session_transition_thread(void* arg)
 	SessionTransition* t = (SessionTransition*)arg;
 
 	sSessionLock.Lock();
-	pid_t oldPid = sSession.pid;
+	pid_t oldPid = current_session().pid;
 	sSessionLock.Unlock();
 
 	// Two janus_sessions alive at once would race libseat over the seat.
@@ -1133,15 +1200,15 @@ session_transition_thread(void* arg)
 	pid_t newPid = fork_janus_session(t->user, t->greeter);
 
 	sSessionLock.Lock();
-	sSession.pid = newPid;
-	strlcpy(sSession.user, t->user, sizeof(sSession.user));
-	sSession.greeter = t->greeter;
-	sSession.controlPort[0] = '\0';
+	current_session().pid = newPid;
+	strlcpy(current_session().user, t->user, sizeof(current_session().user));
+	current_session().greeter = t->greeter;
+	current_session().controlPort[0] = '\0';
 	struct passwd* pw = getpwnam(t->user);
 	if (pw != NULL) {
-		strlcpy(sSession.home, pw->pw_dir, sizeof(sSession.home));
-		sSession.uid = pw->pw_uid;
-		sSession.gid = pw->pw_gid;
+		strlcpy(current_session().home, pw->pw_dir, sizeof(current_session().home));
+		current_session().uid = pw->pw_uid;
+		current_session().gid = pw->pw_gid;
 	}
 	sSessionLock.Unlock();
 
@@ -1221,9 +1288,9 @@ handle_switch_vt(BPrivate::KMessage& kmsg, uid_t sender_uid)
 	}
 
 	sSessionLock.Lock();
-	bool allowed = sender_uid == sSession.uid;
+	bool allowed = sender_uid == current_session().uid;
 	char controlPort[64];
-	strlcpy(controlPort, sSession.controlPort, sizeof(controlPort));
+	strlcpy(controlPort, current_session().controlPort, sizeof(controlPort));
 	sSessionLock.Unlock();
 
 	if (!allowed) {
@@ -1414,8 +1481,8 @@ handle_input_open(int client)
 
 	bool allowed = false;
 	sSessionLock.Lock();
-	allowed = sSession.pid >= 0 && !sSession.greeter
-		&& cred.uid == sSession.uid;
+	allowed = current_session().pid >= 0 && !current_session().greeter
+		&& cred.uid == current_session().uid;
 	sSessionLock.Unlock();
 	if (!allowed) {
 		jdbg("input open rejected: peer uid=%u", (unsigned)cred.uid);
@@ -1513,8 +1580,8 @@ static void
 handle_logout(BPrivate::KMessage& kmsg, uid_t sender_uid)
 {
 	sSessionLock.Lock();
-	uid_t sessionUid = sSession.uid;
-	bool  greeter    = sSession.greeter;
+	uid_t sessionUid = current_session().uid;
+	bool  greeter    = current_session().greeter;
 	sSessionLock.Unlock();
 
 	jdbg("handle_logout() ENTER sender_uid=%u session_uid=%u shutdownInFlight=%d",
@@ -1883,8 +1950,8 @@ daemon_loop()
 			if (sTransitionActive)
 				continue;
 			sSessionLock.Lock();
-			bool isSession = reaped == sSession.pid;
-			bool greeter = sSession.greeter;
+			bool isSession = reaped == current_session().pid;
+			bool greeter = current_session().greeter;
 			sSessionLock.Unlock();
 			if (isSession && !greeter) {
 				fprintf(stderr, "janus: session pid=%d ended; "
@@ -1916,8 +1983,8 @@ janus_handle_shutdown(bool reboot)
 	sShuttingDown = true;
 
 	sSessionLock.Lock();
-	pid_t currentPid = sSession.pid;
-	sSession.pid = -1;
+	pid_t currentPid = current_session().pid;
+	current_session().pid = -1;
 	sSessionLock.Unlock();
 	terminate_and_wait_session(currentPid);
 
@@ -2004,8 +2071,8 @@ main(int argc, char** argv)
 	sRunning = false;
 
 	sSessionLock.Lock();
-	pid_t currentPid = sSession.pid;
-	sSession.pid = -1;
+	pid_t currentPid = current_session().pid;
+	current_session().pid = -1;
 	sSessionLock.Unlock();
 	terminate_and_wait_session(currentPid);
 

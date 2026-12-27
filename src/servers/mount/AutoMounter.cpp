@@ -111,9 +111,10 @@ request_mount(partition_id id, uint32 mountFlags)
 }
 
 
-// True when logind reports this session as locked, or cannot say.
+// True when logind reports this session as locked or not in the
+// foreground, or cannot say.
 static bool
-session_locked()
+session_away()
 {
 	char* session = NULL;
 	if (sd_pid_get_session(getpid(), &session) < 0)
@@ -131,6 +132,14 @@ session_locked()
 				"org.freedesktop.login1.Session", "LockedHint", &error, 'b',
 				&hint) >= 0) {
 			locked = hint != 0;
+		}
+		sd_bus_error_free(&error);
+		int active = 0;
+		if (!locked && sd_bus_get_property_trivial(bus,
+				"org.freedesktop.login1", path,
+				"org.freedesktop.login1.Session", "Active", &error, 'b',
+				&active) >= 0) {
+			locked = active == 0;
 		}
 		sd_bus_error_free(&error);
 	}
@@ -628,8 +637,9 @@ AutoMounter::MessageReceived(BMessage* message)
 			if (fUnmountedDevices.count(deviceID) != 0)
 				break;
 
-			// A locked session gets no question; offered after unlock.
-			if (session_locked()) {
+			// A locked or background session gets no question; offered once
+			// the user is back.
+			if (session_away()) {
 				fLockedDevices.insert(deviceID);
 				if (fLockRunner == NULL) {
 					BMessage poll(kLockPoll);
@@ -644,7 +654,7 @@ AutoMounter::MessageReceived(BMessage* message)
 		}
 
 		case kLockPoll:
-			if (!fLockedDevices.empty() && session_locked())
+			if (!fLockedDevices.empty() && session_away())
 				break;
 			if (!fLockedDevices.empty()) {
 				std::set<partition_id> devices;

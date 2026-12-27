@@ -74,7 +74,8 @@ StyledEditWindow::StyledEditWindow(BRect frame, int32 id, uint32 encoding)
 	BWindow(frame, "untitled", B_DOCUMENT_WINDOW, B_ASYNCHRONOUS_CONTROLS
 		| B_AUTO_UPDATE_SIZE_LIMITS),
 	fFindWindow(NULL),
-	fReplaceWindow(NULL)
+	fReplaceWindow(NULL),
+	fNodeModTime(0)
 {
 	_InitWindow(encoding);
 	BString untitled;
@@ -2140,6 +2141,14 @@ StyledEditWindow::_HandleNodeMonitorEvent(BMessage *message)
 				if (fSaveMessage->FindString("name", &name) != B_OK)
 					break;
 
+				// events caused by our own save/reload, or already
+				// handled, leave the mtime unchanged
+				time_t modTime = fNodeModTime;
+				if (_NodeModificationTime(&modTime) == B_OK
+					&& modTime == fNodeModTime)
+					break;
+				fNodeModTime = modTime;
+
 				_ShowNodeChangeAlert(name, false);
 			}
 			break;
@@ -2237,6 +2246,22 @@ StyledEditWindow::_HandleNodeMonitorEvent(BMessage *message)
 }
 
 
+status_t
+StyledEditWindow::_NodeModificationTime(time_t* modTime)
+{
+	entry_ref ref;
+	const char* name = NULL;
+	if (fSaveMessage == NULL
+		|| fSaveMessage->FindRef("directory", &ref) != B_OK
+		|| fSaveMessage->FindString("name", &name) != B_OK)
+		return B_ERROR;
+
+	BDirectory dir(&ref);
+	BEntry entry(&dir, name);
+	return entry.GetModificationTime(modTime);
+}
+
+
 void
 StyledEditWindow::_SwitchNodeMonitor(bool on, entry_ref* ref)
 {
@@ -2273,6 +2298,7 @@ StyledEditWindow::_SwitchNodeMonitor(bool on, entry_ref* ref)
 
 	entry.GetNodeRef(&fNodeRef);
 	folderEntry.GetNodeRef(&fFolderNodeRef);
+	entry.GetModificationTime(&fNodeModTime);
 
 	watch_node(&fNodeRef, B_WATCH_STAT, this);
 	watch_node(&fFolderNodeRef, B_WATCH_DIRECTORY, this);

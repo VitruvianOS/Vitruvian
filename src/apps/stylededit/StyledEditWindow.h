@@ -100,6 +100,7 @@ private:
 			void				_HandleNodeMonitorEvent(BMessage *message);
 			void				_ShowNodeChangeAlert(const char* name,
 									bool removed);
+			status_t			_NodeModificationTime(time_t* modTime);
 			void				_SwitchNodeMonitor(bool on,
 									entry_ref* ref = NULL);
 
@@ -168,6 +169,7 @@ private:
 				// node monitoring
 			node_ref			fNodeRef;
 			node_ref			fFolderNodeRef;
+			time_t				fNodeModTime;
 			bool				fNagOnNodeChange;
 
 			BWindow*			fFindWindow;

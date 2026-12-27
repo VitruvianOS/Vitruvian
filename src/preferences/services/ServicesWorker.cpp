@@ -197,7 +197,7 @@ ServicesWorker::_Connect(const char* manager)
 
 	if (!user) {
 		// Without this the system manager rejects unit actions from a
-		// normal user; polkit then prompts through vos-polkit-agent.
+		// normal user; polkit then prompts through policy_server.
 		r = sd_bus_set_allow_interactive_authorization(bus, 1);
 		if (r < 0)
 			_log_sd("set allow interactive authorization", NULL, r);

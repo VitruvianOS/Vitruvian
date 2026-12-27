@@ -47,7 +47,7 @@ MainWindow::MainWindow()
 	fOutputView = new BTextView("output");
 	fOutputView->SetText(B_TRANSLATE("Click \"Run privileged command\" to "
 		"invoke pkexec on privilegedguy-helper. A real auth_admin polkit "
-		"prompt should appear via vos-polkit-agent; enter the admin password "
+		"prompt should appear via policy_server; enter the admin password "
 		"there.\n"));
 	fOutputView->MakeEditable(false);
 	fOutputView->SetWordWrap(true);

@@ -6,7 +6,7 @@ After=dbus.socket
 
 [Service]
 Type=simple
-ExecStart=/system/servers/vos-polkit-agent
+ExecStart=/system/servers/policy_server
 Restart=on-failure
 RestartSec=2s
 

@@ -7,8 +7,9 @@ ImageInclude("/system/" ${CORE_APPLICATIONS})
 # Greeter binary — /system/servers/ so janus finds it by name.
 ImageInclude("/system/servers" vitruvian-login)
 
-# Polkit authentication agent (auto-started with the graphical session).
-ImageInclude("/system/servers" vos-polkit-agent)
+# Session policy server, the polkit authentication agent (launched by
+# janus_session).
+ImageInclude("/system/servers" policy_server)
 
 set(SYSTEM_APPS
 	AboutSystem

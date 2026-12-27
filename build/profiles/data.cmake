@@ -205,7 +205,7 @@ install(FILES data/systemd/vos-safemode-logging.service DESTINATION /etc/systemd
 
 # TTY-intermediate scaffolding — dormant unless enabled at runtime.
 install(FILES data/systemd/vos-session.service       DESTINATION /usr/share/vos/systemd/ COMPONENT data)
-install(FILES data/systemd/vos-polkit-agent.service  DESTINATION /usr/share/vos/systemd/ COMPONENT data)
+install(FILES data/systemd/vos-policy_server.service DESTINATION /usr/share/vos/systemd/ COMPONENT data)
 install(FILES data/profile.d/vos-session.sh          DESTINATION /usr/share/vos/profile.d/ COMPONENT data)
 install(PROGRAMS data/system/boot/vos-session-boot DESTINATION /system/servers/)
 

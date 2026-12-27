@@ -59,7 +59,7 @@ enum {
 	B_JANUS_LOCK_SESSION		= 'jnLS',
 	B_JANUS_UNLOCK_AUTH			= 'jnUA',
 	B_JANUS_LOCKER_DIED			= 'jnLD',
-	// Written to the port named "vos-polkit-agent:session-lock" after the
+	// Written to the port named "policy_server:session-lock" after the
 	// screen locks; listeners drop session-scoped remembered grants.
 	B_JANUS_SESSION_LOCKED		= 'jnLK',
 

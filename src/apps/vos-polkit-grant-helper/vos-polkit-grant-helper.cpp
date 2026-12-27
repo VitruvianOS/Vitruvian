@@ -3,7 +3,7 @@
  * Distributed under the terms of the MIT License.
  */
 
-// vos-polkit-grant-helper: setuid root companion to vos-polkit-agent.
+// vos-polkit-grant-helper: setuid root companion to policy_server.
 //
 // After the user's password has been proven (re-checked through the
 // same PAM stack the authentication agent used), it records a

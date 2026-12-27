@@ -93,7 +93,7 @@ static const KnownServer kFanOutServers[] = {
 	{ "mount_server",        "application/x-vnd.vos-mount_server",    false, true,  true, NULL },
 	{ "notification_server", "application/x-vnd.vos-notification_server", false, true, true, NULL },
 	{ "keystore_server",     "application/x-vnd.vos-keystore_server", false, true,  true, NULL },
-	{ "vos-polkit-agent",    "application/x-vnd.vos-polkit-agent", false, true,  true, NULL },
+	{ "policy_server",       "application/x-vnd.vos-policy_server", false, true,  true, NULL },
 	{ "Deskbar",             "application/x-vnd.Be-TSKB",               false, true,  true, NULL },
 	{ "Tracker",             "application/x-vnd.Be-TRAK",               false, true,  true, NULL },
 	{ "vitruvian-login",     "application/x-vnd.vos-login",       false, false, false, NULL },
@@ -1376,7 +1376,7 @@ handle_lock_relay(BPrivate::KMessage& kmsg, uid_t sender_uid)
 
 		case BPrivate::B_JANUS_SESSION_LOCK_NOTIFY:
 		{
-			port_id watchers = find_port("vos-polkit-agent:session-lock");
+			port_id watchers = find_port("policy_server:session-lock");
 			if (watchers >= 0) {
 				write_port(watchers, BPrivate::B_JANUS_SESSION_LOCKED, NULL,
 					0);
@@ -1875,12 +1875,12 @@ fanout_thread(void*)
 		fire_launch("mount_server");
 		fire_and_wait("app_server");
 
-		// vos-polkit-agent is non-greeter only: it registers itself as the
+		// policy_server is non-greeter only: it registers itself as the
 		// authentication agent for this logind session, and there is no
 		// authenticated subject before login.
 		static const char* const kFanOut[] = {
 			"input_server", "notification_server", "keystore_server",
-			"vos-polkit-agent", "Deskbar", "Tracker", NULL
+			"policy_server", "Deskbar", "Tracker", NULL
 		};
 		for (int i = 0; kFanOut[i] != NULL; i++)
 			fire_launch(kFanOut[i]);

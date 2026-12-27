@@ -185,7 +185,7 @@ systemctl enable --now vos-desktop-watch.path 2>/dev/null || true
 
 install -m 0644 -D /usr/share/vos/systemd/vos-session.service \
 	/etc/systemd/user/vos-session.service 2>/dev/null || true
-# vos-polkit-agent is launched by janus_session's own fan-out, not here.
+# policy_server is launched by janus_session's own fan-out, not here.
 install -m 0644 -D /usr/share/vos/profile.d/vos-session.sh \
 	/etc/profile.d/vos-session.sh 2>/dev/null || true
 

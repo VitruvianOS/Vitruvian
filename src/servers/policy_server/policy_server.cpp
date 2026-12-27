@@ -58,7 +58,7 @@
 #define B_TRANSLATION_CONTEXT "PolkitAuthDialog"
 
 
-static const char* kAppSignature = "application/x-vnd.vos-polkit-agent";
+static const char* kAppSignature = "application/x-vnd.vos-policy_server";
 
 static const char* kAgentObjectPath = "/org/vos/PolkitAgent";
 static const char* kAgentInterface  = "org.freedesktop.PolicyKit1.AuthenticationAgent";
@@ -70,7 +70,7 @@ static const char* kHelperPath = "/usr/lib/polkit-1/polkit-agent-helper-1";
 static const char* kHelperSocket = "/run/polkit/agent-helper.socket";
 static const char* kGrantHelperPath = "/usr/libexec/vos-polkit-grant-helper";
 static const char* kGrantStateDir = "/run/vos/polkit-grant";
-static const char* kLockWatchPortName = "vos-polkit-agent:session-lock";
+static const char* kLockWatchPortName = "policy_server:session-lock";
 
 static const uint32 kMsgLogin  = 'lgin';
 static const uint32 kMsgCancel = 'cncl';
@@ -602,7 +602,7 @@ run_helper(const char* user, const char* cookie, const char* password)
 
 		if (strncmp(line, "PAM_PROMPT_ECHO_OFF ", 20) == 0) {
 			if (sentPassword) {
-				fprintf(stderr, "vos-polkit-agent: unsupported multi-prompt "
+				fprintf(stderr, "policy_server: unsupported multi-prompt "
 					"PAM stack (prompt: %s)\n", line + 20);
 				break;
 			}
@@ -612,13 +612,13 @@ run_helper(const char* user, const char* cookie, const char* password)
 		} else if (strncmp(line, "PAM_PROMPT_ECHO_ON ", 19) == 0) {
 			// Visible-echo field (username/OTP, not a password); there
 			// is nothing correct to send here.
-			fprintf(stderr, "vos-polkit-agent: unsupported multi-prompt "
+			fprintf(stderr, "policy_server: unsupported multi-prompt "
 				"PAM stack (prompt: %s)\n", line + 19);
 			break;
 		} else if (strncmp(line, "PAM_ERROR_MSG ", 14) == 0) {
-			fprintf(stderr, "vos-polkit-agent: pam: %s\n", line + 14);
+			fprintf(stderr, "policy_server: pam: %s\n", line + 14);
 		} else if (strncmp(line, "PAM_TEXT_INFO ", 14) == 0) {
-			fprintf(stderr, "vos-polkit-agent: pam: %s\n", line + 14);
+			fprintf(stderr, "policy_server: pam: %s\n", line + 14);
 		} else if (strcmp(line, "SUCCESS") == 0) {
 			success = true;
 			break;
@@ -1014,7 +1014,7 @@ AgentApp::MessageReceived(BMessage* msg)
 			return;
 		}
 		if (!msg->GetBool("ok", false)) {
-			syslog(LOG_AUTH | LOG_ERR, "vos-polkit-agent: grant "
+			syslog(LOG_AUTH | LOG_ERR, "policy_server: grant "
 				"failed");
 			_Notify(B_TRANSLATE("Could not remember admin "
 				"access"),
@@ -1032,7 +1032,7 @@ AgentApp::MessageReceived(BMessage* msg)
 		content.ReplaceFirst("%minutes%", minutes);
 		_Notify(B_TRANSLATE("Admin access remembered"),
 			content.String());
-		syslog(LOG_AUTH | LOG_NOTICE, "vos-polkit-agent: grant "
+		syslog(LOG_AUTH | LOG_NOTICE, "policy_server: grant "
 			"active for %d minutes", fGrantMinutes);
 		return;
 	}
@@ -1061,7 +1061,7 @@ AgentApp::Revoke(const char* reason)
 	if (!fSessionId.IsEmpty())
 		run_forget_helper(fSessionId.String());
 
-	syslog(LOG_AUTH | LOG_NOTICE, "vos-polkit-agent: grant revoked "
+	syslog(LOG_AUTH | LOG_NOTICE, "policy_server: grant revoked "
 		"(%s)", reason);
 
 	if (fGrantActive) {
@@ -1223,7 +1223,7 @@ AgentApp::Authenticate(const AuthRequest& req)
 {
 	port_id replyPort = create_port(1, "vos-polkit-reply");
 	if (replyPort < 0) {
-		fprintf(stderr, "vos-polkit-agent: create_port: %s\n",
+		fprintf(stderr, "policy_server: create_port: %s\n",
 			strerror(replyPort < 0 ? -replyPort : 0));
 		return false;
 	}
@@ -1249,13 +1249,13 @@ AgentApp::Authenticate(const AuthRequest& req)
 	unregister_pending_auth(req.cookie.String());
 
 	if (n < 0) {
-		fprintf(stderr, "vos-polkit-agent: read_port: %s\n", strerror(-n));
+		fprintf(stderr, "policy_server: read_port: %s\n", strerror(-n));
 		return false;
 	}
 
 	BMessage reply;
 	if (reply.Unflatten(buf) != B_OK) {
-		fprintf(stderr, "vos-polkit-agent: reply Unflatten failed\n");
+		fprintf(stderr, "policy_server: reply Unflatten failed\n");
 		return false;
 	}
 
@@ -1279,7 +1279,7 @@ auth_job_thread(void* data)
 	AuthJob* job = (AuthJob*)data;
 	bool ok = job->agent->Authenticate(job->req);
 	if (!queue_auth_reply(job->msg, ok)) {
-		fprintf(stderr, "vos-polkit-agent: reply queue full; dropping\n");
+		fprintf(stderr, "policy_server: reply queue full; dropping\n");
 		sd_bus_message_unref(job->msg);
 	}
 	delete job;
@@ -1428,14 +1428,14 @@ AgentApp::_RunBus()
 	// there and calls back into our AuthenticationAgent object on it.
 	int r = sd_bus_open_system(&fBus);
 	if (r < 0) {
-		fprintf(stderr, "vos-polkit-agent: sd_bus_open_system: %s\n", strerror(-r));
+		fprintf(stderr, "policy_server: sd_bus_open_system: %s\n", strerror(-r));
 		return -1;
 	}
 
 	r = sd_bus_add_object_vtable(fBus, NULL, kAgentObjectPath,
 		kAgentInterface, kAgentVtable, this);
 	if (r < 0) {
-		fprintf(stderr, "vos-polkit-agent: add_object_vtable: %s\n", strerror(-r));
+		fprintf(stderr, "policy_server: add_object_vtable: %s\n", strerror(-r));
 		return -1;
 	}
 
@@ -1456,13 +1456,13 @@ AgentApp::_RunBus()
 		"C",	// locale
 		kAgentObjectPath);
 	if (r < 0) {
-		fprintf(stderr, "vos-polkit-agent: RegisterAuthenticationAgent: %s\n",
+		fprintf(stderr, "policy_server: RegisterAuthenticationAgent: %s\n",
 			err.message != NULL ? err.message : strerror(-r));
 		sd_bus_error_free(&err);
 		return -1;
 	}
 	sd_bus_error_free(&err);
-	printf("vos-polkit-agent: registered for session %s\n", session);
+	printf("policy_server: registered for session %s\n", session);
 
 	sd_bus_add_match(fBus, NULL,
 		"type='signal',sender='org.freedesktop.login1',"
@@ -1540,7 +1540,7 @@ show_dialog(BMessage* req)
 {
 	int32 replyPort = req->GetInt32("reply_port", -1);
 	if (replyPort < 0) {
-		fprintf(stderr, "vos-polkit-agent: show_dialog: no reply_port\n");
+		fprintf(stderr, "policy_server: show_dialog: no reply_port\n");
 		return;
 	}
 
@@ -1594,7 +1594,7 @@ int
 main(int, char**)
 {
 	prctl(PR_SET_PDEATHSIG, SIGTERM);
-	openlog("vos-polkit-agent", LOG_PID, LOG_AUTH);
+	openlog("policy_server", LOG_PID, LOG_AUTH);
 	load_settings();
 	AgentApp app;
 	app.Run();

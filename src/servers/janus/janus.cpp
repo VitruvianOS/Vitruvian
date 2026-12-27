@@ -1684,6 +1684,36 @@ logind_watch_thread(void* /*arg*/)
 }
 
 
+// Follows VT changes janus did not make (Ctrl+Alt+Fn, chvt).
+static void*
+active_vt_watch_thread(void* /*arg*/)
+{
+	int fd = open("/sys/class/tty/tty0/active", O_RDONLY | O_CLOEXEC);
+	if (fd < 0)
+		return NULL;
+
+	while (sRunning) {
+		char buf[32];
+		lseek(fd, 0, SEEK_SET);
+		ssize_t len = read(fd, buf, sizeof(buf) - 1);
+		if (len > 3) {
+			buf[len] = '\0';
+			int vt = atoi(buf + 3);
+			sSessionLock.Lock();
+			int slot = session_by_vt(vt);
+			if (slot >= 0 && !sSessions[slot].removing)
+				sCurrentSession = slot;
+			sSessionLock.Unlock();
+		}
+
+		struct pollfd pfd = { fd, POLLPRI | POLLERR, 0 };
+		poll(&pfd, 1, 2000);
+	}
+	close(fd);
+	return NULL;
+}
+
+
 static void
 handle_switch_vt(BPrivate::KMessage& kmsg, uid_t sender_uid,
 	pid_t sender_team)
@@ -2532,6 +2562,15 @@ main(int argc, char** argv)
 			pthread_detach(th);
 		else
 			fprintf(stderr, "janus: logind_watch_thread: %s\n",
+				strerror(errno));
+	}
+
+	{
+		pthread_t th;
+		if (pthread_create(&th, NULL, active_vt_watch_thread, NULL) == 0)
+			pthread_detach(th);
+		else
+			fprintf(stderr, "janus: active_vt_watch_thread: %s\n",
 				strerror(errno));
 	}
 

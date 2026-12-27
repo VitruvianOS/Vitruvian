@@ -14,6 +14,7 @@
 #include <Box.h>
 #include <Button.h>
 #include <Screen.h>
+#include <String.h>
 #include <StringView.h>
 #include <TextControl.h>
 #include <View.h>
@@ -31,6 +32,7 @@
 static const char* kAppSignature = "application/x-vnd.vos-login";
 static const uint32 kMsgLogin  = 'lgin';
 static const uint32 kMsgCancel = 'cncl';
+static const uint32 kMsgReset  = 'rset';
 
 
 static bool
@@ -55,7 +57,8 @@ public:
 private:
 	status_t _SendAuthRequest(const char* user, const char* password);
 	status_t _SendUnlockAuth(const char* user, const char* password);
-	status_t _SendLoginOk(const char* user);
+	status_t _SendLoginOk(const char* user, BString* error);
+	void     _Reset();
 	void     _ShowError(const char* text);
 
 	bool         fUnlockMode;
@@ -192,10 +195,21 @@ LoginWindow::MessageReceived(BMessage* msg)
 				fLoginButton->SetEnabled(true);
 				break;
 			}
-			_SendLoginOk(user);
-			be_app->PostMessage(B_QUIT_REQUESTED);
+			BString error;
+			if (_SendLoginOk(user, &error) != B_OK) {
+				_ShowError(error.Length() > 0 ? error.String()
+					: B_TRANSLATE("Login failed."));
+				fLoginButton->SetEnabled(true);
+				break;
+			}
+			// The greeter keeps running behind the user's session.
+			_Reset();
 			break;
 		}
+		case kMsgReset:
+			if (!fUnlockMode)
+				_Reset();
+			break;
 		case kMsgCancel:
 			if (fUnlockMode) {
 				// No escape from the lock screen.
@@ -207,6 +221,19 @@ LoginWindow::MessageReceived(BMessage* msg)
 		default:
 			BWindow::MessageReceived(msg);
 	}
+}
+
+
+void
+LoginWindow::_Reset()
+{
+	fPassword->SetText("");
+	if (fUser != NULL)
+		fUser->SetText("");
+	fStatus->SetText("");
+	fLoginButton->SetEnabled(true);
+	if (fUser != NULL)
+		fUser->MakeFocus(true);
 }
 
 
@@ -256,7 +283,7 @@ LoginWindow::_SendUnlockAuth(const char* user, const char* password)
 
 
 status_t
-LoginWindow::_SendLoginOk(const char* user)
+LoginWindow::_SendLoginOk(const char* user, BString* error)
 {
 	port_id janus = find_port(B_LAUNCH_DAEMON_PORT_NAME);
 	if (janus < 0)
@@ -265,7 +292,15 @@ LoginWindow::_SendLoginOk(const char* user)
 	BPrivate::KMessage msg(BPrivate::B_JANUS_LOGIN_OK);
 	msg.AddString("user", user);
 	BPrivate::KMessage reply;
-	return msg.SendTo(janus, -1, &reply);
+	status_t s = msg.SendTo(janus, -1, &reply);
+	if (s != B_OK)
+		return s;
+	if (reply.What() == B_OK)
+		return B_OK;
+	const char* text = NULL;
+	if (reply.FindString("error", &text) == B_OK && text != NULL)
+		error->SetTo(text);
+	return B_ERROR;
 }
 
 
@@ -279,12 +314,22 @@ public:
 	}
 
 	virtual void ReadyToRun() {
-		LoginWindow* w = new LoginWindow(fUnlockMode);
-		w->Show();
+		fWindow = new LoginWindow(fUnlockMode);
+		fWindow->Show();
+	}
+
+	virtual void MessageReceived(BMessage* msg) {
+		// Back on screen after another session was in front: start with
+		// an empty form.
+		if (msg->what == B_SEAT_ENABLED && fWindow != NULL)
+			fWindow->PostMessage(kMsgReset);
+		else
+			BApplication::MessageReceived(msg);
 	}
 
 private:
-	bool fUnlockMode;
+	bool         fUnlockMode;
+	LoginWindow* fWindow = NULL;
 };
 
 

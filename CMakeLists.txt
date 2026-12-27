@@ -50,6 +50,13 @@ endif()
 
 add_subdirectory(src)
 
+# Optional modules kept outside the main tree, built against its targets.
+set(VOS_EXTRA_MODULES "" CACHE STRING "Directories of extra modules")
+foreach(module ${VOS_EXTRA_MODULES})
+	get_filename_component(moduleName ${module} NAME)
+	add_subdirectory(${module} ${CMAKE_BINARY_DIR}/modules/${moduleName})
+endforeach()
+
 if(NOT BUILDTOOLS_MODE STREQUAL "1")
 	include(build/packages.cmake)
 	set(BUILDTOOLS_MODE "no" )

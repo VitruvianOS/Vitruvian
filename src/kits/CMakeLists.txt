@@ -12,7 +12,7 @@ AddOn(
 	AlertIcons.rdef
 )
 
-UsePrivateHeaders(be app interface kernel print shared locale libroot shared system policy)
+UsePrivateHeaders(be app interface kernel print shared locale libroot shared system)
 
 target_compile_options(be PRIVATE -std=c++17)
 # Debug-only vref tracing, off by default: set VREF_TRACE=/dir and re-add this.

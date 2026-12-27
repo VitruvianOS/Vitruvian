@@ -18,6 +18,7 @@
 #include <systemd/sd-bus.h>
 #include <systemd/sd-login.h>
 
+#include <Authorization.h>
 #include <Autolock.h>
 #include <Directory.h>
 #include <DiskDevice.h>
@@ -37,7 +38,6 @@
 #include <Volume.h>
 
 #include <NexusNamespace.h>
-#include <PolicyKit.h>
 
 #include "MountServer.h"
 
@@ -57,10 +57,10 @@ sender_authorized(BMessage* message)
 {
 	if (message->SenderUid() == 0)
 		return true;
-	PolicySubject subject;
-	if (PolicySubject::FromMessage(message, &subject) != B_OK)
+	BAuthorization authorization(kMountAction);
+	if (authorization.SetSubject(message) != B_OK)
 		return false;
-	return PolicyAuthority::Check(subject, kMountAction, true) == B_OK;
+	return authorization.Check(true) == B_OK;
 }
 
 

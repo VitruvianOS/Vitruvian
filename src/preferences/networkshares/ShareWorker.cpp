@@ -6,7 +6,7 @@
 #include "ShareWorker.h"
 
 #include <Messenger.h>
-#include <PolicyKit.h>
+#include <PrivilegedProcess.h>
 #include <String.h>
 
 #include <errno.h>
@@ -23,7 +23,6 @@
 #include "NetworkSharesWindow.h"
 
 
-using BPrivate::PrivilegedHelper;
 
 
 static const char* kHelper = "/usr/libexec/vos-network-shares-helper";
@@ -53,7 +52,7 @@ _HelperThread(void* data)
 {
 	HelperJob* job = (HelperJob*)data;
 
-	PrivilegedHelper helper(kHelper);
+	BPrivilegedProcess helper(kHelper);
 	helper.AddArg(job->fCommand.String());
 
 	// One argument per unit-separated field, empty ones included.

@@ -13,10 +13,9 @@
 
 #include <Message.h>
 
-#include <PolicyKit.h>
+#include <PrivilegedProcess.h>
 
 
-using BPrivate::PrivilegedHelper;
 
 
 static const char* kInstallHelper = "/usr/libexec/vos-install-helper";
@@ -180,7 +179,7 @@ PartitionCapabilities::GetSizeLimits(const char* target,
 	if (target == NULL || target[0] == '\0')
 		return B_BAD_VALUE;
 
-	PrivilegedHelper helper(kDriveSetupQuery);
+	BPrivilegedProcess helper(kDriveSetupQuery);
 	helper.AddArg("partition");
 	helper.AddArg("size-limits");
 	helper.AddArg(target);

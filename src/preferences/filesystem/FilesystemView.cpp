@@ -26,7 +26,7 @@
 #include <MenuItem.h>
 #include <Message.h>
 #include <Path.h>
-#include <PolicyKit.h>
+#include <PrivilegedProcess.h>
 #include <PopUpMenu.h>
 #include <ScrollView.h>
 #include <StringItem.h>
@@ -52,7 +52,6 @@ static const uint32 kMsgOptionChanged = 'fsOc';
 
 static const char* kHelper = "/usr/libexec/vos-set-fs-options";
 
-using BPrivate::PrivilegedHelper;
 
 
 enum {
@@ -972,7 +971,7 @@ FilesystemView::_HelperThread(void* data)
 {
 	HelperJob* job = (HelperJob*)data;
 
-	PrivilegedHelper helper(kHelper);
+	BPrivilegedProcess helper(kHelper);
 	helper.AddArg("--mount-point");
 	helper.AddArg(job->mountPoint.String());
 	helper.AddArg("--options");

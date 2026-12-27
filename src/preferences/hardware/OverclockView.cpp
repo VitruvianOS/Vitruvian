@@ -26,7 +26,7 @@
 #include <MenuItem.h>
 #include <Message.h>
 #include <MessageRunner.h>
-#include <PolicyKit.h>
+#include <PrivilegedProcess.h>
 #include <StringView.h>
 #include <TextControl.h>
 
@@ -37,7 +37,6 @@
 #define B_TRANSLATION_CONTEXT "Hardware"
 
 
-using BPrivate::PrivilegedHelper;
 
 
 static const char* kHelper = "/usr/libexec/vos-set-overclock";
@@ -90,7 +89,7 @@ _HelperThread(void* data)
 {
 	OverclockHelperJob* job = (OverclockHelperJob*)data;
 
-	PrivilegedHelper helper(kHelper);
+	BPrivilegedProcess helper(kHelper);
 	for (int32 i = 0; i < job->arguments.CountStrings(); i++)
 		helper.AddArg(job->arguments.StringAt(i).String());
 

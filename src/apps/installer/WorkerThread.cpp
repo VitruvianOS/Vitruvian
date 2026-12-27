@@ -30,7 +30,7 @@
 #include <MenuItem.h>
 #include <Message.h>
 #include <Path.h>
-#include <PolicyKit.h>
+#include <PrivilegedProcess.h>
 #include <String.h>
 
 #include "InstallerDefs.h"
@@ -41,7 +41,6 @@
 #define B_TRANSLATION_CONTEXT "InstallProgress"
 
 
-using BPrivate::PrivilegedHelper;
 
 static const bigtime_t kCancelKillDeadlineUsec = 5 * 1000000LL;
 static const int       kCancelPollMs           = 200;
@@ -315,7 +314,7 @@ WorkerThread::_DoInstallBootloader(partition_id id)
 		return;
 	}
 
-	PrivilegedHelper helper(kInstallHelper);
+	BPrivilegedProcess helper(kInstallHelper);
 	helper.AddArg("bootloader");
 	helper.AddArg(devicePath.Path());
 
@@ -359,7 +358,7 @@ WorkerThread::BootloaderSetup()
 void
 WorkerThread::_DoBootloaderSetup()
 {
-	PrivilegedHelper helper(kInstallHelper);
+	BPrivilegedProcess helper(kInstallHelper);
 	helper.AddArg("bootloader");
 	helper.AddArg("--setup");
 
@@ -489,7 +488,7 @@ WorkerThread::_RunFullInstall(const char* devicePath, const InstallSpec& spec,
 	// user's single confirmation covers every disk write.
 	BString swapArg;
 	BString swapSizeArg;
-	PrivilegedHelper helper(kInstallHelper);
+	BPrivilegedProcess helper(kInstallHelper);
 	helper.AddArg("--full-install");
 	if (spec.upgrade)
 		helper.AddArg("--upgrade");
@@ -544,8 +543,9 @@ WorkerThread::_RunFullInstall(const char* devicePath, const InstallSpec& spec,
 		helper.AddArg(spec.homeDevice.String());
 	}
 
-	if (helper.Start(PrivilegedHelper::kInput | PrivilegedHelper::kOutput
-			| PrivilegedHelper::kErrorToOutput) != B_OK) {
+	if (helper.Start(BPrivilegedProcess::B_PIPE_INPUT
+			| BPrivilegedProcess::B_PIPE_OUTPUT
+			| BPrivilegedProcess::B_ERROR_TO_OUTPUT) != B_OK) {
 		return B_ERROR;
 	}
 
@@ -553,7 +553,7 @@ WorkerThread::_RunFullInstall(const char* devicePath, const InstallSpec& spec,
 	size_t left = fSetupConf.Length();
 	status_t writeErr = B_OK;
 	while (left > 0) {
-		ssize_t n = write(helper.InputFd(), buf, left);
+		ssize_t n = write(helper.InputFD(), buf, left);
 		if (n < 0) {
 			if (errno == EINTR)
 				continue;
@@ -590,7 +590,7 @@ WorkerThread::_RunFullInstall(const char* devicePath, const InstallSpec& spec,
 			break;
 		}
 
-		struct pollfd pfd = { helper.OutputFd(), POLLIN, 0 };
+		struct pollfd pfd = { helper.OutputFD(), POLLIN, 0 };
 		int pr = poll(&pfd, 1, kCancelPollMs);
 		if (pr < 0) {
 			if (errno == EINTR)
@@ -601,7 +601,7 @@ WorkerThread::_RunFullInstall(const char* devicePath, const InstallSpec& spec,
 		if (pr == 0)
 			continue;
 
-		ssize_t n = read(helper.OutputFd(), readBuf, sizeof(readBuf));
+		ssize_t n = read(helper.OutputFD(), readBuf, sizeof(readBuf));
 		if (n < 0) {
 			if (errno == EINTR)
 				continue;
@@ -631,7 +631,7 @@ WorkerThread::_RunFullInstall(const char* devicePath, const InstallSpec& spec,
 	}
 
 	if (canceled) {
-		while (read(helper.OutputFd(), readBuf, sizeof(readBuf)) > 0)
+		while (read(helper.OutputFD(), readBuf, sizeof(readBuf)) > 0)
 			;
 	}
 	int exitCode = -1;
@@ -734,16 +734,16 @@ WorkerThread::_CommitSetup(const char* target)
 	if (fSetupConf.Length() == 0)
 		return B_BAD_VALUE;
 
-	PrivilegedHelper helper(kInstallHelper);
+	BPrivilegedProcess helper(kInstallHelper);
 	helper.AddArg("--commit-setup");
 	helper.AddArg(target);
-	if (helper.Start(PrivilegedHelper::kInput) != B_OK)
+	if (helper.Start(BPrivilegedProcess::B_PIPE_INPUT) != B_OK)
 		return B_ERROR;
 
 	const char* buf = fSetupConf.String();
 	size_t left = fSetupConf.Length();
 	while (left > 0) {
-		ssize_t n = write(helper.InputFd(), buf, left);
+		ssize_t n = write(helper.InputFD(), buf, left);
 		if (n < 0) {
 			if (errno == EINTR)
 				continue;

@@ -20,7 +20,7 @@
 #include <Message.h>
 #include <OS.h>
 #include <Path.h>
-#include <PolicyKit.h>
+#include <PrivilegedProcess.h>
 #include <String.h>
 
 #include <GLRendererSelect.h>
@@ -28,7 +28,6 @@
 
 extern char** environ;
 
-using BPrivate::PrivilegedHelper;
 
 static const char* kHelper = "/usr/libexec/vos-nvidia-enable";
 static const char* kDecide = "/usr/libexec/nvidia-decide.sh";
@@ -99,7 +98,7 @@ _ApplyThread(void* data)
 {
 	NvidiaJob* job = (NvidiaJob*)data;
 
-	PrivilegedHelper helper(kHelper);
+	BPrivilegedProcess helper(kHelper);
 	if (!job->enable)
 		helper.AddArg("--disable");
 	else if (job->acceptRealtime)
@@ -108,11 +107,11 @@ _ApplyThread(void* data)
 	// stdin reads /dev/null; stdout and stderr share the captured text.
 	BString output;
 	int exitCode = -1;
-	if (helper.Start(PrivilegedHelper::kNullInput
-			| PrivilegedHelper::kErrorToOutput) == B_OK) {
+	if (helper.Start(BPrivilegedProcess::B_NULL_INPUT
+			| BPrivilegedProcess::B_ERROR_TO_OUTPUT) == B_OK) {
 		char buffer[512];
 		ssize_t bytes;
-		while ((bytes = read(helper.OutputFd(), buffer, sizeof(buffer)))
+		while ((bytes = read(helper.OutputFD(), buffer, sizeof(buffer)))
 				> 0) {
 			output.Append(buffer, bytes);
 			if ((size_t)output.Length() > 2 * kMaxOutput)

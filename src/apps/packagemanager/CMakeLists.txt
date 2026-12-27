@@ -18,5 +18,5 @@ Application(PackageManager
 	LIBS shared tracker localestub vpackage apt-pkg
 	RDEF PackageManager.rdef
 )
-UsePrivateHeaders(PackageManager app interface policy shared storage tracker)
+UsePrivateHeaders(PackageManager app interface shared storage tracker)
 DoCatalogs("x-vnd.vos-PackageManager" apps/packagemanager)

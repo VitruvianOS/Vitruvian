@@ -17,10 +17,9 @@
 #include <unistd.h>
 
 #include <OS.h>
-#include <PolicyKit.h>
+#include <PrivilegedProcess.h>
 #include <String.h>
 
-using BPrivate::PrivilegedHelper;
 
 
 const char* kInstallHelper = "/usr/libexec/vos-install-helper";
@@ -33,7 +32,7 @@ installer_run_helper(const char* subcommand, const char* args,
 	if (subcommand == NULL || subcommand[0] == '\0')
 		return -1;
 
-	PrivilegedHelper helper(kInstallHelper);
+	BPrivilegedProcess helper(kInstallHelper);
 	helper.AddArg(subcommand);
 	if (args != NULL && args[0] != '\0') {
 		char* copy = strdup(args);

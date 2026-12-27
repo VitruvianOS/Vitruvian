@@ -10,7 +10,7 @@
 #include <Catalog.h>
 #include <LayoutBuilder.h>
 #include <Message.h>
-#include <PolicyKit.h>
+#include <PrivilegedProcess.h>
 #include <ScrollView.h>
 #include <String.h>
 #include <TextView.h>
@@ -20,7 +20,6 @@
 #define B_TRANSLATION_CONTEXT "MainWindow"
 
 
-using BPrivate::PrivilegedHelper;
 
 
 static const uint32 kMsgRun = 'run.';
@@ -121,7 +120,7 @@ run_helper_thread(void* data)
 {
 	BWindow* window = (BWindow*)data;
 
-	PrivilegedHelper helper(kHelperPath);
+	BPrivilegedProcess helper(kHelperPath);
 	BString output;
 	int exitCode = -1;
 	if (helper.Run(NULL, 0, &output, NULL, &exitCode, true, 8192) != B_OK) {

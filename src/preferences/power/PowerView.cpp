@@ -27,7 +27,7 @@
 #include <MenuField.h>
 #include <MenuItem.h>
 #include <Path.h>
-#include <PolicyKit.h>
+#include <PrivilegedProcess.h>
 #include <Roster.h>
 #include <RosterPrivate.h>
 #include <String.h>
@@ -42,7 +42,6 @@
 #define B_TRANSLATION_CONTEXT "Power"
 
 
-using BPrivate::PrivilegedHelper;
 
 
 static const uint32 kMsgLogindActionChanged = 'lgAc';
@@ -526,7 +525,7 @@ PowerView::_HelperThread(void* data)
 {
 	HelperJob* job = (HelperJob*)data;
 
-	PrivilegedHelper helper(kHelper);
+	BPrivilegedProcess helper(kHelper);
 	helper.AddArg(job->arguments[0].String());
 	if (job->count > 1)
 		helper.AddArg(job->arguments[1].String());

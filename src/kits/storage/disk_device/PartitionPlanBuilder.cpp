@@ -17,13 +17,12 @@
 #include <File.h>
 #include <Path.h>
 
-#include <PolicyKit.h>
+#include <PrivilegedProcess.h>
 
 #include "PartitionReference.h"
 
 
 // Wrapper so two .policy files don't annotate the same pkexec exec.path.
-using BPrivate::PrivilegedHelper;
 
 
 static const char* kInstallHelper = "/usr/libexec/vos-drivesetup-helper";
@@ -34,7 +33,7 @@ static const char* kInstallHelper = "/usr/libexec/vos-drivesetup-helper";
 static status_t
 run_helper_capture(const char* const args[], BString& outText)
 {
-	PrivilegedHelper helper(kInstallHelper);
+	BPrivilegedProcess helper(kInstallHelper);
 	for (int i = 0; args[i] != NULL; i++)
 		helper.AddArg(args[i]);
 
@@ -604,7 +603,7 @@ PartitionPlanBuilder::RunPlan(const BString& plan, BMessage& result,
 		return B_ERROR;
 	}
 
-	PrivilegedHelper helper(kInstallHelper);
+	BPrivilegedProcess helper(kInstallHelper);
 	helper.AddArg("partition");
 	helper.AddArg("apply");
 	helper.AddArg(planPath);

@@ -8,4 +8,4 @@ Application(Filesystem
 	RDEF Filesystem.rdef
 )
 
-UsePrivateHeaders(Filesystem policy shared storage)
+UsePrivateHeaders(Filesystem shared storage)

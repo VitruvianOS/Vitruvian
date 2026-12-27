@@ -8,7 +8,7 @@
 
 #include <FindDirectory.h>
 #include <Path.h>
-#include <PolicyKit.h>
+#include <PrivilegedProcess.h>
 #include <String.h>
 
 #include <errno.h>
@@ -23,7 +23,6 @@
 #define B_TRANSLATION_CONTEXT "ProxySettings"
 
 
-using BPrivate::PrivilegedHelper;
 
 
 static const char* kAptHelper = "/usr/libexec/vos-set-proxy";
@@ -32,7 +31,7 @@ static const char* kAptHelper = "/usr/libexec/vos-set-proxy";
 static bool
 _RunHelper(const char* const args[], BString* errorMessage)
 {
-	PrivilegedHelper helper(kAptHelper);
+	BPrivilegedProcess helper(kAptHelper);
 	for (int i = 0; args[i] != NULL; i++)
 		helper.AddArg(args[i]);
 
@@ -46,7 +45,7 @@ _RunHelper(const char* const args[], BString* errorMessage)
 
 	if (exitCode != 0) {
 		if (errorMessage != NULL) {
-			*errorMessage = "pkexec failed";
+			*errorMessage = "The proxy helper failed";
 			if (exitCode > 0)
 				*errorMessage << " (exit " << exitCode << ")";
 		}

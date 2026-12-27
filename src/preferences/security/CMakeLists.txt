@@ -15,5 +15,5 @@ RunnableAddOn(Security
 	LIBS shared localestub
 	RDEF Security.rdef
 )
-UsePrivateHeaders(Security interface policy shared support)
+UsePrivateHeaders(Security interface shared support)
 DoCatalogs("x-vnd.vos-Security" preferences/security)

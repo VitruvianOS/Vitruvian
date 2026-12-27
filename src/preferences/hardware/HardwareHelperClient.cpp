@@ -6,13 +6,12 @@
 #include "HardwareHelperClient.h"
 
 #include <OS.h>
-#include <PolicyKit.h>
+#include <PrivilegedProcess.h>
 #include <String.h>
 
 #include "HardwareMessages.h"
 
 
-using BPrivate::PrivilegedHelper;
 
 static const char* kHelperPath = "/usr/libexec/vos-hardware-helper";
 
@@ -27,7 +26,7 @@ _HelperThread(void* data)
 	// pkexec exits 126/127 when the dialog was dismissed or the helper is
 	// missing; any non-zero exit keeps the unprivileged view without an
 	// error box.
-	PrivilegedHelper helper(kHelperPath);
+	BPrivilegedProcess helper(kHelperPath);
 	int exitCode = -1;
 	bool ok = helper.Run(NULL, 0, &text, NULL, &exitCode) == B_OK
 		&& exitCode == 0;

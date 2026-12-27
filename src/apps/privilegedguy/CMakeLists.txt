@@ -5,5 +5,5 @@ Application(PrivilegedGuy
 	LIBS be shared localestub
 	RDEF PrivilegedGuy.rdef
 )
-UsePrivateHeaders(PrivilegedGuy app interface policy shared)
+UsePrivateHeaders(PrivilegedGuy app interface shared)
 DoCatalogs("x-vnd.vos-PrivilegedGuy" apps/privilegedguy)

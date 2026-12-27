@@ -14,14 +14,13 @@
 
 #include <sys/wait.h>
 
-#include <PolicyKit.h>
+#include <PrivilegedProcess.h>
 
 
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "Security"
 
 
-using BPrivate::PrivilegedHelper;
 
 
 static const char* kHelper = "/usr/libexec/vos-firewall-helper";
@@ -49,7 +48,7 @@ PrivilegedFirewallRunner::Run(const FirewallCommand& command,
 	if (command.params.size() > (size_t)kMaxParams)
 		return B_BAD_VALUE;
 
-	PrivilegedHelper helper(firewall_verb_is_read_only(command.verb.String())
+	BPrivilegedProcess helper(firewall_verb_is_read_only(command.verb.String())
 		? kStatusHelper : kHelper);
 	helper.AddArg(command.verb.String());
 	for (size_t j = 0; j < command.params.size(); j++)

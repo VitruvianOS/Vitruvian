@@ -34,7 +34,7 @@
 #include <LayoutBuilder.h>
 #include <NodeInfo.h>
 #include <Path.h>
-#include <PolicyKit.h>
+#include <PrivilegedProcess.h>
 #include <StringView.h>
 #include <TextControl.h>
 #include <TranslationUtils.h>
@@ -46,7 +46,6 @@
 #define B_TRANSLATION_CONTEXT "Users"
 
 
-using BPrivate::PrivilegedHelper;
 
 
 using namespace BPrivate::Accounts;
@@ -1117,7 +1116,7 @@ UsersWindow::_ToggleAutologin()
 	if (fAutologinBox->Value() == B_CONTROL_ON)
 		user = fSelfName.String();
 
-	PrivilegedHelper helper("/usr/libexec/vos-set-autologin");
+	BPrivilegedProcess helper("/usr/libexec/vos-set-autologin");
 	helper.AddArg(user);
 	int exitCode = -1;
 	status_t started = helper.Run(NULL, 0, NULL, NULL, &exitCode);

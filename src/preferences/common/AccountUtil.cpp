@@ -18,7 +18,7 @@
 #include <Directory.h>
 #include <Entry.h>
 #include <Path.h>
-#include <PolicyKit.h>
+#include <PrivilegedProcess.h>
 
 
 #undef B_TRANSLATION_CONTEXT
@@ -179,7 +179,7 @@ _captureRun(const char* helper, const StringList* args,
 {
 	error = "";
 
-	PrivilegedHelper runner(helper);
+	BPrivilegedProcess runner(helper);
 	if (args != NULL) {
 		for (int32 j = 0; j < args->CountItems(); j++)
 			runner.AddArg(args->ItemAt(j)->String());

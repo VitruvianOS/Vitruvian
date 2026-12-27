@@ -6,7 +6,7 @@
 #include "AptBackend.h"
 
 #include <Autolock.h>
-#include <PolicyKit.h>
+#include <PrivilegedProcess.h>
 
 #include <errno.h>
 #include <fcntl.h>
@@ -19,7 +19,6 @@
 #include <unistd.h>
 
 
-using BPrivate::PrivilegedHelper;
 
 static const char* kAptHelper = "/usr/libexec/vos-apt-helper";
 
@@ -504,12 +503,12 @@ AptBackend::_RunHelper(const char* const argv[])
 		NULL
 	};
 
-	PrivilegedHelper helper(kAptHelper);
+	BPrivilegedProcess helper(kAptHelper);
 	for (int i = 0; argv[i] != NULL; i++)
 		helper.AddArg(argv[i]);
 	helper.SetEnvironment(kChildEnv);
-	if (helper.Start(PrivilegedHelper::kOutput
-			| PrivilegedHelper::kErrorToOutput) != B_OK) {
+	if (helper.Start(BPrivilegedProcess::B_PIPE_OUTPUT
+			| BPrivilegedProcess::B_ERROR_TO_OUTPUT) != B_OK) {
 		return B_ERROR;
 	}
 
@@ -517,7 +516,7 @@ AptBackend::_RunHelper(const char* const argv[])
 	BString pending;
 	char buffer[4096];
 	ssize_t bytesRead;
-	while ((bytesRead = read(helper.OutputFd(), buffer, sizeof(buffer)))
+	while ((bytesRead = read(helper.OutputFD(), buffer, sizeof(buffer)))
 			> 0) {
 		int32 start = 0;
 		for (ssize_t i = 0; i < bytesRead; i++) {

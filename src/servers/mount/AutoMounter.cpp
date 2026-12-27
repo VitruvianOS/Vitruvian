@@ -47,6 +47,7 @@
 #include <Locale.h>
 #include <Message.h>
 #include <MessagePrivate.h>
+#include <MessageRunner.h>
 #include <Messenger.h>
 #include <MessengerPrivate.h>
 #include <Node.h>
@@ -68,6 +69,8 @@
 
 
 static const uint32 kMountFlagsReply = 'mflr';
+static const uint32 kDeviceUnmounted = 'devu';
+static const uint32 kLockPoll = 'lkpl';
 
 static const char* kMountServerSettings = "mount_server";
 static const char* kMountFlagsKeyExtension = " mount flags";
@@ -497,7 +500,8 @@ AutoMounter::AutoMounter()
 	BServer(kMountServerSignature, false, NULL),
 	fNormalMode(kRestorePreviousVolumes),
 	fRemovableMode(kAllVolumes),
-	fEjectWhenUnmounting(true)
+	fEjectWhenUnmounting(true),
+	fLockRunner(NULL)
 {
 	set_thread_priority(Thread(), B_LOW_PRIORITY);
 
@@ -519,6 +523,7 @@ AutoMounter::AutoMounter()
 
 AutoMounter::~AutoMounter()
 {
+	delete fLockRunner;
 #ifndef __VOS__
 	BLaunchRoster().UnregisterEvent(this, kInitialMountEvent);
 #endif
@@ -614,19 +619,55 @@ AutoMounter::MessageReceived(BMessage* message)
 			if (message->FindUInt64("id", (uint64*)&deviceID) != B_OK)
 				break;
 
-			if (event == B_DEVICE_REMOVED) {
+			if (event == B_DEVICE_REMOVED || event == B_DEVICE_MEDIA_CHANGED) {
 				fUnmountedDevices.erase(deviceID);
-				break;
+				fLockedDevices.erase(deviceID);
 			}
+			if (event == B_DEVICE_REMOVED)
+				break;
 			if (event != B_DEVICE_MEDIA_CHANGED && event != B_DEVICE_ADDED)
 				break;
 
-			// Unmounted here: stays unmounted until the device is replugged.
-			// A locked session gets no question.
-			if (fUnmountedDevices.count(deviceID) != 0 || session_locked())
+			// Unmounted here: stays unmounted until the device is replugged
+			// or gets new media.
+			if (fUnmountedDevices.count(deviceID) != 0)
 				break;
 
+			// A locked session gets no question; offered after unlock.
+			if (session_locked()) {
+				fLockedDevices.insert(deviceID);
+				if (fLockRunner == NULL) {
+					BMessage poll(kLockPoll);
+					fLockRunner = new(std::nothrow) BMessageRunner(
+						BMessenger(this), &poll, 2000000);
+				}
+				break;
+			}
+
 			_MountVolumes(kNoVolumes, fRemovableMode, false, deviceID);
+			break;
+		}
+
+		case kLockPoll:
+			if (!fLockedDevices.empty() && session_locked())
+				break;
+			if (!fLockedDevices.empty()) {
+				std::set<partition_id> devices;
+				devices.swap(fLockedDevices);
+				for (std::set<partition_id>::iterator it = devices.begin();
+						it != devices.end(); ++it) {
+					_MountVolumes(kNoVolumes, fRemovableMode, false, *it);
+				}
+			}
+			delete fLockRunner;
+			fLockRunner = NULL;
+			break;
+
+		case kDeviceUnmounted:
+		{
+			uint64 id;
+			if (message->FindUInt64("id", &id) == B_OK)
+				fUnmountedDevices.insert((partition_id)id);
 			break;
 		}
 
@@ -907,6 +948,8 @@ AutoMounter::_NotifyMountError(const char* volumeName, status_t status)
 struct UnmountRequest {
 	BMessage*	request;
 	bool		eject;
+	partition_id	device;
+	BMessenger	looper;
 };
 
 
@@ -934,6 +977,13 @@ AutoMounter::_UnmountThread(void* data)
 	}
 	request->SendReply(&reply);
 
+	if (reply.GetInt32("error", B_ERROR) == B_OK
+		&& unmount->device != B_INVALID_DEV) {
+		BMessage done(kDeviceUnmounted);
+		done.AddUInt64("id", (uint64)unmount->device);
+		unmount->looper.SendMessage(&done);
+	}
+
 	delete request;
 	delete unmount;
 	return B_OK;
@@ -955,8 +1005,6 @@ AutoMounter::_UnmountVolume(BMessage* message)
 		found = roster.FindPartitionByVolume(BVolume((dev_t)value), &device,
 			&partition);
 	}
-	if (found == B_OK)
-		fUnmountedDevices.insert(device.ID());
 
 	DetachCurrentMessage();
 	UnmountRequest* unmount = new(std::nothrow) UnmountRequest;
@@ -964,12 +1012,18 @@ AutoMounter::_UnmountVolume(BMessage* message)
 	if (unmount != NULL) {
 		unmount->request = message;
 		unmount->eject = fEjectWhenUnmounting;
+		unmount->device = found == B_OK ? device.ID() : B_INVALID_DEV;
+		unmount->looper = BMessenger(this);
 		thread = spawn_thread(_UnmountThread, "unmount", B_NORMAL_PRIORITY,
 			unmount);
 	}
-	if (thread < 0 || resume_thread(thread) != B_OK) {
+	if (thread >= 0 && resume_thread(thread) != B_OK) {
+		kill_thread(thread);
+		thread = B_ERROR;
+	}
+	if (thread < 0) {
 		BMessage reply(kUnmountVolumeReply);
-		reply.AddInt32("error", thread < 0 ? thread : B_ERROR);
+		reply.AddInt32("error", thread);
 		message->SendReply(&reply);
 		delete message;
 		delete unmount;

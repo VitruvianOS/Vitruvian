@@ -9,6 +9,7 @@
 #include <DiskDeviceDefs.h>
 #include <File.h>
 #include <Message.h>
+#include <MessageRunner.h>
 #include <String.h>
 #include <Server.h>
 
@@ -76,6 +77,8 @@ private:
 			BFile				fPrefsFile;
 			BMessage			fSettings;
 			std::set<partition_id>	fUnmountedDevices;
+			std::set<partition_id>	fLockedDevices;
+			BMessageRunner*		fLockRunner;
 			std::set<BString>		fAlertPartitions;
 };
 

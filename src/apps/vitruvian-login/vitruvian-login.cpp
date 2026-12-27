@@ -13,6 +13,8 @@
 #include <Application.h>
 #include <Box.h>
 #include <Button.h>
+#include <GroupLayout.h>
+#include <LayoutBuilder.h>
 #include <Screen.h>
 #include <String.h>
 #include <StringView.h>
@@ -33,6 +35,10 @@ static const char* kAppSignature = "application/x-vnd.vos-login";
 static const uint32 kMsgLogin  = 'lgin';
 static const uint32 kMsgCancel = 'cncl';
 static const uint32 kMsgReset  = 'rset';
+static const uint32 kMsgRefreshSessions = 'rfss';
+static const uint32 kMsgSwitchSession = 'swss';
+
+static const float kFormHeight = 220;
 
 
 static bool
@@ -60,29 +66,35 @@ private:
 	status_t _SendLoginOk(const char* user, BString* error);
 	void     _Reset();
 	void     _ShowError(const char* text);
+	void     _RefreshSessions();
+	void     _SwitchToSession(const char* user);
 
 	bool         fUnlockMode;
 	BTextControl* fUser;
 	BTextControl* fPassword;
 	BStringView*  fStatus;
 	BButton*      fLoginButton;
+	BView*        fTop;
+	BView*        fSessions;
 };
 
 
 LoginWindow::LoginWindow(bool unlockMode)
 	:
-	BWindow(BRect(0, 0, 420, unlockMode ? 200 : 220),
+	BWindow(BRect(0, 0, 420, unlockMode ? 200 : kFormHeight),
 		unlockMode ? "V\\OS" : "Vitruvian",
 		B_NO_BORDER_WINDOW_LOOK,
 		kPasswordWindowFeel,
 		B_NOT_MOVABLE | B_NOT_CLOSABLE | B_NOT_ZOOMABLE | B_NOT_MINIMIZABLE
 		| B_NOT_RESIZABLE | B_ASYNCHRONOUS_CONTROLS, B_ALL_WORKSPACES),
-	fUnlockMode(unlockMode)
+	fUnlockMode(unlockMode),
+	fSessions(NULL)
 {
 	BView* top = new BView(Bounds(), "top", B_FOLLOW_ALL, B_WILL_DRAW);
 	top->SetViewUIColor(B_PANEL_BACKGROUND_COLOR);
 	top->SetHighUIColor(B_PANEL_TEXT_COLOR);
 	AddChild(top);
+	fTop = top;
 
 	BRect boxFrame(Bounds());
 	boxFrame.InsetBy(10, 10);
@@ -207,9 +219,21 @@ LoginWindow::MessageReceived(BMessage* msg)
 			break;
 		}
 		case kMsgReset:
-			if (!fUnlockMode)
+			if (!fUnlockMode) {
 				_Reset();
+				_RefreshSessions();
+			}
 			break;
+		case kMsgRefreshSessions:
+			if (!fUnlockMode)
+				_RefreshSessions();
+			break;
+		case kMsgSwitchSession: {
+			const char* user = NULL;
+			if (msg->FindString("user", &user) == B_OK)
+				_SwitchToSession(user);
+			break;
+		}
 		case kMsgCancel:
 			if (fUnlockMode) {
 				// No escape from the lock screen.
@@ -234,6 +258,78 @@ LoginWindow::_Reset()
 	fLoginButton->SetEnabled(true);
 	if (fUser != NULL)
 		fUser->MakeFocus(true);
+}
+
+
+// Lists the running user sessions under the form; hidden when none run.
+void
+LoginWindow::_RefreshSessions()
+{
+	if (fSessions != NULL) {
+		fTop->RemoveChild(fSessions);
+		delete fSessions;
+		fSessions = NULL;
+	}
+
+	BString users[8];
+	int32 count = 0;
+	port_id janus = find_port(B_LAUNCH_DAEMON_PORT_NAME);
+	if (janus >= 0) {
+		BPrivate::KMessage req(BPrivate::B_JANUS_LIST_SESSIONS);
+		BPrivate::KMessage reply;
+		if (req.SendTo(janus, -1, &reply) == B_OK && reply.What() == B_OK) {
+			const char* name;
+			while (count < 8 && reply.FindString("user", count, &name)
+					== B_OK)
+				users[count++] = name;
+		}
+	}
+
+	float height = kFormHeight;
+	if (count > 0) {
+		fSessions = new BView("sessions", B_WILL_DRAW);
+		fSessions->SetViewUIColor(B_PANEL_BACKGROUND_COLOR);
+		BGroupLayout* group = new BGroupLayout(B_VERTICAL, 4);
+		fSessions->SetLayout(group);
+		BLayoutBuilder::Group<>(group)
+			.SetInsets(10, 0, 10, 0)
+			.Add(new BStringView("label", B_TRANSLATE("Running sessions:")));
+		for (int32 i = 0; i < count; i++) {
+			BMessage* msg = new BMessage(kMsgSwitchSession);
+			msg->AddString("user", users[i].String());
+			group->AddView(new BButton("session", users[i].String(), msg));
+		}
+		fTop->AddChild(fSessions);
+		BSize size = fSessions->PreferredSize();
+		fSessions->MoveTo(10, kFormHeight - 5);
+		fSessions->ResizeTo(400, size.height);
+		height = kFormHeight - 5 + size.height + 10;
+	}
+
+	if (Bounds().Height() != height) {
+		ResizeTo(Bounds().Width(), height);
+		BScreen screen(B_MAIN_SCREEN_ID);
+		BRect scr = screen.Frame();
+		MoveTo(scr.left + (scr.Width() - Bounds().Width()) / 2,
+			scr.top + (scr.Height() - Bounds().Height()) / 2);
+	}
+}
+
+
+void
+LoginWindow::_SwitchToSession(const char* user)
+{
+	port_id janus = find_port(B_LAUNCH_DAEMON_PORT_NAME);
+	if (janus < 0)
+		return;
+
+	BPrivate::KMessage req(BPrivate::B_JANUS_SWITCH_TO_SESSION);
+	req.AddString("user", user);
+	BPrivate::KMessage reply;
+	if (req.SendTo(janus, -1, &reply) != B_OK || reply.What() != B_OK)
+		_ShowError(B_TRANSLATE("Could not switch to that session."));
+	else
+		_ShowError("");
 }
 
 
@@ -316,6 +412,7 @@ public:
 	virtual void ReadyToRun() {
 		fWindow = new LoginWindow(fUnlockMode);
 		fWindow->Show();
+		fWindow->PostMessage(kMsgRefreshSessions);
 	}
 
 	virtual void MessageReceived(BMessage* msg) {

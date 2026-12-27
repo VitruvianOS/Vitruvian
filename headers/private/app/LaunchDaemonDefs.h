@@ -63,6 +63,14 @@ enum {
 	// screen locks; listeners drop session-scoped remembered grants.
 	B_JANUS_SESSION_LOCKED		= 'jnLK',
 
+	// Greeter -> janus (greeter uid or root only): LIST_SESSIONS replies
+	// with a "user" string per running user session; SWITCH_TO_SESSION
+	// ("user" string) locks that session if needed and shows its VT.
+	B_JANUS_LIST_SESSIONS		= 'jnLQ',
+	B_JANUS_SWITCH_TO_SESSION	= 'jnSS',
+	// Session user -> janus: lock the sender's session, show the greeter.
+	B_JANUS_SWITCH_USER			= 'jnSU',
+
 	// input_server asks janus to switch VT ("vt" int32); relayed to the
 	// current janus_session's control port, since that owns the seat.
 	B_JANUS_SWITCH_VT			= 'jnvt',

@@ -879,6 +879,57 @@ report_session_hints(int slot, bool locked)
 }
 
 
+// Locks a user session's screen; nothing to do when it is already locked.
+static status_t
+lock_session_slot(int slot, bool automatic)
+{
+	sSessionLock.Lock();
+	char user[64];
+	strlcpy(user, sSessions[slot].user, sizeof(user));
+	bool locked = sSessions[slot].locked;
+	sSessionLock.Unlock();
+
+	if (locked)
+		return B_OK;
+
+	if (!user_has_usable_password(user)) {
+		fprintf(stderr, "janus: lock skipped — %s has no password\n", user);
+		return B_NOT_ALLOWED;
+	}
+
+	// Autologin users may lock by hand; only the automatic sleep lock
+	// backs off so a suspend does not strand them at a password prompt.
+	if (automatic && user_is_autologin(user)) {
+		fprintf(stderr, "janus: auto-lock skipped — %s is autologin\n",
+			user);
+		return B_NOT_ALLOWED;
+	}
+
+	// Launch the locker first so app_server can be told its team; any
+	// app can claim kPasswordWindowFeel, so feel alone is not identity.
+	if (!launch_unlock_app(slot)) {
+		fprintf(stderr, "janus: unlock app failed to launch\n");
+		return B_ERROR;
+	}
+
+	if (!send_to_app_server(slot, B_SESSION_LOCK, 2000000LL,
+			(int32)sSessions[slot].unlockAppPid)) {
+		fprintf(stderr, "janus: app_server lock failed\n");
+		// The locker is already up; stop it or it sits over an
+		// unlocked desktop.
+		stop_unlock_app(slot);
+		return B_ERROR;
+	}
+
+	sSessions[slot].locked = true;
+	sSessions[slot].unlockFailures = 0;
+	sSessions[slot].unlockLockedUntil = 0;
+	notify_session_lock_watchers(slot);
+	report_session_hints(slot, true);
+	return B_OK;
+}
+
+
 static void
 handle_lock_session(BPrivate::KMessage& kmsg, uid_t sender_uid,
 	pid_t sender_team)
@@ -887,9 +938,6 @@ handle_lock_session(BPrivate::KMessage& kmsg, uid_t sender_uid,
 	int slot = session_for_sender(sender_uid, sender_team);
 	uid_t sessionUid = slot >= 0 ? sSessions[slot].uid : (uid_t)-1;
 	bool greeter = slot >= 0 ? sSessions[slot].greeter : true;
-	char user[64] = "";
-	if (slot >= 0)
-		strlcpy(user, sSessions[slot].user, sizeof(user));
 	sSessionLock.Unlock();
 
 	bool allowed = sender_uid == 0 || sender_uid == sessionUid;
@@ -906,50 +954,7 @@ handle_lock_session(BPrivate::KMessage& kmsg, uid_t sender_uid,
 	bool automatic = false;
 	kmsg.FindBool("automatic", &automatic);
 
-	if (!user_has_usable_password(user)) {
-		fprintf(stderr, "janus: lock skipped — %s has no password\n", user);
-		BPrivate::KMessage reply(B_NOT_ALLOWED);
-		kmsg.SendReply(&reply);
-		return;
-	}
-
-	// Autologin users may lock by hand; only the automatic sleep lock
-	// backs off so a suspend does not strand them at a password prompt.
-	if (automatic && user_is_autologin(user)) {
-		fprintf(stderr, "janus: auto-lock skipped — %s is autologin\n",
-			user);
-		BPrivate::KMessage reply(B_NOT_ALLOWED);
-		kmsg.SendReply(&reply);
-		return;
-	}
-
-	// Launch the locker first so app_server can be told its team; any
-	// app can claim kPasswordWindowFeel, so feel alone is not identity.
-	if (!launch_unlock_app(slot)) {
-		fprintf(stderr, "janus: unlock app failed to launch\n");
-		BPrivate::KMessage reply(B_ERROR);
-		kmsg.SendReply(&reply);
-		return;
-	}
-
-	if (!send_to_app_server(slot, B_SESSION_LOCK, 2000000LL,
-			(int32)sSessions[slot].unlockAppPid)) {
-		fprintf(stderr, "janus: app_server lock failed\n");
-		// The locker is already up; stop it or it sits over an
-		// unlocked desktop.
-		stop_unlock_app(slot);
-		BPrivate::KMessage reply(B_ERROR);
-		kmsg.SendReply(&reply);
-		return;
-	}
-
-	sSessions[slot].locked = true;
-	sSessions[slot].unlockFailures = 0;
-	sSessions[slot].unlockLockedUntil = 0;
-	notify_session_lock_watchers(slot);
-	report_session_hints(slot, true);
-
-	BPrivate::KMessage reply(B_OK);
+	BPrivate::KMessage reply(lock_session_slot(slot, automatic));
 	kmsg.SendReply(&reply);
 }
 
@@ -1516,6 +1521,128 @@ spawn_session_op(SessionOp::Kind kind, int slot, bool flag)
 		return;
 	}
 	pthread_detach(th);
+}
+
+
+// True when the sender is the greeter's user or root.
+static bool
+sender_is_greeter(uid_t sender_uid)
+{
+	if (sender_uid == 0)
+		return true;
+	sSessionLock.Lock();
+	int g = greeter_session();
+	bool ok = g >= 0 && sSessions[g].uid == sender_uid;
+	sSessionLock.Unlock();
+	return ok;
+}
+
+
+static void
+handle_list_sessions(BPrivate::KMessage& kmsg, uid_t sender_uid)
+{
+	if (!sender_is_greeter(sender_uid)) {
+		BPrivate::KMessage reply(B_NOT_ALLOWED);
+		kmsg.SendReply(&reply);
+		return;
+	}
+
+	BPrivate::KMessage reply(B_OK);
+	sSessionLock.Lock();
+	for (int i = 0; i < JANUS_MAX_SESSIONS; i++) {
+		if (sSessions[i].used && !sSessions[i].removing
+				&& !sSessions[i].greeter && sSessions[i].pid > 0)
+			reply.AddString("user", sSessions[i].user);
+	}
+	sSessionLock.Unlock();
+	kmsg.SendReply(&reply);
+}
+
+
+static void
+handle_switch_to_session(BPrivate::KMessage& kmsg, uid_t sender_uid)
+{
+	const char* user = NULL;
+	if (!sender_is_greeter(sender_uid)) {
+		BPrivate::KMessage reply(B_NOT_ALLOWED);
+		kmsg.SendReply(&reply);
+		return;
+	}
+	if (kmsg.FindString("user", &user) != B_OK || user == NULL) {
+		BPrivate::KMessage reply(B_BAD_VALUE);
+		kmsg.SendReply(&reply);
+		return;
+	}
+
+	sSessionLock.Lock();
+	int slot = -1;
+	for (int i = 0; i < JANUS_MAX_SESSIONS; i++) {
+		if (sSessions[i].used && !sSessions[i].removing
+				&& !sSessions[i].greeter && sSessions[i].pid > 0
+				&& strcmp(sSessions[i].user, user) == 0)
+			slot = i;
+	}
+	sSessionLock.Unlock();
+
+	if (slot < 0) {
+		BPrivate::KMessage reply(B_NAME_NOT_FOUND);
+		kmsg.SendReply(&reply);
+		return;
+	}
+
+	// The session's own lock screen takes over on arrival.
+	status_t status = lock_session_slot(slot, false);
+	BPrivate::KMessage reply(status);
+	kmsg.SendReply(&reply);
+	if (status == B_OK)
+		spawn_session_op(SessionOp::kSwitch, slot, false);
+}
+
+
+static void
+handle_switch_user(BPrivate::KMessage& kmsg, uid_t sender_uid,
+	pid_t sender_team)
+{
+	sSessionLock.Lock();
+	int slot = session_for_sender(sender_uid, sender_team);
+	uid_t sessionUid = slot >= 0 ? sSessions[slot].uid : (uid_t)-1;
+	bool greeter = slot >= 0 ? sSessions[slot].greeter : true;
+	sSessionLock.Unlock();
+
+	bool allowed = sender_uid == 0 || sender_uid == sessionUid;
+	if (slot < 0 || !allowed || greeter || sessionUid == (uid_t)-1) {
+		fprintf(stderr, "janus: B_JANUS_SWITCH_USER rejected from uid=%u\n",
+			(unsigned)sender_uid);
+		BPrivate::KMessage reply(B_NOT_ALLOWED);
+		kmsg.SendReply(&reply);
+		return;
+	}
+
+	status_t status = lock_session_slot(slot, false);
+	if (status != B_OK) {
+		BPrivate::KMessage reply(status);
+		kmsg.SendReply(&reply);
+		return;
+	}
+
+	sSessionLock.Lock();
+	int greeterSlot = greeter_session();
+	sSessionLock.Unlock();
+
+	if (greeterSlot >= 0)
+		spawn_session_op(SessionOp::kSwitch, greeterSlot, false);
+	else {
+		int fresh = reserve_session("vos_login", true);
+		if (fresh < 0) {
+			BPrivate::KMessage reply(B_BUSY);
+			kmsg.SendReply(&reply);
+			return;
+		}
+		spawn_session_op(SessionOp::kAdd, fresh, true);
+	}
+
+	BPrivate::KMessage reply(B_OK);
+	kmsg.SendReply(&reply);
 }
 
 
@@ -2117,6 +2244,16 @@ launch_daemon_thread(void* /*data*/)
 			} else if (kmsg.What() == BPrivate::B_JANUS_LOCK_SESSION) {
 				if (!sShuttingDown)
 					handle_lock_session(kmsg, mi.sender, mi.sender_team);
+			} else if (kmsg.What() == BPrivate::B_JANUS_LIST_SESSIONS) {
+				if (!sShuttingDown)
+					handle_list_sessions(kmsg, mi.sender);
+			} else if (kmsg.What()
+					== BPrivate::B_JANUS_SWITCH_TO_SESSION) {
+				if (!sShuttingDown)
+					handle_switch_to_session(kmsg, mi.sender);
+			} else if (kmsg.What() == BPrivate::B_JANUS_SWITCH_USER) {
+				if (!sShuttingDown)
+					handle_switch_user(kmsg, mi.sender, mi.sender_team);
 			} else if (kmsg.What() == BPrivate::B_JANUS_UNLOCK_AUTH) {
 				if (!sShuttingDown)
 					handle_unlock_auth(kmsg, mi.sender, mi.sender_team);

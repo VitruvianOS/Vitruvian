@@ -138,6 +138,16 @@ BMidiSynthFile::Position(int32) const
 
 
 int32
+BMidiSynthFile::Seek()
+{
+	if (fStore == NULL)
+		return -1;
+
+	return (int32)fStore->CurrentEvent();
+}
+
+
+int32
 BMidiSynthFile::Seek(int32 msecs)
 {
 	if (fStore == NULL)

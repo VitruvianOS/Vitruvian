@@ -863,6 +863,10 @@ wait_for_remote_thread(thread_id id, status_t* returnCode)
 	if (pfd < 0)
 		return B_BAD_THREAD_ID;
 
+	// Waiting on a load_image() child that was never resumed resumes it.
+	nexus_io(BKernelPrivate::Team::GetNexusDescriptor(), NEXUS_THREAD_RESUME,
+		(void*)(intptr_t)id);
+
 	struct pollfd p = { .fd = pfd, .events = POLLIN };
 	int pollfd;
 	do {

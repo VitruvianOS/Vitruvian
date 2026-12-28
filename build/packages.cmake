@@ -358,6 +358,15 @@ set(CPACK_DEBIAN_NETPLUS-EXTENSIONS_DESCRIPTION
 # BUILDTOOLS_MODE pass. Unlike the /bin copies they run without nexus, so
 # packages build in a plain chroot.
 set(CPACK_DEBIAN_BUILDTOOLS_PACKAGE_NAME "vos-buildtools")
+# The tools are built for the machine running the build, not for the
+# target: label the package with that architecture.
+if(CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64)$")
+	set(CPACK_DEBIAN_BUILDTOOLS_PACKAGE_ARCHITECTURE "arm64")
+elseif(CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
+	set(CPACK_DEBIAN_BUILDTOOLS_PACKAGE_ARCHITECTURE "amd64")
+elseif(CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "^riscv64$")
+	set(CPACK_DEBIAN_BUILDTOOLS_PACKAGE_ARCHITECTURE "riscv64")
+endif()
 set(CPACK_DEBIAN_BUILDTOOLS_PACKAGE_DEPENDS "libc6, libstdc++6")
 set(CPACK_DEBIAN_BUILDTOOLS_DESCRIPTION
 	"V\\\\OS build tools that run without nexus: rc, xres, resattr, linkcatkeys")

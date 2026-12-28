@@ -220,11 +220,17 @@ GlobalFontManager::MessageReceived(BMessage* message)
 							if (fromDirectory != NULL) {
 								// find style in source and move it to the target
 								FontStyle* style;
+								bool moved = false;
 								while ((style = fromDirectory->FindStyle(node)) != NULL) {
 									fromDirectory->styles.RemoveItem(style, false);
 									directory->styles.AddItem(style);
 									style->UpdatePath(directory->directory);
+									moved = true;
 								}
+								// not loadable under its old name (a file
+								// written and renamed into place)
+								if (!moved)
+									_AddFont(*directory, entry);
 								FTRACE(("font moved"));
 							} else {
 								FTRACE(("font added: %s\n", name));

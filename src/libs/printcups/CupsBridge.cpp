@@ -455,17 +455,42 @@ CupsBridge::ListQueues(printcups_queue_info* queues, int maxQueues)
 	int count = cupsGetDests(&dests);
 	if (count < 0) {
 		_SetError(cupsLastErrorString());
-		return B_ERROR;
+		count = 0;
 	}
 
+	// The virtual preview queue always comes last.
 	int written = 0;
-	for (int i = 0; i < count && written < maxQueues; i++) {
+	for (int i = 0; i < count && written < maxQueues - 1; i++) {
 		_FillFromDest(&dests[i], &queues[written]);
 		written++;
 	}
+	if (count > 0)
+		cupsFreeDests(count, dests);
 
-	cupsFreeDests(count, dests);
-	return written;
+	_FillPreview(&queues[written]);
+	if (written == 0)
+		queues[written].is_default = true;
+	return written + 1;
+}
+
+
+void
+CupsBridge::_FillPreview(printcups_queue_info* info)
+{
+	memset(info, 0, sizeof(*info));
+	strlcpy(info->name, PRINTCUPS_PREVIEW_QUEUE, sizeof(info->name));
+	strlcpy(info->uri, "preview:", sizeof(info->uri));
+	strlcpy(info->make_model, "Print preview", sizeof(info->make_model));
+	info->accepting = true;
+	info->is_color = true;
+	info->state = 3;
+	info->xres = 300;
+	info->yres = 300;
+	strlcpy(info->media, "iso_a4_210x297mm", sizeof(info->media));
+	MediaToHaikuName(info->media, info->media_name, sizeof(info->media_name));
+	MediaGeometry(info->media, &info->paper_width, &info->paper_height,
+		&info->margin_left, &info->margin_right, &info->margin_top,
+		&info->margin_bottom);
 }
 
 
@@ -474,6 +499,11 @@ CupsBridge::QueueInfo(const char* name, printcups_queue_info* info)
 {
 	if (name == NULL || info == NULL)
 		return B_BAD_VALUE;
+
+	if (strcmp(name, PRINTCUPS_PREVIEW_QUEUE) == 0) {
+		_FillPreview(info);
+		return B_OK;
+	}
 
 	// cupsGetDest() only searches an array the caller already holds.
 	cups_dest_t* dest = NULL;
@@ -507,8 +537,10 @@ CupsBridge::DefaultQueue(char* name, size_t size)
 
 	cups_dest_t* dests = NULL;
 	int count = cupsGetDests(&dests);
-	if (count <= 0)
-		return B_ERROR;
+	if (count <= 0) {
+		strlcpy(name, PRINTCUPS_PREVIEW_QUEUE, size);
+		return B_OK;
+	}
 
 	// cupsGetDests() marks the default the way lpstat does: the user's own
 	// default (~/.cups/lpoptions, CUPS_PRINTER, LPDEST, PRINTER) first, then

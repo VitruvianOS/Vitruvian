@@ -450,7 +450,13 @@ JobSetupWindow::JobSetupWindow(BMessage* settings, bool* canceled,
 		const char* current = (printer != NULL && printer[0] != '\0')
 			? printer : defaultName;
 
+		bool noPreview = false;
+		if (settings != NULL)
+			settings->FindBool(PRINTCUPS_FIELD_NO_PREVIEW, &noPreview);
 		for (int i = 0; i < count; i++) {
+			if (noPreview
+				&& strcmp(queues[i].name, PRINTCUPS_PREVIEW_QUEUE) == 0)
+				continue;
 			BMessage* itemMessage = new BMessage(kMsgJobSetupPrinter);
 			itemMessage->AddBool("pdf",
 				strncasecmp(queues[i].uri, "cups-pdf:", 9) == 0);

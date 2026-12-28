@@ -12,6 +12,15 @@
 class BMessage;
 
 
+// Virtual queue: a job sent to it is shown by PrintPreview.
+#define PRINTCUPS_PREVIEW_QUEUE "Preview"
+
+#define PRINTCUPS_PREVIEW_SIGNATURE "application/x-vnd.vos-PrintPreview"
+
+// BMessage bool: leave the preview queue out of the job setup printer menu.
+#define PRINTCUPS_FIELD_NO_PREVIEW "printcups:no_preview"
+
+
 struct printcups_queue_info {
 	char	name[256];
 	char	uri[512];

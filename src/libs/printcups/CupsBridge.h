@@ -56,6 +56,7 @@ public:
 		const char*			LastError() const { return fLastError; }
 
 private:
+		void				_FillPreview(printcups_queue_info* info);
 		void				_FillFromDest(const void* dest,
 								printcups_queue_info* info);
 		void				_SetError(const char* text);

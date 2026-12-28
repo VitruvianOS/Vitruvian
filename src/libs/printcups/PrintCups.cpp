@@ -22,7 +22,12 @@
 #include <OS.h>
 #include <Picture.h>
 #include <Point.h>
+#include <Directory.h>
+#include <Entry.h>
+#include <FindDirectory.h>
+#include <Path.h>
 #include <PrintJob.h>
+#include <Roster.h>
 #include <Rect.h>
 #include <String.h>
 #include <Window.h>
@@ -397,6 +402,59 @@ SaveRenderedPdf(const char* source, const char* dest)
 }
 
 
+// Copies the spool into the user's cache and has PrintPreview open it.
+static status_t
+ShowInPreview(const char* spoolPath)
+{
+	BPath dir;
+	status_t status = find_directory(B_USER_CACHE_DIRECTORY, &dir, true);
+	if (status != B_OK)
+		return status;
+	dir.Append("print_preview");
+	status = create_directory(dir.Path(), 0700);
+	if (status != B_OK)
+		return status;
+
+	BString name;
+	name << system_time() << "_" << getpid() << ".spool";
+	BPath dest(dir.Path(), name.String());
+	if (dest.InitCheck() != B_OK)
+		return B_ERROR;
+
+	BFile in(spoolPath, B_READ_ONLY);
+	BFile out(dest.Path(), B_WRITE_ONLY | B_CREATE_FILE | B_FAIL_IF_EXISTS);
+	if (in.InitCheck() != B_OK || out.InitCheck() != B_OK)
+		return B_ERROR;
+
+	char buffer[65536];
+	ssize_t got;
+	while ((got = in.Read(buffer, sizeof(buffer))) > 0) {
+		if (out.Write(buffer, got) != got) {
+			unlink(dest.Path());
+			return B_ERROR;
+		}
+	}
+	if (got < 0) {
+		unlink(dest.Path());
+		return B_ERROR;
+	}
+	out.Unset();
+
+	entry_ref ref;
+	status = get_ref_for_path(dest.Path(), &ref);
+	if (status == B_OK) {
+		BMessage refs(B_REFS_RECEIVED);
+		refs.AddRef("refs", &ref);
+		status = be_roster->Launch(PRINTCUPS_PREVIEW_SIGNATURE, &refs);
+		if (status == B_ALREADY_RUNNING)
+			status = B_OK;
+	}
+	if (status != B_OK)
+		unlink(dest.Path());
+	return status;
+}
+
+
 status_t
 printcups_submit_spool(const char* spoolPath, BMessage* settings,
 	const char* jobName, int32* jobId)
@@ -414,6 +472,8 @@ printcups_submit_spool(const char* spoolPath, BMessage* settings,
 		strlcpy(printer, name, sizeof(printer));
 	else
 		printer[0] = '\0';
+	if (strcmp(printer, PRINTCUPS_PREVIEW_QUEUE) == 0)
+		return ShowInPreview(spoolPath);
 	if (printer[0] == '\0') {
 		if (bridge.DefaultQueue(printer, sizeof(printer)) != B_OK
 			|| printer[0] == '\0')

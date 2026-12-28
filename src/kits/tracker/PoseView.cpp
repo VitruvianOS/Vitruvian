@@ -6244,6 +6244,9 @@ BPoseView::EntryMoved(const BMessage* message)
 				PRINT(("converting model %s from a zombie\n", zombie->Name()));
 				zombie->UpdateEntryRef(&dirNode, name);
 				pose = ConvertZombieToPose(zombie, index);
+			} else if (dirNode.node() == thisDirNode.node()) {
+				// created and renamed before the create was handled
+				pose = EntryCreated(&dirNode, &itemNode, name);
 			} else
 				return false;
 		}

@@ -3,6 +3,7 @@
  * Distributed under the terms of the MIT License.
  */
 
+#include <errno.h>
 #include <fcntl.h>
 #include <pwd.h>
 #include <signal.h>
@@ -18,6 +19,7 @@
 #include <time.h>
 
 #include <new>
+#include <poll.h>
 #include <unistd.h>
 
 #include <systemd/sd-bus.h>
@@ -122,6 +124,8 @@ private:
 			void	_Send(bool ok);
 			void	_UpdateDetails();
 			void	_Attempt();
+			void	_StartSession();
+			void	_EndSession();
 			void	_SetBusy(bool busy);
 
 			BMessenger		fAgent;
@@ -141,6 +145,9 @@ private:
 			BButton*		fLogin;
 			bool			fSent;
 			bool			fBusy;
+			bool			fStatusShown;
+			int				fSessionFd;
+			int32			fSession;
 };
 
 
@@ -268,7 +275,10 @@ AuthDialog::AuthDialog(const AuthRequest& req, BMessenger reply,
 	fStatus(NULL),
 	fLogin(NULL),
 	fSent(false),
-	fBusy(false)
+	fBusy(false),
+	fStatusShown(false),
+	fSessionFd(-1),
+	fSession(0)
 {
 	rgb_color textColor = ui_color(B_PANEL_TEXT_COLOR);
 
@@ -372,6 +382,7 @@ AuthDialog::AuthDialog(const AuthRequest& req, BMessenger reply,
 	_UpdateDetails();
 	fPassword->MakeFocus(true);
 	CenterOnScreen();
+	_StartSession();
 }
 
 
@@ -413,23 +424,69 @@ AuthDialog::_SetBusy(bool busy)
 }
 
 
+// The helper is started as soon as the dialog opens so PAM modules that
+// need no password (fingerprint, security key) can run; the password is
+// handed over on the session socket when the user presses Authenticate.
+void
+AuthDialog::_StartSession()
+{
+	_EndSession();
+
+	int fds[2];
+	if (socketpair(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0, fds) != 0)
+		return;
+
+	fSession++;
+	fSessionFd = fds[0];
+
+	BMessage attempt(kMsgAttempt);
+	attempt.AddString("user", fCurrentUser.String());
+	attempt.AddString("cookie", fCookie.String());
+	attempt.AddMessenger("dialog", BMessenger(this));
+	attempt.AddInt32("session", fSession);
+	attempt.AddInt32("fd", fds[1]);
+	if (fAgent.SendMessage(&attempt) != B_OK) {
+		close(fds[1]);
+		_EndSession();
+	}
+}
+
+
+void
+AuthDialog::_EndSession()
+{
+	if (fSessionFd >= 0) {
+		close(fSessionFd);
+		fSessionFd = -1;
+	}
+}
+
+
 void
 AuthDialog::_Attempt()
 {
 	if (fBusy || fSent)
 		return;
 
-	if (fStatus != NULL) {
-		fStatus->SetText("");
+	if (fStatus != NULL && fStatusShown) {
 		fStatus->Hide();
+		fStatusShown = false;
 	}
 
-	BMessage attempt(kMsgAttempt);
-	attempt.AddString("password", fPassword != NULL ? fPassword->Text() : "");
-	attempt.AddString("user", fCurrentUser.String());
-	attempt.AddString("cookie", fCookie.String());
-	attempt.AddMessenger("dialog", BMessenger(this));
-	fAgent.SendMessage(&attempt);
+	if (fSessionFd < 0)
+		_StartSession();
+	if (fSessionFd < 0)
+		return;
+
+	BString line(fPassword != NULL ? fPassword->Text() : "");
+	line << "\n";
+	ssize_t written = send(fSessionFd, line.String(), line.Length(),
+		MSG_NOSIGNAL);
+	explicit_bzero(const_cast<char*>(line.String()), line.Length());
+	if (written < 0) {
+		_StartSession();
+		return;
+	}
 	_SetBusy(true);
 }
 
@@ -449,6 +506,7 @@ AuthDialog::MessageReceived(BMessage* msg)
 				&& item != NULL) {
 				fCurrentUser = item->Label();
 				_UpdateDetails();
+				_StartSession();
 			}
 			break;
 		}
@@ -470,6 +528,11 @@ AuthDialog::MessageReceived(BMessage* msg)
 		}
 
 		case kMsgAuthResult:
+		{
+			if (msg->GetInt32("session", 0) != fSession)
+				break;
+			bool attempted = fBusy;
+			_EndSession();
 			_SetBusy(false);
 			if (msg->GetBool("ok", false)) {
 				if (fRemember != NULL
@@ -487,15 +550,19 @@ AuthDialog::MessageReceived(BMessage* msg)
 				PostMessage(B_QUIT_REQUESTED);
 				break;
 			}
-			if (fStatus != NULL) {
-				fStatus->SetText(B_TRANSLATE("Wrong password, try again"));
+			if (!attempted)
+				break;
+			if (fStatus != NULL && !fStatusShown) {
 				fStatus->Show();
+				fStatusShown = true;
 			}
 			if (fPassword != NULL) {
 				fPassword->SetText("");
 				fPassword->MakeFocus(true);
 			}
+			_StartSession();
 			break;
+		}
 
 		case kMsgCancel:
 			_Send(false);
@@ -523,6 +590,7 @@ AuthDialog::_Send(bool ok)
 	if (fSent)
 		return;
 	fSent = true;
+	_EndSession();
 	BMessage reply(kMsgClosed);
 	reply.AddBool("ok", ok);
 	fReply.SendMessage(&reply);
@@ -561,7 +629,7 @@ connect_helper_socket(const char* user, const char* cookie)
 
 
 static bool
-run_helper(const char* user, const char* cookie, const char* password)
+run_helper(const char* user, const char* cookie, int ctl)
 {
 	pid_t pid = -1;
 	FILE* rd;
@@ -606,8 +674,52 @@ run_helper(const char* user, const char* cookie, const char* password)
 
 	bool success = false;
 	bool sentPassword = false;
+	bool waiting = false;
+	bool havePassword = false;
+	char password[512];
+	size_t passwordLen = 0;
 	char line[512];
-	while (fgets(line, sizeof(line), rd) != NULL) {
+	// Unbuffered so poll() never misses a line stdio already read ahead.
+	setvbuf(rd, NULL, _IONBF, 0);
+	int rdFd = fileno(rd);
+
+	for (;;) {
+		struct pollfd pfd[2];
+		pfd[0].fd = rdFd;
+		pfd[0].events = POLLIN;
+		pfd[1].fd = ctl;
+		pfd[1].events = POLLIN;
+		if (poll(pfd, 2, -1) < 0) {
+			if (errno == EINTR)
+				continue;
+			break;
+		}
+
+		if (pfd[1].revents & (POLLIN | POLLHUP | POLLERR)) {
+			char c;
+			ssize_t n = read(ctl, &c, 1);
+			if (n <= 0)
+				break;	// dialog closed: abandon the attempt
+			if (c == '\n')
+				havePassword = true;
+			else if (passwordLen < sizeof(password) - 1)
+				password[passwordLen++] = c;
+		}
+
+		if (waiting && havePassword) {
+			password[passwordLen] = '\0';
+			fprintf(wr, "%s\n", password);
+			fflush(wr);
+			sentPassword = true;
+			waiting = false;
+			havePassword = false;
+			passwordLen = 0;
+		}
+
+		if (!(pfd[0].revents & (POLLIN | POLLHUP | POLLERR)))
+			continue;
+		if (fgets(line, sizeof(line), rd) == NULL)
+			break;
 		size_t len = strlen(line);
 		if (len > 0 && line[len - 1] == '\n')
 			line[--len] = '\0';
@@ -618,9 +730,7 @@ run_helper(const char* user, const char* cookie, const char* password)
 					"PAM stack (prompt: %s)\n", line + 20);
 				break;
 			}
-			fprintf(wr, "%s\n", password);
-			fflush(wr);
-			sentPassword = true;
+			waiting = true;
 		} else if (strncmp(line, "PAM_PROMPT_ECHO_ON ", 19) == 0) {
 			// Visible-echo field (username/OTP, not a password); there
 			// is nothing correct to send here.
@@ -638,6 +748,7 @@ run_helper(const char* user, const char* cookie, const char* password)
 			break;
 		}
 	}
+	explicit_bzero(password, sizeof(password));
 	fclose(rd);
 	fclose(wr);
 
@@ -720,7 +831,8 @@ run_forget_helper(const char* session)
 struct HelperJob {
 	BString		user;
 	BString		cookie;
-	BString		password;
+	int			ctl;
+	int32		session;
 	BMessenger	dialog;
 };
 
@@ -729,10 +841,11 @@ static int32
 helper_thread(void* data)
 {
 	HelperJob* job = (HelperJob*)data;
-	bool ok = run_helper(job->user.String(), job->cookie.String(),
-		job->password.String());
+	bool ok = run_helper(job->user.String(), job->cookie.String(), job->ctl);
+	close(job->ctl);
 	BMessage result(kMsgAuthResult);
 	result.AddBool("ok", ok);
+	result.AddInt32("session", job->session);
 	job->dialog.SendMessage(&result);
 	delete job;
 	return 0;
@@ -987,9 +1100,12 @@ AgentApp::MessageReceived(BMessage* msg)
 			return;
 		job->user = msg->GetString("user", "");
 		job->cookie = msg->GetString("cookie", "");
-		job->password = msg->GetString("password", "");
+		job->ctl = msg->GetInt32("fd", -1);
+		job->session = msg->GetInt32("session", 0);
 		if (msg->FindMessenger("dialog", &job->dialog) != B_OK
-			|| !job->dialog.IsValid()) {
+			|| !job->dialog.IsValid() || job->ctl < 0) {
+			if (job->ctl >= 0)
+				close(job->ctl);
 			delete job;
 			return;
 		}
@@ -998,6 +1114,7 @@ AgentApp::MessageReceived(BMessage* msg)
 		if (worker < 0 || resume_thread(worker) != B_OK) {
 			if (worker >= 0)
 				kill_thread(worker);
+			close(job->ctl);
 			delete job;
 		}
 		return;

@@ -36,12 +36,15 @@ All rights reserved.
 #include "GeneralInfoView.h"
 
 #include <algorithm>
+#include <sys/statvfs.h>
 
 #include <Application.h>
 #include <Catalog.h>
 #include <ControlLook.h>
+#include <Directory.h>
 #include <Locale.h>
 #include <NodeMonitor.h>
+#include <Path.h>
 #include <PopUpMenu.h>
 #include <Region.h>
 #include <Roster.h>
@@ -704,6 +707,7 @@ GeneralInfoView::CheckAndSetSize()
 	if (fModel->IsVolume() || fModel->IsRoot()) {
 		off_t freeBytes = 0;
 		off_t capacity = 0;
+		off_t usedBytes = 0;
 		bool volumeHasNoCapacity = false;
 
 		if (fModel->IsVolume()) {
@@ -711,6 +715,17 @@ GeneralInfoView::CheckAndSetSize()
 			freeBytes = volume.FreeBytes();
 			capacity = volume.Capacity();
 			volumeHasNoCapacity = capacity == 0;
+			usedBytes = capacity - freeBytes;
+			// Blocks reserved for root are neither used nor writable.
+			BDirectory root;
+			BPath path;
+			struct statvfs vfs;
+			if (volume.GetRootDirectory(&root) == B_OK
+				&& path.SetTo(&root, ".") == B_OK
+				&& statvfs(path.Path(), &vfs) == 0) {
+				usedBytes = (off_t)(vfs.f_blocks - vfs.f_bfree)
+					* vfs.f_frsize;
+			}
 		} else {
 			// iterate over all volumes
 			BVolumeRoster volumeRoster;
@@ -721,6 +736,7 @@ GeneralInfoView::CheckAndSetSize()
 				if (volume.Capacity() > 0)
 					capacity += volume.Capacity();
 			}
+			usedBytes = capacity - freeBytes;
 		}
 
 		if (fFreeBytes == freeBytes)
@@ -740,7 +756,7 @@ GeneralInfoView::CheckAndSetSize()
 		char sizeStr[128];
 		string_for_size(capacity, sizeStr, sizeof(sizeStr));
 		fSizeString.ReplaceFirst("%capacity", sizeStr);
-		string_for_size(capacity - fFreeBytes, sizeStr, sizeof(sizeStr));
+		string_for_size(usedBytes, sizeStr, sizeof(sizeStr));
 		fSizeString.ReplaceFirst("%used", sizeStr);
 		string_for_size(fFreeBytes, sizeStr, sizeof(sizeStr));
 		fSizeString.ReplaceFirst("%free", sizeStr);

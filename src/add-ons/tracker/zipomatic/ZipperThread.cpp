@@ -20,6 +20,7 @@
 #include <Locale.h>
 #include <Locker.h>
 #include <Message.h>
+#include <Mime.h>
 #include <Path.h>
 #include <Volume.h>
 
@@ -219,6 +220,10 @@ ZipperThread::ThreadShutdown()
 	close(fStdIn);
 	close(fStdOut);
 	close(fStdErr);
+
+	BPath archive(&fOutputEntryRef);
+	if (archive.InitCheck() == B_OK)
+		update_mime_info(archive.Path(), false, true, false);
 
 	_SelectInTracker();
 

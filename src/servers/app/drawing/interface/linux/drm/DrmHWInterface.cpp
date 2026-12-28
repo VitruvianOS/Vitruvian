@@ -5624,6 +5624,21 @@ _drm_edid_identity(const uint8_t* raw, size_t length, monitor_info& info)
 		break;
 	}
 
+	// Physical size: preferred timing's image size in mm, else the coarse
+	// centimetre fields.
+	if (raw[54] != 0 || raw[55] != 0) {
+		int w = raw[66] | ((raw[68] & 0xf0) << 4);
+		int h = raw[67] | ((raw[68] & 0x0f) << 8);
+		if (w > 0 && h > 0) {
+			info.width = (float)w;
+			info.height = (float)h;
+		}
+	}
+	if (info.width == 0 && raw[21] != 0 && raw[22] != 0) {
+		info.width = raw[21] * 10.0f;
+		info.height = raw[22] * 10.0f;
+	}
+
 	return info.vendor[0] != '\0' || info.name[0] != '\0';
 }
 
@@ -5742,6 +5757,11 @@ DrmHWInterface::_EdidInfoFor(uint32 connector, monitor_info* info)
 		info->width = (float)conn->mmWidth;
 		info->height = (float)conn->mmHeight;
 	}
+
+	// A panel with a usable size still serves callers that only want the
+	// density, even when its EDID carries no readable identity.
+	if (status != B_OK && info->width > 0 && info->height > 0)
+		status = B_OK;
 
 	return status;
 }

@@ -19,4 +19,5 @@ Server(
 )
 
 UsePrivateHeaders(mount_server app mount shared storage system)
+UsePrivateHeaders(janus_mount app mount shared storage system)
 DoCatalogs("x-vnd.vos-mount_server" servers/mount)

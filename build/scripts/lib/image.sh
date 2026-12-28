@@ -17,6 +17,16 @@ dkms status | grep -i nvidia || exit 1
 EOF
 }
 
+# Copy the .debs in $1 into $2, leaving out the build-only vos-buildtools and dh-vos.
+image_copy_localdebs() {
+    for _deb in "$1"/*.deb; do
+        case "$(dpkg-deb -f "$_deb" Package)" in
+            vos-buildtools|dh-vos) continue ;;
+        esac
+        sudo cp "$_deb" "$2"
+    done
+}
+
 # Cleanup for the loop-device image builders. Reads _mnt, _loop, _raw; idempotent (success path + trap).
 _loop_image_cleanup() {
     # Deepest first, so lazy umounts on parents aren't blocked by children.
@@ -194,7 +204,7 @@ create_raw() {
     chroot_mount_deb_cache "$_root_dir" "$(chroot_cache_dir "$_basedir")"
 
     sudo mkdir -p "$_root_dir/localdeb"
-    sudo cp "$_basedir"/*.deb "$_root_dir/localdeb/"
+    image_copy_localdebs "$_basedir" "$_root_dir/localdeb/"
     vos_localdeb_source "$_root_dir" /localdeb
 
     log_step "Configuring system, installing Vitruvian, and setting up bootloader..."
@@ -1078,7 +1088,7 @@ create_raspberry() {
 
     if ls "$_basedir"/*.deb >/dev/null 2>&1; then
         sudo mkdir -p "$_mnt/localdeb"
-        sudo cp "$_basedir"/*.deb "$_mnt/localdeb/"
+        image_copy_localdebs "$_basedir" "$_mnt/localdeb/"
     fi
 
     # debootstrap writes a main-only sources.list, but raspi-firmware and
@@ -1567,7 +1577,7 @@ create_uboot_board() {
 
     if ls "$_basedir"/*.deb >/dev/null 2>&1; then
         sudo mkdir -p "$_mnt/localdeb"
-        sudo cp "$_basedir"/*.deb "$_mnt/localdeb/"
+        image_copy_localdebs "$_basedir" "$_mnt/localdeb/"
     fi
 
     # Same sources.list fix as create_raspberry.

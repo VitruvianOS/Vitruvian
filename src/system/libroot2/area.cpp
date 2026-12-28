@@ -183,6 +183,9 @@ create_area(const char* name, void** startAddr, uint32 addrSpec,
 {
 	if (name == NULL || name[0] == '\0' || size == 0)
 		return B_BAD_VALUE;
+	if (addrSpec == B_EXACT_ADDRESS
+			&& (startAddr == NULL || *startAddr == NULL))
+		return B_BAD_VALUE;
 
 	int nexus = BKernelPrivate::Team::GetAreaDescriptor();
 	if (unlikely(nexus < 0))
@@ -537,6 +540,9 @@ _get_area_info(area_id id, area_info* info, size_t size)
 	info->protection = gi.protection;
 	info->team = gi.team;
 	info->ram_size = gi.size;
+	info->copy_count = 0;
+	info->in_count = 0;
+	info->out_count = 0;
 
 	BKernelPrivate::LocalArea local;
 	if (BKernelPrivate::AreaPool::Get().Get(id, local))

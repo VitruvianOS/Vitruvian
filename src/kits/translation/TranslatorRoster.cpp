@@ -532,10 +532,6 @@ BTranslatorRoster::Private::GetTranslatorData(image_id image,
 			(void**)&data.info) < B_OK
 		|| get_image_symbol(image, "translatorVersion", B_SYMBOL_TYPE_DATA,
 			(void**)&version) < B_OK || version == NULL
-		|| get_image_symbol(image, "inputFormats", B_SYMBOL_TYPE_DATA,
-			(void**)&data.input_formats) < B_OK
-		|| get_image_symbol(image, "outputFormats", B_SYMBOL_TYPE_DATA,
-			(void**)&data.output_formats) < B_OK
 		|| get_image_symbol(image, "Identify", B_SYMBOL_TYPE_TEXT,
 			(void**)&data.identify_hook) < B_OK
 		|| get_image_symbol(image, "Translate", B_SYMBOL_TYPE_TEXT,
@@ -546,6 +542,10 @@ BTranslatorRoster::Private::GetTranslatorData(image_id image,
 	data.version = *version;
 
 	// those calls are optional
+	get_image_symbol(image, "inputFormats", B_SYMBOL_TYPE_DATA,
+		(void**)&data.input_formats);
+	get_image_symbol(image, "outputFormats", B_SYMBOL_TYPE_DATA,
+		(void**)&data.output_formats);
 	get_image_symbol(image, "MakeConfig", B_SYMBOL_TYPE_TEXT,
 		(void**)&data.make_config_hook);
 	get_image_symbol(image, "GetConfigMessage", B_SYMBOL_TYPE_TEXT,

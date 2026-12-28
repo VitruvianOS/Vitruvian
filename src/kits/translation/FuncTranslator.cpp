@@ -61,8 +61,12 @@ BFuncTranslator::TranslatorVersion() const
 const translation_format *
 BFuncTranslator::InputFormats(int32* _count) const
 {
-	if (_count == NULL || fData.input_formats == NULL)
+	if (_count == NULL)
 		return NULL;
+	if (fData.input_formats == NULL) {
+		*_count = 0;
+		return NULL;
+	}
 
 	int32 count = 0;
 	while (fData.input_formats[count].type) {
@@ -77,8 +81,12 @@ BFuncTranslator::InputFormats(int32* _count) const
 const translation_format *
 BFuncTranslator::OutputFormats(int32* _count) const
 {
-	if (_count == NULL || fData.output_formats == NULL)
+	if (_count == NULL)
 		return NULL;
+	if (fData.output_formats == NULL) {
+		*_count = 0;
+		return NULL;
+	}
 
 	int32 count = 0;
 	while (fData.output_formats[count].type) {

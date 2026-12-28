@@ -264,6 +264,7 @@ BFileGameSound::Init(BDataIO* data)
 
 BFileGameSound::~BFileGameSound()
 {
+	BGameSound::StopPlaying();
 	DetachState(this);
 }
 
@@ -278,6 +279,9 @@ BFileGameSound::Clone() const
 status_t
 BFileGameSound::StartPlaying()
 {
+	if (IsPlaying())
+		StopPlaying();
+
 	FileGameSoundState* s = GetState(this);
 	if (s != NULL)
 		s->eos = false;

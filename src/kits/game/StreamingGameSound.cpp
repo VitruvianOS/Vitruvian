@@ -52,6 +52,7 @@ BStreamingGameSound::BStreamingGameSound(BGameSoundDevice* device)
 
 BStreamingGameSound::~BStreamingGameSound()
 {
+	BGameSound::StopPlaying();
 }
 
 

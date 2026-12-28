@@ -463,7 +463,7 @@ set(_vos_dev_pcdir "lib/${VITRUVIAN_MULTIARCH_TRIPLE}/pkgconfig")
 
 # Compute VOS_CFLAGS from PUBLIC_HEADERS in build/headers.cmake.
 set(_vos_cflags "")
-foreach(_hdir IN LISTS PUBLIC_HEADERS)
+foreach(_hdir IN LISTS PUBLIC_HEADERS EXPORTED_EXTRA_HEADERS)
 	string(REGEX REPLACE "/$" "" _hdir_clean "${_hdir}")
 	if(_hdir_clean STREQUAL "headers")
 		list(APPEND _vos_cflags "-I/usr/${_vos_dev_includedir}")

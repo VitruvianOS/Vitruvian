@@ -15,6 +15,7 @@ set(
 	"headers/os/add-ons/file_system"
 	"headers/os/add-ons/graphics"
 	"headers/os/add-ons/registrar"
+	"headers/os/add-ons/screen_saver"
 	"headers/os/add-ons/network_settings"
 	"headers/os/app"
 	"headers/os/device"
@@ -110,3 +111,9 @@ include_directories(
 	${BUILDTOOLS_MODE_HEADERS}
 )
 endif()
+
+# Header dirs exported to external builds only (not in-tree include paths:
+# be_apps/Tracker/RecentItems.h differs from src/kits/tracker/RecentItems.h).
+set(EXPORTED_EXTRA_HEADERS
+	"headers/os/be_apps/Tracker"
+)

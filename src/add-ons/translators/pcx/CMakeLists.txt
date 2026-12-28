@@ -6,6 +6,7 @@ TranslatorAddOn(
 	ConfigView.cpp
 	PCX.cpp
 	PCXTranslator.cpp
+	main.cpp
 
 	LIBS be translation translatorutils localestub
 

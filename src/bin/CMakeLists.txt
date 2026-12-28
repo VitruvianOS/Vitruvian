@@ -87,7 +87,7 @@ Application(sysinfo        SOURCES sysinfo.cpp)
 Application(xres           SOURCES xres.cpp)
 
 # be + translation
-Application(notify         SOURCES notify.cpp           LIBS translation icon ${PNG_LIBRARIES} RDEF notify.rdef)
+Application(notify         SOURCES notify.cpp           LIBS translation icon agg ${PNG_LIBRARIES} RDEF notify.rdef)
 Application(translate      SOURCES translate.cpp        LIBS translation)
 
 # be + tracker + localestub

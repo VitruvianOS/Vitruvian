@@ -1,0 +1,14 @@
+/*
+ * Copyright 2026, Dario Casalinuovo. All rights reserved.
+ * Distributed under the terms of the MIT License.
+ */
+{
+	global:
+		*;
+	local:
+		_ZN3agg*;
+		_ZNK3agg*;
+		_ZTIN3agg*;
+		_ZTSN3agg*;
+		_ZTVN3agg*;
+};

@@ -15,6 +15,12 @@ AddOn(
 UsePrivateHeaders(be app interface kernel print shared locale libroot shared system)
 
 target_compile_options(be PRIVATE -std=c++17)
+# agg is linked in statically; keep it out of the exports so apps that
+# bundle their own agg do not bind to ours.
+target_link_options(be PRIVATE
+	-Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/libbe.map)
+set_property(TARGET be APPEND PROPERTY LINK_DEPENDS
+	${CMAKE_CURRENT_SOURCE_DIR}/libbe.map)
 # Debug-only vref tracing, off by default: set VREF_TRACE=/dir and re-add this.
 # target_compile_definitions(be PRIVATE ENABLE_VREF_TRACKING)
 

@@ -263,6 +263,8 @@ macro( Server name )
 	foreach( RDEF_FILE ${_SERVER_RDEF} )
 		CompileRdef(${name} ${RDEF_FILE} STAGING)
 	endforeach()
+	# Every server stages an attrs placeholder, like Application.
+	set_property(TARGET ${name} PROPERTY RDEF_STAGING TRUE)
 	LinkRdefs(${name})
 endmacro()
 

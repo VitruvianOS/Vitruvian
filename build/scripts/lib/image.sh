@@ -532,7 +532,13 @@ create_iso() {
     _iso_pkgs="$(get_iso_image_packages "$_arch")"
     _nvidia_pkgs="$(get_nvidia_image_packages "$_arch")"
     [ -z "$_nvidia_pkgs" ] || _iso_pkgs="$_iso_pkgs $_nvidia_pkgs"
-    _iso_debs="$(cd "$_basedir" && ls *.deb | sed 's|^|/tmp/|' | tr '\n' ' ')"
+    _iso_debs=""
+    for _deb in "$_basedir"/*.deb; do
+        case "$(dpkg-deb -f "$_deb" Package)" in
+            vos-buildtools|dh-vos) continue ;;
+        esac
+        _iso_debs="$_iso_debs /tmp/${_deb##*/}"
+    done
     vos_localdeb_source "$_chroot_dir" /tmp
     _iso_dev_pkgs="$(get_dev_packages "$_arch")"
     log_step "Installing debs into chroot..."

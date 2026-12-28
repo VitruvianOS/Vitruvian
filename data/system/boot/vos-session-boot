@@ -21,7 +21,9 @@ LAUNCH=/system/servers/janus_launch
 # PipeWire; without it a connected headset never becomes an audio device
 # the media kit can see. Socket activation covers pipewire itself; this
 # makes both explicit for the session, no-op if already running.
-systemctl --user --no-block start pipewire.socket wireplumber.service \
+# pipewire-pulse gives PulseAudio-only clients a server.
+systemctl --user --no-block start pipewire.socket pipewire-pulse.socket \
+	wireplumber.service \
 	2>/dev/null || true
 
 "$LAUNCH" registrar

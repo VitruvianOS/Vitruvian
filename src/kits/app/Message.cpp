@@ -527,12 +527,15 @@ handle_reply(port_id replyPort, int32* _code, bigtime_t timeout,
 	BPrivate::VRefCache::AdoptCaps(caps, actualCaps,
 		actualCaps > 0 ? adoptedTickets.data() : NULL);
 
+	status_t result = reply->Unflatten(buffer);
+
+	// Only now: Unflatten() clears the reply first, which dropped the
+	// tickets without releasing them, leaking one per reply.
 	if (actualCaps > 0) {
 		BMessage::Private::RegisterAdoptedTickets(reply,
 			caps, actualCaps, adoptedTickets.data());
 	}
 
-	status_t result = reply->Unflatten(buffer);
 	if (caps != stackCaps)
 		free(caps);
 	free(buffer);
@@ -853,7 +856,9 @@ BMessage::_Clear()
 	fDataAvailable = 0;
 
 	if (fVrefTickets != NULL) {
-		// Free the container if it survived the release walk.
+		// The walk above did not run for this message: release what it holds.
+		_HandleMessageVRefs(this, false);
+		// Free the container if it survived that.
 		delete reinterpret_cast<std::map<vref_id, uint64>*>(fVrefTickets);
 		fVrefTickets = NULL;
 	}

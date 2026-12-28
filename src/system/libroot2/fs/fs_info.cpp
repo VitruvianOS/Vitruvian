@@ -239,6 +239,11 @@ LinuxVolume::GetNextVolume(int32* cookie)
 		// The live image's own layers; the overlay at / already merges them.
 		if (e.mount_point.StartsWith("/run/live/"))
 			continue;
+		// Only the root and block-backed volumes the caller can enter.
+		if (e.mount_point != "/"
+				&& (strncmp(e.device_path.String(), "/dev/", 5) != 0
+					|| access(e.mount_point.String(), X_OK) != 0))
+			continue;
 		*cookie = idx;
 		return e.dev;
 	}

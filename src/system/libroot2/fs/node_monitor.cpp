@@ -103,8 +103,6 @@ _kern_stop_watching(dev_t device, ino_t node, port_id port, uint32 token)
 	if (nodeMonitor < 0)
 		return B_ENTRY_NOT_FOUND;
 
-	// The kernel keys marks by the real (s_dev, i_ino); the caller holds
-	// the virtual device and a vref id. s_dev is (major << 20) | minor.
 	if (device != get_vref_dev())
 		return B_BAD_VALUE;
 
@@ -112,20 +110,17 @@ _kern_stop_watching(dev_t device, ino_t node, port_id port, uint32 token)
 	if (nodeFD < 0)
 		return B_ENTRY_NOT_FOUND;
 
-	struct stat st;
-	int statResult = fstat(nodeFD, &st);
-	close(nodeFD);
-	if (statResult != 0)
-		return B_ENTRY_NOT_FOUND;
-
+	// The kernel matches the watched inode through the fd.
 	struct nexus_unwatch_fd req = {
-		.device = ((uint64_t)major(st.st_dev) << 20) | minor(st.st_dev),
-		.node = (uint64_t)st.st_ino,
+		.device = NEXUS_UNWATCH_BY_FD,
+		.node = (uint64_t)nodeFD,
 		.port = port,
 		.token = token
 	};
 
-	return nexus_io(nodeMonitor, NEXUS_STOP_WATCHING, &req);
+	status_t status = nexus_io(nodeMonitor, NEXUS_STOP_WATCHING, &req);
+	close(nodeFD);
+	return status;
 }
 
 

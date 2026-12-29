@@ -33,8 +33,11 @@ typedef std::map<translator_id, translator_item> TranslatorMap;
 typedef std::vector<BMessenger> MessengerList;
 typedef std::vector<node_ref> NodeRefList;
 typedef std::set<entry_ref> EntryRefSet;
-typedef std::map<image_id, int32> ImageMap;
-typedef std::map<BTranslator*, image_id> TranslatorImageMap;
+namespace BPrivate {
+class LoadedAddOn;
+}
+
+typedef std::map<BTranslator*, BPrivate::LoadedAddOn*> AddOnMap;
 
 
 class BTranslatorRoster::Private : public BHandler, public BLocker {
@@ -114,8 +117,7 @@ private:
 			TranslatorMap		fTranslators;
 			MessengerList		fMessengers;
 			EntryRefSet			fRescanEntries;
-			ImageMap			fKnownImages;
-			TranslatorImageMap	fImageOrigins;
+			AddOnMap			fAddOns;
 			const char*			fABISubDirectory;
 			int32				fNextID;
 			bool				fLazyScanning;

@@ -36,6 +36,8 @@
 #include <safemode_defs.h>
 #include <syscalls.h>
 
+#include <LoadedAddOn.h>
+
 #include "FuncTranslator.h"
 #include "TranslatorRosterPrivate.h"
 
@@ -193,25 +195,15 @@ BTranslatorRoster::Private::~Private()
 	// Release all translators, so that they can delete themselves
 
 	TranslatorMap::iterator iterator = fTranslators.begin();
-	std::set<image_id> images;
 
 	while (iterator != fTranslators.end()) {
 		BTranslator* translator = iterator->second.translator;
 
-		images.insert(iterator->second.image);
 		translator->Release();
 
 		iterator++;
 	}
 
-	// Unload all images
-
-	std::set<image_id>::const_iterator imageIterator = images.begin();
-
-	while (imageIterator != images.end()) {
-		unload_add_on(*imageIterator);
-		imageIterator++;
-	}
 }
 
 
@@ -575,10 +567,10 @@ BTranslatorRoster::Private::CreateTranslators(const entry_ref& ref,
 	if (status < B_OK)
 		return status;
 
-	BPath path(&ref);
-	image_id image = load_add_on(path.Path());
-	if (image < B_OK)
-		return image;
+	BPrivate::LoadedAddOn* addOn = BPrivate::LoadedAddOn::Load(ref, &status);
+	if (addOn == NULL)
+		return status < B_OK ? status : B_ERROR;
+	image_id image = addOn->Image();
 
 	// Function pointer used to create post R4.5 style translators
 	BTranslator *(*makeNthTranslator)(int32 n, image_id you, uint32 flags, ...);
@@ -596,7 +588,8 @@ BTranslatorRoster::Private::CreateTranslators(const entry_ref& ref,
 			if (AddTranslator(translator, image, &ref, nodeRef.vnode()) == B_OK) {
 				if (update)
 					update->AddInt32("translator_id", translator->fID);
-				fImageOrigins.insert(std::make_pair(translator, image));
+				addOn->Acquire();
+				fAddOns.insert(std::make_pair(translator, addOn));
 				count++;
 				created++;
 			} else {
@@ -605,13 +598,7 @@ BTranslatorRoster::Private::CreateTranslators(const entry_ref& ref,
 			}
 		}
 
-		if (created == 0) {
-			unload_add_on(image);
-		} else {
-			// Initial refcount for the image that was just loaded
-			fKnownImages.insert(std::make_pair(image, created));
-		}
-
+		addOn->Release();
 		quarantine.Remove();
 		return B_OK;
 	}
@@ -636,10 +623,12 @@ BTranslatorRoster::Private::CreateTranslators(const entry_ref& ref,
 		if (update)
 			update->AddInt32("translator_id", translator->fID);
 		quarantine.Remove();
+		addOn->Acquire();
+		fAddOns.insert(std::make_pair(translator, addOn));
 		count++;
-	} else
-		unload_add_on(image);
+	}
 
+	addOn->Release();
 	return status;
 }
 
@@ -867,16 +856,17 @@ BTranslatorRoster::Private::_TranslatorDeleted(translator_id id, BTranslator* se
 	if (iterator != fTranslators.end())
 		fTranslators.erase(iterator);
 
-	image_id image = fImageOrigins[self];
+	BPrivate::LoadedAddOn* addOn = NULL;
+	AddOnMap::iterator addOnIterator = fAddOns.find(self);
+	if (addOnIterator != fAddOns.end()) {
+		addOn = addOnIterator->second;
+		fAddOns.erase(addOnIterator);
+	}
 
 	delete self;
 
-	int32 former = atomic_add(&fKnownImages[image], -1);
-	if (former == 1) {
-		unload_add_on(image);
-		fImageOrigins.erase(self);
-		fKnownImages.erase(image);
-	}
+	if (addOn != NULL)
+		addOn->Release();
 }
 
 

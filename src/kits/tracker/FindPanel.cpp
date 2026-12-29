@@ -140,6 +140,16 @@ static const char* operatorLabels[] = {
 
 namespace BPrivate {
 
+
+// Volumes without index support answer queries by walking.
+static bool
+CanQueryRecent(const BVolume& volume)
+{
+	index_info info;
+	return fs_stat_index(volume.Device(), "_trk/recentQuery", &info) == 0
+		|| errno == EOPNOTSUPP;
+}
+
 class MostUsedNames {
 public:
 								MostUsedNames(const char* fileName, const char* directory,
@@ -403,9 +413,8 @@ FindWindow::PopulateTemplatesMenu() const
 	BVolumeRoster roster;
 	BVolume volume;
 	while (roster.GetNextVolume(&volume) == B_OK) {
-		index_info indexInfo;
 		if (volume.IsPersistent() && volume.KnowsQuery() && volume.KnowsAttr()
-			&& fs_stat_index(volume.Device(), "_trk/recentQuery", &indexInfo) == 0) {
+			&& CanQueryRecent(volume)) {
 			BQuery query;
 			query.SetVolume(&volume);
 			query.SetPredicate("_trk/recentQuery == 1");
@@ -694,7 +703,7 @@ FindWindow::SaveQueryAsAttributes(BNode* file, BEntry* entry, bool queryTemplate
 		BString bufferString;
 		char* buffer = bufferString.LockBuffer(flattenedSize);
 		messageContainingVolumeInfo.Flatten(buffer, flattenedSize);
-		if (fFile->WriteAttr(kAttrQueryVolume, B_MESSAGE_TYPE, 0, buffer,
+		if (file->WriteAttr(kAttrQueryVolume, B_MESSAGE_TYPE, 0, buffer,
 				static_cast<size_t>(flattenedSize))
 			!= flattenedSize) {
 			return B_ERROR;
@@ -2625,9 +2634,8 @@ FindPanel::AddRecentQueries(BMenu* menu, bool addSaveAsItem, const BMessenger* t
 	BVolume volume;
 	roster.Rewind();
 	while (roster.GetNextVolume(&volume) == B_OK) {
-		index_info indexInfo;
 		if (volume.IsPersistent() && volume.KnowsQuery() && volume.KnowsAttr()
-			&& fs_stat_index(volume.Device(), "_trk/recentQuery", &indexInfo) == 0) {
+			&& CanQueryRecent(volume)) {
 			BQuery query;
 			query.SetVolume(&volume);
 			query.SetPredicate("_trk/recentQuery == 1");

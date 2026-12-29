@@ -57,6 +57,7 @@ All rights reserved.
 #include <Debug.h>
 #include <Directory.h>
 #include <FindDirectory.h>
+#include <LoadedAddOn.h>
 #include <Locale.h>
 #include <MenuItem.h>
 #include <NodeInfo.h>
@@ -175,6 +176,10 @@ TReplicantTray::~TReplicantTray()
 {
 	delete fShelf;
 	delete fTime;
+#ifdef DB_ADDONS
+	for (int32 i = 0; i < fDetachedImages.CountItems(); i++)
+		((BPrivate::LoadedAddOn*)fDetachedImages.ItemAt(i))->Release();
+#endif
 }
 
 
@@ -548,6 +553,9 @@ TReplicantTray::DeleteAddOnSupport()
 			if (item->isAddOn)
 				watch_node(&(item->nodeRef), B_STOP_WATCHING, this, Window());
 
+			if (item->image != NULL)
+				fDetachedImages.AddItem(item->image);
+
 			delete item;
 		}
 	}
@@ -679,10 +687,14 @@ TReplicantTray::LoadAddOn(BEntry* entry, int32* id, bool addToSettings)
 	if (status != B_OK)
 		return status;
 
+	entry_ref ref;
+	entry->GetRef(&ref);
+
 	// load the add-on
-	image_id image = load_add_on(path.Path());
-	if (image < B_OK)
-		return image;
+	BPrivate::LoadedAddOn* addOn = BPrivate::LoadedAddOn::Load(ref, &status);
+	if (addOn == NULL)
+		return status < B_OK ? status : B_ERROR;
+	image_id image = addOn->Image();
 
 	// get the view loading function symbol
 	//    we first look for a symbol that takes an image_id
@@ -692,9 +704,6 @@ TReplicantTray::LoadAddOn(BEntry* entry, int32* id, bool addToSettings)
 	BView* (*itemFunction)(float, float);
 	BView* view = NULL;
 
-	entry_ref ref;
-	entry->GetRef(&ref);
-
 	if (get_image_symbol(image, kInstantiateEntryCFunctionName,
 			B_SYMBOL_TYPE_TEXT, (void**)&entryFunction) >= B_OK) {
 		view = (*entryFunction)(image, &ref, fMaxReplicantWidth,
@@ -703,13 +712,13 @@ TReplicantTray::LoadAddOn(BEntry* entry, int32* id, bool addToSettings)
 			B_SYMBOL_TYPE_TEXT, (void**)&itemFunction) >= B_OK) {
 		view = (*itemFunction)(fMaxReplicantWidth, fMaxReplicantHeight);
 	} else {
-		unload_add_on(image);
+		addOn->Release();
 		return B_ERROR;
 	}
 
 	if (view == NULL || IconExists(view->Name())) {
 		delete view;
-		unload_add_on(image);
+		addOn->Release();
 		return B_ERROR;
 	}
 
@@ -718,8 +727,10 @@ TReplicantTray::LoadAddOn(BEntry* entry, int32* id, bool addToSettings)
 	delete view;
 
 	// add the rep; adds info to list
-	if (AddIcon(data, id, &ref) != B_OK)
+	if (AddIcon(data, id, &ref, addOn) != B_OK) {
 		delete data;
+		addOn->Release();
+	}
 
 	if (addToSettings) {
 		fAddOnSettings.AddString(kReplicantPathField, path.Path());
@@ -731,7 +742,8 @@ TReplicantTray::LoadAddOn(BEntry* entry, int32* id, bool addToSettings)
 
 
 status_t
-TReplicantTray::AddItem(int32 id, node_ref nodeRef, BEntry& entry, bool isAddOn)
+TReplicantTray::AddItem(int32 id, node_ref nodeRef, BEntry& entry, bool isAddOn,
+	BPrivate::LoadedAddOn* image)
 {
 	DeskbarItemInfo* item = new DeskbarItemInfo;
 	if (item == NULL)
@@ -739,6 +751,7 @@ TReplicantTray::AddItem(int32 id, node_ref nodeRef, BEntry& entry, bool isAddOn)
 
 	item->id = id;
 	item->isAddOn = isAddOn;
+	item->image = image;
 
 	if (entry.GetRef(&item->entryRef) != B_OK) {
 		item->entryRef.unset();
@@ -782,12 +795,12 @@ TReplicantTray::UnloadAddOn(node_ref* nodeRef, dev_t* device, bool which,
 }
 
 
-void
+BPrivate::LoadedAddOn*
 TReplicantTray::RemoveItem(int32 id)
 {
 	DeskbarItemInfo* item = DeskbarItemFor(id);
 	if (item == NULL)
-		return;
+		return NULL;
 
 	// attribute was added via Deskbar API (AddItem(entry_ref*, int32*)
 	if (item->isAddOn) {
@@ -808,8 +821,10 @@ TReplicantTray::RemoveItem(int32 id)
 		watch_node(&item->nodeRef, B_STOP_WATCHING, this, Window());
 	}
 
+	BPrivate::LoadedAddOn* image = item->image;
 	fItemList->RemoveItem(item);
 	delete item;
+	return image;
 }
 
 
@@ -954,7 +969,8 @@ TReplicantTray::ReplicantCount() const
 	Returns the current replicant ID.
 */
 status_t
-TReplicantTray::AddIcon(BMessage* archive, int32* id, const entry_ref* addOn)
+TReplicantTray::AddIcon(BMessage* archive, int32* id, const entry_ref* addOn,
+	BPrivate::LoadedAddOn* image)
 {
 	if (archive == NULL || id == NULL)
 		return B_BAD_VALUE;
@@ -1028,7 +1044,7 @@ TReplicantTray::AddIcon(BMessage* archive, int32* id, const entry_ref* addOn)
 
 	// add the item to the add-on list
 
-	AddItem(*id, nodeRef, entry, addOn != NULL);
+	AddItem(*id, nodeRef, entry, addOn != NULL, image);
 	return B_OK;
 }
 
@@ -1044,8 +1060,10 @@ TReplicantTray::RemoveIcon(int32 target, bool byIndex)
 	BView* view = ViewAt(&index, &id, target, byIndex);
 	if (view != NULL && index >= 0) {
 		// remove the reference from the item list & the shelf
-		RemoveItem(id);
+		BPrivate::LoadedAddOn* image = RemoveItem(id);
 		fShelf->DeleteReplicant(index);
+		if (image != NULL)
+			image->Release();
 
 		// force a placement update,  !! need to fix BShelf
 		RealReplicantAdjustment(index);
@@ -1064,8 +1082,10 @@ TReplicantTray::RemoveIcon(const char* name)
 	BView* view = ViewAt(&index, &id, name);
 	if (view != NULL && index >= 0) {
 		// remove the reference from the item list & shelf
-		RemoveItem(id);
+		BPrivate::LoadedAddOn* image = RemoveItem(id);
 		fShelf->DeleteReplicant(index);
+		if (image != NULL)
+			image->Release();
 
 		// force a placement update,  !! need to fix BShelf
 		RealReplicantAdjustment(index);

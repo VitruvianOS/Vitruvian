@@ -58,12 +58,17 @@ extern float gDragWidth, gDragRegionWidth;
 extern float gMinReplicantHeight, gMinReplicantWidth;
 extern float gMinimumTrayWidth, gMinimumWindowWidth, gMaximumWindowWidth;
 
+namespace BPrivate {
+class LoadedAddOn;
+}
+
 #ifdef DB_ADDONS
 struct DeskbarItemInfo {
 	bool isAddOn;		// attribute tagged item
 	int32 id;			// id given to replicant
 	entry_ref entryRef;	// entry_ref to item tagged
 	node_ref nodeRef;	// node_ref to boot vol item
+	BPrivate::LoadedAddOn* image;	// add-on image kept loaded, or NULL
 };
 #endif
 
@@ -101,7 +106,8 @@ public:
 										{ return fMaxReplicantHeight; }
 
 				status_t			AddIcon(BMessage*, int32* id,
-										const entry_ref* = NULL);
+										const entry_ref* = NULL,
+										BPrivate::LoadedAddOn* = NULL);
 
 				void				RemoveIcon(int32 target,
 										bool byIndex = false);
@@ -141,11 +147,13 @@ private:
 
 				void				HandleEntryUpdate(BMessage*);
 				status_t			AddItem(int32 id, node_ref nodeRef,
-										BEntry &entry, bool isAddon);
+										BEntry &entry, bool isAddon,
+										BPrivate::LoadedAddOn* image = NULL);
 
 				void				UnloadAddOn(node_ref*, dev_t*, bool which,
 										bool removeAll);
-				void				RemoveItem(int32 id);
+				BPrivate::LoadedAddOn*
+									RemoveItem(int32 id);
 
 				void				MoveItem(entry_ref*, ino_t toDirectory);
 #endif
@@ -176,6 +184,7 @@ private:
 				bool				fAlignmentSupport;
 #ifdef DB_ADDONS
 				BList*				fItemList;
+				BList				fDetachedImages;
 				BMessage			fAddOnSettings;
 				bool				fKeepAddOnSettings;
 #endif

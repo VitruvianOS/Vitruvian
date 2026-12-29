@@ -3941,10 +3941,14 @@ BPoseView::Cleanup(bool doAll)
 
 				// try new grid location
 				BRect oldBounds(pose->CalcRect(this));
-				BRect poseBounds(oldBounds);
 				pose->MoveTo(newLocation, this);
-				if (SlotOccupied(oldBounds, viewBounds) || intersectsDesktopElements) {
-					ResetPosePlacementHint();
+				BRect poseBounds(pose->CalcRect(this));
+				BRect slot(poseBounds);
+				slot.InsetBy(-3, 0);
+				if (SlotOccupied(slot, viewBounds)
+					|| intersectsDesktopElements) {
+					// search from the nearest grid spot, not the top left
+					fHintLocation = newLocation;
 					PlacePose(pose, viewBounds);
 					poseBounds = pose->CalcRect(this);
 				}
@@ -5512,13 +5516,11 @@ BPoseView::MoveSelectionInto(Model* destFolder, BContainerWindow* srcWindow,
 		BPoint delta = loc - where;
 		BRect viewBounds(targetView->LayoutBounds());
 		int32 selectCount = targetView->CountSelected();
+
+		// Move the whole selection first: a pose must not find a slot
+		// taken by another moved pose that is still at its old place.
 		for (int32 index = 0; index < selectCount; index++) {
 			BPose* pose = targetView->SelectionList()->ItemAt(index);
-
-			// remove pose from VSlist before changing location
-			// so that we "find" the correct pose to remove
-			// need to do this because bsearch uses top of pose
-			// to locate pose to remove
 			targetView->RemoveFromVSList(pose);
 			BPoint location(pose->Location(targetView) + delta);
 			BRect oldBounds(pose->CalcRect(targetView));
@@ -5533,13 +5535,15 @@ BPoseView::MoveSelectionInto(Model* destFolder, BContainerWindow* srcWindow,
 
 			targetView->RemoveFromExtent(oldBounds);
 			targetView->AddToExtent(pose->CalcRect(targetView));
+		}
 
-			// remove and reinsert pose to keep VSlist sorted
-			targetView->AddToVSList(pose);
-
-			// the drop location has to end up on a free grid slot
-			// (does nothing when the grid is off)
-			targetView->SnapPoseToGrid(pose, viewBounds);
+		// Then settle each one against the poses already in place.
+		for (int32 index = 0; index < selectCount; index++) {
+			BPose* pose = targetView->SelectionList()->ItemAt(index);
+			if (TrackerSettings().SnapToGrid())
+				targetView->SnapPoseToGrid(pose, viewBounds);
+			else
+				targetView->AddToVSList(pose);
 		}
 
 		return;

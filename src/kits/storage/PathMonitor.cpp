@@ -16,6 +16,8 @@
 #include <pthread.h>
 #include <stdio.h>
 
+#include <vector>
+
 #include <Autolock.h>
 #include <Directory.h>
 #include <Entry.h>
@@ -26,6 +28,7 @@
 #include <String.h>
 
 #include <AutoDeleter.h>
+#include <NodeMonitorPrivate.h>
 #include <NotOwningEntryRef.h>
 #include <ObjectList.h>
 #include <util/OpenHashTable.h>
@@ -571,6 +574,9 @@ private:
 									node_ref& nodeRef) const;
 			void				_EntryMoved(BMessage* message);
 			void				_NodeChanged(BMessage* message);
+			void				_Resync();
+			bool				_RootUnchanged() const;
+			void				_ResyncDirectory(Directory* directory);
 
 			bool				_EntryCreated(const NotOwningEntryRef& entryRef,
 									const node_ref& nodeRef, bool isDirectory,
@@ -914,6 +920,11 @@ PathHandler::MessageReceived(BMessage* message)
 
 				case B_ENTRY_MOVED:
 					_EntryMoved(message);
+					break;
+
+				case B_WATCH_OVERFLOWED:
+					_UnsetDuplicateEntryNotification();
+					_Resync();
 					break;
 
 				default:
@@ -1398,6 +1409,129 @@ PathHandler::_NodeChanged(BMessage* message)
 	// The embedded vref should be forwarded properly
 
  	_NotifyTarget(*message, path);
+}
+
+
+// Node monitor messages were lost: rebuild from the file system. Clients see
+// what we track removed and created again; a directory we only pass entries
+// through for is theirs to rescan.
+void
+PathHandler::_Resync()
+{
+	if (_WatchRecursively() && _RootUnchanged()) {
+		_ResyncDirectory(fBaseNode->ToDirectory());
+		return;
+	}
+
+	_StopWatchingAncestors(fRoot, true);
+	_StartWatchingAncestors(fRoot, true);
+
+	if (!_WatchRecursively() && (fFlags & B_WATCH_DIRECTORY) != 0) {
+		BMessage message(B_PATH_MONITOR);
+		message.AddInt32("opcode", B_WATCH_OVERFLOWED);
+		_NotifyTarget(message, fPath);
+	}
+}
+
+
+// Whether every ancestor and the watched directory still resolve to the nodes
+// we hold.
+bool
+PathHandler::_RootUnchanged() const
+{
+	if (fBaseNode == NULL || fBaseNode->ToDirectory() == NULL
+		|| !fBaseAncestor->Exists() || !fBaseAncestor->IsDirectory()) {
+		return false;
+	}
+
+	for (Ancestor* ancestor = fRoot; ancestor != NULL;
+		ancestor = ancestor->Child()) {
+		if (!ancestor->Exists())
+			return false;
+
+		BEntry entry(ancestor->Path());
+		struct stat st;
+		node_ref nodeRef;
+		if (entry.GetStat(&st) != B_OK || entry.GetNodeRef(&nodeRef) != B_OK
+			|| nodeRef != ancestor->NodeRef()
+			|| S_ISDIR(st.st_mode) != ancestor->IsDirectory()) {
+			return false;
+		}
+	}
+
+	return true;
+}
+
+
+// Compare one watched directory with the file system and feed the differences
+// through the regular entry created/removed handling, then descend into the
+// directories both sides agree on.
+void
+PathHandler::_ResyncDirectory(Directory* directory)
+{
+	const node_ref directoryRef = directory->NodeRef();
+
+	BDirectory dir;
+	if (dir.SetTo(&directoryRef) != B_OK)
+		return;
+
+	// entries on disk that the model lacks or has differently
+	entry_ref ref;
+	while (dir.GetNextRef(&ref) == B_OK) {
+		BEntry diskEntry(&ref);
+		struct stat st;
+		node_ref nodeRef;
+		if (diskEntry.GetStat(&st) != B_OK
+			|| diskEntry.GetNodeRef(&nodeRef) != B_OK) {
+			continue;
+		}
+
+		Entry* known = directory->FindEntry(ref.name);
+		if (known != NULL && known->Node() != NULL
+			&& known->Node()->NodeRef() == nodeRef) {
+			continue;
+		}
+
+		if (known == NULL && !S_ISDIR(st.st_mode) && _WatchDirectoriesOnly())
+			continue;
+
+		if (!_EntryCreated(NotOwningEntryRef(directoryRef, ref.name), nodeRef,
+				S_ISDIR(st.st_mode), false, true, NULL)) {
+			// the model was rebuilt under us
+			return;
+		}
+	}
+
+	// entries in the model that are gone from disk
+	std::vector<BString> gone;
+	std::vector<node_ref> subdirectories;
+	for (EntryMap::Iterator it = directory->GetEntryIterator();
+		it.HasNext();) {
+		Entry* entry = it.Next();
+		struct stat st;
+		if (BEntry(&dir, entry->Name().String()).GetStat(&st) != B_OK)
+			gone.push_back(entry->Name());
+		else if (entry->Node() != NULL && entry->Node()->IsDirectory())
+			subdirectories.push_back(entry->Node()->NodeRef());
+	}
+
+	for (size_t i = 0; i < gone.size(); i++) {
+		Entry* entry = directory->FindEntry(gone[i].String());
+		if (entry == NULL || entry->Node() == NULL)
+			continue;
+
+		if (!_EntryRemoved(NotOwningEntryRef(directoryRef,
+				gone[i].String()), entry->Node()->NodeRef(), false, true,
+				NULL)) {
+			return;
+		}
+	}
+
+	for (size_t i = 0; i < subdirectories.size(); i++) {
+		Node* node = _GetNode(subdirectories[i]);
+		if (node != NULL && node->ToDirectory() != NULL)
+			_ResyncDirectory(node->ToDirectory());
+	}
 }
 
 

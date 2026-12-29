@@ -86,6 +86,7 @@ private:
 
 			void				_ScanFontsIfNecessary();
 			void				_ScanFonts();
+			void				_Resync();
 			status_t			_ScanFontDirectory(font_directory& directory);
 			status_t			_AddFont(font_directory& directory,
 									BEntry& entry);

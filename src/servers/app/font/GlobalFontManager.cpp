@@ -23,6 +23,7 @@
 #include <FindDirectory.h>
 #include <Message.h>
 #include <NodeMonitor.h>
+#include <NodeMonitorPrivate.h>
 #include <Path.h>
 #include <String.h>
 
@@ -250,6 +251,10 @@ GlobalFontManager::MessageReceived(BMessage* message)
 					}
 					break;
 				}
+
+				case B_WATCH_OVERFLOWED:
+					_Resync();
+					break;
 
 				case B_ENTRY_REMOVED:
 				{
@@ -644,6 +649,27 @@ GlobalFontManager::_AddUserPaths()
 	if (find_directory(B_USER_NONPACKAGED_FONTS_DIRECTORY, &path, true) == B_OK)
 		_AddPath(path.Path());
 #endif
+}
+
+
+// Node monitor messages were lost: drop the styles whose file is gone and
+// scan every directory again for new ones.
+void
+GlobalFontManager::_Resync()
+{
+	for (int32 i = fDirectories.CountItems(); i-- > 0;) {
+		font_directory* directory = fDirectories.ItemAt(i);
+		for (int32 j = directory->styles.CountItems(); j-- > 0;) {
+			FontStyle* style = directory->styles.ItemAt(j);
+			node_ref nodeRef;
+			if (BEntry(style->Path()).GetNodeRef(&nodeRef) != B_OK
+				|| nodeRef != style->NodeRef()) {
+				_RemoveStyle(*directory, style);
+			}
+		}
+		directory->scanned = false;
+	}
+	fScanned = false;
 }
 
 

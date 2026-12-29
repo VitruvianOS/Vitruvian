@@ -355,6 +355,15 @@ fs_mount_volume(const char* where, const char* device,
 	BKernelPrivate::build_mount_options(fsType, parameters, owner, ownerGroup,
 		options, sizeof(options));
 
+	if (device != NULL) {
+		status_t deviceError = BKernelPrivate::add_device_mount_options(
+			fsType, device, options, sizeof(options));
+		if (deviceError != B_OK) {
+			errno = -deviceError;
+			return B_INVALID_DEV;
+		}
+	}
+
 	// Candidate fs contexts: the resolved type, then the documented ntfs
 	// fallback chain (ntfs3 -> ntfs -> fuseblk).
 	const char* candidates[3];
@@ -391,6 +400,10 @@ fs_mount_volume(const char* where, const char* device,
 		}
 	}
 
+	if (device != NULL) {
+		firstError = BKernelPrivate::explain_mount_failure(fsType, device,
+			firstError);
+	}
 	errno = (firstError < 0) ? -firstError : EINVAL;
 	return B_INVALID_DEV;
 }

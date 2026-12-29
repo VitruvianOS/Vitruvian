@@ -11,10 +11,14 @@
 
 #include <blkid/blkid.h>
 #include <libudev.h>
+#include <endian.h>
+#include <fcntl.h>
+#include <linux/btrfs.h>
 #include <mntent.h>
 #include <pthread.h>
 #include <stdlib.h>
 #include <time.h>
+#include <sys/ioctl.h>
 #include <sys/mount.h>
 #include <sys/statvfs.h>
 
@@ -678,6 +682,192 @@ build_mount_options(const char* fsType, const char* userOptions,
 			(unsigned)u, (unsigned)g);
 		strlcat(options, uidgid, optionsSize);
 	}
+}
+
+
+// Lets every btrfs device node known to udev register with the kernel, the
+// equivalent of `btrfs device scan`; any member then mounts the whole volume.
+static inline void
+scan_btrfs_devices()
+{
+	FileDescriptorCloser control(open("/dev/btrfs-control",
+		O_RDWR | O_CLOEXEC));
+	if (control.Get() < 0)
+		return;
+
+	struct udev* udev = udev_new();
+	if (udev == NULL)
+		return;
+
+	struct udev_enumerate* en = udev_enumerate_new(udev);
+	udev_enumerate_add_match_subsystem(en, "block");
+	udev_enumerate_add_match_property(en, "ID_FS_TYPE", "btrfs");
+	udev_enumerate_scan_devices(en);
+
+	struct udev_list_entry* entry;
+	udev_list_entry_foreach(entry, udev_enumerate_get_list_entry(en)) {
+		struct udev_device* dev = udev_device_new_from_syspath(udev,
+			udev_list_entry_get_name(entry));
+		const char* node = dev != NULL ? udev_device_get_devnode(dev) : NULL;
+		if (node != NULL) {
+			struct btrfs_ioctl_vol_args args;
+			memset(&args, 0, sizeof(args));
+			strlcpy(args.name, node, sizeof(args.name));
+			ioctl(control.Get(), BTRFS_IOC_SCAN_DEV, &args);
+		}
+		if (dev != NULL)
+			udev_device_unref(dev);
+	}
+
+	udev_enumerate_unref(en);
+	udev_unref(udev);
+}
+
+
+// True when the btrfs volume on devPath lacks one of its member devices.
+static inline bool
+btrfs_member_missing(const char* devPath)
+{
+	FileDescriptorCloser control(open("/dev/btrfs-control",
+		O_RDWR | O_CLOEXEC));
+	if (control.Get() < 0)
+		return false;
+
+	struct btrfs_ioctl_vol_args args;
+	memset(&args, 0, sizeof(args));
+	strlcpy(args.name, devPath, sizeof(args.name));
+	return ioctl(control.Get(), BTRFS_IOC_DEVICES_READY, &args) > 0;
+}
+
+
+// Reads the XFS superblock: an external log is announced by sb_logstart
+// being 0. On true, uuid receives the filesystem UUID the log must carry.
+static inline bool
+xfs_external_log_uuid(const char* devPath, char* uuid, size_t uuidSize)
+{
+	FileDescriptorCloser fd(open(devPath, O_RDONLY | O_CLOEXEC));
+	if (fd.Get() < 0)
+		return false;
+
+	uint8_t sb[64];
+	if (pread(fd.Get(), sb, sizeof(sb), 0) != (ssize_t)sizeof(sb)
+		|| memcmp(sb, "XFSB", 4) != 0) {
+		return false;
+	}
+
+	uint64_t logStart;
+	memcpy(&logStart, sb + 48, sizeof(logStart));
+	if (be64toh(logStart) != 0)
+		return false;
+
+	const uint8_t* u = sb + 32;
+	snprintf(uuid, uuidSize, "%02x%02x%02x%02x-%02x%02x-%02x%02x-%02x%02x-"
+		"%02x%02x%02x%02x%02x%02x", u[0], u[1], u[2], u[3], u[4], u[5], u[6],
+		u[7], u[8], u[9], u[10], u[11], u[12], u[13], u[14], u[15]);
+	return true;
+}
+
+
+// Finds the block device carrying the external log for the given UUID.
+static inline bool
+find_xfs_log_device(const char* devPath, const char* uuid, char* logPath,
+	size_t logPathSize)
+{
+	struct udev* udev = udev_new();
+	if (udev == NULL)
+		return false;
+
+	struct udev_enumerate* en = udev_enumerate_new(udev);
+	udev_enumerate_add_match_subsystem(en, "block");
+	udev_enumerate_scan_devices(en);
+
+	bool found = false;
+	struct udev_list_entry* entry;
+	udev_list_entry_foreach(entry, udev_enumerate_get_list_entry(en)) {
+		struct udev_device* dev = udev_device_new_from_syspath(udev,
+			udev_list_entry_get_name(entry));
+		const char* node = dev != NULL ? udev_device_get_devnode(dev) : NULL;
+		if (node != NULL && strcmp(node, devPath) != 0) {
+			FileDescriptorCloser fd(open(node, O_RDONLY | O_CLOEXEC));
+			blkid_probe pr = fd.Get() >= 0 ? blkid_new_probe() : NULL;
+			if (pr != NULL) {
+				if (blkid_probe_set_device(pr, fd.Get(), 0, 0) == 0) {
+					blkid_probe_enable_superblocks(pr, 1);
+					blkid_probe_set_superblocks_flags(pr,
+						BLKID_SUBLKS_TYPE | BLKID_SUBLKS_UUID);
+					const char* type = NULL;
+					const char* value = NULL;
+					if (blkid_do_safeprobe(pr) == 0
+						&& blkid_probe_lookup_value(pr, "TYPE", &type, NULL)
+							== 0
+						&& blkid_probe_lookup_value(pr, "LOGUUID", &value,
+							NULL) == 0
+						&& type != NULL && value != NULL
+						&& strcmp(type, "xfs_external_log") == 0
+						&& strcasecmp(value, uuid) == 0) {
+						found = strlcpy(logPath, node, logPathSize)
+							< logPathSize;
+					}
+				}
+				blkid_free_probe(pr);
+			}
+		}
+		if (dev != NULL)
+			udev_device_unref(dev);
+		if (found)
+			break;
+	}
+
+	udev_enumerate_unref(en);
+	udev_unref(udev);
+	return found;
+}
+
+
+// Adds the options a multi-device volume needs: btrfs members are
+// registered first, and an XFS volume with an external log gets logdev=.
+// Returns -ENODEV, with the reason on stderr, when the log device is absent.
+static inline status_t
+add_device_mount_options(const char* fsType, const char* devPath,
+	char* options, size_t optionsSize)
+{
+	if (strcmp(fsType, "btrfs") == 0) {
+		scan_btrfs_devices();
+		return B_OK;
+	}
+
+	if (strcmp(fsType, "xfs") != 0)
+		return B_OK;
+
+	char uuid[40];
+	if (!xfs_external_log_uuid(devPath, uuid, sizeof(uuid)))
+		return B_OK;
+
+	char logPath[PATH_MAX];
+	if (!find_xfs_log_device(devPath, uuid, logPath, sizeof(logPath))) {
+		fprintf(stderr, "mount: the log device for this volume is missing "
+			"(%s, log uuid %s)\n", devPath, uuid);
+		return -ENODEV;
+	}
+
+	if (options[0] != '\0')
+		strlcat(options, ",", optionsSize);
+	strlcat(options, "logdev=", optionsSize);
+	strlcat(options, logPath, optionsSize);
+	return B_OK;
+}
+
+
+// Turns a failed btrfs mount into the clearer "member missing" error.
+static inline status_t
+explain_mount_failure(const char* fsType, const char* devPath, status_t error)
+{
+	if (strcmp(fsType, "btrfs") == 0 && btrfs_member_missing(devPath)) {
+		fprintf(stderr, "mount: the btrfs volume on %s is missing one of "
+			"its devices\n", devPath);
+		return -ENODEV;
+	}
+	return error;
 }
 
 

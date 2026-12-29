@@ -1156,6 +1156,13 @@ _kern_mount_partition(partition_id id, const char* mountPoint,
 	BKernelPrivate::build_mount_options(fsType, nullptr, (uid_t)-1, (gid_t)-1,
 		options, sizeof(options));
 
+	status = BKernelPrivate::add_device_mount_options(fsType, devPath,
+		options, sizeof(options));
+	if (status != B_OK) {
+		rmdir(mountDir);
+		return status;
+	}
+
 	const char* mountData = options[0] != '\0' ? options : nullptr;
 
 	int ret = mount(devPath, mountDir, fsType, mountFlags, mountData);
@@ -1167,7 +1174,8 @@ _kern_mount_partition(partition_id id, const char* mountPoint,
 
 		if (ret < 0) {
 			rmdir(mountDir);
-			return err;
+			return BKernelPrivate::explain_mount_failure(fsType, devPath,
+				err);
 		}
 	}
 

@@ -24,7 +24,8 @@ else
 RUNNABLE_CC := $(CC)
 endif
 
-RUNNABLE_INTERP_O := $(CURDIR)/runnable_addon_interp.o
+# Relative: the object and the link both run in the build's source directory.
+RUNNABLE_INTERP_O := runnable_addon_interp.o
 RUNNABLE_LDFLAGS := -nostartfiles -Wl,-e,_start -Wl,-z,noexecstack \
 	$(RUNNABLE_INTERP_O) \
 	$(shell $(RUNNABLE_CC) -print-file-name=crti.o) $(shell $(RUNNABLE_CC) -print-file-name=Scrt1.o) \

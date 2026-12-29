@@ -83,6 +83,7 @@ All rights reserved.
 #include <VRefCache.h>
 #include <Window.h>
 
+#include <NodeMonitorPrivate.h>
 #include <PathMonitor.h>
 
 #include "Attributes.h"
@@ -5798,6 +5799,10 @@ BPoseView::FSNotification(const BMessage* message)
 	int32 opcode = message->GetInt32("opcode", 0);
 
 	switch (opcode) {
+		case B_WATCH_OVERFLOWED:
+			Refresh();
+			return true;
+
 		case B_ENTRY_CREATED:
 		{
 			ASSERT(targetModel != NULL);

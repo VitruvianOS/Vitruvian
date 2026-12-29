@@ -6,7 +6,6 @@
 #define _FILESYSTEM_VIEW_H
 
 
-#include <GroupLayout.h>
 #include <String.h>
 #include <View.h>
 
@@ -14,11 +13,9 @@
 
 
 class BButton;
-class BColumnListView;
-class BMenuField;
-class BRow;
-class BStringView;
-class BView;
+class BListItem;
+class BOutlineListView;
+class BTextView;
 
 
 class FilesystemView : public BView {
@@ -37,30 +34,38 @@ public:
 
 private:
 			void				_FillVolumeList();
-			void				_ShowVolume(BRow* row);
+			void				_ShowVolume(BListItem* item);
 			void				_ClearOptions();
-			void				_BuildReadOnlyPanel();
-			void				_BuildNoOptionsPanel(const char* reason);
+			void				_BuildReason(const char* reason);
 			void				_BuildOptionControls(
 									const FsCapability* capability);
 			void				_BuildSubvolumeList();
 			void				_Apply();
+			void				_Defaults();
+			void				_Revert();
 			void				_SetStatus(const char* text);
-			void				_SetControlsEnabled(bool enabled);
+			void				_SetBusy(bool busy);
+			void				_UpdateButtons();
+			bool				_IsDirty() const;
+			BString				_ControlValue(int32 index) const;
+			void				_SetControlValue(int32 index,
+									const BString& value);
 			BString				_OptionString() const;
 	static	status_t			_HelperThread(void* data);
 
-			BColumnListView*	fVolumeList;
+			BOutlineListView*	fVolumeList;
 			BView*				fOptionView;
-			BGroupLayout*		fSideLayout;
-			BStringView*		fSummary;
-			BStringView*		fHint;
-			BStringView*		fStatus;
+			BTextView*			fName;
+			BTextView*			fDetails;
+			BTextView*			fStatus;
+			BButton*			fDefaultsButton;
+			BButton*			fRevertButton;
 			BButton*			fApplyButton;
 
 			struct OptionControl {
 				const FsOption*	option;
 				BView*			view;
+				BString			initial;
 			};
 			OptionControl		fControls[24];
 			int32				fControlCount;
@@ -71,6 +76,7 @@ private:
 			BString				fCurrentOptions;
 			dev_t				fDeviceID;
 			bool				fEditable;
+			bool				fBusy;
 };
 
 

@@ -16,12 +16,17 @@
 #include <Button.h>
 #include <Catalog.h>
 #include <CheckBox.h>
-#include <ColumnListView.h>
-#include <ColumnTypes.h>
+#include <Bitmap.h>
+#include <Entry.h>
+#include <NodeInfo.h>
 #include <Control.h>
 #include <Font.h>
 #include <LayoutBuilder.h>
 #include <ListView.h>
+#include <OutlineListView.h>
+#include <SpaceLayoutItem.h>
+#include <TabView.h>
+#include <TextView.h>
 #include <MenuField.h>
 #include <MenuItem.h>
 #include <Message.h>
@@ -38,9 +43,6 @@
 #include <fs_info.h>
 #include <MountInfo.h>
 
-#include "../../system/kernel/nexus/nexus/fs_caps.h"
-
-
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "Filesystem"
 
@@ -49,41 +51,90 @@ static const uint32 kMsgVolumeSelected = 'fsVs';
 static const uint32 kMsgApply = 'fsAp';
 static const uint32 kMsgHelperDone = 'fsHd';
 static const uint32 kMsgOptionChanged = 'fsOc';
+static const uint32 kMsgDefaults = 'fsDf';
+static const uint32 kMsgRevert = 'fsRv';
 
 static const char* kHelper = "/usr/libexec/vos-set-fs-options";
 
 
 
-enum {
-	kVolumeColumn = 0,
-	kFsColumn,
-	kDeviceColumn,
-	kMountColumn
-};
-
-
-class VolumeRow : public BRow {
+// One entry of the volume list: the volume icon and its name. Subvolume
+// mounts of the same device sit one level below their top-level volume.
+class VolumeItem : public BStringItem {
 public:
-							VolumeRow(const char* name, const char* fsType,
-								const char* device, const char* mountPoint,
-								dev_t deviceID)
-			:
-			BRow(),
-			fMountPoint(mountPoint),
-			fDevice(deviceID)
+							VolumeItem(const char* name, const char* mountPoint,
+								dev_t deviceID, uint32 level)
+		:
+		BStringItem(name, level),
+		fMountPoint(mountPoint),
+		fDevice(deviceID),
+		fIcon(NULL),
+		fFlush(false)
 	{
-		SetField(new BStringField(name), kVolumeColumn);
-		SetField(new BStringField(fsType), kFsColumn);
-		SetField(new BStringField(device), kDeviceColumn);
-		SetField(new BStringField(mountPoint), kMountColumn);
+		fIcon = new BBitmap(BRect(0, 0, 15, 15), B_RGBA32);
+		if (BVolume(deviceID).GetIcon(fIcon, B_MINI_ICON) != B_OK) {
+			entry_ref ref;
+			if (mountPoint[0] == '\0'
+				|| get_ref_for_path(mountPoint, &ref) != B_OK
+				|| BNodeInfo::GetTrackerIcon(&ref, fIcon, B_MINI_ICON)
+					!= B_OK) {
+				delete fIcon;
+				fIcon = NULL;
+			}
+		}
 	}
+
+	virtual					~VolumeItem() { delete fIcon; }
 
 			dev_t			DeviceID() const { return fDevice; }
 			const BString&	MountPoint() const { return fMountPoint; }
 
+	// Draws over the unused latch space when no volume has subvolumes.
+			void			SetFlush(bool flush) { fFlush = flush; }
+
+	virtual	void			Update(BView* owner, const BFont* font)
+	{
+		BStringItem::Update(owner, font);
+		if (Height() < 20)
+			SetHeight(20);
+		SetWidth(Width() + 22);
+	}
+
+	virtual	void			DrawItem(BView* owner, BRect frame,
+								bool complete)
+	{
+		if (fFlush)
+			frame.left -= be_plain_font->Size();
+		rgb_color background = IsSelected()
+			? ui_color(B_LIST_SELECTED_BACKGROUND_COLOR)
+			: ui_color(B_LIST_BACKGROUND_COLOR);
+		owner->SetHighColor(background);
+		owner->FillRect(frame);
+
+		if (fIcon != NULL) {
+			owner->SetDrawingMode(B_OP_ALPHA);
+			owner->SetBlendingMode(B_PIXEL_ALPHA, B_ALPHA_OVERLAY);
+			owner->DrawBitmap(fIcon, BPoint(frame.left + 2,
+				frame.top + floorf((frame.Height() - 15) / 2)));
+			owner->SetDrawingMode(B_OP_COPY);
+		}
+
+		owner->SetHighColor(IsSelected()
+			? ui_color(B_LIST_SELECTED_ITEM_TEXT_COLOR)
+			: ui_color(B_LIST_ITEM_TEXT_COLOR));
+		owner->SetLowColor(background);
+		font_height fontHeight;
+		owner->GetFontHeight(&fontHeight);
+		owner->DrawString(Text(), BPoint(frame.left + 22, frame.top
+			+ floorf((frame.Height() - (fontHeight.ascent + fontHeight.descent))
+				/ 2) + fontHeight.ascent));
+	}
+
 private:
 			BString			fMountPoint;
 			dev_t			fDevice;
+			BBitmap*		fIcon;
+			bool			fFlush;
 };
 
 
@@ -340,37 +391,94 @@ mark_value(BMenuField* field, const char* value)
 }
 
 
-// What FsCaps knows about the filesystem, as words the user can read.
-static BString
-capability_words(const char* fsType)
-{
-	static const struct {
-		uint32		flag;
-		const char*	name;
-	} kFlags[] = {
-		{ BPrivate::FsCaps::PSEUDO,		"pseudo" },
-		{ BPrivate::FsCaps::PERSISTENT,		"persistent" },
-		{ BPrivate::FsCaps::READONLY,		"read-only" },
-		{ BPrivate::FsCaps::ATTR,		"attributes" },
-		{ BPrivate::FsCaps::QUERY,		"queries" },
-		{ BPrivate::FsCaps::NODEMON,		"node monitoring" },
-		{ BPrivate::FsCaps::IDMAP,		"id-mapped mounts" }
-	};
+//	#pragma mark - view helpers
 
-	BString words;
-	const BPrivate::FsCaps::Entry* entry = BPrivate::FsCaps::by_name(fsType);
-	if (entry == NULL) {
-		words = "unknown to FsCaps";
-		return words;
+
+// Words for the raw tokens of the enum options; the token stays what goes
+// on the mount line.
+static const char*
+value_label(const char* option, const char* value)
+{
+	if (strcmp(option, "errors") == 0) {
+		if (strcmp(value, "remount-ro") == 0)
+			return B_TRANSLATE("Remount read-only");
+		if (strcmp(value, "continue") == 0)
+			return B_TRANSLATE("Continue");
+		if (strcmp(value, "panic") == 0)
+			return B_TRANSLATE("Stop the system (panic)");
+	} else if (strcmp(option, "data") == 0) {
+		if (strcmp(value, "ordered") == 0)
+			return B_TRANSLATE("Ordered (default)");
+		if (strcmp(value, "journal") == 0)
+			return B_TRANSLATE("Journal (safest, slowest)");
+		if (strcmp(value, "writeback") == 0)
+			return B_TRANSLATE("Writeback (fastest)");
+	} else if (strcmp(option, "compress") == 0) {
+		if (strcmp(value, "no") == 0)
+			return B_TRANSLATE("Off");
 	}
-	for (unsigned int i = 0; i < sizeof(kFlags) / sizeof(kFlags[0]); i++) {
-		if ((entry->flags & kFlags[i].flag) == 0)
-			continue;
-		if (words.Length() > 0)
-			words << ", ";
-		words << kFlags[i].name;
+	return value;
+}
+
+
+// A wrapping, read-only text block. Unlike a string view it never cuts
+// the text off: it grows in height as the width shrinks.
+static BTextView*
+make_text(const char* name, float sizeFactor, bool bold, bool tinted,
+	float leftInset = 0)
+{
+	BFont font(be_plain_font);
+	font.SetSize(font.Size() * sizeFactor);
+	if (bold)
+		font.SetFace(B_BOLD_FACE);
+
+	rgb_color color = ui_color(B_PANEL_TEXT_COLOR);
+	if (tinted)
+		color = tint_color(color, B_DISABLED_LABEL_TINT);
+
+	BTextView* view = new BTextView(name, &font, &color, B_WILL_DRAW);
+	view->MakeEditable(false);
+	view->MakeSelectable(false);
+	view->SetWordWrap(true);
+	view->SetInsets(leftInset, 0, 0, 0);
+	view->SetViewUIColor(B_PANEL_BACKGROUND_COLOR);
+	view->SetExplicitMinSize(BSize(be_plain_font->StringWidth("M") * 12,
+		B_SIZE_UNSET));
+	return view;
+}
+
+
+static void
+set_text(BTextView* view, const char* text)
+{
+	view->SetText(text);
+	view->InvalidateLayout();
+}
+
+
+static BString
+format_size(uint64 bytes)
+{
+	static const char* kUnits[] = { "B", "KB", "MB", "GB", "TB" };
+	double value = (double)bytes;
+	int unit = 0;
+	while (value >= 1000.0 && unit < 4) {
+		value /= 1000.0;
+		unit++;
 	}
-	return words;
+	char buffer[32];
+	if (unit == 0)
+		snprintf(buffer, sizeof(buffer), "%u %s", (unsigned)bytes, kUnits[0]);
+	else
+		snprintf(buffer, sizeof(buffer), "%.1f %s", value, kUnits[unit]);
+	return BString(buffer);
+}
+
+
+static void
+lower_case(BString& string)
+{
+	string.ToLower();
 }
 
 
@@ -382,14 +490,16 @@ FilesystemView::FilesystemView()
 	BView("filesystem", B_WILL_DRAW),
 	fVolumeList(NULL),
 	fOptionView(NULL),
-	fSideLayout(NULL),
-	fSummary(NULL),
-	fHint(NULL),
+	fName(NULL),
+	fDetails(NULL),
 	fStatus(NULL),
+	fDefaultsButton(NULL),
+	fRevertButton(NULL),
 	fApplyButton(NULL),
 	fControlCount(0),
 	fDeviceID(B_INVALID_DEV),
-	fEditable(false)
+	fEditable(false),
+	fBusy(false)
 {
 }
 
@@ -405,67 +515,72 @@ FilesystemView::Create()
 	FilesystemView* view = new FilesystemView();
 	view->SetViewUIColor(B_PANEL_BACKGROUND_COLOR);
 
-	const float scale = be_plain_font->Size() / 12.0f;
+	const float em = be_plain_font->StringWidth("M");
 
-	view->fVolumeList = new BColumnListView("volumes",
-		B_WILL_DRAW | B_FRAME_EVENTS, B_FANCY_BORDER, true);
-	view->fVolumeList->SetSelectionMessage(
-		new BMessage(kMsgVolumeSelected));
-	view->fVolumeList->SetSortingEnabled(false);
-	view->fVolumeList->AddColumn(new BStringColumn(B_TRANSLATE("Volume"),
-		150 * scale, 100 * scale, 300 * scale, B_TRUNCATE_END),
-		kVolumeColumn);
-	view->fVolumeList->AddColumn(new BStringColumn(B_TRANSLATE("File system"),
-		90 * scale, 70 * scale, 160 * scale, B_TRUNCATE_END), kFsColumn);
-	view->fVolumeList->AddColumn(new BStringColumn(B_TRANSLATE("Device"),
-		130 * scale, 90 * scale, 260 * scale, B_TRUNCATE_END),
-		kDeviceColumn);
-	view->fVolumeList->AddColumn(new BStringColumn(B_TRANSLATE("Mount point"),
-		150 * scale, 100 * scale, 320 * scale, B_TRUNCATE_END),
-		kMountColumn);
+	view->fVolumeList = new BOutlineListView("volumes",
+		B_SINGLE_SELECTION_LIST);
+	view->fVolumeList->SetSelectionMessage(new BMessage(kMsgVolumeSelected));
+	BScrollView* listScroll = new BScrollView("volumescroll",
+		view->fVolumeList, 0, false, true, B_FANCY_BORDER);
+	const float listWidth = be_plain_font->StringWidth("MMMMMMMMMMMMMMMM")
+		* 0.75f + 40;
+	listScroll->SetExplicitMinSize(BSize(listWidth, B_SIZE_UNSET));
+	listScroll->SetExplicitPreferredSize(BSize(listWidth, B_SIZE_UNSET));
+	listScroll->SetExplicitMaxSize(BSize(listWidth, B_SIZE_UNLIMITED));
 
-	BView* side = new BView("side", B_WILL_DRAW);
-	view->fSideLayout = new BGroupLayout(B_VERTICAL, B_USE_DEFAULT_SPACING);
-	side->SetLayout(view->fSideLayout);
-	// Fixed, not content-driven: the panel is rebuilt per volume and the
-	// window must not resize with it.
-	side->SetExplicitMinSize(BSize(be_plain_font->StringWidth("M") * 26,
-		B_SIZE_UNSET));
+	view->fName = make_text("name", 1.2f, true, false);
+	view->fDetails = make_text("details", 1.0f, false, false);
+	view->fName->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, em * 2));
+	view->fDetails->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, em * 3));
 
-	view->fSummary = new BStringView("summary", "");
-	view->fSummary->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
-	view->fSummary->SetExplicitMinSize(BSize(0, B_SIZE_UNSET));
 	view->fOptionView = new BView("options", B_WILL_DRAW);
 	view->fOptionView->SetViewUIColor(B_PANEL_BACKGROUND_COLOR);
 	BGroupLayout* optionLayout = new BGroupLayout(B_VERTICAL,
-		B_USE_SMALL_SPACING);
-	optionLayout->SetInsets(B_USE_SMALL_SPACING);
+		B_USE_DEFAULT_SPACING);
+	optionLayout->SetInsets(B_USE_DEFAULT_SPACING);
 	view->fOptionView->SetLayout(optionLayout);
+
+	BTabView* tabs = new BTabView("tabs", B_WIDTH_FROM_LABEL);
+	BTab* general = new BTab();
 	BScrollView* optionScroll = new BScrollView("optionscroll",
 		view->fOptionView, 0, false, true, B_NO_BORDER);
-	optionScroll->SetExplicitMinSize(BSize(B_SIZE_UNSET, 160 * scale));
-	view->fHint = new BStringView("hint", "");
-	view->fHint->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
-	view->fHint->SetExplicitMinSize(BSize(0, B_SIZE_UNSET));
-	view->fStatus = new BStringView("status", "");
-	view->fStatus->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
-	view->fStatus->SetExplicitMinSize(BSize(0, B_SIZE_UNSET));
+	optionScroll->SetExplicitMinSize(BSize(B_SIZE_UNSET, em * 10));
+	tabs->AddTab(optionScroll, general);
+	general->SetLabel(B_TRANSLATE("General"));
+
+	view->fStatus = make_text("status", 1.0f, false, false);
+	BTextView* note = make_text("note", 1.0f, false, true);
+	set_text(note, B_TRANSLATE("Changes need an administrator and remount "
+		"the volume."));
+	view->fStatus->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, em * 3));
+	view->fStatus->Hide();
+	note->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, em * 3));
+
+	view->fDefaultsButton = new BButton("defaults", B_TRANSLATE("Defaults"),
+		new BMessage(kMsgDefaults));
+	view->fRevertButton = new BButton("revert", B_TRANSLATE("Revert"),
+		new BMessage(kMsgRevert));
 	view->fApplyButton = new BButton("apply", B_TRANSLATE("Apply"),
 		new BMessage(kMsgApply));
+	view->fDefaultsButton->SetEnabled(false);
+	view->fRevertButton->SetEnabled(false);
 	view->fApplyButton->SetEnabled(false);
 
-	BLayoutBuilder::Group<>(view->fSideLayout)
-		.Add(view->fSummary)
-		.Add(optionScroll, 1.0f)
-		.Add(view->fHint)
-		.Add(view->fStatus)
-		.AddGroup(B_HORIZONTAL, B_USE_DEFAULT_SPACING)
-			.Add(view->fApplyButton)
-		.End();
-
 	BLayoutBuilder::Group<>(view, B_HORIZONTAL, B_USE_DEFAULT_SPACING)
-		.Add(view->fVolumeList, 1.2f)
-		.Add(side, 1.0f);
+		.Add(listScroll)
+		.AddGroup(B_VERTICAL, B_USE_DEFAULT_SPACING, 1.0f)
+			.Add(view->fName)
+			.Add(view->fDetails)
+			.Add(tabs, 1.0f)
+			.Add(view->fStatus)
+			.Add(note)
+			.AddGroup(B_HORIZONTAL, B_USE_DEFAULT_SPACING)
+				.AddGlue()
+				.Add(view->fDefaultsButton)
+				.Add(view->fRevertButton)
+				.Add(view->fApplyButton)
+			.End()
+		.End();
 
 	view->_FillVolumeList();
 
@@ -481,13 +596,14 @@ FilesystemView::SelectMountPoint(const char* mountPoint)
 	if (mountPoint == NULL || mountPoint[0] == '\0')
 		return;
 
-	for (int32 i = 0; i < fVolumeList->CountRows(); i++) {
-		VolumeRow* row = dynamic_cast<VolumeRow*>(fVolumeList->RowAt(i));
-		if (row == NULL || row->MountPoint() != mountPoint)
+	for (int32 i = 0; i < fVolumeList->FullListCountItems(); i++) {
+		VolumeItem* item = dynamic_cast<VolumeItem*>(
+			fVolumeList->FullListItemAt(i));
+		if (item == NULL || item->MountPoint() != mountPoint)
 			continue;
 
-		fVolumeList->AddToSelection(row);
-		_ShowVolume(row);
+		fVolumeList->Select(fVolumeList->FullListIndexOf(item));
+		_ShowVolume(item);
 		return;
 	}
 }
@@ -499,7 +615,10 @@ FilesystemView::AttachedToWindow()
 	BView::AttachedToWindow();
 
 	fVolumeList->SetTarget(this);
+	fDefaultsButton->SetTarget(this);
+	fRevertButton->SetTarget(this);
 	fApplyButton->SetTarget(this);
+	fApplyButton->MakeDefault(true);
 	for (int32 i = 0; i < fControlCount; i++) {
 		set_target(fControls[i].view, this);
 		BMenuField* field = dynamic_cast<BMenuField*>(fControls[i].view);
@@ -514,28 +633,41 @@ FilesystemView::MessageReceived(BMessage* message)
 {
 	switch (message->what) {
 		case kMsgVolumeSelected:
-			_ShowVolume(fVolumeList->CurrentSelection());
+			_ShowVolume(fVolumeList->FullListItemAt(
+				fVolumeList->FullListCurrentSelection()));
 			break;
 
 		case kMsgApply:
 			_Apply();
 			break;
 
+		case kMsgDefaults:
+			_Defaults();
+			break;
+
+		case kMsgRevert:
+			_Revert();
+			break;
+
 		case kMsgHelperDone:
 		{
 			bool success = message->GetBool("success", false);
-			_SetControlsEnabled(fEditable && fControlCount > 0);
-			if (success)
+			_SetBusy(false);
+			if (success) {
+				for (int32 i = 0; i < fControlCount; i++)
+					fControls[i].initial = _ControlValue(i);
 				_SetStatus(B_TRANSLATE("Written to /etc/fstab; the new "
 					"options apply at the next mount."));
-			else
+			} else {
 				_SetStatus(B_TRANSLATE("The helper refused the change. "
 					"Nothing was written."));
+			}
+			_UpdateButtons();
 			break;
 		}
 
 		case kMsgOptionChanged:
-			fHint->SetText(message->GetString("hint", ""));
+			_UpdateButtons();
 			break;
 
 		default:
@@ -551,13 +683,28 @@ FilesystemView::MessageReceived(BMessage* message)
 void
 FilesystemView::_FillVolumeList()
 {
-	fVolumeList->Clear();
+	fVolumeList->MakeEmpty();
+
+	// The subvolume mounts of a btrfs device nest under the mount of its
+	// top-level subvolume; with none mounted they stay flat.
+	struct Entry {
+		BString		label;
+		BString		mountPoint;
+		BString		device;
+		dev_t		id;
+		bool		btrfs;
+		bool		top;
+		VolumeItem*	item;
+	};
+	const int32 kMax = 64;
+	Entry* entries = new Entry[kMax];
+	int32 count = 0;
 
 	BVolumeRoster roster;
 	roster.Rewind();
 
 	BVolume volume;
-	while (roster.GetNextVolume(&volume) == B_OK) {
+	while (count < kMax && roster.GetNextVolume(&volume) == B_OK) {
 		char name[B_FILE_NAME_LENGTH];
 		name[0] = '\0';
 		volume.GetName(name);
@@ -586,20 +733,71 @@ FilesystemView::_FillVolumeList()
 				mountPoint.SetTo(entry.mount_point.String());
 		}
 
-		if (fsType.Length() == 0)
-			fsType = "?";
-		if (device.Length() == 0)
-			device = "?";
+		lower_case(fsType);
 
-		fVolumeList->AddRow(new VolumeRow(name[0] != '\0' ? name : "?",
-			fsType.String(), device.String(),
-			mountPoint.Path() != NULL ? mountPoint.Path() : "?",
-			volume.Device()));
+		Entry& e = entries[count++];
+		e.mountPoint = mountPoint.Path() != NULL ? mountPoint.Path() : "";
+		e.label = name[0] != '\0' ? name
+			: (e.mountPoint.Length() > 0 ? e.mountPoint.String()
+				: B_TRANSLATE("(unnamed)"));
+		e.device = device;
+		e.id = volume.Device();
+		e.btrfs = fsType == "btrfs" && device.Length() > 0;
+		e.top = false;
+		e.item = NULL;
+		if (e.btrfs) {
+			BString options = CurrentOptions(e.mountPoint.String());
+			BString value;
+			e.top = (find_option(options, "subvolid", &value) && value == "5")
+				|| (find_option(options, "subvol", &value) && value == "/");
+		}
 	}
 
-	BRow* first = fVolumeList->RowAt(0);
+	// Roots first, then the subvolume mounts under their top level.
+	for (int32 i = 0; i < count; i++) {
+		bool child = false;
+		if (entries[i].btrfs && !entries[i].top) {
+			for (int32 j = 0; j < count && !child; j++)
+				child = entries[j].btrfs && entries[j].top
+					&& entries[j].device == entries[i].device;
+		}
+		if (child)
+			continue;
+		entries[i].item = new VolumeItem(entries[i].label.String(),
+			entries[i].mountPoint.String(), entries[i].id, 0);
+		fVolumeList->AddItem(entries[i].item);
+	}
+	for (int32 i = 0; i < count; i++) {
+		if (entries[i].item != NULL)
+			continue;
+		for (int32 j = 0; j < count; j++) {
+			if (entries[j].item != NULL && entries[j].btrfs
+				&& entries[j].top && entries[j].device == entries[i].device) {
+				entries[i].item = new VolumeItem(entries[i].label.String(),
+					entries[i].mountPoint.String(), entries[i].id, 1);
+				fVolumeList->AddUnder(entries[i].item, entries[j].item);
+				break;
+			}
+		}
+	}
+	delete[] entries;
+
+	bool nested = false;
+	for (int32 i = 0; i < fVolumeList->FullListCountItems(); i++) {
+		BListItem* item = fVolumeList->FullListItemAt(i);
+		nested |= item->OutlineLevel() > 0;
+		fVolumeList->Expand(item);
+	}
+	for (int32 i = 0; i < fVolumeList->FullListCountItems(); i++) {
+		VolumeItem* item = dynamic_cast<VolumeItem*>(
+			fVolumeList->FullListItemAt(i));
+		if (item != NULL)
+			item->SetFlush(!nested);
+	}
+
+	BListItem* first = fVolumeList->FullListItemAt(0);
 	if (first != NULL) {
-		fVolumeList->AddToSelection(first);
+		fVolumeList->Select(fVolumeList->FullListIndexOf(first));
 		_ShowVolume(first);
 	} else
 		_SetStatus(B_TRANSLATE("No mounted volumes."));
@@ -607,19 +805,20 @@ FilesystemView::_FillVolumeList()
 
 
 void
-FilesystemView::_ShowVolume(BRow* row)
+FilesystemView::_ShowVolume(BListItem* item)
 {
-	VolumeRow* volumeRow = dynamic_cast<VolumeRow*>(row);
-	if (volumeRow == NULL) {
-		_ClearOptions();
+	VolumeItem* volumeItem = dynamic_cast<VolumeItem*>(item);
+	_ClearOptions();
+	_SetStatus("");
+	if (volumeItem == NULL) {
 		fEditable = false;
-		fSummary->SetText("");
-		fHint->SetText("");
-		fApplyButton->SetEnabled(false);
+		set_text(fName, "");
+		set_text(fDetails, "");
+		_UpdateButtons();
 		return;
 	}
 
-	fDeviceID = volumeRow->DeviceID();
+	fDeviceID = volumeItem->DeviceID();
 
 	fs_info info;
 	memset(&info, 0, sizeof(info));
@@ -639,6 +838,7 @@ FilesystemView::_ShowVolume(BRow* row)
 
 	if (fsType.Length() == 0)
 		fsType = "?";
+	lower_case(fsType);
 	if (devicePath.Length() == 0)
 		devicePath = info.device_name;
 	if (mountPoint.Length() == 0) {
@@ -659,38 +859,34 @@ FilesystemView::_ShowVolume(BRow* row)
 
 	const FsCapability* capability = FsCapabilityTable::Find(fFsType.String());
 
-	BString summary;
-	summary << fFsType << " on " << fDevice << " mounted at " << fMountPoint;
-	if (capability != NULL)
-		summary << "\n" << capability->summary;
-	else if (fEditable)
-		summary << "\n" << B_TRANSLATE("No options are known for this "
-			"file system type.");
-	summary << "\n" << B_TRANSLATE("FsCaps: ")
-		<< capability_words(fFsType.String());
-	summary << "\n" << B_TRANSLATE("Mounted with: ")
-		<< (fCurrentOptions.Length() > 0 ? fCurrentOptions.String()
-			: "(none)");
-	fSummary->SetText(summary.String());
+	BString details(fFsType);
+	if (fDevice.Length() > 0)
+		details << " \xC2\xB7 " << fDevice;
+	if (fMountPoint.Length() > 0)
+		details << " \xC2\xB7 " << B_TRANSLATE("mounted at ") << fMountPoint;
+	if (info.total_blocks > 0)
+		details << " \xC2\xB7 "
+			<< format_size((uint64)info.total_blocks * info.block_size);
+	set_text(fName, volumeItem->Text());
+	set_text(fDetails, details.String());
 
-	_ClearOptions();
-	fHint->SetText("");
-	_SetStatus("");
-
-	if (!fEditable)
-		_BuildReadOnlyPanel();
-	else if (capability == NULL || capability->optionCount == 0) {
-		_BuildNoOptionsPanel(B_TRANSLATE("Nothing to apply: this file "
-			"system type takes no options from this panel."));
+	if (!fEditable) {
+		_BuildReason(B_TRANSLATE("Read-only file system: nothing can be "
+			"written, so there are no options to change."));
+	} else if (capability == NULL) {
+		_BuildReason(B_TRANSLATE("No options are known for this file "
+			"system type."));
+	} else if (capability->optionCount == 0) {
+		_BuildReason(B_TRANSLATE("This file system type takes no options "
+			"from this panel."));
 	} else {
 		_BuildOptionControls(capability);
-		if (strcmp(fFsType.String(), "btrfs") == 0)
+		if (fFsType == "btrfs")
 			_BuildSubvolumeList();
 	}
 
-	fApplyButton->SetEnabled(fEditable && fControlCount > 0);
-	if (fControlCount > 0)
-		_SetControlsEnabled(true);
+	fOptionView->GetLayout()->AddItem(BSpaceLayoutItem::CreateGlue());
+	_UpdateButtons();
 }
 
 
@@ -699,34 +895,20 @@ FilesystemView::_ClearOptions()
 {
 	BLayout* layout = fOptionView->GetLayout();
 	while (layout->CountItems() > 0) {
-		BLayoutItem* item = layout->RemoveItem(0);
-		delete item->View();
+		BLayoutItem* item = layout->RemoveItem((int32)0);
+		BView* view = item->View();
 		delete item;
+		delete view;
 	}
 	fControlCount = 0;
 }
 
 
 void
-FilesystemView::_BuildReadOnlyPanel()
+FilesystemView::_BuildReason(const char* reason)
 {
-	BString text;
-	text << B_TRANSLATE("Read-only: nothing can be written, so there are "
-		"no options to apply.");
-	if (fCurrentOptions.Length() > 0)
-		text << "\n" << B_TRANSLATE("Mounted with: ") << fCurrentOptions;
-
-	BStringView* view = new BStringView("readonly", text.String());
-	view->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
-	fOptionView->GetLayout()->AddView(view);
-}
-
-
-void
-FilesystemView::_BuildNoOptionsPanel(const char* reason)
-{
-	BStringView* view = new BStringView("nooptions", reason);
-	view->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
+	BTextView* view = make_text("reason", 1.0f, false, false);
+	set_text(view, reason);
 	fOptionView->GetLayout()->AddView(view);
 }
 
@@ -736,6 +918,7 @@ FilesystemView::_BuildOptionControls(const FsCapability* capability)
 {
 	const int32 maxControls = (int32)(sizeof(fControls)
 		/ sizeof(fControls[0]));
+	const float indent = be_plain_font->StringWidth("M") * 2;
 
 	for (int32 i = 0; i < capability->optionCount; i++) {
 		if (fControlCount >= maxControls)
@@ -743,13 +926,12 @@ FilesystemView::_BuildOptionControls(const FsCapability* capability)
 
 		const FsOption* option = &capability->options[i];
 		BString initial = initial_value(fCurrentOptions, option);
-		BMessage* hint = new BMessage(kMsgOptionChanged);
-		hint->AddString("hint", option->hint != NULL ? option->hint : "");
 
 		BView* control = NULL;
 		if (option->type == kFsOptionCheck) {
 			BCheckBox* checkBox = new BCheckBox(option->name,
-				B_TRANSLATE_NOCOLLECT(option->label), hint);
+				B_TRANSLATE_NOCOLLECT(option->label),
+				new BMessage(kMsgOptionChanged));
 			checkBox->SetValue(initial == BString("1")
 				? B_CONTROL_ON : B_CONTROL_OFF);
 			control = checkBox;
@@ -765,10 +947,10 @@ FilesystemView::_BuildOptionControls(const FsCapability* capability)
 					end = values.Length();
 				BString value(values.String() + start, end - start);
 				if (value.Length() > 0) {
-					BMessage* itemMessage = new BMessage(*hint);
+					BMessage* itemMessage = new BMessage(kMsgOptionChanged);
 					itemMessage->AddString("value", value.String());
 					menu->AddItem(new BMenuItem(
-						B_TRANSLATE_NOCOLLECT(value.String()),
+						value_label(option->name, value.String()),
 						itemMessage));
 				}
 				start = end + 1;
@@ -782,18 +964,34 @@ FilesystemView::_BuildOptionControls(const FsCapability* capability)
 			BTextControl* text = new BTextControl(option->name,
 				B_TRANSLATE_NOCOLLECT(option->label), initial.String(),
 				NULL);
-			text->SetModificationMessage(hint);
+			text->SetModificationMessage(new BMessage(kMsgOptionChanged));
 			control = text;
 		}
 
 		fControls[fControlCount].option = option;
 		fControls[fControlCount].view = control;
+		fControls[fControlCount].initial = initial;
 		fControlCount++;
 
-		fOptionView->GetLayout()->AddView(control);
+		// The control with its help text indented beneath it.
+		BView* row = new BView(option->name, B_WILL_DRAW);
+		row->SetViewUIColor(B_PANEL_BACKGROUND_COLOR);
+		BGroupLayout* rowLayout = new BGroupLayout(B_VERTICAL, 0);
+		row->SetLayout(rowLayout);
+		rowLayout->AddView(control);
+		if (option->hint != NULL && option->hint[0] != '\0') {
+			BTextView* help = make_text("help", 0.9f, false, true, indent);
+			set_text(help, B_TRANSLATE_NOCOLLECT(option->hint));
+			rowLayout->AddView(help);
+		}
+		fOptionView->GetLayout()->AddView(row);
 
-		if (option->hint != NULL && fHint->Text()[0] == '\0')
-			fHint->SetText(option->hint);
+		if (Window() != NULL) {
+			set_target(control, this);
+			BMenuField* field = dynamic_cast<BMenuField*>(control);
+			if (field != NULL)
+				field->Menu()->SetTargetForItems(this);
+		}
 	}
 }
 
@@ -825,8 +1023,8 @@ FilesystemView::_BuildSubvolumeList()
 		if (currentId.Length() > 0)
 			label << " (" << B_TRANSLATE("id ") << currentId << ")";
 	}
-	BStringView* subLabel = new BStringView("subvollabel", label.String());
-	subLabel->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
+	BTextView* subLabel = make_text("subvollabel", 1.0f, false, false);
+	set_text(subLabel, label.String());
 	fOptionView->GetLayout()->AddView(subLabel);
 
 	// Read-only: the list reports what is mounted, it does not edit it.
@@ -851,8 +1049,124 @@ FilesystemView::_BuildSubvolumeList()
 	if (added == 0)
 		list->AddItem(new BStringItem(B_TRANSLATE("(none mounted)")));
 
-	fOptionView->GetLayout()->AddView(new BScrollView("subvolscroll", list, 0, false,
-		true));
+	BScrollView* scroll = new BScrollView("subvolscroll", list, 0, false,
+		true);
+	scroll->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED,
+		be_plain_font->Size() * 8));
+	fOptionView->GetLayout()->AddView(scroll);
+}
+
+
+//	#pragma mark - controls
+
+
+BString
+FilesystemView::_ControlValue(int32 index) const
+{
+	const FsOption* option = fControls[index].option;
+	BView* control = fControls[index].view;
+
+	if (option->type == kFsOptionCheck) {
+		BCheckBox* checkBox = dynamic_cast<BCheckBox*>(control);
+		return checkBox != NULL && checkBox->Value() == B_CONTROL_ON
+			? BString("1") : BString("0");
+	}
+
+	BString value;
+	if (option->type == kFsOptionEnum) {
+		BMenuField* field = dynamic_cast<BMenuField*>(control);
+		BMenuItem* marked = field != NULL ? field->Menu()->FindMarked() : NULL;
+		if (marked != NULL && marked->Message() != NULL)
+			value = marked->Message()->GetString("value", "");
+	} else {
+		BTextControl* text = dynamic_cast<BTextControl*>(control);
+		if (text != NULL)
+			value = text->Text();
+	}
+	return value;
+}
+
+
+void
+FilesystemView::_SetControlValue(int32 index, const BString& value)
+{
+	const FsOption* option = fControls[index].option;
+	BView* control = fControls[index].view;
+
+	if (option->type == kFsOptionCheck) {
+		BCheckBox* checkBox = dynamic_cast<BCheckBox*>(control);
+		if (checkBox != NULL)
+			checkBox->SetValue(value == BString("1")
+				? B_CONTROL_ON : B_CONTROL_OFF);
+	} else if (option->type == kFsOptionEnum) {
+		BMenuField* field = dynamic_cast<BMenuField*>(control);
+		if (field == NULL)
+			return;
+		BMenu* menu = field->Menu();
+		for (int32 i = 0; i < menu->CountItems(); i++) {
+			BMenuItem* item = menu->ItemAt(i);
+			if (item->Message() != NULL && value
+					== item->Message()->GetString("value", "")) {
+				item->SetMarked(true);
+				break;
+			}
+		}
+	} else {
+		BTextControl* text = dynamic_cast<BTextControl*>(control);
+		if (text != NULL)
+			text->SetText(value.String());
+	}
+}
+
+
+bool
+FilesystemView::_IsDirty() const
+{
+	for (int32 i = 0; i < fControlCount; i++) {
+		if (_ControlValue(i) != fControls[i].initial)
+			return true;
+	}
+	return false;
+}
+
+
+void
+FilesystemView::_UpdateButtons()
+{
+	bool usable = fEditable && fControlCount > 0 && !fBusy;
+	bool dirty = usable && _IsDirty();
+	fDefaultsButton->SetEnabled(usable);
+	fRevertButton->SetEnabled(dirty);
+	fApplyButton->SetEnabled(dirty);
+	for (int32 i = 0; i < fControlCount; i++)
+		set_enabled(fControls[i].view, !fBusy);
+}
+
+
+void
+FilesystemView::_Defaults()
+{
+	for (int32 i = 0; i < fControlCount; i++) {
+		const FsOption* option = fControls[i].option;
+		BString value;
+		if (option->type == kFsOptionCheck) {
+			value = option->defaultValue != NULL
+				&& strcmp(option->defaultValue, "1") == 0 ? "1" : "0";
+		} else if (option->defaultValue != NULL)
+			value = option->defaultValue;
+		_SetControlValue(i, value);
+	}
+	_UpdateButtons();
+}
+
+
+void
+FilesystemView::_Revert()
+{
+	for (int32 i = 0; i < fControlCount; i++)
+		_SetControlValue(i, fControls[i].initial);
+	_SetStatus("");
+	_UpdateButtons();
 }
 
 
@@ -883,7 +1197,9 @@ FilesystemView::_OptionString() const
 
 		bool managed = false;
 		for (int32 i = 0; i < fControlCount; i++) {
-			if (key == fControls[i].option->name) {
+			const FsOption* option = fControls[i].option;
+			if (key == option->name
+				|| (option->offName != NULL && key == option->offName)) {
 				managed = true;
 				break;
 			}
@@ -895,30 +1211,14 @@ FilesystemView::_OptionString() const
 	// Then everything the controls say, including what they turned off.
 	for (int32 i = 0; i < fControlCount; i++) {
 		const FsOption* option = fControls[i].option;
-		BView* control = fControls[i].view;
+		BString value = _ControlValue(i);
 
 		if (option->type == kFsOptionCheck) {
-			BCheckBox* checkBox = dynamic_cast<BCheckBox*>(control);
-			bool on = checkBox != NULL
-				&& checkBox->Value() == B_CONTROL_ON;
-			if (on)
+			if (value == BString("1"))
 				append_option(result, option->name);
 			else if (option->offName != NULL)
 				append_option(result, option->offName);
 			continue;
-		}
-
-		BString value;
-		if (option->type == kFsOptionEnum) {
-			BMenuField* field = dynamic_cast<BMenuField*>(control);
-			BMenuItem* marked = field != NULL
-				? field->Menu()->FindMarked() : NULL;
-			if (marked != NULL && marked->Message() != NULL)
-				value = marked->Message()->GetString("value", "");
-		} else {
-			BTextControl* text = dynamic_cast<BTextControl*>(control);
-			if (text != NULL)
-				value = text->Text();
 		}
 
 		// An empty value would put "key=" on the line: leave it out.
@@ -951,7 +1251,7 @@ FilesystemView::_Apply()
 	job->mountPoint = fMountPoint;
 	job->options = options;
 
-	_SetControlsEnabled(false);
+	_SetBusy(true);
 	_SetStatus(B_TRANSLATE("Asking for administrative rights"
 		B_UTF8_ELLIPSIS));
 
@@ -960,7 +1260,7 @@ FilesystemView::_Apply()
 		B_NORMAL_PRIORITY, job);
 	if (thread < 0 || resume_thread(thread) != B_OK) {
 		delete job;
-		_SetControlsEnabled(true);
+		_SetBusy(false);
 		_SetStatus(B_TRANSLATE("Could not start the helper."));
 	}
 }
@@ -992,14 +1292,18 @@ FilesystemView::_HelperThread(void* data)
 void
 FilesystemView::_SetStatus(const char* text)
 {
-	fStatus->SetText(text);
+	set_text(fStatus, text);
+	bool empty = text == NULL || text[0] == '\0';
+	if (empty && !fStatus->IsHidden())
+		fStatus->Hide();
+	else if (!empty && fStatus->IsHidden())
+		fStatus->Show();
 }
 
 
 void
-FilesystemView::_SetControlsEnabled(bool enabled)
+FilesystemView::_SetBusy(bool busy)
 {
-	for (int32 i = 0; i < fControlCount; i++)
-		set_enabled(fControls[i].view, enabled);
-	fApplyButton->SetEnabled(enabled);
+	fBusy = busy;
+	_UpdateButtons();
 }

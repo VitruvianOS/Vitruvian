@@ -10,6 +10,7 @@
 #include <Catalog.h>
 #include <GroupLayout.h>
 #include <LayoutBuilder.h>
+#include <Screen.h>
 #include <StringView.h>
 #include <WindowFrameSettings.h>
 
@@ -22,7 +23,7 @@
 
 FilesystemWindow::FilesystemWindow(const char* selectMountPoint)
 	:
-	BWindow(BRect(80, 80, 900, 520), B_TRANSLATE("Filesystem"),
+	BWindow(BRect(80, 80, 800, 500), B_TRANSLATE("File systems"),
 		B_TITLED_WINDOW_LOOK, B_NORMAL_WINDOW_FEEL,
 		B_ASYNCHRONOUS_CONTROLS | B_NOT_ZOOMABLE
 		| B_AUTO_UPDATE_SIZE_LIMITS),
@@ -39,7 +40,17 @@ FilesystemWindow::FilesystemWindow(const char* selectMountPoint)
 	if (selectMountPoint != NULL && selectMountPoint[0] != '\0')
 		fView->SelectMountPoint(selectMountPoint);
 
-	RestoreWindowFrame(this, "Filesystem", BSize(860, 480), true);
+	RestoreWindowFrame(this, "Filesystem", BSize(760, 600), true);
+
+	// Never taller than the screen, whatever frame was saved.
+	BRect screen = BScreen(B_MAIN_SCREEN_ID).Frame();
+	float maxHeight = screen.Height() - 80;
+	if (Bounds().Height() > maxHeight)
+		ResizeTo(Bounds().Width(), maxHeight);
+	if (Frame().bottom > screen.bottom - 20)
+		MoveBy(0, screen.bottom - 20 - Frame().bottom);
+	if (Frame().top < screen.top + 20)
+		MoveTo(Frame().left, screen.top + 20);
 }
 
 

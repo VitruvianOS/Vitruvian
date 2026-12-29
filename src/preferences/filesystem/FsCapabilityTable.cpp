@@ -17,9 +17,12 @@
 // goes on the mount line when the box is unticked (NULL: drop the option).
 
 static const FsOption kExtOptions[] = {
-	{ "noatime",	"Do not update access times",	kFsOptionCheck,
+	{ "ro",		"Mount read-only",		kFsOptionCheck,
+		NULL,	"0",	"rw",
+		"Nothing on this volume can be changed." },
+	{ "noatime",	"Don't update access times",	kFsOptionCheck,
 		NULL,	"0",	NULL,
-		"Reads stop stamping atime; the usual speed-up on data volumes." },
+		"Faster reads; \"last opened\" stops updating." },
 	{ "discard",	"Discard freed blocks (TRIM)",	kFsOptionCheck,
 		NULL,	"0",	NULL,
 		"Hands deleted space back to the device; slower deletes on some SSDs." },
@@ -42,9 +45,12 @@ static const FsOption kExtOptions[] = {
 
 
 static const FsOption kXfsOptions[] = {
-	{ "noatime",	"Do not update access times",	kFsOptionCheck,
+	{ "ro",		"Mount read-only",		kFsOptionCheck,
+		NULL,	"0",	"rw",
+		"Nothing on this volume can be changed." },
+	{ "noatime",	"Don't update access times",	kFsOptionCheck,
 		NULL,	"0",	NULL,
-		"Reads stop stamping atime." },
+		"Faster reads; \"last opened\" stops updating." },
 	{ "discard",	"Discard freed blocks (TRIM)",	kFsOptionCheck,
 		NULL,	"0",	NULL,
 		"Hands deleted space back to the device." },
@@ -61,6 +67,9 @@ static const FsOption kXfsOptions[] = {
 
 
 static const FsOption kBtrfsOptions[] = {
+	{ "ro",		"Mount read-only",		kFsOptionCheck,
+		NULL,	"0",	"rw",
+		"Nothing on this volume can be changed." },
 	{ "compress",	"Compression",	kFsOptionEnum,
 		"no|zlib|lzo|zstd",	"no",	NULL,
 		"Compresses data written from now on; existing files keep their "
@@ -68,9 +77,9 @@ static const FsOption kBtrfsOptions[] = {
 	{ "subvol",	"Subvolume",			kFsOptionText,
 		NULL,	NULL,	NULL,
 		"Subvolume to mount here; leave empty to keep the current one." },
-	{ "noatime",	"Do not update access times",	kFsOptionCheck,
+	{ "noatime",	"Don't update access times",	kFsOptionCheck,
 		NULL,	"0",	NULL,
-		"Reads stop stamping atime." },
+		"Faster reads; \"last opened\" stops updating." },
 	{ "discard",	"Discard freed blocks (TRIM)",	kFsOptionCheck,
 		NULL,	"0",	NULL,
 		"Hands deleted space back to the device." },

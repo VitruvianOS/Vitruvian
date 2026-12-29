@@ -1932,12 +1932,16 @@ InputServer::_MethodizeEvents(EventList& events)
 {
 	CALLED();
 
-	if (fActiveMethod == NULL)
-		return true;
+	{
+		BAutolock methodLocker(gInputMethodListLocker);
 
-	int32 count = events.CountItems();
-	for (int32 i = 0; i < count;) {
-		_FilterEvent(fActiveMethod, events, i, count);
+		if (fActiveMethod == NULL)
+			return true;
+
+		int32 count = events.CountItems();
+		for (int32 i = 0; i < count;) {
+			_FilterEvent(fActiveMethod, events, i, count);
+		}
 	}
 
 	{

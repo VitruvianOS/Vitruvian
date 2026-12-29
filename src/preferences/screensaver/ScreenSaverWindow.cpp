@@ -17,6 +17,7 @@
 #include <stdio.h>
 #include <strings.h>
 
+#include <AddOnDirectories.h>
 #include <Alignment.h>
 #include <Application.h>
 #include <Box.h>
@@ -787,22 +788,12 @@ ModulesView::PopulateScreenSaverList()
 
 	// Iterate over add-on directories, and add their files to the list view
 
-	directory_which which[] = {
-		B_USER_NONPACKAGED_ADDONS_DIRECTORY,
-		B_USER_ADDONS_DIRECTORY,
-		B_SYSTEM_NONPACKAGED_ADDONS_DIRECTORY,
-		B_SYSTEM_ADDONS_DIRECTORY,
-	};
+	BObjectList<BPath, true> directories(4);
+	BPrivate::FindAddOnDirectories("Screen Savers", directories, false, false);
 	ScreenSaverItem* selectedItem = NULL;
 
-	for (uint32 i = 0; i < sizeof(which) / sizeof(which[0]); i++) {
-		BPath basePath;
-		if (find_directory(which[i], &basePath) != B_OK)
-			continue;
-		else if (basePath.Append("Screen Savers", true) != B_OK)
-			continue;
-
-		BDirectory dir(basePath.Path());
+	for (int32 i = 0; i < directories.CountItems(); i++) {
+		BDirectory dir(directories.ItemAt(i)->Path());
 		BEntry entry;
 		node_ref nodeRef;
 
@@ -814,7 +805,7 @@ ModulesView::PopulateScreenSaverList()
 			if (entry.GetName(name) != B_OK)
 				continue;
 
-			BPath path(basePath);
+			BPath path(*directories.ItemAt(i));
 			if (path.Append(name) != B_OK)
 				continue;
 
@@ -960,8 +951,9 @@ ModulesView::_RemoveScreenSaverFromList(const char* name)
 	ScreenSaverItem* selectedItem = (ScreenSaverItem*)fScreenSaversListView->ItemAt(
 		oldSelected);
 
-	if (strcasecmp(selectedItem->Text(), name) == 0) {
+	if (selectedItem != NULL && strcasecmp(selectedItem->Text(), name) == 0) {
 		fScreenSaversListView->RemoveItem(selectedItem);
+		delete selectedItem;
 		fScreenSaversListView->SortItems(_CompareScreenSaverItems);
 		fScreenSaversListView->Select(0);
 		fScreenSaversListView->ScrollToSelection();

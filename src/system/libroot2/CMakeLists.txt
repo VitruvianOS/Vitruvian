@@ -40,6 +40,7 @@ target_sources(root PRIVATE
 	fs/mount.cpp
 	fs/attr.cpp
 	fs/index.cpp
+	fs/VolumeIndexing.cpp
 	fs/query.cpp
 	fs/find_directory.cpp
 	fs/find_paths.cpp

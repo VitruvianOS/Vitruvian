@@ -1327,6 +1327,38 @@ terminate_and_wait_session(pid_t pid)
 }
 
 
+// Ends whatever still runs as a uid once its session is gone: a
+// janus_session killed outright leaves its servers behind.
+static void
+kill_uid_processes(uid_t uid)
+{
+	for (int round = 0; round < 2; round++) {
+		DIR* proc = opendir("/proc");
+		if (proc == NULL)
+			return;
+		int found = 0;
+		while (struct dirent* entry = readdir(proc)) {
+			char* end;
+			pid_t pid = (pid_t)strtol(entry->d_name, &end, 10);
+			if (*end != '\0' || pid <= 1)
+				continue;
+			char path[64];
+			snprintf(path, sizeof(path), "/proc/%d", (int)pid);
+			struct stat st;
+			if (stat(path, &st) != 0 || st.st_uid != uid)
+				continue;
+			kill(pid, round == 0 ? SIGTERM : SIGKILL);
+			found++;
+		}
+		closedir(proc);
+		if (found == 0)
+			return;
+		if (round == 0)
+			usleep(500 * 1000);
+	}
+}
+
+
 // A dead login's ports must not survive into the next one's
 // B_GET_LAUNCH_DATA answers.
 static void
@@ -1462,6 +1494,11 @@ remove_session(int slot, bool alive)
 
 	terminate_and_wait_session(pid);
 	purge_session_apps(slot);
+	if (wasGreeter) {
+		struct passwd* vl = getpwnam("vos_login");
+		if (vl != NULL && vl->pw_uid != 0)
+			kill_uid_processes(vl->pw_uid);
+	}
 
 	sSessionLock.Lock();
 	session_init(sSessions[slot]);
@@ -1499,6 +1536,19 @@ session_op_thread(void* arg)
 		if (sSessions[op->slot].used)
 			sCurrentSession = op->slot;
 		sSessionLock.Unlock();
+	}
+
+	// The greeter only runs while it is on screen: once a user session
+	// has the seat, end it. Logout and switching start a new one.
+	if (op->kind != SessionOp::kRemove) {
+		sSessionLock.Lock();
+		const Session& target = sSessions[op->slot];
+		bool userOnScreen = target.used && !target.greeter
+			&& target.pid >= 0 && sCurrentSession == op->slot;
+		int greeterSlot = greeter_session();
+		sSessionLock.Unlock();
+		if (userOnScreen && greeterSlot >= 0)
+			remove_session(greeterSlot, true);
 	}
 
 	delete op;

@@ -22,6 +22,7 @@ target_sources(be PRIVATE
 	FileDescriptorIO.cpp
 	FileIO.cpp
 	FindDirectory.cpp
+	LoadedAddOn.cpp
 	MergedDirectory.cpp
 	Mime.cpp
 	MimeType.cpp

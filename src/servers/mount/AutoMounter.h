@@ -48,7 +48,6 @@ private:
 			void				_MountVolume(const BMessage* message);
 			void				_MountPartition(BPartition* partition,
 									bool notify);
-			void				_MountFlagsReply(BMessage* message);
 			void				_DoMount(BPartition* partition,
 									uint32 mountFlags, bool notify);
 	static	void				_NotifyMountError(const char* volumeName,
@@ -64,8 +63,7 @@ private:
 			void				_ReadSettings();
 			void				_WriteSettings();
 
-	static	bool				_SuggestMountFlags(const BPartition* partition,
-									uint32* _flags);
+	static	uint32				_MountFlags(const BPartition* partition);
 
 		friend class MountVisitor;
 
@@ -79,7 +77,6 @@ private:
 			std::set<partition_id>	fUnmountedDevices;
 			std::set<partition_id>	fLockedDevices;
 			BMessageRunner*		fLockRunner;
-			std::set<BString>		fAlertPartitions;
 };
 
 

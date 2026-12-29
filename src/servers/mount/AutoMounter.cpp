@@ -27,7 +27,6 @@
 #include <syscalls.h>
 #include <driver_settings.h>
 
-#include <Alert.h>
 #include <Invoker.h>
 #include <AutoLocker.h>
 #include <Catalog.h>
@@ -38,6 +37,7 @@
 #include <DiskDeviceRoster.h>
 #include <DiskDeviceList.h>
 #include <DiskDeviceTypes.h>
+#include <NativeFileSystem.h>
 #include <DiskSystem.h>
 #include <Entry.h>
 #include <FindDirectory.h>
@@ -68,7 +68,6 @@
 #define B_TRANSLATION_CONTEXT "AutoMounter"
 
 
-static const uint32 kMountFlagsReply = 'mflr';
 static const uint32 kDeviceUnmounted = 'devu';
 static const uint32 kLockPoll = 'lkpl';
 
@@ -315,8 +314,7 @@ MountVisitor::Visit(BPartition* partition, int32 level)
 		if (!_WasPreviouslyMounted(path, partition))
 			return false;
 	} else if (mode == kOnlyBFSVolumes) {
-		if (partition->ContentType() == NULL
-			|| strcmp(partition->ContentType(), kPartitionTypeBFS))
+		if (!BPrivate::is_native_file_system(partition->ContentType()))
 			return false;
 	}
 
@@ -605,9 +603,6 @@ AutoMounter::MessageReceived(BMessage* message)
 			_MountVolumes(kAllVolumes, kAllVolumes, true, B_INVALID_DEV, true);
 			break;
 
-		case kMountFlagsReply:
-			_MountFlagsReply(message);
-			break;
 
 		case B_DEVICE_UPDATE:
 		{
@@ -828,80 +823,7 @@ AutoMounter::_MountVolume(const BMessage* message)
 void
 AutoMounter::_MountPartition(BPartition* partition, bool notify)
 {
-	uint32 mountFlags;
-	if (_SuggestMountFlags(partition, &mountFlags)) {
-		BPath devicePath;
-		if (partition->GetPath(&devicePath) != B_OK)
-			devicePath.SetTo("");
-		BString pathString(devicePath.Path());
-		if (!fAlertPartitions.insert(pathString).second)
-			return;
-
-		BMessage* reply = new BMessage(kMountFlagsReply);
-		reply->AddInt64("id", partition->ID());
-		reply->AddBool("notify", notify);
-		reply->AddString("path", pathString);
-
-		BString string;
-		string.SetToFormat(B_TRANSLATE("Mounting volume '%s'\n\n"),
-			partition->ContentName().String());
-		string << B_TRANSLATE("The file system on this volume is not the "
-			"Be file system. It is recommended to mount it in read-only "
-			"mode, to prevent unintentional data loss because of bugs "
-			"in V\\OS.");
-
-		BAlert* alert = new BAlert(B_TRANSLATE("Mount warning"),
-			string.String(), B_TRANSLATE("Mount read/write"),
-			B_TRANSLATE("Cancel"), B_TRANSLATE("Mount read-only"),
-			B_WIDTH_FROM_WIDEST, B_WARNING_ALERT);
-		alert->SetShortcut(1, B_ESCAPE);
-		alert->Go(new BInvoker(reply, this));
-		return;
-	}
-
-	_DoMount(partition, mountFlags, notify);
-}
-
-
-void
-AutoMounter::_MountFlagsReply(BMessage* message)
-{
-	int32 which;
-	int64 rawId;
-	bool notify = false;
-	if (message->FindInt32("which", &which) != B_OK
-		|| message->FindInt64("id", &rawId) != B_OK) {
-		return;
-	}
-	message->FindBool("notify", &notify);
-	BString pathString;
-	message->FindString("path", &pathString);
-	fAlertPartitions.erase(pathString);
-
-	if (which == 1)
-		return;
-
-	BDiskDeviceRoster roster;
-	BPartition* partition;
-	BDiskDevice device;
-	status_t status = B_ENTRY_NOT_FOUND;
-	if (pathString.Length() > 0) {
-		status = roster.GetPartitionForPath(pathString.String(), &device,
-			&partition);
-	}
-	if (status != B_OK) {
-		status = roster.GetPartitionWithID((partition_id)rawId, &device,
-			&partition);
-	}
-	if (status != B_OK) {
-		if (notify)
-			_NotifyMountError(B_TRANSLATE("volume"), status);
-		return;
-	}
-	if (partition->IsMounted())
-		return;
-
-	_DoMount(partition, which == 2 ? B_MOUNT_READ_ONLY : 0, notify);
+	_DoMount(partition, _MountFlags(partition), notify);
 }
 
 
@@ -1237,35 +1159,16 @@ AutoMounter::_GetSettings(BMessage *message)
 }
 
 
-// Returns true when the user has to be asked; otherwise *_flags is final.
-/*static*/ bool
-AutoMounter::_SuggestMountFlags(const BPartition* partition, uint32* _flags)
+/*static*/ uint32
+AutoMounter::_MountFlags(const BPartition* partition)
 {
-	uint32 mountFlags = 0;
-
-	bool askReadOnly = true;
-
-	if (partition->ContentType() != NULL
-		&& strcmp(partition->ContentType(), kPartitionTypeBFS) == 0) {
-		askReadOnly = false;
-	}
-
 	BDiskSystem diskSystem;
-	status_t status = partition->GetDiskSystem(&diskSystem);
-	if (status == B_OK && !diskSystem.SupportsWriting())
-		askReadOnly = false;
-
-	if (partition->IsReadOnly())
-		askReadOnly = false;
-
-	if (askReadOnly && ((BServer*)be_app)->InitGUIContext() != B_OK) {
-		// Mount read-only, just to be safe.
-		mountFlags |= B_MOUNT_READ_ONLY;
-		askReadOnly = false;
+	if (partition->IsReadOnly()
+		|| (partition->GetDiskSystem(&diskSystem) == B_OK
+			&& !diskSystem.SupportsWriting())) {
+		return B_MOUNT_READ_ONLY;
 	}
-
-	*_flags = mountFlags;
-	return askReadOnly;
+	return 0;
 }
 
 

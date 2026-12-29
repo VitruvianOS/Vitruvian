@@ -24,6 +24,7 @@
 #include <DiskDevicePrivate.h>
 #include <DiskDeviceRoster.h>
 #include <DiskDeviceTypes.h>
+#include <NativeFileSystem.h>
 #include <DiskDeviceList.h>
 #include <Partition.h>
 
@@ -54,7 +55,7 @@ static const char* kUsage =
 	"\n"
 	"[mounting]\n"
 	"  -all                  - mount all mountable volumes\n"
-	"  -allbfs               - mount all mountable BFS volumes\n"
+	"  -allbfs               - mount all mountable V\\OS volumes\n"
 	"  -allhfs               - mount all mountable HFS volumes\n"
 	"  -alldos               - mount all mountable DOS volumes\n"
 	"  -ro, -readonly        - mount volumes read-only\n"
@@ -121,15 +122,10 @@ size_string(int64 size)
 
 
 static status_t
-open_in_tracker(BPartition* partition)
+open_in_tracker(const BPath& mountPoint)
 {
-	BPath mountPoint;
-	status_t status = partition->GetMountPoint(&mountPoint);
-	if (status != B_OK)
-		return status;
-
 	entry_ref ref;
-	status = get_ref_for_path(mountPoint.Path(), &ref);
+	status_t status = get_ref_for_path(mountPoint.Path(), &ref);
 	if (status != B_OK)
 		return status;
 
@@ -178,8 +174,7 @@ struct MountVisitor : public BDiskDeviceVisitor {
 				fprintf(stderr, "Volume `%s' already mounted.\n", name.String());
 		} else if (mountAll) {
 			mount = true;
-		} else if (mountBFS && type != NULL
-			&& strcmp(type, kPartitionTypeBFS) == 0) {
+		} else if (mountBFS && BPrivate::is_native_file_system(type)) {
 			mount = true;
 		} else if (mountHFS && type != NULL
 			&& strcmp(type, kPartitionTypeHFS) == 0) {
@@ -207,12 +202,14 @@ struct MountVisitor : public BDiskDeviceVisitor {
 
 		// mount/unmount
 		if (mount) {
+			// the partition object may be stale after mounting, so
+			// resolve the mount point Mount() will pick beforehand
+			BPath mountPoint;
+			partition->GetMountPoint(&mountPoint);
 			status_t error = partition->Mount(NULL,
 				readOnly ? B_MOUNT_READ_ONLY : 0);
 			if (!silent) {
 				if (error >= B_OK) {
-					BPath mountPoint;
-					partition->GetMountPoint(&mountPoint);
 					printf("Volume `%s' mounted successfully at '%s'.\n", name.String(),
 						mountPoint.Path());
 				} else {
@@ -221,7 +218,7 @@ struct MountVisitor : public BDiskDeviceVisitor {
 				}
 			}
 			if (openInTracker && error == B_OK)
-				open_in_tracker(partition);
+				open_in_tracker(mountPoint);
 		} else if (unmount) {
 			status_t error = partition->Unmount();
 			if (!silent) {
@@ -480,19 +477,19 @@ MountVolume::ArgvReceived(int32 argc, char** argv)
 			}
 		}
 
+		BPath mountPoint;
+		partition->GetMountPoint(&mountPoint);
 		status_t status = partition->Mount(NULL,
 			mountVisitor.readOnly ? B_MOUNT_READ_ONLY : 0);
 		if (!mountVisitor.silent) {
 			if (status >= B_OK) {
-				BPath mountPoint;
-				partition->GetMountPoint(&mountPoint);
 				printf("%s \"%s\" mounted successfully at \"%s\".\n",
 					id < 0 ? "Device" : "Image", name, mountPoint.Path());
 			}
 		}
 		if (status >= B_OK) {
 			if (mountVisitor.openInTracker)
-				open_in_tracker(partition);
+				open_in_tracker(mountPoint);
 
 			// remove from list
 			mountVisitor.toMount.erase(name);

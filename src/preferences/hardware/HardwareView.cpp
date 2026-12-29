@@ -7,23 +7,27 @@
 
 #include <AppDefs.h>
 #include <Button.h>
+#include <CardLayout.h>
 #include <Catalog.h>
 #include <Clipboard.h>
 #include <FilePanel.h>
 #include <LayoutBuilder.h>
+#include <ListView.h>
 #include <Path.h>
+#include <ScrollView.h>
 #include <String.h>
+#include <StringItem.h>
 #include <StringView.h>
-#include <TabView.h>
 
 #include <time.h>
 
-#include "AccelerationView.h"
 #include "DeviceTreeView.h"
 #include "HardwareHelperClient.h"
 #include "HardwareMessages.h"
 #include "HardwareReport.h"
 #include "MachineInfoReader.h"
+#include "OverclockView.h"
+#include "RenderingView.h"
 #include "UdevScanner.h"
 
 
@@ -35,6 +39,7 @@ static const uint32 kMsgCopy = 'HWcp';
 static const uint32 kMsgExport = 'HWex';
 static const uint32 kMsgRefresh = 'HWrf';
 static const uint32 kMsgDetails = 'HWdt';
+static const uint32 kMsgPage = 'HWpg';
 
 
 HardwareView::HardwareView()
@@ -59,17 +64,30 @@ HardwareView::HardwareView()
 	fPlayView = new DeviceTreeView(Hardware::kTabPlugPlay, this);
 	fPlatformView = new DeviceTreeView(Hardware::kTabPlatform, this);
 
-	fTabView = new BTabView("tabs", B_WIDTH_FROM_WIDEST,
-		B_WILL_DRAW | B_FRAME_EVENTS | B_FULL_UPDATE_ON_RESIZE);
-	BTab* playTab = new BTab();
-	fTabView->AddTab(fPlayView, playTab);
-	playTab->SetLabel(B_TRANSLATE("Plug and Play"));
-	BTab* platformTab = new BTab();
-	fTabView->AddTab(fPlatformView, platformTab);
-	platformTab->SetLabel(B_TRANSLATE("Platform"));
-	BTab* accelerationTab = new BTab();
-	fTabView->AddTab(new AccelerationView(), accelerationTab);
-	accelerationTab->SetLabel(B_TRANSLATE("Acceleration"));
+	fPageList = new BListView("pages", B_SINGLE_SELECTION_LIST);
+	fPageList->AddItem(new BStringItem(B_TRANSLATE("Plug and Play")));
+	fPageList->AddItem(new BStringItem(B_TRANSLATE("Platform")));
+	fPageList->AddItem(new BStringItem(B_TRANSLATE("Graphics")));
+	fPageList->AddItem(new BStringItem(B_TRANSLATE("Overclocking")));
+	fPageList->SetSelectionMessage(new BMessage(kMsgPage));
+	fPageList->Select(0);
+	fLastPage = 0;
+
+	BScrollView* pageScroll = new BScrollView("pages scroll", fPageList,
+		0, false, false, B_FANCY_BORDER);
+	float listWidth = be_plain_font->StringWidth("Overclocking") + 40;
+	pageScroll->SetExplicitMinSize(BSize(listWidth, B_SIZE_UNSET));
+	pageScroll->SetExplicitPreferredSize(BSize(listWidth, B_SIZE_UNSET));
+	pageScroll->SetExplicitMaxSize(BSize(listWidth, B_SIZE_UNLIMITED));
+
+	fCards = new BView("cards", B_WILL_DRAW);
+	fCardLayout = new BCardLayout();
+	fCards->SetLayout(fCardLayout);
+	fCardLayout->AddView(fPlayView);
+	fCardLayout->AddView(fPlatformView);
+	fCardLayout->AddView(RenderingView::Create());
+	fCardLayout->AddView(new OverclockView());
+	fCardLayout->SetVisibleItem((int32)0);
 
 	fCopyButton = new BButton("copy", B_TRANSLATE("Copy info"),
 		new BMessage(kMsgCopy));
@@ -85,7 +103,10 @@ HardwareView::HardwareView()
 
 	BLayoutBuilder::Group<>(this, B_VERTICAL, B_USE_DEFAULT_SPACING)
 		.Add(fSummaryView)
-		.Add(fTabView, 1.0)
+		.AddGroup(B_HORIZONTAL, B_USE_DEFAULT_SPACING, 1.0)
+			.Add(pageScroll)
+			.Add(fCards, 1.0)
+		.End()
 		.AddGroup(B_HORIZONTAL, B_USE_DEFAULT_SPACING)
 			.Add(fCopyButton)
 			.Add(fExportButton)
@@ -113,6 +134,7 @@ HardwareView::AttachedToWindow()
 
 	// The handler only has a looper once attached; a messenger built
 	// earlier would be invalid and the button messages dropped.
+	fPageList->SetTarget(this);
 	fCopyButton->SetTarget(this);
 	fExportButton->SetTarget(this);
 	fRefreshButton->SetTarget(this);
@@ -136,6 +158,20 @@ HardwareView::MessageReceived(BMessage* message)
 		case kMsgListSelection:
 			_UpdateActions();
 			break;
+
+		case kMsgPage:
+		{
+			// Never leave the list without a page selected.
+			int32 index = fPageList->CurrentSelection();
+			if (index < 0)
+				fPageList->Select(fLastPage);
+			else {
+				fLastPage = index;
+				fCardLayout->SetVisibleItem(index);
+				_UpdateActions();
+			}
+			break;
+		}
 
 		case kMsgCopy:
 			_CopyInfo();
@@ -324,14 +360,12 @@ HardwareView::_StartHelper()
 DeviceTreeView*
 HardwareView::_CurrentTab() const
 {
-	if (fTabView == NULL)
-		return NULL;
-
-	BView* view = fTabView->ChildAt(fTabView->Selection());
-	if (view == fPlayView)
-		return fPlayView;
-	if (view == fPlatformView)
-		return fPlatformView;
-
-	return NULL;
+	switch (fPageList->CurrentSelection()) {
+		case 0:
+			return fPlayView;
+		case 1:
+			return fPlatformView;
+		default:
+			return NULL;
+	}
 }

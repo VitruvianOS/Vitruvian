@@ -1,6 +1,5 @@
 Application(Hardware
 	SOURCES
-	AccelerationView.cpp
 	DeviceClassifier.cpp
 	DeviceListItem.cpp
 	DeviceTreeView.cpp

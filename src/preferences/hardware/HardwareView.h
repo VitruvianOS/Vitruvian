@@ -15,16 +15,18 @@
 #include "HwdataDatabase.h"
 
 
-// Window content: machine summary header, the Plug and Play and
-// Platform tabs, and the action footer (copy, export, refresh, show
-// full details). Owns the udev scanner and the hwdata lookup.
+// Window content: machine summary header, a page list (Plug and Play,
+// Platform, Graphics, Overclocking) beside its pages, and the action
+// footer (copy, export, refresh, show full details). Owns the udev
+// scanner and the hwdata lookup.
 
 
 class BButton;
 class BFilePanel;
 class BPath;
 class BStringView;
-class BTabView;
+class BCardLayout;
+class BListView;
 class DeviceTreeView;
 class UdevScanner;
 
@@ -56,7 +58,10 @@ private:
 							fMachine;
 
 			BStringView*	fSummaryView;
-			BTabView*		fTabView;
+			BListView*		fPageList;
+			BView*			fCards;
+			BCardLayout*	fCardLayout;
+			int32			fLastPage;
 			DeviceTreeView*	fPlayView;
 			DeviceTreeView*	fPlatformView;
 

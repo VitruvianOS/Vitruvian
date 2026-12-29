@@ -194,16 +194,26 @@ BTranslatorRoster::Private::~Private()
 
 	// Release all translators, so that they can delete themselves
 
+	BAutolock locker(this);
+
 	TranslatorMap::iterator iterator = fTranslators.begin();
 
 	while (iterator != fTranslators.end()) {
 		BTranslator* translator = iterator->second.translator;
 
-		translator->Release();
+		BPrivate::LoadedAddOn* addOn = NULL;
+		AddOnMap::iterator addOnIterator = fAddOns.find(translator);
+		if (addOnIterator != fAddOns.end()) {
+			addOn = addOnIterator->second;
+			fAddOns.erase(addOnIterator);
+		}
+
+		translator->fOwningRoster = NULL;
+		if (translator->Release() == NULL && addOn != NULL)
+			addOn->Release();
 
 		iterator++;
 	}
-
 }
 
 

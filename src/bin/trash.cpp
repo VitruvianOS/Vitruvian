@@ -18,6 +18,10 @@
 #include <storage/Node.h>
 #include <storage/Path.h>
 #include <support/TypeConstants.h>
+#include <String.h>
+
+#include "FSUtils.h"
+#include "TrashInfo.h"
 
 static const char *kAttrOriginalPath = "_trk/original_path";
 static const char *kTrackerSig = "application/x-vnd.Be-TRAK";
@@ -58,15 +62,6 @@ status_t trash(const char *f)
 {
 	status_t err;
 	attr_info ai;
-	dev_t dev = -1;
-	int nr;
-	const char *original_path;
-	char trash_dir[B_PATH_NAME_LENGTH];
-	char trashed_file[B_PATH_NAME_LENGTH];
-	dev = dev_for_path(f);
-	err = find_directory(B_TRASH_DIRECTORY, dev, true, trash_dir, B_PATH_NAME_LENGTH);
-	if (err < 0)
-		return err;
 	BNode node(f);
 	err = node.InitCheck();
 	if (err < 0)
@@ -74,8 +69,7 @@ status_t trash(const char *f)
 	err = node.GetAttrInfo(kAttrOriginalPath, &ai);
 	if (err == B_OK)
 		return EALREADY;
-	if (!strncmp(f, trash_dir, strlen(trash_dir)))
-		return EALREADY;
+
 	entry_ref er;
 	err = get_ref_for_path(f, &er);
 	if (err < 0)
@@ -84,31 +78,35 @@ status_t trash(const char *f)
 	err = orgPath.InitCheck();
 	if (err < 0)
 		return err;
-	original_path = orgPath.Path();
-	BDirectory trashDir(trash_dir);
-	err = trashDir.InitCheck();
+
+	// same volume routing as Tracker
+	BDirectory trashDir;
+	err = FSGetTrashDir(&trashDir, er.device());
 	if (err < 0)
 		return err;
-	for (nr = 0; ; nr++) {
-		if (nr > INT_MAX - 1)
-			return B_ERROR;
-		int length;
-		if (nr)
-			length = snprintf(trashed_file, B_PATH_NAME_LENGTH - 1, "%s/%s %d", trash_dir, er.name, nr);
-		else
-			length = snprintf(trashed_file, B_PATH_NAME_LENGTH - 1, "%s/%s", trash_dir, er.name);
-		if (length >= B_PATH_NAME_LENGTH - 1)
-			return B_NAME_TOO_LONG;
-		if (!trashDir.Contains(trashed_file))
-			break;
+	BPath trashPath(&trashDir, NULL);
+	if (trashPath.InitCheck() != B_OK)
+		return B_ERROR;
+	if (!strncmp(f, trashPath.Path(), strlen(trashPath.Path())))
+		return EALREADY;
+
+	const char *original_path = orgPath.Path();
+	BString chosenName;
+	err = BPrivate::TrashInfo::Write(trashDir, er.name, original_path,
+		&chosenName);
+	if (err < 0)
+		return err;
+
+	BPath trashed(trashPath.Path(), chosenName.String());
+	err = rename(original_path, trashed.Path());
+	if (err < 0) {
+		err = errno;
+		BPrivate::TrashInfo::Remove(trashDir, chosenName.String());
+		return err;
 	}
-	err = rename(original_path, trashed_file);
-	if (err < 0)
-		return err;
-	
-	err = node.WriteAttr(kAttrOriginalPath, B_STRING_TYPE, 0LL, original_path, strlen(original_path)+1);
-	if (err < 0)
-		return err;
+
+	node.WriteAttr(kAttrOriginalPath, B_STRING_TYPE, 0LL, original_path,
+		strlen(original_path) + 1);
 	return 0;
 }
 

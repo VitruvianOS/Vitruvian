@@ -40,6 +40,8 @@
 #include <Volume.h>
 #include <VolumeRoster.h>
 
+#include "IndexesView.h"
+
 #include <fs_info.h>
 #include <MountInfo.h>
 
@@ -490,6 +492,7 @@ FilesystemView::FilesystemView()
 	BView("filesystem", B_WILL_DRAW),
 	fVolumeList(NULL),
 	fOptionView(NULL),
+	fIndexes(NULL),
 	fName(NULL),
 	fDetails(NULL),
 	fStatus(NULL),
@@ -522,8 +525,7 @@ FilesystemView::Create()
 	view->fVolumeList->SetSelectionMessage(new BMessage(kMsgVolumeSelected));
 	BScrollView* listScroll = new BScrollView("volumescroll",
 		view->fVolumeList, 0, false, true, B_FANCY_BORDER);
-	const float listWidth = be_plain_font->StringWidth("MMMMMMMMMMMMMMMM")
-		* 0.75f + 40;
+	const float listWidth = em * 8 + 40;
 	listScroll->SetExplicitMinSize(BSize(listWidth, B_SIZE_UNSET));
 	listScroll->SetExplicitPreferredSize(BSize(listWidth, B_SIZE_UNSET));
 	listScroll->SetExplicitMaxSize(BSize(listWidth, B_SIZE_UNLIMITED));
@@ -545,16 +547,21 @@ FilesystemView::Create()
 	BScrollView* optionScroll = new BScrollView("optionscroll",
 		view->fOptionView, 0, false, true, B_NO_BORDER);
 	optionScroll->SetExplicitMinSize(BSize(B_SIZE_UNSET, em * 10));
-	tabs->AddTab(optionScroll, general);
+	optionScroll->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED,
+		B_SIZE_UNLIMITED));
+	BView* generalView = new BView("general", 0);
+	generalView->SetViewUIColor(B_PANEL_BACKGROUND_COLOR);
+	tabs->AddTab(generalView, general);
 	general->SetLabel(B_TRANSLATE("General"));
 
+	view->fIndexes = new IndexesView();
+	BTab* indexes = new BTab();
+	tabs->AddTab(view->fIndexes, indexes);
+	indexes->SetLabel(B_TRANSLATE("Queries & indexes"));
+
 	view->fStatus = make_text("status", 1.0f, false, false);
-	BTextView* note = make_text("note", 1.0f, false, true);
-	set_text(note, B_TRANSLATE("Changes need an administrator and remount "
-		"the volume."));
 	view->fStatus->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, em * 3));
 	view->fStatus->Hide();
-	note->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, em * 3));
 
 	view->fDefaultsButton = new BButton("defaults", B_TRANSLATE("Defaults"),
 		new BMessage(kMsgDefaults));
@@ -573,13 +580,17 @@ FilesystemView::Create()
 			.Add(view->fDetails)
 			.Add(tabs, 1.0f)
 			.Add(view->fStatus)
-			.Add(note)
-			.AddGroup(B_HORIZONTAL, B_USE_DEFAULT_SPACING)
-				.AddGlue()
-				.Add(view->fDefaultsButton)
-				.Add(view->fRevertButton)
-				.Add(view->fApplyButton)
-			.End()
+		.End();
+
+	BLayoutBuilder::Group<>(generalView, B_VERTICAL, B_USE_DEFAULT_SPACING)
+		.SetInsets(0, 0, 0, B_USE_DEFAULT_SPACING)
+		.Add(optionScroll, 1.0f)
+		.AddGroup(B_HORIZONTAL, B_USE_DEFAULT_SPACING)
+			.SetInsets(B_USE_DEFAULT_SPACING, 0)
+			.AddGlue()
+			.Add(view->fDefaultsButton)
+			.Add(view->fRevertButton)
+			.Add(view->fApplyButton)
 		.End();
 
 	view->_FillVolumeList();
@@ -811,6 +822,7 @@ FilesystemView::_ShowVolume(BListItem* item)
 	_ClearOptions();
 	_SetStatus("");
 	if (volumeItem == NULL) {
+		fIndexes->SetVolume(B_INVALID_DEV);
 		fEditable = false;
 		set_text(fName, "");
 		set_text(fDetails, "");
@@ -819,6 +831,7 @@ FilesystemView::_ShowVolume(BListItem* item)
 	}
 
 	fDeviceID = volumeItem->DeviceID();
+	fIndexes->SetVolume(fDeviceID);
 
 	fs_info info;
 	memset(&info, 0, sizeof(info));

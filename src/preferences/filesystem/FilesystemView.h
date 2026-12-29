@@ -16,6 +16,7 @@ class BButton;
 class BListItem;
 class BOutlineListView;
 class BTextView;
+class IndexesView;
 
 
 class FilesystemView : public BView {
@@ -55,6 +56,7 @@ private:
 
 			BOutlineListView*	fVolumeList;
 			BView*				fOptionView;
+			IndexesView*		fIndexes;
 			BTextView*			fName;
 			BTextView*			fDetails;
 			BTextView*			fStatus;

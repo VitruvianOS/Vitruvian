@@ -1387,6 +1387,8 @@ _partlib_btrfs_set_compression() {
         return 1
     fi
 
+    # A multi-device volume mounts only once the kernel knows every member.
+    btrfs device scan >/dev/null 2>&1 || true
     if ! mount -t btrfs -o nodev,nosuid "$_bsc_dev" "$_bsc_mnt" 2>/dev/null; then
         log "format: could not mount $_bsc_dev to set default compression"
         rmdir "$_bsc_mnt" 2>/dev/null || true
@@ -1410,7 +1412,8 @@ _partlib_btrfs_set_compression() {
 
 # $5 is the space-separated btrfs option list from _partlib_btrfs_opts();
 # $6 is the mkfs.xfs log string (logdev=...[,size=...]) the helper builds;
-# the ext4 argument stays in $4 for every filesystem.
+# $7..$9 are the extra btrfs member devices (space-separated) and the data
+# and metadata profiles; the ext4 argument stays in $4 for every filesystem.
 _partlib_format() {
     _devnode="$1"
     _fs="$2"
@@ -1419,6 +1422,9 @@ _partlib_format() {
     _btrfs_opts="${5:-}"
     _btrfs_compress=""
     _xfs_log="${6:-}"
+    _btrfs_devs="${7:-}"
+    _btrfs_data="${8:-}"
+    _btrfs_meta="${9:-}"
 
     case "$_fs" in
         ext4)
@@ -1475,7 +1481,16 @@ _partlib_format() {
                         return 1 ;;
                 esac
             done
+            if [ -n "$_btrfs_data" ]; then
+                set -- "$@" -d "$_btrfs_data"
+            fi
+            if [ -n "$_btrfs_meta" ]; then
+                set -- "$@" -m "$_btrfs_meta"
+            fi
             set -- "$@" "$_devnode"
+            for _btrfs_dev in $_btrfs_devs; do
+                set -- "$@" "$_btrfs_dev"
+            done
             _partlib_mkfs "$@"
             ;;
         xfs)

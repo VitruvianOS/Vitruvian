@@ -10,11 +10,19 @@
 #define INIT_PARAMETERS_PANEL_H
 
 
+#include <List.h>
+
 #include "AbstractParametersPanel.h"
 
 
+class BMenu;
+
+
+class BBox;
 class BCheckBox;
+class BGroupView;
 class BMenuField;
+class BStringView;
 
 
 class InitParametersPanel : public AbstractParametersPanel {
@@ -33,12 +41,34 @@ protected:
 	virtual	void				AddControls(BLayoutBuilder::Group<>& builder,
 									BView* editorView);
 
+public:
+	virtual	void				MessageReceived(BMessage* message);
+
 private:
-			void				_CreateBtrfsControls(const BString& diskSystem);
+			void				_CreateBtrfsControls(const BString& diskSystem,
+									BPartition* partition);
+			void				_FindCandidates(BPartition* partition);
+			int32				_DeviceCount() const;
+			void				_UpdateProfiles();
+			void				_FillProfileMenu(BMenu* menu,
+									const char* const* profiles,
+									int32 count, const char* defaultProfile,
+									bool keepChoice);
+			void				_UpdateSummary();
+			BString				_Profile(BMenuField* field) const;
 
 			BTextControl*		fNameTextControl;
-			BCheckBox*			fCompressCheckBox;
-			BMenuField*			fRaidMenuField;
+			BMenuField*			fCompressMenuField;
+			BCheckBox*			fMultiCheckBox;
+			BStringView*		fAdvancedView;
+			BBox*				fDeviceBox;
+			BMenuField*			fDataMenuField;
+			BMenuField*			fMetadataMenuField;
+			BStringView*		fSpaceView;
+			BStringView*		fExplainView;
+			BList				fCandidates;
+			off_t				fTargetSize;
+			bool				fProfilesTouched;
 			BTextControl*		fLogDeviceTextControl;
 			BTextControl*		fLogSizeTextControl;
 			bool				fExternalLog;

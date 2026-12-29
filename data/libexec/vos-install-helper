@@ -1694,6 +1694,50 @@ _validate_one_op() {
                     *) log "[$_id]: unsupported btrfs_raid"
                        _validate_rc=2; _PARTLIB_ABORT=1; return ;;
                 esac
+                _bdevs="$(_partlib_rec_get btrfs_devices)"
+                _bdata="$(_partlib_rec_get btrfs_data)"
+                _bmeta="$(_partlib_rec_get btrfs_metadata)"
+                if [ -n "$_bdevs$_bdata$_bmeta" ]; then
+                    _bcount=1
+                    _bself="$(_partition_resolve_target "$_tref" 2>/dev/null)"
+                    for _bd in $_bdevs; do
+                        if ! _partition_check_devnode "$_bd"; then
+                            log "[$_id]: btrfs_devices entry must be a /dev path: $_bd"
+                            _validate_rc=2; _PARTLIB_ABORT=1; return
+                        fi
+                        if [ "$_bd" = "$_tref" ] || [ "$_bd" = "$_bself" ]; then
+                            log "[$_id]: btrfs_devices must not repeat the target: $_bd"
+                            _validate_rc=2; _PARTLIB_ABORT=1; return
+                        fi
+                        if [ ! -b "$_bd" ]; then
+                            log "[$_id]: btrfs_devices entry is not a block device: $_bd"
+                            _validate_rc=2; _PARTLIB_ABORT=1; return
+                        fi
+                        if _pm_hit="$(_partition_first_mount "$_bd")"; then
+                            log "[$_id]: btrfs_devices: $_pm_hit; unmount it first"
+                            _validate_rc=2; _PARTLIB_ABORT=1; return
+                        fi
+                        _bcount=$((_bcount + 1))
+                    done
+                    _bok=1
+                    case "$_bdata" in
+                        ''|single) ;;
+                        raid0|raid1) [ "$_bcount" -ge 2 ] || _bok=0 ;;
+                        raid10) [ "$_bcount" -ge 4 ] || _bok=0 ;;
+                        *) _bok=0 ;;
+                    esac
+                    case "$_bmeta" in
+                        '') ;;
+                        dup) [ "$_bcount" -eq 1 ] || _bok=0 ;;
+                        raid1) [ "$_bcount" -ge 2 ] || _bok=0 ;;
+                        raid1c3) [ "$_bcount" -ge 3 ] || _bok=0 ;;
+                        *) _bok=0 ;;
+                    esac
+                    if [ "$_bok" -eq 0 ]; then
+                        log "[$_id]: btrfs profile data=$_bdata metadata=$_bmeta is not valid for $_bcount device(s)"
+                        _validate_rc=2; _PARTLIB_ABORT=1; return
+                    fi
+                fi
             fi
             case "$_role" in
                 esp|boot|root|home|swap|none) ;;
@@ -2242,6 +2286,9 @@ _apply_one_op() {
             _label="$(_partlib_rec_get label)"
             _ext4_extra="$(_partlib_rec_get_all ext4_feature_exclude)"
             _btrfs_opts="$(_partlib_btrfs_opts)"
+            _btrfs_devs="$(_partlib_rec_get btrfs_devices)"
+            _btrfs_data="$(_partlib_rec_get btrfs_data)"
+            _btrfs_meta="$(_partlib_rec_get btrfs_metadata)"
             _logdev="$(_partlib_rec_get xfs_logdev)"
             _logsize="$(_partlib_rec_get xfs_logsize)"
             _xfs_log=""
@@ -2260,7 +2307,7 @@ _apply_one_op() {
                     && [ "$_allow_esp" -eq 0 ]; then
                 _status="failed"
                 _detail="refused: reformatting an existing ESP requires --allow-reformat-esp"
-            elif _uuid="$(_partlib_format "$_devnode" "$_fs" "$_label" "$_ext4_extra" "$_btrfs_opts" "$_xfs_log")"; then
+            elif _uuid="$(_partlib_format "$_devnode" "$_fs" "$_label" "$_ext4_extra" "$_btrfs_opts" "$_xfs_log" "$_btrfs_devs" "$_btrfs_data" "$_btrfs_meta")"; then
                 _detail="$_devnode"
                 {
                     printf '[volume]\n'

@@ -55,6 +55,7 @@ All rights reserved.
 #include "ViewState.h"
 
 #include <ColorConversion.h>
+#include <vector>
 #include <Directory.h>
 #include <FilePanel.h>
 #include <HashSet.h>
@@ -671,6 +672,8 @@ protected:
 	// background AddPoses task calls
 	static status_t AddPosesTask(void*);
 	virtual void AddPosesCompleted();
+			void RescanKeepingState();
+			void RestoreRescanState();
 	virtual void CreateTrashPose();
 	bool IsValidAddPosesThread(thread_id) const;
 
@@ -791,6 +794,9 @@ private:
 	float fAutoScrollInc;
 	int32 fAutoScrollState;
 	const BPose* fSelectionPivotPose;
+	std::vector<node_ref> fRescanSelection;
+	BPoint fRescanScroll;
+	bool fRescanPending;
 	const BPose* fRealPivotPose;
 	BMessageRunner* fKeyRunner;
 	BMessage* fDragMessage;

@@ -261,6 +261,7 @@ BPoseView::BPoseView(Model* model, uint32 viewMode)
 	fAutoScrollInc(20),
 	fAutoScrollState(kAutoScrollOff),
 	fSelectionPivotPose(NULL),
+	fRescanPending(false),
 	fRealPivotPose(NULL),
 	fKeyRunner(NULL),
 	fDragMessage(NULL),
@@ -1834,6 +1835,54 @@ BPoseView::AddPosesCompleted()
 		SortPoses();
 		Invalidate();
 	}
+
+	if (fRescanPending)
+		RestoreRescanState();
+}
+
+
+void
+BPoseView::RescanKeepingState()
+{
+	fRescanSelection.clear();
+	int32 count = fSelectionList->CountItems();
+	for (int32 index = 0; index < count; index++) {
+		const node_ref* node
+			= fSelectionList->ItemAt(index)->TargetModel()->NodeRef();
+		fRescanSelection.push_back(*node);
+	}
+	fRescanScroll = Bounds().LeftTop();
+	fRescanPending = true;
+	Refresh();
+}
+
+
+void
+BPoseView::RestoreRescanState()
+{
+	fRescanPending = false;
+
+	for (size_t i = 0; i < fRescanSelection.size(); i++) {
+		int32 index;
+		BPose* pose = FindPose(&fRescanSelection[i], &index);
+		if (pose != NULL)
+			AddPoseToSelection(pose, index, false);
+	}
+	fRescanSelection.clear();
+
+	BRect bounds(Bounds());
+	BPoint range(0, 0);
+	if (BScrollBar* bar = ScrollBar(B_HORIZONTAL))
+		bar->GetRange(&range.x, &range.y);
+	float left = std::min(std::max(fRescanScroll.x, range.x), range.y);
+	float top = 0;
+	if (BScrollBar* bar = ScrollBar(B_VERTICAL)) {
+		float minimum, maximum;
+		bar->GetRange(&minimum, &maximum);
+		top = std::min(std::max(fRescanScroll.y, minimum), maximum);
+	}
+	if (bounds.left != left || bounds.top != top)
+		ScrollTo(BPoint(left, top));
 }
 
 
@@ -5800,7 +5849,7 @@ BPoseView::FSNotification(const BMessage* message)
 
 	switch (opcode) {
 		case B_WATCH_OVERFLOWED:
-			Refresh();
+			RescanKeepingState();
 			return true;
 
 		case B_ENTRY_CREATED:
@@ -9071,8 +9120,10 @@ void
 BPoseView::Refresh()
 {
 	ASSERT(TargetModel() != NULL);
-	if (TargetModel()->OpenNode() != B_OK)
+	if (TargetModel()->OpenNode() != B_OK) {
+		fRescanPending = false;
 		return;
+	}
 
 	StopWatching();
 	fInsertedNodes.Clear();

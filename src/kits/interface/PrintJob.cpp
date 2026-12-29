@@ -37,6 +37,7 @@
 
 #include <AutoDeleter.h>
 #include <image.h>
+#include <pthread.h>
 #include <pr_server.h>
 #include <printcups.h>
 #include <ViewPrivate.h>
@@ -145,8 +146,8 @@ _PrintCupsSymbol(const char* name, void** symbol)
 }
 
 
-status_t
-LoadPrintCups()
+static status_t
+_LoadPrintCupsLocked()
 {
 	if (gPrintCupsImage >= 0)
 		return B_OK;
@@ -208,6 +209,18 @@ LoadPrintCups()
 	}
 
 	return B_OK;
+}
+
+
+status_t
+LoadPrintCups()
+{
+	static pthread_mutex_t sLock = PTHREAD_MUTEX_INITIALIZER;
+
+	pthread_mutex_lock(&sLock);
+	status_t status = _LoadPrintCupsLocked();
+	pthread_mutex_unlock(&sLock);
+	return status;
 }
 
 

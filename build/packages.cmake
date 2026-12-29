@@ -314,9 +314,11 @@ else()
 endif()
 message(STATUS "VOS nexus dependency: ${_vos_nexus_dep}")
 
-# The system GLUT (libglut.so.3) takes the place of freeglut's.
+# The system GLUT (libglut.so.3) takes the place of freeglut's. The provides
+# carry a version so versioned freeglut dependencies resolve to it.
+set(_vos_glut_provides "3.4.0-99")
 set(CPACK_DEBIAN_RUNTIME_PACKAGE_PROVIDES
-	"vos-abi-${VOS_ABI_TOKEN}, freeglut3, libglut3.12")
+	"vos-abi-${VOS_ABI_TOKEN}, freeglut3 (= ${_vos_glut_provides}), libglut3.12 (= ${_vos_glut_provides})")
 set(CPACK_DEBIAN_RUNTIME_PACKAGE_CONFLICTS "freeglut3, libglut3.12")
 set(CPACK_DEBIAN_RUNTIME_PACKAGE_REPLACES "freeglut3, libglut3.12")
 set(CPACK_DEBIAN_RUNTIME_PACKAGE_DEPENDS
@@ -324,6 +326,9 @@ set(CPACK_DEBIAN_RUNTIME_PACKAGE_DEPENDS
 
 set(CPACK_DEBIAN_DEV_PACKAGE_NAME "vos-dev")
 set(CPACK_DEBIAN_DEV_PACKAGE_DEPENDS "vos (= ${_vos_runtime_version})")
+set(CPACK_DEBIAN_DEV_PACKAGE_PROVIDES
+	"freeglut3-dev (= ${_vos_glut_provides}), libglut-dev (= ${_vos_glut_provides})")
+set(CPACK_DEBIAN_DEV_PACKAGE_CONFLICTS "freeglut3-dev, libglut-dev")
 set(CPACK_DEBIAN_DEV_PACKAGE_DESCRIPTION
 	"V\\\\OS development files: public headers, static libraries and pkg-config")
 
@@ -415,7 +420,8 @@ install(FILES data/debian/archive/90vos-x11
 # These files used to ship in vos itself.
 set(CPACK_DEBIAN_DATA_PACKAGE_REPLACES "vos (<< ${_vos_runtime_version})")
 set(CPACK_DEBIAN_DATA_PACKAGE_BREAKS "vos (<< ${_vos_runtime_version})")
-set(CPACK_DEBIAN_DEV_PACKAGE_REPLACES "vos (<< ${_vos_runtime_version})")
+set(CPACK_DEBIAN_DEV_PACKAGE_REPLACES
+	"vos (<< ${_vos_runtime_version}), freeglut3-dev, libglut-dev")
 set(CPACK_DEBIAN_DEV_PACKAGE_BREAKS "vos (<< ${_vos_runtime_version})")
 
 # Make `ninja clean` (and `make clean`) wipe CPack outputs too. CPack writes

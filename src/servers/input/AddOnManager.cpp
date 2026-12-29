@@ -519,6 +519,7 @@ AddOnManager::_UnregisterAddOn(BEntry& entry)
 		}
 	} else if (_IsMethod(path.Path())) {
 		BInputServerMethod* method = NULL;
+		int32 cookie = -1;
 
 		for (int32 i = fMethodList.CountItems(); i-- > 0;) {
 			method_info* info = fMethodList.ItemAt(i);
@@ -528,6 +529,11 @@ AddOnManager::_UnregisterAddOn(BEntry& entry)
 				method = info->add_on;
 					// this will only be used as a cookie, and not referenced
 					// anymore
+				if (method->fOwner != NULL)
+					cookie = method->fOwner->Cookie();
+				if (gInputServer->ActiveMethod() == method)
+					gInputServer->SetActiveMethod(
+						&InputServer::gKeymapMethod);
 				delete fMethodList.RemoveItemAt(i);
 				break;
 			}
@@ -539,7 +545,7 @@ AddOnManager::_UnregisterAddOn(BEntry& entry)
 			gInputServer->SetMethodReplicant(NULL);
 		} else if (method != NULL) {
 			BMessage msg(IS_REMOVE_METHOD);
-			msg.AddInt32("cookie", method->fOwner->Cookie());
+			msg.AddInt32("cookie", cookie);
 			if (gInputServer->MethodReplicant())
 				gInputServer->MethodReplicant()->SendMessage(&msg);
 		}

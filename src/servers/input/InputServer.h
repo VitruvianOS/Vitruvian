@@ -151,6 +151,7 @@ class InputServer : public BApplication {
 		status_t EnqueueMethodMessage(BMessage* message);
 		status_t SetNextMethod(bool direction);
 		void SetActiveMethod(BInputServerMethod* method);
+		BInputServerMethod* ActiveMethod() { return fActiveMethod; }
 		const BMessenger* MethodReplicant();
 		void SetMethodReplicant(const BMessenger *replicant);
 

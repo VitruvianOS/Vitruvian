@@ -73,8 +73,6 @@ public:
 };
 #endif	// MOUNT_MENU_IN_DESKBAR
 
-//#define SHOW_RECENT_FIND_ITEMS
-
 namespace BPrivate {
 	BMenu* TrackerBuildRecentFindItemsMenu(const char*);
 }
@@ -253,14 +251,13 @@ TDeskbarMenu::AddStandardDeskbarMenuItems()
 	static const char* kFindMenuItemStr
 		= B_TRANSLATE_MARK("Find" B_UTF8_ELLIPSIS);
 
-#ifdef SHOW_RECENT_FIND_ITEMS
-	item = new BMenuItem(
-		TrackerBuildRecentFindItemsMenu(kFindMenuItemStr),
-		new BMessage(kFindButton));
-#else
 	item = new BMenuItem(B_TRANSLATE_NOCOLLECT(kFindMenuItemStr),
 		new BMessage(kFindButton));
-#endif
+	item->SetEnabled(!dragging);
+	AddItem(item);
+
+	item = new BMenuItem(
+		TrackerBuildRecentFindItemsMenu(B_TRANSLATE("Recent queries")));
 	item->SetEnabled(!dragging);
 	AddItem(item);
 

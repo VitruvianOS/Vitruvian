@@ -2050,6 +2050,14 @@ TTracker::TrashFull() const
 }
 
 
+void
+TTracker::RescanTrashDirs()
+{
+	if (fTrashWatcher != NULL)
+		fTrashWatcher->PostMessage(kRescanTrashDirs);
+}
+
+
 bool
 TTracker::IsTrashNode(const node_ref* node) const
 {

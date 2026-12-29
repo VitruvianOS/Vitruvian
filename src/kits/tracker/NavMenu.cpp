@@ -473,7 +473,7 @@ BNavMenu::StartBuildingItemList()
 				continue;
 
 			BDirectory trashDir;
-			if (FSGetTrashDir(&trashDir, volume.Device()) == B_OK
+			if (FSGetTrashDir(&trashDir, volume.Device(), false) == B_OK
 				&& FSRecordTrashDir(&seen, &trashDir)) {
 				EntryIteratorList* iteratorList = dynamic_cast<EntryIteratorList*>(fContainer);
 				ASSERT(iteratorList != NULL);

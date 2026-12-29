@@ -99,6 +99,7 @@ public:
 
 	bool TrashFull() const;
 	bool IsTrashNode(const node_ref* node) const;
+	void RescanTrashDirs();
 	bool InTrashNode(const entry_ref* ref) const;
 
 	void CloseParentWaitingForChildSoon(const entry_ref* child,

@@ -1793,7 +1793,7 @@ BPoseView::AddTrashPoses()
 
 		BDirectory trashDir;
 		BEntry entry;
-		if (FSGetTrashDir(&trashDir, volume.Device()) == B_OK
+		if (FSGetTrashDir(&trashDir, volume.Device(), false) == B_OK
 			&& FSRecordTrashDir(&seen, &trashDir)
 			&& trashDir.GetEntry(&entry) == B_OK) {
 			Model model(&entry);
@@ -6016,7 +6016,7 @@ BPoseView::FSNotification(const BMessage* message)
 				node_ref homeTrashNode;
 				BEntry entry;
 				const char* home = getenv("HOME");
-				if (FSGetTrashDir(&trashDir, volume.Device()) == B_OK
+				if (FSGetTrashDir(&trashDir, volume.Device(), false) == B_OK
 					&& trashDir.GetNodeRef(&trashNode) == B_OK
 					&& (home == NULL
 						|| FSGetTrashDir(&homeTrashDir,
@@ -6242,7 +6242,7 @@ BPoseView::EntryMoved(const BMessage* message)
 	node_ref thisDirNode;
 	if (TargetModel()->IsTrash()) {
 		BDirectory trashDir;
-		if (FSGetTrashDir(&trashDir, itemNode.device()) != B_OK)
+		if (FSGetTrashDir(&trashDir, itemNode.device(), false) != B_OK)
 			return true;
 
 		trashDir.GetNodeRef(&thisDirNode);
@@ -6770,7 +6770,8 @@ CopyOneTrashedRefAsEntry(const entry_ref* ref, BObjectList<entry_ref, true>* tra
 	// FSGetTrashDir over and over
 	if (!isVolume
 		&& deviceHasTrashTmp.find(device) == deviceHasTrashTmp.end()) {
-		deviceHasTrashTmp[device] = FSGetTrashDir(&trashDir, device) == B_OK;
+		deviceHasTrashTmp[device]
+			= FSGetTrashDir(&trashDir, device, false) == B_OK;
 	}
 
 	if (isVolume || deviceHasTrashTmp[device])

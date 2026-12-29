@@ -50,6 +50,7 @@ All rights reserved.
 
 #include "Attributes.h"
 #include "Bitmaps.h"
+#include "Commands.h"
 #include "FSUtils.h"
 #include "IconCache.h"
 #include "Tracker.h"
@@ -135,6 +136,11 @@ BTrashWatcher::IsTrashNode(const node_ref* testNode) const
 void
 BTrashWatcher::MessageReceived(BMessage* message)
 {
+	if (message->what == kRescanTrashDirs) {
+		WatchTrashDirs();
+		return;
+	}
+
 	if (message->what != B_NODE_MONITOR) {
 		_inherited::MessageReceived(message);
 		return;
@@ -178,11 +184,11 @@ BTrashWatcher::MessageReceived(BMessage* message)
 			dev_t device;
 			BDirectory trashDir;
 			if (message->FindUInt64("new device", (uint64*)&device) == B_OK
-				&& FSGetTrashDir(&trashDir, device) == B_OK) {
+				&& FSGetTrashDir(&trashDir, device, false) == B_OK
+				&& FSRecordTrashDir(&fTrashNodeList, &trashDir)) {
 				node_ref trashNode;
 				trashDir.GetNodeRef(&trashNode);
 				TTracker::WatchNode(&trashNode, B_WATCH_DIRECTORY, this);
-				fTrashNodeList.AddItem(new node_ref(trashNode));
 
 				// Check if the new volume has anything trashed.
 				if (CheckTrashDirs() && !fTrashFull) {
@@ -240,7 +246,7 @@ BTrashWatcher::WatchTrashDirs()
 			continue;
 
 		BDirectory trashDir;
-		if (FSGetTrashDir(&trashDir, volume.Device()) == B_OK
+		if (FSGetTrashDir(&trashDir, volume.Device(), false) == B_OK
 			&& FSRecordTrashDir(&fTrashNodeList, &trashDir)) {
 			node_ref trash_node;
 			trashDir.GetNodeRef(&trash_node);
@@ -277,7 +283,7 @@ BTrashWatcher::ReconcileTrashDirs() const
 			continue;
 
 		BDirectory filesDir;
-		if (FSGetTrashDir(&filesDir, volume.Device()) != B_OK)
+		if (FSGetTrashDir(&filesDir, volume.Device(), false) != B_OK)
 			continue;
 		BPath infoPath;
 		if (_trash_info_dir_for_files(filesDir, &infoPath) != B_OK)
@@ -319,7 +325,7 @@ BTrashWatcher::CheckTrashDirs() const
 			continue;
 
 		BDirectory trashDir;
-		if (FSGetTrashDir(&trashDir, volume.Device()) == B_OK) {
+		if (FSGetTrashDir(&trashDir, volume.Device(), false) == B_OK) {
 			trashDir.Rewind();
 			// GetNextRef() is a bit faster than GetNextEntry()
 			entry_ref ref;

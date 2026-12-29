@@ -1158,7 +1158,7 @@ MoveTask(BObjectList<entry_ref, true>* srcList, BEntry* destEntry, BList* pointL
 		// move is to trash
 		destIsTrash = true;
 
-		FSGetTrashDir(&destDir, srcVolumeDevice);
+		FSGetTrashDir(&destDir, srcVolumeDevice, true);
 		volume.SetTo(srcVolumeDevice);
 
 		destDirToCheck = &destDir;
@@ -2177,7 +2177,7 @@ MoveEntryToTrash(BEntry* entry, BPoint* loc, Undo &undo)
 		}
 
 		// get trash directory on same volume as item being moved
-		result = FSGetTrashDir(&trash_dir, nodeRef.device());
+		result = FSGetTrashDir(&trash_dir, nodeRef.device(), true);
 		if (result != B_OK)
 			return result;
 
@@ -2205,7 +2205,7 @@ MoveEntryToTrash(BEntry* entry, BPoint* loc, Undo &undo)
 		be_app->PostMessage(&message);
 	} else {
 		// get trash directory on same volume as item being moved
-		result = FSGetTrashDir(&trash_dir, nodeRef.device());
+		result = FSGetTrashDir(&trash_dir, nodeRef.device(), true);
 		if (result != B_OK)
 			return result;
 	}
@@ -2799,13 +2799,19 @@ CalcItemsAndSize(CopyLoopControl* loopControl,
 //
 // Other volumes (external mounts): <mount>/.Trash-<uid>/files/.
 
-// Stat first, create_directory walks from "/" on every call.
+// Without create only existing directories are opened. Stat first:
+// create_directory walks from "/" on every call.
 static status_t
-_open_trash_dir(BDirectory* trashDir, const char* filesDir, const char* infoDir)
+_open_trash_dir(BDirectory* trashDir, const char* filesDir, const char* infoDir,
+	bool create, bool* created = NULL)
 {
 	struct stat st;
 	if (stat(filesDir, &st) != 0 || !S_ISDIR(st.st_mode)
 		|| stat(infoDir, &st) != 0 || !S_ISDIR(st.st_mode)) {
+		if (!create)
+			return B_ENTRY_NOT_FOUND;
+		if (created != NULL)
+			*created = true;
 		if (create_directory(filesDir, 0700) != B_OK)
 			return B_IO_ERROR;
 		if (create_directory(infoDir, 0700) != B_OK)
@@ -2866,7 +2872,8 @@ _get_home_trash_dir(BDirectory* trashDir)
 	BPath filesDir(trash.Path(), "files");
 	BPath infoDir(trash.Path(), "info");
 
-	status_t status = _open_trash_dir(trashDir, filesDir.Path(), infoDir.Path());
+	status_t status = _open_trash_dir(trashDir, filesDir.Path(), infoDir.Path(),
+		true);
 	if (status == B_OK)
 		_link_spec_default_trash(home, trash.Path());
 
@@ -2875,7 +2882,8 @@ _get_home_trash_dir(BDirectory* trashDir)
 
 
 static status_t
-_get_topdir_trash_dir(BDirectory* trashDir, dev_t dev)
+_get_topdir_trash_dir(BDirectory* trashDir, dev_t dev, bool create,
+	bool* created)
 {
 	BPrivate::MountEntry entry;
 	if (!BPrivate::MountInfo::FindByDev(dev, &entry))
@@ -2886,12 +2894,20 @@ _get_topdir_trash_dir(BDirectory* trashDir, dev_t dev)
 	BPath filesDir(perUser.String(), "files");
 	BPath infoDir(perUser.String(), "info");
 
-	return _open_trash_dir(trashDir, filesDir.Path(), infoDir.Path());
+	return _open_trash_dir(trashDir, filesDir.Path(), infoDir.Path(), create,
+		created);
 }
 
 
 status_t
 FSGetTrashDir(BDirectory* trashDir, dev_t dev)
+{
+	return FSGetTrashDir(trashDir, dev, true);
+}
+
+
+status_t
+FSGetTrashDir(BDirectory* trashDir, dev_t dev, bool create)
 {
 	if (trashDir == NULL)
 		return B_BAD_VALUE;
@@ -2907,8 +2923,15 @@ FSGetTrashDir(BDirectory* trashDir, dev_t dev)
 
 	if (dev == homeDev)
 		return _get_home_trash_dir(trashDir);
-	if (_get_topdir_trash_dir(trashDir, dev) == B_OK)
+	bool created = false;
+	if (_get_topdir_trash_dir(trashDir, dev, create, &created) == B_OK) {
+		if (created) {
+			TTracker* tracker = dynamic_cast<TTracker*>(be_app);
+			if (tracker != NULL)
+				tracker->RescanTrashDirs();
+		}
 		return B_OK;
+	}
 	// Cross-volume fallback: home trash absorbs (per XDG spec).
 	return _get_home_trash_dir(trashDir);
 }
@@ -3048,11 +3071,12 @@ FSIsTrashDir(const BEntry* entry)
 		return false;
 
 	BDirectory trashDir;
-	if (FSGetTrashDir(&trashDir, entryStat.st_dev) != B_OK) {
+	if (FSGetTrashDir(&trashDir, entryStat.st_dev, false) != B_OK) {
 		// Try home trash explicitly — entryStat.st_dev may not match the
 		// home device when vref/overlay paths are in play.
 		const char* home = getenv("HOME");
-		if (home == NULL || FSGetTrashDir(&trashDir, dev_for_path(home)) != B_OK)
+		if (home == NULL
+			|| FSGetTrashDir(&trashDir, dev_for_path(home), false) != B_OK)
 			return false;
 	}
 
@@ -3243,7 +3267,7 @@ _trash_nodes(dev_t device, TrashNodes* nodes)
 	}
 
 	BDirectory trashDir;
-	if (FSGetTrashDir(&trashDir, device) != B_OK
+	if (FSGetTrashDir(&trashDir, device, false) != B_OK
 		|| trashDir.GetNodeRef(&nodes->files) != B_OK) {
 		return false;
 	}
@@ -3357,7 +3381,7 @@ empty_trash(void*)
 			continue;
 
 		BDirectory trashDirectory;
-		if (FSGetTrashDir(&trashDirectory, volume.Device()) != B_OK
+		if (FSGetTrashDir(&trashDirectory, volume.Device(), false) != B_OK
 			|| !FSRecordTrashDir(&counted, &trashDirectory)) {
 			continue;
 		}
@@ -3390,7 +3414,7 @@ empty_trash(void*)
 				continue;
 
 			BDirectory trashDirectory;
-			if (FSGetTrashDir(&trashDirectory, volume.Device()) != B_OK
+			if (FSGetTrashDir(&trashDirectory, volume.Device(), false) != B_OK
 				|| !FSRecordTrashDir(&emptied, &trashDirectory)) {
 				continue;
 			}
@@ -3629,7 +3653,7 @@ FSCreateTrashDirs()
 			continue;
 
 		BDirectory trashDir;
-		FSGetTrashDir(&trashDir, volume.Device());
+		FSGetTrashDir(&trashDir, volume.Device(), false);
 	}
 }
 

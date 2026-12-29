@@ -135,7 +135,7 @@ BDirMenu::Populate(const BEntry* startEntry, BWindow* source,
 		BVolumeRoster volumeRoster;
 		volumeRoster.GetBootVolume(&boot);
 		BDirectory trashDir;
-		FSGetTrashDir(&trashDir, boot.Device());
+		FSGetTrashDir(&trashDir, boot.Device(), false);
 		BEntry trashEntry;
 		trashDir.GetEntry(&trashEntry);
 

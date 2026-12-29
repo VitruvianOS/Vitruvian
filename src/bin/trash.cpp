@@ -81,7 +81,7 @@ status_t trash(const char *f)
 
 	// same volume routing as Tracker
 	BDirectory trashDir;
-	err = FSGetTrashDir(&trashDir, er.device());
+	err = FSGetTrashDir(&trashDir, er.device(), true);
 	if (err < 0)
 		return err;
 	BPath trashPath(&trashDir, NULL);

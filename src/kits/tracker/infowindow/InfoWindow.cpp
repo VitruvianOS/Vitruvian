@@ -528,7 +528,7 @@ BInfoWindow::CalcSize(void* castToWindow)
 	BDirectory trashDir;
 	dev_t device = window->TargetModel()->EntryRef()->device();
 	if (device != 0 && device != (dev_t)B_INVALID_DEV)
-		FSGetTrashDir(&trashDir, device);
+		FSGetTrashDir(&trashDir, device, false);
 
 	BEntry dirEntry, trashEntry;
 	dir.GetEntry(&dirEntry);
@@ -567,7 +567,7 @@ BInfoWindow::CalcSize(void* castToWindow)
 			currentDirCount = 0;
 
 			BDirectory trashDir;
-			if (FSGetTrashDir(&trashDir, volume.Device()) == B_OK
+			if (FSGetTrashDir(&trashDir, volume.Device(), false) == B_OK
 				&& FSRecordTrashDir(&seen, &trashDir)) {
 				CopyLoopControl loopControl;
 				FSRecursiveCalcSize(window, &loopControl, &trashDir,

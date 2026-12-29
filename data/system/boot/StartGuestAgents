@@ -1,0 +1,66 @@
+#!/bin/sh
+# Copyright 2026, Angelo Scarnà. All rights reserved.
+# Bring the hypervisor integration agents of this session in line with the
+# settings: run at login, and with "apply" after a change in the preferences.
+
+[ "$(systemd-detect-virt 2>/dev/null)" = vmware ] || exit 0
+
+enabled() {
+	! grep -qx "$1=off" "$HOME/config/settings/vmware_guest" 2>/dev/null
+}
+
+running() {
+	pgrep -u "$(id -u)" -f "$1" >/dev/null 2>&1
+}
+
+stop() {
+	pkill -u "$(id -u)" -f "$1" >/dev/null 2>&1
+}
+
+# Each agent only if it is installed.
+agent='^/system/servers/vmware_clipboard'
+if ! enabled clipboard; then
+	stop "$agent"
+elif ! running "$agent" && [ -x /system/servers/vmware_clipboard ]; then
+	/system/servers/vmware_clipboard >/dev/null 2>&1 &
+fi
+
+# The open-vm-tools user instance, for drag and drop from the host.
+tools='^/usr/bin/vmtoolsd -n vmusr'
+plugin=/usr/lib/x86_64-linux-gnu/open-vm-tools/plugins/vmusr/libdndcpVos.so
+if ! enabled drag_and_drop; then
+	stop "$tools"
+elif ! running "$tools" && [ -x /usr/bin/vmtoolsd ] && [ -f "$plugin" ]; then
+	# It expects the environment to add from --envFd, and exits without it.
+	# /dev/zero reads as a length of zero: nothing to add.
+	/usr/bin/vmtoolsd -n vmusr --envFd=3 3</dev/zero >/dev/null 2>&1 &
+fi
+
+# The host's shared folders, with a link on the Desktop. Part of the VMware
+# preferences, so only where they are installed.
+share="$HOME/Shared Folders"
+link="$HOME/Desktop/Shared Folders"
+# A mount left by an earlier session answers every access with an error.
+if grep -q ' fuse\.vmhgfs-fuse ' /proc/self/mounts && ! stat "$share" >/dev/null 2>&1; then
+	fusermount3 -u -z "$share" >/dev/null 2>&1
+fi
+if [ ! -x /system/add-ons/VMware/VMware ]; then
+	:
+elif ! enabled shared_folders; then
+	mountpoint -q "$share" && fusermount3 -u -z "$share" >/dev/null 2>&1
+	[ "$(readlink "$link")" = "$share" ] && rm -f "$link"
+	rmdir "$share" 2>/dev/null
+elif [ -x /usr/bin/vmhgfs-fuse ]; then
+	if ! mountpoint -q "$share"; then
+		mkdir -p "$share" && vmhgfs-fuse .host:/ "$share" >/dev/null 2>&1
+	fi
+	if mountpoint -q "$share" && [ ! -e "$link" ] && [ ! -L "$link" ]; then
+		mkdir -p "${link%/*}" && ln -s "$share" "$link"
+	fi
+fi
+
+# At login also the Deskbar icon; the preferences handle it themselves.
+if [ "$1" != apply ] && [ -x /system/add-ons/VMware/VMware ]; then
+	/system/add-ons/VMware/VMware --deskbar >/dev/null 2>&1 &
+fi
+exit 0

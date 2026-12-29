@@ -74,3 +74,7 @@ foreach(pref ${SYSTEM_PREFERENCES})
 			SYMBOLIC)
 	")
 endforeach()
+
+# Kept apart: vos-vmware-menu links them among the preferences, the Desktop
+# applets and in the Deskbar menu, in a VMware guest only.
+ImageInclude("/system/add-ons/VMware" VMware VMwareStatus)

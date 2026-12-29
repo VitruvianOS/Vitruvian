@@ -1,0 +1,10 @@
+[Unit]
+Description=V\OS: VMware preferences in the Deskbar menu
+Before=janus.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/vos-vmware-menu
+
+[Install]
+WantedBy=multi-user.target

@@ -213,6 +213,7 @@ set(_ARRANGE_CMDS
     COMMAND ${CMAKE_COMMAND} -E make_directory "${_FINAL}/system/preferences"
     COMMAND ${CMAKE_COMMAND} -E make_directory "${_FINAL}/system/add-ons/Tracker"
     COMMAND ${CMAKE_COMMAND} -E make_directory "${_FINAL}/system/add-ons/Translators"
+    COMMAND ${CMAKE_COMMAND} -E make_directory "${_FINAL}/system/add-ons/VMware"
 )
 
 foreach(_app ${SYSTEM_APPS})
@@ -283,6 +284,11 @@ foreach(_translator ${SYSTEM_TRANSLATORS})
     )
 endforeach()
 
+list(APPEND _ARRANGE_CMDS
+    COMMAND cp -a "${_FLAT}/VMware" "${_FINAL}/system/add-ons/VMware/VMware"
+    COMMAND cp -a "${_FLAT}/VMwareStatus" "${_FINAL}/system/add-ons/VMware/VMwareStatus"
+)
+
 # The Screenshot app finds its command line helper by signature.
 list(APPEND _ARRANGE_CMDS
     COMMAND ${CMAKE_COMMAND} -E make_directory "${_FINAL}/usr/bin"
@@ -329,7 +335,7 @@ list(APPEND _ARRANGE_CMDS
 
 add_custom_target(apps_attrs ALL
     ${_ARRANGE_CMDS}
-    DEPENDS ${SYSTEM_APPS} ${SYSTEM_APPS_UNLISTED} ${SYSTEM_APPS_PREFS} ${DESKBAR_DEMOS_TARGETS} ${DESKBAR_APPLETS} ${CORE_APPLICATIONS} ${SYSTEM_SERVERS} ${SYSTEM_PREFERENCES_TARGETS} ${TRACKER_ADDONS} ${SYSTEM_TRANSLATORS} screenshot_cli web
+    DEPENDS ${SYSTEM_APPS} ${SYSTEM_APPS_UNLISTED} ${SYSTEM_APPS_PREFS} ${DESKBAR_DEMOS_TARGETS} ${DESKBAR_APPLETS} ${CORE_APPLICATIONS} ${SYSTEM_SERVERS} ${SYSTEM_PREFERENCES_TARGETS} ${TRACKER_ADDONS} ${SYSTEM_TRANSLATORS} VMware VMwareStatus screenshot_cli web
     COMMENT "Packaging app attrs"
     VERBATIM
 )

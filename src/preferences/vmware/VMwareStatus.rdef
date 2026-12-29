@@ -1,0 +1,22 @@
+resource app_signature "application/x-vnd.vos-VMwareStatus";
+
+resource app_flags B_SINGLE_LAUNCH;
+
+resource app_version {
+	major  = 0,
+	middle = 1,
+	minor  = 0,
+
+	variety = B_APPV_FINAL,
+	internal = 0,
+
+	short_info = "VMwareStatus",
+	long_info = "Show the VMware icon in the Deskbar"
+};
+
+// Two machines, the host and the guest: an original drawing.
+resource vector_icon {
+	$"6E6369660403232D3C035A96DC03232D3C03F5AA32040A042428482848482448"
+	$"0A04272B452B454527450A0438385C385C5838580A043B3B593B59553B55040A"
+	$"000100000A010101000A020102000A03010300"
+};

@@ -16,6 +16,7 @@ set(SYSTEMD_SERVICES
   data/systemd/vos-overclock-ok.service
   data/systemd/vos-attrs-sync.service
   data/systemd/vos-desktop-sync.service
+  data/systemd/vos-vmware-menu.service
   data/systemd/vos-desktop-refresh.service
   data/systemd/vos-desktop-watch.path
 )
@@ -44,6 +45,8 @@ install(FILES data/glib-2.0/schemas/90_vos.gschema.override
 install(FILES data/etc/firefox-esr/vos.js
   DESTINATION /etc/firefox-esr/ COMPONENT data)
 install(PROGRAMS data/libexec/vos-desktop-sync
+  DESTINATION /usr/libexec/)
+install(PROGRAMS data/libexec/vos-vmware-menu
   DESTINATION /usr/libexec/)
 
 install(PROGRAMS data/libexec/vos-install-helper
@@ -229,6 +232,7 @@ install(FILES data/etc/udev/rules.d/60-vitruvian-i2c.rules DESTINATION /etc/udev
 ImageIncludeFile("data/system/boot/SetupEnvironment" "/system/boot")
 ImageIncludeFile("data/system/boot/PostInstallScript" "/system/boot")
 ImageIncludeFile("data/system/boot/RegisterAppTypes" "/system/boot")
+ImageIncludeFile("data/system/boot/StartGuestAgents" "/system/boot")
 ImageIncludeDir("data/system/boot/first_login" "/system/boot/")
 
 # System settings

@@ -95,7 +95,8 @@ get_base_packages() {
                 " firmware-ti-connectivity firmware-intel-misc firmware-samsung firmware-siano firmware-zd1211 firmware-ath9k-htc firmware-carl9170" \
                 " libwpewebkit-2.0-1 libwpe-1.0-1 libwpebackend-fdo-1.0-1 libetpan20t64 libcurl3t64-gnutls" \
                 " gpsd" \
-                " grub-common grub2-common grub-efi-amd64-bin grub-efi-ia32-bin grub-pc-bin hwdata"
+                " grub-common grub2-common grub-efi-amd64-bin grub-efi-ia32-bin grub-pc-bin hwdata" \
+                " open-vm-tools libsigc++-2.0-0v5 fuse3"
             ;;
         arm64)
             printf '%s' \
@@ -181,7 +182,8 @@ get_dev_packages() {
                 " libsane1 libsane-common sane-utils sane-airscan ipp-usb" \
                 " libpipewire-0.3-dev libspa-0.2-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libfluidsynth-dev libsane-dev liblilv-dev libsuil-dev lv2-dev libasound2-dev" \
                 " libglu1-mesa-dev libnm-dev libbluetooth-dev" \
-                " libwpewebkit-2.0-dev libwpe-1.0-dev libwpebackend-fdo-1.0-dev libetpan-dev libcurl4-gnutls-dev libre-dev libvpx-dev"
+                " libwpewebkit-2.0-dev libwpe-1.0-dev libwpebackend-fdo-1.0-dev libetpan-dev libcurl4-gnutls-dev libre-dev libvpx-dev" \
+                " libglib2.0-dev libsigc++-2.0-dev libtirpc-dev open-vm-tools fuse3"
             ;;
         arm64)
             printf '%s' \

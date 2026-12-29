@@ -1,0 +1,22 @@
+#!/bin/sh
+# Copyright 2026, Angelo Scarnà. All rights reserved.
+# Show the VMware preferences, in /system/preferences and in the Deskbar menu,
+# and the VMwareStatus desktop applet, only in a VMware guest. The disk may move between machines, so this runs at
+# every boot.
+
+program=/system/add-ons/VMware/VMware
+preference=/system/preferences/VMware
+menu=/system/data/deskbar/menu/Preferences/VMware
+applet_program=/system/add-ons/VMware/VMwareStatus
+applet="/system/data/deskbar/menu/Desktop applets/VMwareStatus"
+
+if [ "$(systemd-detect-virt 2>/dev/null)" = vmware ] && [ -x "$program" ]; then
+	mkdir -p "${preference%/*}" "${menu%/*}"
+	ln -sfn "$program" "$preference"
+	ln -sfn "$preference" "$menu"
+	mkdir -p "${applet%/*}"
+	ln -sfn "$applet_program" "$applet"
+else
+	rm -f "$preference" "$menu" "$applet"
+fi
+exit 0

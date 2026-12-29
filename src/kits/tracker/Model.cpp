@@ -109,6 +109,7 @@ BObjectList<Model>* readOnlyOpenModelList = NULL;
 Model::Model()
 	:
 	fPreferredAppName(NULL),
+	fVolumeDisplayName(NULL),
 	fBaseType(kUnknownNode),
 	fIconFrom(kUnknownSource),
 	fWritable(false),
@@ -125,6 +126,7 @@ Model::Model(const Model& other)
 	fEntryRef(other.fEntryRef),
 	fMimeType(other.fMimeType),
 	fPreferredAppName(NULL),
+	fVolumeDisplayName(NULL),
 	fBaseType(other.fBaseType),
 	fIconFrom(other.fIconFrom),
 	fWritable(false),
@@ -155,6 +157,7 @@ Model::Model(const node_ref* dirNode, const node_ref* node, const char* name,
 	bool open, bool writable, int dirFd)
 	:
 	fPreferredAppName(NULL),
+	fVolumeDisplayName(NULL),
 	fWritable(false),
 	fNode(NULL),
 	fHasLocalizedName(false),
@@ -167,6 +170,7 @@ Model::Model(const node_ref* dirNode, const node_ref* node, const char* name,
 Model::Model(const BEntry* entry, bool open, bool writable)
 	:
 	fPreferredAppName(NULL),
+	fVolumeDisplayName(NULL),
 	fWritable(false),
 	fNode(NULL),
 	fHasLocalizedName(false),
@@ -179,6 +183,7 @@ Model::Model(const BEntry* entry, bool open, bool writable)
 Model::Model(const entry_ref* ref, bool traverse, bool open, bool writable)
 	:
 	fPreferredAppName(NULL),
+	fVolumeDisplayName(NULL),
 	fBaseType(kUnknownNode),
 	fIconFrom(kUnknownSource),
 	fWritable(false),
@@ -207,6 +212,8 @@ Model::DeletePreferredAppVolumeNameLinkTo()
 		free(fPreferredAppName);
 
 	fPreferredAppName = NULL;
+	free(fVolumeDisplayName);
+	fVolumeDisplayName = NULL;
 }
 
 
@@ -445,6 +452,56 @@ Model::CompareFolderNamesFirst(const Model* compare) const
 
 
 const char*
+Model::VolumeLabel() const
+{
+	return fBaseType == kVolumeNode && fVolumeName != NULL
+		? fVolumeName : Name();
+}
+
+
+void
+Model::_UpdateVolumeDisplayName()
+{
+	// Display-only: a non-boot volume sharing its label with another mounted
+	// volume gets the device name appended. The on-disk label is untouched.
+	free(fVolumeDisplayName);
+	fVolumeDisplayName = NULL;
+
+	fs_info mine;
+	if (fVolumeName == NULL || fs_stat_dev(NodeRef()->device(), &mine) != 0)
+		return;
+
+	if (NodeRef()->device() == dev_for_path("/"))
+		return;
+
+	bool duplicate = false;
+	int32 cookie = 0;
+	dev_t device;
+	while ((device = next_dev(&cookie)) != B_INVALID_DEV) {
+		fs_info info;
+		if (device == NodeRef()->device() || fs_stat_dev(device, &info) != 0)
+			continue;
+
+		if (strcmp(info.volume_name, fVolumeName) == 0) {
+			duplicate = true;
+			break;
+		}
+	}
+	if (!duplicate)
+		return;
+
+	const char* base = strrchr(mine.device_name, '/');
+	base = base != NULL ? base + 1 : mine.device_name;
+	if (base[0] == '\0')
+		return;
+
+	BString display(fVolumeName);
+	display << " (" << base << ")";
+	fVolumeDisplayName = strdup(display.String());
+}
+
+
+const char*
 Model::Name() const
 {
 	static const char* kRootNodeName = B_TRANSLATE_MARK(B_DISKS_DIR_NAME);
@@ -458,6 +515,8 @@ Model::Name() const
 			return B_TRANSLATE_NOCOLLECT(kRootNodeName);
 
 		case kVolumeNode:
+			if (fVolumeDisplayName != NULL)
+				return fVolumeDisplayName;
 			if (fVolumeName != NULL)
 				return fVolumeName;
 			break;
@@ -825,6 +884,7 @@ Model::FinishSettingUpType()
 					DeletePreferredAppVolumeNameLinkTo();
 
 				fVolumeName = strdup(name);
+				_UpdateVolumeDisplayName();
 			}
 #if DEBUG
 			else
@@ -1015,6 +1075,7 @@ Model::UpdateEntryRef(const node_ref* dirNode, const char* name)
 			DeletePreferredAppVolumeNameLinkTo();
 
 		fVolumeName = strdup(name);
+		_UpdateVolumeDisplayName();
 	}
 
 	if (fEntryRef.device() != dirNode->device() || fEntryRef.directory() != dirNode->node())

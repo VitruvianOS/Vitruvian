@@ -238,7 +238,7 @@ GetVolumeFlags(Model* model)
 			if (fs_stat_dev(device,&info))
 				continue;
 
-			if (!strcmp(info.volume_name,model->Name()))
+			if (!strcmp(info.volume_name,model->VolumeLabel()))
 				return info.flags;
 		}
 		return B_FS_HAS_ATTR;

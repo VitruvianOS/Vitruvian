@@ -116,6 +116,9 @@ public:
 
 	// basic getters
 	const char* Name() const;
+			// display name; may carry a device suffix for duplicate volumes
+	const char* VolumeLabel() const;
+			// real volume label, for editing and matching
 	const entry_ref* EntryRef() const;
 	const node_ref* NodeRef() const;
 	const StatStruct* StatBuf() const;
@@ -232,6 +235,7 @@ private:
 	void FinishSettingUpType();
 	bool CheckAppIconHint() const;
 	void DeletePreferredAppVolumeNameLinkTo();
+	void _UpdateVolumeDisplayName();
 	void CacheLocalizedName();
 
 	status_t FetchOneQuery(const BQuery*, BHandler* target,
@@ -278,6 +282,7 @@ private:
 		Model* fLinkTo;				// used if we are a symlink
 	};
 
+	char* fVolumeDisplayName;
 	uint8 fBaseType;
 	uint8 fIconFrom;
 	bool fWritable;

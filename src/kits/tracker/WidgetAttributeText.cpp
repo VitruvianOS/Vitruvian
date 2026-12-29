@@ -779,7 +779,11 @@ NameAttributeText::SetupEditing(BTextView* textView)
 	DisallowFilenameKeys(textView);
 
 	textView->SetMaxBytes(B_FILE_NAME_LENGTH);
-	textView->SetText(fFullValueText.String(), fFullValueText.Length());
+	if (fModel->IsVolume()) {
+		const char* label = fModel->VolumeLabel();
+		textView->SetText(label, strlen(label));
+	} else
+		textView->SetText(fFullValueText.String(), fFullValueText.Length());
 }
 
 

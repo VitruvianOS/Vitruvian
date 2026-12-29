@@ -193,7 +193,7 @@ HeaderView::BeginEditingTitle()
 	textRect.right = 2000;
 	fTitleEditView = new BTextView(textFrame, "text_editor",
 		textRect, &font, 0, B_FOLLOW_ALL, B_WILL_DRAW);
-	fTitleEditView->SetText(fModel->Name());
+	fTitleEditView->SetText(fModel->VolumeLabel());
 	DisallowFilenameKeys(fTitleEditView);
 
 	// Reset the width of the text rect

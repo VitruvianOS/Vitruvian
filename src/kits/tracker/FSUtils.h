@@ -213,6 +213,7 @@ bool FSInDeskDir(const entry_ref*);
 bool FSIsQueriesDir(const entry_ref*);
 bool FSInRootDir(const entry_ref*);
 bool FSInTrashDir(const entry_ref*);
+bool FSInTrashInfoDir(const entry_ref*);
 // false if the user cannot unlink entries from ref's parent directory
 bool FSParentIsWritable(const entry_ref*);
 

@@ -51,7 +51,10 @@ respective holders. All rights reserved.
 #include <ctype.h>
 #include <errno.h>
 #include <stdio.h>
+#include <string.h>
 #include <strings.h>
+
+#include <map>
 #include <unistd.h>
 
 #include <algorithm>
@@ -82,6 +85,8 @@ respective holders. All rights reserved.
 #include <sys/utsname.h>
 
 #include <AutoLocker.h>
+#include <Autolock.h>
+#include <Locker.h>
 #include <MountInfo.h>
 #include "TrashInfo.h"
 #include <VRefCache.h>
@@ -3216,18 +3221,108 @@ FSFindTrackerSettingsDir(BPath* path, bool autoCreate)
 }
 
 
+struct TrashNodes {
+	node_ref	files;
+	node_ref	info;
+	bool		hasInfo;
+};
+
+
+static BLocker sTrashNodesLock("trash nodes");
+static std::map<dev_t, TrashNodes> sTrashNodes;
+
+
+static bool
+_trash_nodes(dev_t device, TrashNodes* nodes)
+{
+	BAutolock locker(sTrashNodesLock);
+	std::map<dev_t, TrashNodes>::iterator it = sTrashNodes.find(device);
+	if (it != sTrashNodes.end()) {
+		*nodes = it->second;
+		return true;
+	}
+
+	BDirectory trashDir;
+	if (FSGetTrashDir(&trashDir, device) != B_OK
+		|| trashDir.GetNodeRef(&nodes->files) != B_OK) {
+		return false;
+	}
+
+	nodes->hasInfo = false;
+	BEntry filesEntry;
+	BPath filesPath;
+	if (trashDir.GetEntry(&filesEntry) == B_OK
+		&& filesEntry.GetPath(&filesPath) == B_OK) {
+		BPath infoPath(filesPath.Path(), "../info");
+		BDirectory infoDir(infoPath.Path());
+		nodes->hasInfo = infoDir.InitCheck() == B_OK
+			&& infoDir.GetNodeRef(&nodes->info) == B_OK;
+	}
+	sTrashNodes[device] = *nodes;
+	return true;
+}
+
+
+// Walks the ancestors of ref. Matches the volume's trash directory by
+// node_ref, and a <dir>/.Trash-<uid>/<sub> tree (a volume's Trash reached
+// through another mount, such as a nested btrfs subvolume) by name.
+static bool
+_in_trash_sub(const entry_ref* ref, bool info)
+{
+	TrashNodes nodes;
+	bool haveNodes = _trash_nodes(ref->device(), &nodes);
+
+	BString trashName;
+	trashName.SetToFormat(".Trash-%u", (unsigned)getuid());
+	const char* sub = info ? "info" : "files";
+
+	BEntry entry(ref);
+	char previous[B_FILE_NAME_LENGTH];
+	char name[B_FILE_NAME_LENGTH];
+	previous[0] = '\0';
+	while (entry.InitCheck() == B_OK) {
+		if (haveNodes) {
+			node_ref node;
+			if (entry.GetNodeRef(&node) == B_OK) {
+				if (!info && node == nodes.files)
+					return true;
+				if (info && nodes.hasInfo && node == nodes.info)
+					return true;
+			}
+		}
+		if (entry.GetName(name) != B_OK)
+			return false;
+		if (strcmp(name, trashName.String()) == 0
+			&& strcmp(previous, sub) == 0) {
+			return true;
+		}
+		strlcpy(previous, name, sizeof(previous));
+
+		BEntry parent;
+		if (entry.GetParent(&parent) != B_OK)
+			return false;
+		entry = parent;
+	}
+	return false;
+}
+
+
 bool
 FSInTrashDir(const entry_ref* ref)
 {
-	BEntry entry(ref);
-	if (entry.InitCheck() != B_OK)
-		return false;
+	return _in_trash_sub(ref, false);
+}
 
-	BDirectory trashDir;
-	if (FSGetTrashDir(&trashDir, ref->device()) != B_OK)
-		return false;
 
-	return trashDir.Contains(&entry);
+bool
+FSInTrashInfoDir(const entry_ref* ref)
+{
+	if (ref->name == NULL)
+		return false;
+	size_t length = strlen(ref->name);
+	if (length < 10 || strcmp(ref->name + length - 10, ".trashinfo") != 0)
+		return false;
+	return _in_trash_sub(ref, true);
 }
 
 

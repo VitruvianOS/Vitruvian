@@ -36,6 +36,9 @@ All rights reserved.
 #include "QueryPoseView.h"
 
 #include <new>
+#include <vector>
+
+#include <sys/stat.h>
 
 #include <Catalog.h>
 #include <Debug.h>
@@ -439,6 +442,10 @@ QueryRefFilter::Filter(const entry_ref* ref, BNode* node, stat_beos* st,
 	if (fQueryListContainer == NULL)
 		return true;
 
+	// XDG .trashinfo metadata is never a user file
+	if (FSInTrashInfoDir(ref))
+		return false;
+
 	TTracker* tracker = dynamic_cast<TTracker*>(be_app);
 	if (!fQueryListContainer->ShowResultsFromTrash()
 			&& tracker != NULL && tracker->InTrashNode(ref))
@@ -649,6 +656,7 @@ QueryEntryListCollection::FetchOneQuery(const BQuery* copyThis,
 	}
 
 	list->AddItem(query);
+	fQueryListRep->fDevices.push_back(volume->Device());
 	return B_OK;
 }
 
@@ -748,6 +756,32 @@ QueryEntryListCollection::GetNextRef(entry_ref* ref)
 	}
 
 	return result;
+}
+
+
+// A file inside a nested subvolume is also returned by the query on the
+// parent volume. If the file's own subvolume is queried too, drop the
+// parent's copy so the result comes from the volume that owns the file.
+bool
+QueryEntryListCollection::_IsNestedDuplicate(int32 index,
+	const BEntry* entry) const
+{
+	const std::vector<dev_t>& devices = fQueryListRep->fDevices;
+	if (index < 0 || index >= (int32)devices.size())
+		return false;
+
+	struct stat st;
+	if (const_cast<BEntry*>(entry)->GetStat(&st) != B_OK
+		|| st.st_dev == devices[index]) {
+		return false;
+	}
+
+	for (size_t i = 0; i < devices.size(); i++) {
+		if (devices[i] == st.st_dev)
+			return true;
+	}
+
+	return false;
 }
 
 

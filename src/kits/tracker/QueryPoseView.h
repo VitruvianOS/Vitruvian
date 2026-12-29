@@ -35,6 +35,8 @@ All rights reserved.
 #define _QUERY_POSE_VIEW_H
 
 
+#include <vector>
+
 #include "EntryIterator.h"
 #include "PoseView.h"
 
@@ -144,6 +146,8 @@ class QueryEntryListCollection : public EntryListBase {
 		}
 
 		BObjectList<BQuery, true> fQueryList;
+		std::vector<dev_t> fDevices;
+			// device of each query in fQueryList
 		BStringList fPathFilters;
 		bool fShowResultsFromTrash;
 		int32 fQueryListIndex;
@@ -177,6 +181,7 @@ public:
 	virtual int32 CountEntries();
 
 	bool PathFilter(const entry_ref*) const;
+	bool _IsNestedDuplicate(int32 index, const BEntry*) const;
 
 	bool ShowResultsFromTrash() const;
 	bool DynamicDateQuery() const;

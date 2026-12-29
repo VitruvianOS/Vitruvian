@@ -14,6 +14,7 @@
 
 #include <stdio.h>
 
+#include <AddOnDirectories.h>
 #include <DirectWindow.h>
 #include <Entry.h>
 #include <FindDirectory.h>
@@ -107,21 +108,14 @@ ScreenSaverRunner::_LoadAddOn()
 
 	// try each directory until one succeeds
 
-	directory_which which[] = {
-		B_USER_NONPACKAGED_ADDONS_DIRECTORY,
-		B_USER_ADDONS_DIRECTORY,
-		B_SYSTEM_NONPACKAGED_ADDONS_DIRECTORY,
-		B_SYSTEM_ADDONS_DIRECTORY,
-	};
+	BObjectList<BPath, true> directories(4);
+	BPrivate::FindAddOnDirectories("Screen Savers", directories, false, false);
 	BPath path;
 	BEntry entry;
 
-	for (uint32 i = 0; i < sizeof(which) / sizeof(which[0]); i++) {
-		if (find_directory(which[i], &path, false) != B_OK)
-			continue;
-		else if (path.Append("Screen Savers") != B_OK)
-			continue;
-		else if (path.Append(fSettings.ModuleName()) != B_OK)
+	for (int32 i = 0; i < directories.CountItems(); i++) {
+		path = *directories.ItemAt(i);
+		if (path.Append(fSettings.ModuleName()) != B_OK)
 			continue;
 
 		entry.SetTo(path.Path(), true);

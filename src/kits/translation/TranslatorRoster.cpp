@@ -22,6 +22,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#include <AddOnDirectories.h>
 #include <Application.h>
 #include <Autolock.h>
 #include <Directory.h>
@@ -338,24 +339,17 @@ BTranslatorRoster::Private::MessageReceived(BMessage* message)
 void
 BTranslatorRoster::Private::AddDefaultPaths()
 {
-	// add user directories first, so that they can override system translators
-	const directory_which paths[] = {
-		B_USER_NONPACKAGED_ADDONS_DIRECTORY,
-		B_USER_ADDONS_DIRECTORY,
-		B_SYSTEM_NONPACKAGED_ADDONS_DIRECTORY,
-		B_SYSTEM_ADDONS_DIRECTORY,
-	};
+	if (fSafeMode)
+		return;
 
-	for (uint32 i = fSafeMode ? 4 : 0; i < sizeof(paths) / sizeof(paths[0]);
-			i++) {
-		BPath path;
-		status_t status = find_directory(paths[i], &path, true);
-		if (status == B_OK && path.Append("Translators") == B_OK) {
-			mkdir(path.Path(), 0755);
-				// make sure the directory exists before we add it
-			AddPath(path.Path());
-		}
-	}
+	// user directories come first, so that they can override system translators
+	BObjectList<BPath, true> paths(4);
+	if (BPrivate::FindAddOnDirectories("Translators", paths, true,
+		false) != B_OK)
+		return;
+
+	for (int32 i = 0; i < paths.CountItems(); i++)
+		AddPath(paths.ItemAt(i)->Path());
 }
 
 

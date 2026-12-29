@@ -6,6 +6,7 @@ target_include_directories(be PRIVATE
 )
 
 target_sources(be PRIVATE
+	AddOnDirectories.cpp
 	AddOnImage.cpp
 	AddOnMonitor.cpp
 	AddOnMonitorHandler.cpp

@@ -23,6 +23,7 @@ Server(
 
 	PathList.cpp
 
+	../../kits/storage/AddOnDirectories.cpp
 	../../kits/storage/AddOnMonitor.cpp
 	../../kits/storage/AddOnMonitorHandler.cpp
 	../../kits/storage/NodeMonitorHandler.cpp

@@ -137,10 +137,12 @@ parse_mountinfo(MountEntryList& out)
 	free(line);
 	fclose(f);
 
-	// Mark bind clones: same dev_t already seen earlier.
+	// Mark bind clones: same dev_t already seen earlier. btrfs subvolumes
+	// share the superblock dev but each stats to its own, so they stay.
 	for (size_t i = 0; i < out.size(); i++) {
 		for (size_t j = 0; j < i; j++) {
-			if (out[i].dev == out[j].dev) {
+			if (out[i].dev == out[j].dev
+				&& out[i].stat_dev == out[j].stat_dev) {
 				out[i].is_bind = true;
 				break;
 			}
@@ -236,12 +238,16 @@ MountInfo::Invalidate()
 }
 
 
+enum { kMatchBoth, kMatchDev, kMatchStatDev };
+
+
 static const MountEntry*
-find_by_dev(const MountEntryList& list, dev_t dev, bool statDev)
+find_by_dev(const MountEntryList& list, dev_t dev, int match)
 {
 	const MountEntry* fallback = NULL;
 	for (const auto& e : list) {
-		if ((statDev ? e.stat_dev : e.dev) != dev)
+		if ((match != kMatchStatDev && e.dev != dev)
+			|| (match != kMatchDev && e.stat_dev != dev))
 			continue;
 		if (!e.is_bind)
 			return &e;
@@ -249,6 +255,18 @@ find_by_dev(const MountEntryList& list, dev_t dev, bool statDev)
 			fallback = &e;
 	}
 	return fallback;
+}
+
+
+static const MountEntry*
+find_entry(const MountEntryList& list, dev_t dev)
+{
+	const MountEntry* entry = find_by_dev(list, dev, kMatchBoth);
+	if (entry == NULL)
+		entry = find_by_dev(list, dev, kMatchDev);
+	if (entry == NULL)
+		entry = find_by_dev(list, dev, kMatchStatDev);
+	return entry;
 }
 
 
@@ -263,14 +281,12 @@ entry_is_live(const MountEntry& e)
 bool
 MountInfo::FindByDev(dev_t dev, MountEntry* out)
 {
-	// Exact mountinfo dev first, so a lookup that already worked returns the
-	// same entry; stat(2) devs are only consulted when that found nothing.
-	// btrfs subvolumes carry a per-subvolume anon dev from stat(2) that
-	// never shows up in mountinfo.
+	// An entry whose mountinfo and stat(2) devs both match first, then the
+	// mountinfo dev, then the stat(2) dev. btrfs subvolume mounts share the
+	// superblock dev, which is also the stat(2) dev of the top level; each
+	// other subvolume stats to its own anon dev.
 	auto snap = Snapshot();
-	const MountEntry* entry = find_by_dev(*snap, dev, false);
-	if (entry == NULL)
-		entry = find_by_dev(*snap, dev, true);
+	const MountEntry* entry = find_entry(*snap, dev);
 	if (entry == NULL || !entry_is_live(*entry)) {
 		// also when the entry is stale: the volume was unmounted since
 		// Only disk_monitor invalidates the snapshot, and not every process
@@ -278,9 +294,7 @@ MountInfo::FindByDev(dev_t dev, MountEntry* out)
 		// snapshot was taken is unknown until it is reloaded.
 		Invalidate();
 		snap = Snapshot();
-		entry = find_by_dev(*snap, dev, false);
-		if (entry == NULL)
-			entry = find_by_dev(*snap, dev, true);
+		entry = find_entry(*snap, dev);
 	}
 	if (entry == NULL)
 		return false;

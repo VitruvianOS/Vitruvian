@@ -317,7 +317,9 @@ __find_directory(directory_which which, dev_t device, bool createIt,
 		case B_DESKTOP_DIRECTORY:
 		case B_TRASH_DIRECTORY:
 		{
-			bootDevice = dev_for_path(path);
+			// The home volume, as Tracker's FSGetTrashDir picks it.
+			const char* home = getenv("HOME");
+			bootDevice = dev_for_path(home != NULL ? home : path);
 			if (device == B_INVALID_DEV)
 				device = bootDevice;
 			// Vitruvian: For Desktop/Trash on boot volume, don't fail if fs_stat_dev fails

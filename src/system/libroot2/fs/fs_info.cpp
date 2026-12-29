@@ -100,7 +100,8 @@ LinuxVolume::FillVolumeInfo(const BPrivate::MountEntry& entry, fs_info* info)
 
 	pthread_mutex_lock(&sInfoCache.lock);
 	for (int i = 0; i < kInfoCacheSlots; i++) {
-		if (sInfoCache.slots[i].valid && sInfoCache.slots[i].device == entry.dev
+		if (sInfoCache.slots[i].valid
+				&& sInfoCache.slots[i].device == entry.stat_dev
 				&& sInfoCache.slots[i].gen == gen) {
 			*info = sInfoCache.slots[i].info;
 			pthread_mutex_unlock(&sInfoCache.lock);
@@ -114,7 +115,7 @@ LinuxVolume::FillVolumeInfo(const BPrivate::MountEntry& entry, fs_info* info)
 	struct stat st;
 	if (stat(mntDir, &st) < 0)
 		return B_ENTRY_NOT_FOUND;
-	info->dev = entry.dev;
+	info->dev = entry.stat_dev;
 	info->root = st.st_ino;
 	strlcpy(info->device_name, entry.device_path.String(), 128);
 	strlcpy(info->fsh_name, entry.fs_type.String(), B_OS_NAME_LENGTH);
@@ -245,7 +246,7 @@ LinuxVolume::GetNextVolume(int32* cookie)
 					|| access(e.mount_point.String(), X_OK) != 0))
 			continue;
 		*cookie = idx;
-		return e.dev;
+		return e.stat_dev;
 	}
 
 	*cookie = -1;

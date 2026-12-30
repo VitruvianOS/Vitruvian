@@ -16,6 +16,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <signal.h>
+#include <stdio.h>
 #include <syslog.h>
 #include <unistd.h>
 
@@ -467,7 +468,13 @@ main(int argc, char** argv)
 			sigaction(SIGUSR1, &sa, NULL);
 		}
 		server->Run();
+
+		// The manager threads still run; static destructors would free
+		// the heap under them.
+		closelog();
+		fflush(NULL);
+		_exit(EXIT_SUCCESS);
 	}
 
-	return status == B_OK ? EXIT_SUCCESS : EXIT_FAILURE;
+	return EXIT_FAILURE;
 }

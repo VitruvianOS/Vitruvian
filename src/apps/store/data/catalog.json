@@ -9474,9 +9474,7 @@
    "packages": [
     "libgtk-3-0t64"
    ],
-   "requires": [
-    "x11"
-   ],
+   "requires": [],
    "suites": [
     "testing-nightly",
     "stable-nightly"

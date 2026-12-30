@@ -41,10 +41,10 @@ All rights reserved.
 
 #include <ControlLook.h>
 #include <Debug.h>
-#include <Font.h>
 
 #include <Bitmap.h>
 #include <IconUtils.h>
+#include <Region.h>
 
 #include "BarApp.h"
 #include "BarView.h"
@@ -62,7 +62,8 @@ TBarMenuTitle::TBarMenuTitle(float width, float height, BMenu* menu,
 	fHeight(height),
 	fMenu(menu),
 	fBarView(barView),
-	fInitStatus(B_NO_INIT)
+	fInitStatus(B_NO_INIT),
+	fLogo(NULL)
 {
 	if (fMenu == NULL || fBarView == NULL)
 		fInitStatus = B_BAD_VALUE;
@@ -73,6 +74,7 @@ TBarMenuTitle::TBarMenuTitle(float width, float height, BMenu* menu,
 
 TBarMenuTitle::~TBarMenuTitle()
 {
+	delete fLogo;
 }
 
 
@@ -131,14 +133,16 @@ TBarMenuTitle::DrawContent()
 
 	const BRect frame(Frame());
 
-	if (fBarView != NULL && fBarView->MiniState()) {
-		// Mini mode: deskbar menu shows atom icon, team menu shows team icon
-		bool isDeskbarMenu = dynamic_cast<TDeskbarMenu*>(fMenu) != NULL;
-		int32 iconID = isDeskbarMenu ? R_AtomLogoBitmap : R_TeamIcon;
+	if (dynamic_cast<TDeskbarMenu*>(fMenu) != NULL) {
+		_DrawLogo(menu, frame);
+		return;
+	}
 
+	if (fBarView != NULL && fBarView->MiniState()) {
+		// Mini mode: the team menu shows the team icon
 		size_t iconSize = 0;
 		const uint8* iconData = (const uint8*)AppResSet()->FindResource(
-			B_VECTOR_ICON_TYPE, iconID, &iconSize);
+			B_VECTOR_ICON_TYPE, R_TeamIcon, &iconSize);
 
 		if (iconData != NULL && iconSize > 0) {
 			float side = floorf(min_c(frame.Width(), frame.Height())) - 4;
@@ -157,53 +161,53 @@ TBarMenuTitle::DrawContent()
 			}
 			delete icon;
 		}
-		return;
+	}
+}
+
+
+/*!	Draws the logo larger than the title, which cuts it off at the bottom. If
+	the title is too narrow for that, the whole logo is shown in the center.
+*/
+void
+TBarMenuTitle::_DrawLogo(BMenu* menu, BRect frame)
+{
+	const float kTopMargin = 2;
+	float side = rintf(frame.Height() * 1.16f);
+	BPoint where(0, frame.top + kTopMargin);
+	if (side > frame.Width() - 4) {
+		side = floorf(min_c(frame.Width(), frame.Height())) - 4;
+		where.y = frame.top + rintf((frame.Height() - side) / 2);
+	}
+	side = max_c(side, 8);
+	where.x = frame.left + rintf((frame.Width() - side) / 2);
+
+	if (fLogo == NULL || fLogo->Bounds().Width() + 1 != side) {
+		delete fLogo;
+		fLogo = NULL;
+
+		size_t size = 0;
+		const uint8* data = (const uint8*)AppResSet()->FindResource(
+			B_VECTOR_ICON_TYPE, R_LogoIcon, &size);
+		if (data == NULL)
+			return;
+
+		BBitmap* logo = new(std::nothrow) BBitmap(
+			BRect(0, 0, side - 1, side - 1), B_RGBA32);
+		if (logo == NULL || logo->InitCheck() != B_OK
+			|| BIconUtils::GetVectorIcon(data, size, logo) != B_OK) {
+			delete logo;
+			return;
+		}
+		fLogo = logo;
 	}
 
-	// Expanded/full mode: draw "VitruvianOS" in brand colors
-	BFont font(be_bold_font);
-	float fontSize = min_c(be_bold_font->Size(),
-		floorf(frame.Height() * 0.62f));
-	font.SetSize(fontSize);
-	menu->SetFont(&font);
-
-	font_height fh;
-	font.GetHeight(&fh);
-
-	float vWidth = font.StringWidth("V");
-	float midWidth = font.StringWidth("itruvian");
-	float osWidth = font.StringWidth("OS");
-	float totalWidth = vWidth + midWidth + osWidth;
-
-	float maxWidth = frame.Width() - 8;
-	if (totalWidth > maxWidth && totalWidth > 0) {
-		font.SetSize(floorf(fontSize * maxWidth / totalWidth));
-		menu->SetFont(&font);
-		font.GetHeight(&fh);
-		vWidth = font.StringWidth("V");
-		midWidth = font.StringWidth("itruvian");
-		osWidth = font.StringWidth("OS");
-		totalWidth = vWidth + midWidth + osWidth;
-	}
-
-	float x = frame.left + rintf((frame.Width() - totalWidth) / 2);
-	float y = frame.top + rintf((frame.Height() + fh.ascent - fh.descent) / 2);
-
-	menu->SetDrawingMode(B_OP_OVER);
-
-	// "V" in red
-	menu->SetHighColor(210, 0, 0);
-	menu->DrawString("V", BPoint(x, y));
-	x += vWidth;
-
-	// "itruvian" in black
-	menu->SetHighColor(0, 0, 0);
-	menu->DrawString("itruvian", BPoint(x, y));
-	x += midWidth;
-
-	// "OS" in blue
-	menu->SetHighColor(0, 80, 200);
-	menu->DrawString("OS", BPoint(x, y));
+	BRegion clipping(frame);
+	menu->ConstrainClippingRegion(&clipping);
+	menu->SetDrawingMode(B_OP_ALPHA);
+	menu->SetBlendingMode(B_PIXEL_ALPHA, B_ALPHA_OVERLAY);
+	menu->DrawBitmap(fLogo, where);
+	menu->SetDrawingMode(B_OP_COPY);
+	menu->ConstrainClippingRegion(NULL);
 }
 
 

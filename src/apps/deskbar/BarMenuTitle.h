@@ -44,6 +44,7 @@ All rights reserved.
 #include <MenuItem.h>
 
 
+class BBitmap;
 class TBarView;
 
 class TBarMenuTitle : public BMenuItem {
@@ -62,11 +63,14 @@ protected:
 	void GetContentSize(float* width, float* height);
 
 private:
+	void _DrawLogo(BMenu* menu, BRect frame);
+
 	float fWidth;
 	float fHeight;
 	BMenu* fMenu;
 	TBarView* fBarView;
 	status_t fInitStatus;
+	BBitmap* fLogo;
 };
 
 

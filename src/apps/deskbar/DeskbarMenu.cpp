@@ -43,17 +43,23 @@ All rights reserved.
 #include <Bitmap.h>
 #include <Catalog.h>
 #include <Dragger.h>
+#include <FindDirectory.h>
+#include <fs_attr.h>
 #include <Locale.h>
 #include <Menu.h>
 #include <MenuItem.h>
 #include <MimeType.h>
+#include <Node.h>
+#include <Path.h>
 #include <Roster.h>
 #include <RosterPrivate.h>
 
+#include "Attributes.h"
 #include "BarApp.h"
 #include "BarView.h"
 #include "DeskbarUtils.h"
 #include "IconMenuItem.h"
+#include "Model.h"
 #include "MountMenu.h"
 #include "RecentItems.h"
 #include "StatusView.h"
@@ -78,6 +84,50 @@ namespace BPrivate {
 }
 
 using namespace BPrivate;
+
+
+/*!	The folders in the menu are merged from several real ones, and what stands
+	for them is a temporary file. That gets the icon of the real folder, the
+	user's first.
+*/
+static void
+inherit_folder_icon(Model* model)
+{
+	if (model == NULL || !model->IsVirtualDirectory())
+		return;
+
+	const directory_which directories[] = { B_USER_SETTINGS_DIRECTORY,
+		B_USER_DATA_DIRECTORY, B_SYSTEM_DATA_DIRECTORY };
+	for (size_t i = 0; i < B_COUNT_OF(directories); i++) {
+		BPath path;
+		if (find_directory(directories[i], &path) != B_OK
+			|| path.Append("deskbar/menu") != B_OK
+			|| path.Append(model->EntryRef()->name) != B_OK) {
+			continue;
+		}
+		BNode folder(path.Path());
+		attr_info info;
+		if (folder.InitCheck() != B_OK
+			|| folder.GetAttrInfo(kAttrIcon, &info) != B_OK
+			|| info.size <= 0 || info.size > 256 * 1024) {
+			continue;
+		}
+		uint8* data = new(std::nothrow) uint8[info.size];
+		if (data == NULL)
+			return;
+		BNode node(model->EntryRef());
+		if (folder.ReadAttr(kAttrIcon, info.type, 0, data, info.size)
+				== info.size
+			&& node.InitCheck() == B_OK
+			&& node.WriteAttr(kAttrIcon, info.type, 0, data, info.size)
+				== info.size) {
+			// it may have been found to have none already
+			model->SetIconFrom(kUnknownSource);
+		}
+		delete[] data;
+		return;
+	}
+}
 
 
 //	#pragma mark - TDeskbarMenu
@@ -149,8 +199,15 @@ TDeskbarMenu::DoneBuildingItemList()
 			= new BMenuItem(B_TRANSLATE("<Deskbar folder is empty>"), 0);
 		item->SetEnabled(false);
 		AddItem(item);
-	} else
+	} else {
+		for (int32 i = 0; i < fItemList->CountItems(); i++) {
+			ModelMenuItem* item
+				= dynamic_cast<ModelMenuItem*>(fItemList->ItemAt(i));
+			if (item != NULL)
+				inherit_folder_icon(item->TargetModel());
+		}
 		BNavMenu::DoneBuildingItemList();
+	}
 }
 
 

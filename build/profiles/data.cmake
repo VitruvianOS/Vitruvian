@@ -275,6 +275,10 @@ install(DIRECTORY DESTINATION /etc/skel/config/settings/ssh
 # Deskbar menu entries descriptor file
 ImageIncludeFile("src/data/deskbar/menu_entries" "/system/data/deskbar")
 
+# Icons of the folders in the Deskbar menu, postinst stamps them.
+install(DIRECTORY src/data/deskbar/icons DESTINATION /system/data/deskbar
+	COMPONENT data)
+
 # Tracker New Templates: shipped as templates_attrs.tar (see base.cmake)
 # and extracted with xattrs in postinst. Plain install(DIRECTORY) loses
 # the BEOS:TYPE attrs that Tracker's New submenu needs.

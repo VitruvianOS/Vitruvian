@@ -80,6 +80,14 @@ beos_mime() {
 	setfattr -n "user.beos.${name}" --value="0x${hex}" "${target}"
 }
 
+beos_icon() {
+	local file="$1" target="$2"
+	# B_VECTOR_ICON_TYPE LE prefix
+	local hex
+	hex="4e434956$(od -A n -v -t x1 "$file" | tr -d ' \n')"
+	setfattr -n "user.beos.BEOS:ICON" --value="0x${hex}" "${target}"
+}
+
 # 0x54494e5501000000 = B_UINT32_TYPE ('UINT') LE prefix + value 1.
 beos_hidden() {
 	local target="$1"
@@ -99,6 +107,9 @@ beos_string SYS:NAME "x-vnd.Be-TSKB:B_USER_DESKBAR_DIRECTORY/Applications:Applic
 beos_string SYS:NAME "x-vnd.Be-TSKB:B_USER_DESKBAR_DIRECTORY/Demos:Demos" /system/data/deskbar/menu/Demos
 beos_string SYS:NAME "x-vnd.Be-TSKB:B_USER_DESKBAR_DIRECTORY/Preferences:Preferences" /system/data/deskbar/menu/Preferences
 beos_string SYS:NAME "x-vnd.Be-TSKB:B_USER_DESKBAR_DIRECTORY/Desktop applets:Desktop applets" "/system/data/deskbar/menu/Desktop applets"
+for _d in Applications Demos Preferences "Desktop applets"; do
+	beos_icon "/system/data/deskbar/icons/$_d.hvif" "/system/data/deskbar/menu/$_d"
+done
 beos_string SYS:NAME "x-vnd.vos-libtracker:B_USER_SETTINGS_DIRECTORY/Tracker/Tracker New Templates:Tracker New Templates" "/etc/skel/config/settings/Tracker/Tracker New Templates"
 
 # Hide Linux-userland root dirs; /boot /system /home /dev /tmp stay visible.

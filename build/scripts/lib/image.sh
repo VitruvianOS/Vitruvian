@@ -215,6 +215,9 @@ create_raw() {
     _raw_dev_pkgs="$(get_dev_packages "$_arch")"
     _raw_kver="$(ls -1 "$_root_dir/lib/modules" | sort -V | tail -1)"
     sudo chroot "$_root_dir" /usr/bin/env $CHROOT_PROXY DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8 /bin/bash -c "set -e
+# The lists date from the rootfs bootstrap: the repo may have published since
+# and dropped the versions they name.
+apt-get update
 apt-get install -y --download-only --no-install-recommends $_raw_pkgs \
     dkms build-essential linux-headers-$_raw_kver /localdeb/*.deb
 # The offline step below removes vos with nexus-dkms and autoremoves, then reinstalls

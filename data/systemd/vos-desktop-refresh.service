@@ -3,4 +3,5 @@ Description=V\OS: refresh the Deskbar launchers of .desktop entries
 
 [Service]
 Type=oneshot
+ExecStartPre=/bin/sleep 2
 ExecStart=/usr/libexec/vos-desktop-sync

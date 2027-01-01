@@ -1,0 +1,10 @@
+[Unit]
+Description=V\OS: periodically refresh the Deskbar launchers of .desktop entries
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=5min
+Unit=vos-desktop-refresh.service
+
+[Install]
+WantedBy=timers.target

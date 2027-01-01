@@ -18,6 +18,7 @@ set(SYSTEMD_SERVICES
   data/systemd/vos-desktop-sync.service
   data/systemd/vos-desktop-refresh.service
   data/systemd/vos-desktop-watch.path
+  data/systemd/vos-desktop-refresh.timer
 )
 
 install(FILES data/tmpfiles.d/vos.conf

@@ -262,6 +262,7 @@ install(FILES "data/artwork/V_OS logo.png" DESTINATION "/system/data/artwork" CO
 ImageIncludeFile("data/etc/profile" "/system/settings/etc")
 ImageIncludeFile("data/etc/inputrc" "/system/settings/etc")
 ImageIncludeDir("data/etc/profile.d" "/system/data/")
+install(FILES data/etc/profile.d/vos-xattr.sh DESTINATION /etc/profile.d COMPONENT data)
 
 # Skel: copied into each user's ~/config by useradd -m.
 ImageIncludeFile("data/config/boot/UserBootscript" "/etc/skel/config/settings/boot")

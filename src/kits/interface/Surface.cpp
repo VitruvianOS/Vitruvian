@@ -325,6 +325,27 @@ BSurface::SetFlags(uint32 flags)
 }
 
 
+uint32
+BSurface::Workspaces() const
+{
+	uint32 workspaces = 0;
+	fLink->StartMessage(AS_GET_WORKSPACES);
+	status_t status = B_ERROR;
+	if (fLink->FlushWithReply(status) == B_OK && status == B_OK)
+		fLink->Read<uint32>(&workspaces);
+	return workspaces;
+}
+
+
+void
+BSurface::SetWorkspaces(uint32 workspaces)
+{
+	fLink->StartMessage(AS_SET_WORKSPACES);
+	fLink->Attach<uint32>(workspaces);
+	fLink->Flush();
+}
+
+
 void
 BSurface::Activate(bool active)
 {

@@ -56,6 +56,8 @@ public:
 			status_t			SetFlags(uint32 flags);
 			void				Activate(bool active = true);
 			void				Minimize(bool minimize);
+			uint32				Workspaces() const;
+			void				SetWorkspaces(uint32 workspaces);
 			// B_POINTER_EVENTS delivers pointer events outside the surface.
 			void				SetEventMask(uint32 mask, uint32 options = 0);
 

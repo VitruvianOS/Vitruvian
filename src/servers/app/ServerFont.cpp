@@ -25,8 +25,8 @@
 
 #ifdef FONTCONFIG_ENABLED
 
-#include <fontconfig.h>
-#include <fcfreetype.h>
+#include <fontconfig/fontconfig.h>
+#include <fontconfig/fcfreetype.h>
 
 #endif // FONTCONFIG_ENABLED
 

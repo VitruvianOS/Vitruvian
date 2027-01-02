@@ -9,6 +9,7 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(LIBSEAT REQUIRED IMPORTED_TARGET libseat)
 pkg_check_modules(LIBEVDEV REQUIRED IMPORTED_TARGET libevdev)
 pkg_check_modules(GBM gbm)
+add_definitions(-DFONTCONFIG_ENABLED)
 
 if(GBM_FOUND)
 	add_definitions(-DHAVE_GBM)
@@ -190,7 +191,7 @@ Server(
 
 	LIBS localestub shared agg icon linprog systemd ${FREETYPE_LIBRARY}
 		${UDEV_LIBRARIES} ${DRM_LIBRARIES} ${SEAT_LIBRARIES}
-		${LIBEVDEV_LIBRARIES} ${GBM_LIBRARIES} ${GPUCOPY_LIBRARIES} backlight
+		${LIBEVDEV_LIBRARIES} ${GBM_LIBRARIES} ${GPUCOPY_LIBRARIES} ${FONTCONFIG_LIBRARIES} backlight
 
 	RDEF app_server.rdef
 
@@ -200,6 +201,7 @@ Server(
 	${LIBEVDEV_INCLUDE_DIRS}
 	${GBM_INCLUDE_DIRS}
 	${GPUCOPY_INCLUDE_DIRS}
+	${FONTCONFIG_INCLUDES}
 	"${PROJECT_SOURCE_DIR}/src/libs/backlight/"
 	"./drawing"
 	"./drawing/interface/linux"

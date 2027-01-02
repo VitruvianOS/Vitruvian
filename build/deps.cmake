@@ -67,6 +67,13 @@ DeclareDependency(
 )
 
 DeclareDependency(
+	FONTCONFIG
+	LIBRARIES	"fontconfig"
+	PACKAGES	"libfontconfig-dev"
+	RUNTIMES	"libfontconfig1 (>= 2.15.0)"
+)
+
+DeclareDependency(
 	XKBCOMMON
 	LIBRARIES	"xkbcommon"
 	PACKAGES	"libxkbcommon-dev"

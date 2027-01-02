@@ -27,6 +27,7 @@
 #include "Desktop.h"
 #include "DefaultDecorator.h"
 #include "DrawingEngine.h"
+#include "HWInterface.h"
 #include "Window.h"
 
 
@@ -73,6 +74,24 @@ struct DefaultWindowBehaviour::State {
 
 	virtual void MouseUp(BMessage* message, BPoint where)
 	{
+	}
+
+	bigtime_t _MoveInterval() const
+	{
+		::HWInterface* hardware = fDesktop->HWInterface();
+		if (hardware != NULL) {
+			display_mode mode;
+			hardware->GetMode(&mode);
+			uint32 total = uint32(mode.timing.h_total)
+				* uint32(mode.timing.v_total);
+			if (total != 0 && mode.timing.pixel_clock != 0) {
+				bigtime_t period = bigtime_t(total) * 1000000LL * 3 / 4
+					/ (bigtime_t(mode.timing.pixel_clock) * 1000);
+				if (period > 0)
+					return period;
+			}
+		}
+		return 13333;
 	}
 
 	virtual void MouseMoved(BMessage* message, BPoint where, bool isFake)
@@ -140,10 +159,10 @@ struct DefaultWindowBehaviour::MouseTrackingState : State {
 	virtual void MouseMoved(BMessage* message, BPoint where, bool isFake)
 	{
 		// Limit the rate at which "mouse moved" events are handled that move
-		// or resize the window. At the moment this affects also tab sliding,
-		// but 1/75 s is a pretty fine granularity anyway, so don't bother.
+		// or resize the window to the display refresh rate. This also affects
+		// tab sliding.
 		bigtime_t now = system_time();
-		if (now - fLastMoveTime < 13333) {
+		if (now - fLastMoveTime < _MoveInterval()) {
 			// TODO: add a "timed event" to query for
 			// the then current mouse position
 			return;

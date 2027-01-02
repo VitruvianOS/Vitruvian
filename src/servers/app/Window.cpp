@@ -275,7 +275,8 @@ Window::VisibleViewRegion(View* view, BRegion& region)
 
 	if (!fContentRegionValid)
 		_UpdateContentRegion();
-	region = VisibleContentRegion();
+	GetContentRegion(&region);
+	region.IntersectWith(&fVisibleRegion);
 	region.IntersectWith(&view->ScreenAndUserClipping(&fContentRegion));
 }
 

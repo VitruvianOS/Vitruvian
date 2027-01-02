@@ -2023,6 +2023,8 @@ ViewSwapChain::_Find(int32 token) const
 		if (fGenerations[i]->token == token)
 			return fGenerations[i];
 	}
+	if (fExternal != NULL && fExternal->token == token)
+		return fExternal;
 	return NULL;
 }
 

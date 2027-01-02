@@ -252,7 +252,7 @@ get_iso_image_packages() {
 # append their own kernel, boot and firmware packages after it, so the line
 # is written once here instead of once per image type and per board.
 _image_system_packages() {
-    printf '%s' "systemd systemd-sysv dbus-user-session polkitd pkexec sudo accountsservice libpam-pwquality libpwquality-tools libpwquality-dev systemd-timesyncd locales console-setup keyboard-configuration xdg-user-dirs ca-certificates iputils-ping vim bash-completion net-tools iproute2 openssh-server"
+    printf '%s' "systemd systemd-sysv dbus-user-session polkitd pkexec sudo accountsservice libpam-pwquality libpwquality-tools libpwquality-dev systemd-timesyncd locales console-setup keyboard-configuration xdg-user-dirs ca-certificates iputils-ping vim bash-completion net-tools iproute2 openssh-server bpftool"
 }
 
 get_raw_image_packages() {
